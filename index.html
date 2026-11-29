@@ -903,6 +903,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .guia .gx:hover{background:rgba(184,80,60,.1);color:#8A3A2B;}
   .guia .gchip{display:inline-block;margin-top:10px;background:var(--topbar-bg);color:#fff;border:none;border-radius:var(--r-card);padding:7px 14px;font:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 2px 9px rgba(184,80,60,.28);}   /* com els botons de la pàgina (forma de .btn, ple com el «← Al joc»): abans una píndola pàl·lida que no destacava, sobretot de nit */
   .guia .gchip:hover{background:#A44634;}
+  .guia .glang{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+  .guia .glang button{border:1px solid #E3B6A8;background:none;color:#9A3E2B;border-radius:var(--r-card);padding:4px 11px;font:inherit;font-size:12.5px;line-height:1.3;cursor:pointer;}
+  .guia .glang button:hover{background:#FBE6DE;}
+  .guia .glang button.on{background:var(--topbar-bg);border-color:var(--topbar-bg);color:#fff;font-weight:600;cursor:default;}
   .guia .gft{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
   .guia .gdots span{display:inline-block;width:6px;height:6px;border-radius:3px;background:#EBC6B9;margin-right:4px;vertical-align:middle;transition:width .2s;}
   .guia .gdots span.on{background:#C9634D;width:14px;}
@@ -974,6 +978,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .guia h4{color:#F0A493;}
     .guia .gx{color:#A8948E;}
     .guia .gchip{background:#C9634D;color:#fff;box-shadow:none;}
+    .guia .glang button{color:#F3B7A8;border-color:#6A4338;}
+    .guia .glang button:hover{background:rgba(184,80,60,.22);}
+    .guia .glang button.on{background:#C9634D;border-color:#C9634D;color:#fff;}
     .guia .gchip:hover{background:#D4705A;}
     .guia .gdots span{background:#5A3F37;}
     .guia .gdots span.on{background:#E5887A;}
@@ -4556,6 +4563,7 @@ function guiaVes(n,nomesText){
   guiaEl.innerHTML=`<button class="gx" type="button" aria-label="${esc(t('close'))}"><svg width="11" height="11" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
     <h4>${esc(t('guia_t'+n))}</h4><p>${esc(t(guiaText(n)))}</p>
     ${n===1&&p?`<button class="gchip" type="button">${esc(L(p.name))}</button>`:''}
+    ${n===0?`<div class="glang" role="group" aria-label="${esc(t('lang_label'))}">${GUIA_IDIOMES.map(([c,nom])=>`<button type="button" data-glang="${c}" lang="${c}" class="${c===LANG?'on':''}" aria-pressed="${c===LANG}">${nom}</button>`).join('')}</div>`:''}
     <div class="gft"><span class="gdots">${dots}</span><span>
       <button class="gar gprev" type="button" aria-label="${esc(t('guia_prev'))}" ${n===0?'disabled':''}><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
       ${n<GUIA_N-1?`<button class="gar gnext" type="button" aria-label="${esc(t('guia_next'))}"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>`:`<button class="gfi" type="button">${esc(t('guia_fi'))}</button>`}
@@ -4582,6 +4590,7 @@ function guiaObre(){
       if(e.target.closest('.gx')||e.target.closest('.gfi'))return guiaTanca();   // «Finalitza» = la X, però menys brusc
       if(e.target.closest('.gprev'))return guiaVes(Math.max(0,guiaPas-1));
       if(e.target.closest('.gnext'))return guiaSeguent();
+      const gl=e.target.closest('[data-glang]');if(gl)return guiaIdioma(gl.dataset.glang);
       if(e.target.closest('.gchip')){   // escriu el nom i busca; AFEGIR-LO ho fa l'usuari clicant el resultat (guiaTick ho detecta)
         if(state.present.has(GUIA_PERSONA)){guiaFocus=GUIA_PERSONA;revealPerson(GUIA_PERSONA);return guiaVes(2);}
         // Després del clic, no dins: el clic bombolleja fins al document, que tanca els resultats
@@ -4606,8 +4615,23 @@ function guiaTanca(){
   guiaEl.classList.remove('on');guiaHaloEl.classList.remove('on');guiaVeloEl.classList.remove('on');
   try{localStorage.setItem(GUIA_LS,'vista');}catch(ex){}
 }
+// Idioma a la benvinguda (29/11/2026): a la primera visita el vel tapa el selector de la topbar, i qui no
+// entén el català no sabria canviar-lo. Fa el mateix que el selector (comu.js): desa hb_lang, oblida el ?lang
+// de la sessió i recarrega; i deixa una marca a la sessió perquè la guia torni a sortir des del principi
+// (en recarregar ja no és «primera visita»: el boot desa l'estat de seguida). Noms de cada idioma en la seva llengua.
+var GUIA_IDIOMES=[['ca','Català'],['es','Español'],['en','English']];
+function guiaIdioma(lg){
+  if(lg===LANG)return;
+  try{localStorage.setItem('hb_lang',lg);sessionStorage.removeItem('hb_lang_sessio');sessionStorage.setItem('hb_guia_reobre','1');}catch(ex){}
+  const u=new URL(location.href);u.searchParams.delete('lang');u.pathname=u.pathname.replace(/^\/[a-z]{2}\//,'/');
+  if(u.toString()===location.href)location.reload();else location.replace(u.toString());
+}
 // Primera visita = res desat encara. S'ha de llegir ABANS del boot, que desa l'estat de seguida.
-const GUIA_PRIMERA=(function(){try{return !localStorage.getItem(LS_KEY)&&!localStorage.getItem(GUIA_LS);}catch(ex){return false;}})();
+// O bé s'acaba de canviar l'idioma des de la benvinguda (la marca només val un cop).
+const GUIA_PRIMERA=(function(){
+  try{ if(sessionStorage.getItem('hb_guia_reobre')){sessionStorage.removeItem('hb_guia_reobre');return true;} }catch(ex){}
+  try{return !localStorage.getItem(LS_KEY)&&!localStorage.getItem(GUIA_LS);}catch(ex){return false;}
+})();
 
 // ============================================================
 // [13] COMPARTIR COL·LECCIONS (20/11/2026) — només les del catàleg (`db.js`)
