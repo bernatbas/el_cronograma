@@ -621,6 +621,6 @@ const PEOPLE=[
 
 // Els jocs només necessiten PEOPLE i EVENTS, i els llegeixen com a window.HB_DATA.
 // Es manté el nom perquè joc.html ja hi parlava així quan això era data.js.
-// Els personatges LOCALS (`regio`, els marca en Bernat al dashboard) no entren als jocs: el repte és el
+// Els personatges i esdeveniments LOCALS (`regio`) no entren als jocs: el repte és el
 // mateix per a tothom, i un local només diu alguna cosa a la seva regió (29/11/2026).
-window.HB_DATA={PEOPLE:PEOPLE.filter(p=>!p.regio),EVENTS};
+window.HB_DATA={PEOPLE:PEOPLE.filter(p=>!p.regio),EVENTS:EVENTS.filter(e=>!e.regio)};   // tampoc els esdeveniments locals

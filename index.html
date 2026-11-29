@@ -1505,6 +1505,13 @@ function detectLang(){
   return I18N_DEFAULT;
 }
 let LANG=detectLang();
+// Regió de qui mira, de l'idioma (de moment): català = 'cat' (Catalunya, tota la zona catalanoparlant:
+// l'idioma no permet distingir més), castellà = 'es' (Espanya). `regio` d'una persona o d'un esdeveniment pot portar-ne
+// diverses («cat,es») i la coincidència és EXACTA: res no inclou res (decisió d'en Bernat, 29/11/2026:
+// a Madrid no coneixen la meitat dels catalans, i al revés). Quan hi hagi més idiomes o es separi
+// Amèrica Llatina, es refà aquí (i a REGIO_VALORS de dash.py).
+const REGIO_USUARI=LANG==='ca'?['cat']:(LANG==='es'?['es']:[]);
+const esLocalMeu=p=>!!p.regio&&String(p.regio).split(',').some(r=>REGIO_USUARI.indexOf(r)>=0);
 // Analytics: l'idioma com a PROPIETAT D'USUARI (22/11/2026), un cop decidit. A GA cal registrar la
 // dimensio personalitzada «idioma» (abast: usuari) per veure-la als informes i al dashboard.
 try{ if(typeof gtag!=='undefined') gtag('set','user_properties',{idioma:LANG}); }catch(_){}
@@ -1621,6 +1628,11 @@ function localitza(o){ if(!o||LANG===I18N_DEFAULT) return o; ['name','desc','wik
   [PEOPLE,EVENTS,ERAS].forEach(function(a){ a.forEach(localitza); });
   MARCS.forEach(function(m){ localitza(m); (m.blocks||[]).forEach(localitza); });
 })();
+// Esdeveniments LOCALS (`regio`, 29/11/2026): la mateixa lògica que les persones, però més estricta.
+// Una persona d'una altra regió es pot seguir cercant (si la busques, és que la vols); un esdeveniment
+// surt SOL al canvas segons el zoom, així que el d'una altra regió desapareix del tot per a aquest
+// usuari: ni canvas, ni cerca. Abans del precàlcul de files (_row), que no li reservi lloc.
+for(let i=EVENTS.length-1;i>=0;i--){ if(EVENTS[i].regio&&!esLocalMeu(EVENTS[i])) EVENTS.splice(i,1); }
 
 // ============================================================
 // [1] DATA  —  ja no viu aqui: esta a db.js, que carreguen les DUES pagines.
@@ -3151,13 +3163,7 @@ function removePerson(id,opts){
 //  - «Mostra'n més» és tornar a demanar el context: la tanda següent (avís i botó de la fitxa).
 // Determinista, com abans: la mateixa persona dona sempre el mateix context (només la BD, mai `_session`).
 const CTX_N=8, CTX_MAX_CAT=3;
-// Regió de qui mira, de l'idioma (de moment): català = 'cat' (Catalunya, tota la zona catalanoparlant:
-// l'idioma no permet distingir més), castellà = 'es' (Espanya). `regio` d'una persona pot portar-ne
-// diverses («cat,es») i la coincidència és EXACTA: res no inclou res (decisió d'en Bernat, 29/11/2026:
-// a Madrid no coneixen la meitat dels catalans, i al revés). Quan hi hagi més idiomes o es separi
-// Amèrica Llatina, es refà aquí (i a REGIO_VALORS de dash.py).
-const REGIO_USUARI=LANG==='ca'?['cat']:(LANG==='es'?['es']:[]);
-const esLocalMeu=p=>!!p.regio&&String(p.regio).split(',').some(r=>REGIO_USUARI.indexOf(r)>=0);
+// REGIO_USUARI i esLocalMeu(): just després de LANG (els fan servir també els esdeveniments, en arrencar).
 const impDe=p=>typeof p.imp==='number'?p.imp:(p.sitelinks||0);
 function ctxTanda(tp){
   const a1=tp.birth,a2=deathOf(tp),glob=[],loc=[];

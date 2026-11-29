@@ -77,6 +77,13 @@ per regió el toc no sortiria gairebé mai.
 
 **Ordre**: 1) `regio` + detecció (invisible) · 2) A · 3) B · 4) C, si es vol.
 
+## Jocs: «igual per a tothom» o «el joc em representa»
+Decisió pendent (29/11/2026). Ara els jocs llegeixen només els personatges i esdeveniments **globals**
+(sense `regio`): el repte del dia és el mateix per a tothom i es pot comparar. L'alternativa és que un
+català hi vegi també els seus locals (més proper, però el repte ja no seria el mateix per a tothom i el
+resultat compartit no es podria comparar). Possible terme mig: el repte diari, global; un mode lliure
+o un «repte local» a part. Impacte mesurat: 127 → 123 persones als jocs en marcar els locals.
+
 ## [TANCAT] Poblar la BD
 Més esdeveniments i marcs. És manual — els blocs de període no es poden cercar a Wikidata.
 > Nota (2026-11-17): És una tasca contínua, no un ítem tancable. El 17/11/2026 hi havia 59 esdeveniments (28 afegits aquell dia).
