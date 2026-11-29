@@ -468,6 +468,12 @@ def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
               else "aprox" if inexacta
               else "disputada" if disputada
               else "")
+    # QUINA punta és la dubtosa (29/11/2026): 'naix', 'mort', o '' si ho són totes dues. La barra
+    # només difumina aquella punta, la fitxa hi posa la ~ i els jocs, que pregunten pel naixement O
+    # per la mort, poden fer servir sense límit la data segura.
+    dub_n = (birth is not None and ((bp is not None and bp < 9) or bsp > DISPUTA_MIN))
+    dub_m = (death is not None and ((dp is not None and dp < 9) or dsp > DISPUTA_MIN))
+    approx_on = "naix" if (dub_n and not dub_m) else ("mort" if (dub_m and not dub_n) else "")
 
     es = _es_fields(ent, name)
     if es["desc_es_src"] == "en":
@@ -487,7 +493,7 @@ def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
         warnings.append({"field": "dregio", "msg": "Nascut a %s. Si només és rellevant allà (no als jocs ni per a tothom), marca-ho a «Local de»." % REGIO_VALORS.get(neix, neix)})
 
     return {"human": True, "name": name, "desc": desc, "birth": birth, "death": death,
-            "cats": cats, "gender": gender, "wiki": wiki_url, "approx": approx,
+            "cats": cats, "gender": gender, "wiki": wiki_url, "approx": approx, "approx_on": approx_on if approx else "",
             "name_es": es["name_es"], "desc_es": es["desc_es"], "wiki_es": es["wiki_es"],
             "sitelinks": len(ent.get("sitelinks") or {}), "warnings": warnings,
             "birth_prec": bp, "death_prec": dp}
@@ -569,6 +575,8 @@ def person_literal(d):
         ("desc:'%s'" % _js_str(d["desc"])) if d.get("desc") else None,
         "desc_es:'%s'" % _js_str(d.get("desc_es")),
         ("approx:'%s'" % _js_str(d["approx"])) if d.get("approx") else None,
+        # quina punta (naix/mort); sense el camp = totes dues (veure _person_fields)
+        ("approx_on:'%s'" % _js_str(d["approx_on"])) if d.get("approx") and d.get("approx_on") in ("naix", "mort") else None,
         # Importància (Viquipèdies on té article) i regió: per a «Mostra context» (29/11/2026).
         ("sitelinks:%d" % int(d["sitelinks"])) if str(d.get("sitelinks") or "").isdigit() else None,
         ("regio:'%s'" % _js_str(d["regio"])) if d.get("regio") else None,
@@ -619,6 +627,8 @@ def db_add_person(d):
     approx = (d.get("approx") or "").strip()
     if approx not in ("", "aprox", "disputada", "aprox_disputada"):
         return False, "Codi d'incertesa desconegut: %r" % approx
+    if (d.get("approx_on") or "") not in ("", "naix", "mort"):
+        return False, "approx_on desconegut: %r (naix, mort o res)" % d.get("approx_on")
     # Una o més regions (multiselecció, 29/11/2026), en l'ordre de REGIO_VALORS i sense repetir.
     tria = [r for r in re.split(r"[,\s]+", (d.get("regio") or "").strip()) if r]
     dolentes = [r for r in tria if r not in REGIO_VALORS]
@@ -1424,7 +1434,7 @@ MAX_AGE = 110         # longevitat per sobre de la qual val la pena mirar-s'ho
 # --------------------------------------------------------------------------
 REVISIO_IGNORA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "revisio_ignora.json")
 REVISIO_CAMPS = ["name", "name_es", "birth", "death", "cats", "gender",
-                 "wiki", "wiki_es", "desc", "desc_es", "approx", "sitelinks"]
+                 "wiki", "wiki_es", "desc", "desc_es", "approx", "approx_on", "sitelinks"]
 
 
 def _ignora_load():
@@ -1466,7 +1476,7 @@ def _url_norm(u):
 
 # Marcats d'entrada (es proposa aplicar-los): el que Wikidata sap millor que nosaltres.
 # Desmarcats: noms i categories, que solen ser decisions preses a ma.
-REVISIO_MARCATS = {"birth", "death", "gender", "wiki", "wiki_es", "desc", "desc_es", "approx", "sitelinks"}
+REVISIO_MARCATS = {"birth", "death", "gender", "wiki", "wiki_es", "desc", "desc_es", "approx", "approx_on", "sitelinks"}
 
 
 def db_review():
@@ -1540,7 +1550,7 @@ def _set_field(obj, field, value):
         lit = "cats:[%s]" % ",".join("'%s'" % _js_str(c) for c in value if re.fullmatch(r"[a-z]+", c))
         return re.sub(r"\bcats\s*:\s*\[[^\]]*\]", lit, obj, count=1)
     pat = r",?\b" + field + r"\s*:\s*'(?:[^'\\]|\\.)*'"
-    if not value and field == "approx":
+    if not value and field in ("approx", "approx_on"):
         return re.sub(pat, "", obj, count=1)
     lit = "%s:'%s'" % (field, _js_str(value))
     if re.search(r"\b" + field + r"\s*:\s*'", obj):

@@ -506,7 +506,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      (APX_FADE) CENTRATS en l'any que es creu, 5 abans i 5 després. Píxels fixos i no anys, a posta:
      és un senyal, no un «±N anys». El render ja eixampla la barra 5px per banda. */
   .bar.apx{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);}
-  .bar.apx .menu{right:9px;}   /* fora de la franja esvaïda, si no el ⋮ quedava mig transparent */
+  .bar.apx .menu,.bar.apx-m .menu{right:9px;}
+  /* Només una punta dubtosa (approx_on, 29/11/2026): naix = l'esquerra, mort = la dreta. */
+  .bar.apx-n{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 10px);mask-image:linear-gradient(to right,transparent 0,#000 10px);}
+  .bar.apx-m{-webkit-mask-image:linear-gradient(to left,transparent 0,#000 10px);mask-image:linear-gradient(to left,transparent 0,#000 10px);}   /* fora de la franja esvaïda, si no el ⋮ quedava mig transparent */
   .bar{position:absolute;height:var(--bar-h,26px);border-radius:var(--r-card);display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:500;color:#fff;cursor:pointer;white-space:nowrap;overflow:visible;transition:opacity .12s;box-shadow:0 1px 3px rgba(40,44,60,.18);}
   .bar .lbl{pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.42);min-width:0;}
   .bar.sel{outline:2px solid var(--text);outline-offset:1px;}
@@ -1728,7 +1731,7 @@ function restoreState(){
   // porten i eren en catala): es tornen a demanar en segon pla, sense esperar els 30 dies del TTL.
   const altres=PEOPLE.filter(p=>p._session&&/^Q\d+$/.test(p.wd||'')&&(p._lang||'ca')!==LANG).map(p=>p.wd);
   if(altres.length)setTimeout(()=>refreshStale(altres),0);
-  PEOPLE.filter(p=>p._session&&!p._apx).forEach(p=>apxDemana(p.wd));   // dates aproximades de les que encara no s'han mirat
+  PEOPLE.filter(p=>p._session&&p._apx!==APX_VER).forEach(p=>apxDemana(p.wd));   // dates aproximades de les que encara no s'han mirat (o amb el càlcul vell)
 }
 scroll.addEventListener('scroll',scheduleSave);   // persist pan position (no-op until lsReady)
 
@@ -2154,8 +2157,12 @@ function render(){
       const lblStyle=lblW<28?'display:none':'max-width:'+lblW+'px;overflow:hidden;text-overflow:ellipsis';
       // Data aproximada: vores esvaïdes (veure .bar.apx). No als vius (la màscara s'empassaria el seu
       // esvaïment cap al futur, que penja per fora de la barra) ni a les barres massa curtes per veure-ho.
+      // approx_on diu QUINA punta és la dubtosa ('naix' / 'mort'); sense el camp, totes dues. La barra
+      // s'eixampla només per la banda difuminada, perquè el punt mig de l'esvaïment caigui a l'any.
       const apx=!alive&&pillW>=24&&!!approxText(p), h=apx?APX_FADE/2:0;
-      return `<div class="bar${alive?' alive':''}${apx?' apx':''}${state.selected===p.id?' sel':''}" data-id="${p.id}" style="left:${p._startX-h}px;top:${top}px;width:${pillW+2*h}px;background:${col}">${fade}<span class="lbl" style="${lblStyle}">${esc(L(p.name))}</span><button class="menu" data-menu="${p.id}" title="${esc(t('cro_bar_opts'))}">⋮</button></div>`;
+      const aN=apx&&p.approx_on!=='mort', aM=apx&&p.approx_on!=='naix';
+      const apxCls=apx?(aN&&aM?' apx':(aN?' apx-n':' apx-m')):'';
+      return `<div class="bar${alive?' alive':''}${apxCls}${state.selected===p.id?' sel':''}" data-id="${p.id}" style="left:${p._startX-(aN?h:0)}px;top:${top}px;width:${pillW+(aN?h:0)+(aM?h:0)}px;background:${col}">${fade}<span class="lbl" style="${lblStyle}">${esc(L(p.name))}</span><button class="menu" data-menu="${p.id}" title="${esc(t('cro_bar_opts'))}">⋮</button></div>`;
     }).join('');
   }else{
     barsLayer.innerHTML=`<div class="emptyState" style="top:6px">${t('cro_empty_canvas')}</div>`;
@@ -2260,7 +2267,7 @@ function openDetail(p){
   const d=$('#detail');d.classList.add('open');detailBackdrop.classList.add('open');
   d.innerHTML=`<button class="close" id="closeDetail" aria-label="${t('close')}">×</button>
     <h2>${p.wiki?`<a class="dwiki" href="${esc(p.wiki)}" target="_blank" rel="noopener noreferrer">${esc(L(p.name))}<span class="dwk" aria-hidden="true">↗</span></a>`:esc(L(p.name))}</h2>
-    <div class="dhead"><span class="life">${approxText(p)?'~':''}${fmtY(p.birth)} – ${isAlive(p)?t('cro_present'):fmtY(p.death)}</span>${hasCat(p)?p.cats.map(a=>`<span class="chip"><span class="swatch" style="background:${CAT_COLORS[a]}"></span>${t('cat_'+a)}</span>`).join(''):`<span class="chip"><span class="swatch" style="background:${NOCAT_COLOR}"></span>${t('cat_none')}</span>`}<span class="chip era">${eraLabel(p.birth)}</span></div>
+    <div class="dhead"><span class="life">${approxText(p)&&p.approx_on!=='mort'?'~':''}${fmtY(p.birth)} – ${isAlive(p)?t('cro_present'):(approxText(p)&&p.approx_on!=='naix'?'~':'')+fmtY(p.death)}</span>${hasCat(p)?p.cats.map(a=>`<span class="chip"><span class="swatch" style="background:${CAT_COLORS[a]}"></span>${t('cat_'+a)}</span>`).join(''):`<span class="chip"><span class="swatch" style="background:${NOCAT_COLOR}"></span>${t('cat_none')}</span>`}<span class="chip era">${eraLabel(p.birth)}</span></div>
     ${approxText(p)?`<div class="approx">${esc(approxText(p))}</div>`:''}
     <div class="desc">${descHtml(L(p.desc))}</div>
     <div class="actions">
@@ -2711,6 +2718,8 @@ function wdAPersona(w){
 // Només toca les `_session`: la de la BD és curada i mana. Els anys de la SPARQL van desplaçats 1 en
 // els aC (veure wdYear), però aquí només es fan servir per mesurar diferències, que no canvien.
 var _apxQ=new Set(),_apxT=0;
+// Versió del càlcul: 2 = també diu QUINA punta (approx_on, 29/11/2026). Les desades amb l'1 es tornen a mirar.
+var APX_VER=2;
 function apxDemana(qid){
   if(!/^Q\d+$/.test(qid||''))return;
   _apxQ.add(qid);clearTimeout(_apxT);_apxT=setTimeout(apxBuida,400);
@@ -2737,16 +2746,17 @@ function apxBuida(){
     ids.forEach(q=>{
       const p=PEOPLE.find(x=>x.wd===q&&x._session);if(!p)return;
       const f=per[q]||{b:[],d:[]};
-      let inexacta=false,disputada=false;
+      let inexacta=false,disputada=false;const dub={b:false,d:false};
       ['b','d'].forEach(k=>{
         const v=f[k];if(!v.length)return;
         const best=v.find(x=>x.pref)||v[0];
-        if(best.pr<9)inexacta=true;
-        const ys=v.map(x=>x.y);if(Math.max(...ys)-Math.min(...ys)>2)disputada=true;
+        if(best.pr<9){inexacta=true;dub[k]=true;}
+        const ys=v.map(x=>x.y);if(Math.max(...ys)-Math.min(...ys)>2){disputada=true;dub[k]=true;}
       });
       const a=inexacta&&disputada?'aprox_disputada':inexacta?'aprox':disputada?'disputada':'';
-      if((p.approx||'')!==a){if(a)p.approx=a;else delete p.approx;canvi=true;}
-      if(!p._apx){p._apx=1;canvi=true;}
+      const on=a&&dub.b!==dub.d?(dub.b?'naix':'mort'):'';   // quina punta, com dash.py
+      if((p.approx||'')!==a||(p.approx_on||'')!==on){if(a)p.approx=a;else delete p.approx;if(on)p.approx_on=on;else delete p.approx_on;canvi=true;}
+      if(p._apx!==APX_VER){p._apx=APX_VER;canvi=true;}
     });
     if(canvi){render();scheduleSave();}
   }).catch(()=>{});   // sense xarxa: es queden sense marcar i es torna a provar el proper cop

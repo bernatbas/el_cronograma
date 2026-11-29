@@ -1348,9 +1348,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(typeof e.year==='number') pool.push({key:'ev:'+e.id,kind:'event',name:e.name,year:e.year,desc:e.desc});
     });
     (HB_DATA.PEOPLE||[]).forEach(p=>{
-      const ap=!!p.approx;   // data que no ens crèiem del tot: veure APX_GAP
-      if(typeof p.birth==='number') pool.push({key:'pe:'+p.id+':b',kind:'person',anchor:'naix',name:p.name,year:p.birth,approx:ap,desc:p.desc,wd:p.wd});
-      if(typeof p.death==='number') pool.push({key:'pe:'+p.id+':d',kind:'person',anchor:'mort',name:p.name,year:p.death,approx:ap,desc:p.desc,wd:p.wd});
+      // Data que no ens crèiem del tot (veure APX_GAP). Des del 29/11/2026 la BD diu QUINA punta
+      // (approx_on: 'naix'/'mort'; sense el camp, totes dues): la carta de la data segura és normal.
+      const apN=!!p.approx&&p.approx_on!=='mort', apM=!!p.approx&&p.approx_on!=='naix';
+      if(typeof p.birth==='number') pool.push({key:'pe:'+p.id+':b',kind:'person',anchor:'naix',name:p.name,year:p.birth,approx:apN,desc:p.desc,wd:p.wd});
+      if(typeof p.death==='number') pool.push({key:'pe:'+p.id+':d',kind:'person',anchor:'mort',name:p.name,year:p.death,approx:apM,desc:p.desc,wd:p.wd});
     });
     return pool;
   }
@@ -2855,7 +2857,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const q=CON_PINNED[ds]&&marcaPseudo(localitza(Object.assign({},CON_PINNED[ds]))); if(!q||typeof q.by!=='number') return null;
       const NOW=nowYear(), viu=(q.dy==null);
       return {uid:'pin:'+q.qid, type:'person', id:'pin_'+q.qid, name:q.name, by:q.by, dy:viu?NOW:q.dy,
-        alive:viu, approx:!!q.approx,
+        alive:viu, approx:!!q.approx, apxN:!!q.approx, apxM:!!q.approx,
         crono:{qid:q.qid,name:q.name,birth:q.by,death:viu?null:q.dy,img:null,desc:q.desc||''}};
     }
 
@@ -2866,6 +2868,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(typeof p.birth!=='number') return;
         const alive=(typeof p.death!=='number');
         out.push({uid:'pe:'+p.id, type:'person', id:p.id, name:p.name, by:p.birth, dy:alive?NOW:p.death, alive:alive, approx:!!p.approx,
+          apxN:!!p.approx&&p.approx_on!=='mort', apxM:!!p.approx&&p.approx_on!=='naix',
           crono:(p.wd?{qid:p.wd,name:p.name,birth:p.birth,death:(typeof p.death==='number'?p.death:null),img:null,desc:p.desc||''}:null)});
       });
       (HB_DATA.EVENTS||[]).forEach(function(e){
@@ -2885,8 +2888,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // existir. S'excloen les parelles dins d'APX_GAP, exactament com ja s'excloien les que es
     // toquen just en un any. Aquest joc necessita mes marge que els altres dos perque la
     // pregunta depen de DUES dates per persona, no d'una.
+    // Només si la data que DECIDEIX el solapament és dubtosa: la mort que acaba abans i el naixement
+    // que comença més tard (approx_on, 29/11/2026; sense el camp, totes dues ho són).
     function incertAmbigu(a,b,marge){
-      if(!a.approx && !b.approx) return false;
+      const fi=(a.dy<=b.dy)?a:b, ini=(a.by>=b.by)?a:b;
+      if(!fi.apxM && !ini.apxN) return false;
       return Math.abs(marge)<APX_GAP;
     }
     function classify(a,b){
@@ -2900,9 +2906,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       }
       const P=(a.type==='person')?a:b, E=(a.type==='event')?a:b, Y=E.by;
       if(Y===P.by || Y===P.dy) return {status:'excl'};
-      if(P.approx){
-        const marge=Math.min(Math.abs(Y-P.by),Math.abs(Y-P.dy));
-        if(marge<APX_GAP) return {status:'excl'};
+      if(P.apxN || P.apxM){
+        const marges=[]; if(P.apxN) marges.push(Math.abs(Y-P.by)); if(P.apxM) marges.push(Math.abs(Y-P.dy));
+        if(Math.min.apply(null,marges)<APX_GAP) return {status:'excl'};
       }
       if(Y>P.by && Y<P.dy) return {status:'yes'};
       return {status:'no', gap:(Y<P.by)?(P.by-Y):(Y-P.dy)};
