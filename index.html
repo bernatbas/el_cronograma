@@ -1694,7 +1694,9 @@ function restoreState(){
   (d.extraPeople||[]).forEach(p=>{if(p&&Array.isArray(p.cats))p.cats=p.cats.map(c=>CAT_MIGRATE[c]||c);});
   (d.extraPeople||[]).forEach(p=>{if(p&&p.id&&!PEOPLE.some(x=>x.id===p.id||(x.wd&&p.wd&&x.wd===p.wd)))PEOPLE.push(p);});   // re-add people fetched from Wikidata last session; dedup per QID per evitar duplicats si la persona existeix a la BD local
   state.pinned=new Set([...SEED_PINNED,...(Array.isArray(d.pinned)?d.pinned:[])]);
-  state.collections=new Set(Array.isArray(d.collections)?d.collections:[]);
+  // Només les que encara existeixen: una col·lecció del catàleg es pot treure (29/11/2026: «Els meus
+  // filòsofs» i «Fundadors de religions»), i el seu id desat inflava el comptador de la secció.
+  state.collections=new Set((Array.isArray(d.collections)?d.collections:[]).filter(id=>COLLECTIONS.some(c=>c.id===id)));
   state.marcs=new Set(Array.isArray(d.marcs)?d.marcs:DEFAULT_MARCS);
   state.showEvents=d.showEvents!==false;
   state.hiddenCats=new Set(Array.isArray(d.hiddenCats)?d.hiddenCats:[]);

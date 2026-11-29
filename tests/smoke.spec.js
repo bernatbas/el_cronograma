@@ -101,7 +101,7 @@ async function openCollectionsSection(page) {
   } else {
     await openSidebar(page);
   }
-  await expect(page.locator('[data-col="filosofs"]')).toBeVisible();
+  await expect(page.locator('[data-col="eticauned"]')).toBeVisible();
 }
 
 // Per sota del llindar de plegat (tàctil ≤600px) el menú de seccions viu dins d'un
@@ -373,10 +373,10 @@ test.describe('Col·leccions', () => {
     // Intercepta Wikidata per no dependre de xarxa
     await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"entities":{}}', contentType: 'application/json' }));
     await openCollectionsSection(page);   // sidebar + secció de l'acordió
-    const btn = page.locator('[data-col="filosofs"]');
+    const btn = page.locator('[data-col="eticauned"]');
     await expect(btn).toBeVisible();
     await btn.click();
-    // Membres locals (Sòcrates, Plató, Aristòtil, Diògenes) apareixen sense Wikidata
+    // Membres locals (Sòcrates, Plató, Aristòtil, Kant…) apareixen sense Wikidata
     await expect(page.locator('#barsLayer .bar').first()).toBeVisible({ timeout: 5000 });
     await expect(btn).toHaveClass(/on/);
   });
@@ -385,7 +385,7 @@ test.describe('Col·leccions', () => {
     await freshIndex(page);
     await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"entities":{}}', contentType: 'application/json' }));
     await openCollectionsSection(page);
-    const btn = page.locator('[data-col="filosofs"]');
+    const btn = page.locator('[data-col="eticauned"]');
     await btn.click();
     await expect(page.locator('#barsLayer .bar').first()).toBeVisible({ timeout: 5000 });
     await btn.click();
@@ -657,8 +657,8 @@ test.describe('Mode personatge (?person=QID)', () => {
     await freshIndex(page);
     await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"entities":{}}', contentType: 'application/json' }));
     await openCollectionsSection(page);   // sota 900px: sidebar plegada + acordió tancat
-    await page.locator('[data-col="filosofs"]').click();
-    await expect(page.locator('[data-col="filosofs"].on')).toBeVisible();
+    await page.locator('[data-col="eticauned"]').click();
+    await expect(page.locator('[data-col="eticauned"].on')).toBeVisible();
     // Entra en mode personatge
     await page.evaluate((q) => {
       localStorage.setItem('hb_view_person', JSON.stringify({
@@ -671,7 +671,7 @@ test.describe('Mode personatge (?person=QID)', () => {
     // La col·lecció ha de quedar activada. S'afirma sobre la CLASSE i no sobre la
     // visibilitat: al mòbil l'acordió de la sidebar torna a «A la vista» en recarregar,
     // així que el botó és correctament `.on` però queda dins d'una secció tancada.
-    await expect(page.locator('[data-col="filosofs"]')).toHaveClass(/on/, { timeout: 3000 });
+    await expect(page.locator('[data-col="eticauned"]')).toHaveClass(/on/, { timeout: 3000 });
   });
 
   test('QID invàlid no trenca la pàgina', async ({ page }) => {
@@ -905,8 +905,8 @@ test.describe('Integració joc → index', () => {
     await freshIndex(page);
     await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"entities":{}}', contentType: 'application/json' }));
     await openCollectionsSection(page);   // sota 900px: sidebar plegada + acordió tancat
-    await page.locator('[data-col="filosofs"]').click();
-    await expect(page.locator('[data-col="filosofs"].on')).toBeVisible();
+    await page.locator('[data-col="eticauned"]').click();
+    await expect(page.locator('[data-col="eticauned"].on')).toBeVisible();
     // El joc escriu el personatge del dia i navega
     await page.goto(JOC);
     await page.evaluate(() => {
@@ -918,7 +918,7 @@ test.describe('Integració joc → index', () => {
     // Surt del mode personatge
     await page.locator('#personbar .pback').click();
     // La col·lecció ha de seguir activa (classe, no visibilitat: vegeu el test de dalt)
-    await expect(page.locator('[data-col="filosofs"]')).toHaveClass(/on/, { timeout: 3000 });
+    await expect(page.locator('[data-col="eticauned"]')).toHaveClass(/on/, { timeout: 3000 });
   });
 });
 
@@ -950,8 +950,8 @@ test('Guia: sis passos amb fletxes i la X la tanca per sempre', async ({ page })
 // en recarregar la tornaria a activar/desactivar) i no posar-hi la guia de benvinguda.
 test('?col= activa la col·lecció compartida i neteja l\'adreça', async ({ page }) => {
   await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"results":{"bindings":[]}}', contentType: 'application/json' }));
-  await page.goto(INDEX + '?col=filosofs');
-  await expect.poll(() => page.evaluate(() => [...state.collections].includes('filosofs')), { timeout: 8000 }).toBe(true);
+  await page.goto(INDEX + '?col=eticauned');
+  await expect.poll(() => page.evaluate(() => [...state.collections].includes('eticauned')), { timeout: 8000 }).toBe(true);
   expect(await page.evaluate(() => location.search)).toBe('');
   await expect(page.locator('.guia.on')).toHaveCount(0);
 });
@@ -960,11 +960,11 @@ test('la fitxa d\'una col·lecció del catàleg comparteix l\'enllaç sense acti
   test.skip(await (async () => { await page.goto(INDEX); return isCoarse(page); })(), 'al mòbil obre el menú de compartir del sistema');
   await page.evaluate(() => { window.__copiat = null; navigator.clipboard.writeText = async t => { window.__copiat = t; }; });
   await openCollectionsSection(page);
-  await page.locator('[data-collopt="filosofs"]').click();                 // el ⋮ obre la fitxa (ara a TOTES)
+  await page.locator('[data-collopt="eticauned"]').click();                 // el ⋮ obre la fitxa (ara a TOTES)
   await expect(page.locator('#detail.open .colldesc')).toBeVisible();       // la del catàleg porta descripció
   await page.locator('#detail [data-act="share"]').click();
-  await expect.poll(() => page.evaluate(() => window.__copiat)).toMatch(/\/\?col=filosofs$/);
-  expect(await page.evaluate(() => [...state.collections].includes('filosofs'))).toBe(false);
+  await expect.poll(() => page.evaluate(() => window.__copiat)).toMatch(/\/\?col=eticauned$/);
+  expect(await page.evaluate(() => [...state.collections].includes('eticauned'))).toBe(false);
 });
 
 // ─── Guia de benvinguda: que cada globus apunti on toca ─────────────────────

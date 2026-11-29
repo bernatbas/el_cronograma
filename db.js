@@ -65,27 +65,68 @@ const COLLECTIONS=[
     'Q9312',    // Immanuel Kant       1724–1804
     'Q101638',  // Mary Wollstonecraft 1759–1797
   ]},
-  {id:'filosofs',name:'Els meus filòsofs',author:'Babilinia',created:'2026-08-01',updated:'2026-08-01',
-   desc:'De Sòcrates a Sartre: una tria personal de filòsofs de tots els temps.',
+  // Filosofia de la ciència: els autors i els casos històrics de «Què és aquesta cosa anomenada
+  // ciència?» (Chalmers), per a l'assignatura de la UNED. Q-ids resolts pel títol de l'article de la
+  // Viquipèdia i verificats amb l'any esperat i la mateixa SPARQL que byIds() (16/11/2026).
+  {id:'ipcuned',name:'UNED: IPC - 2026',author:'Babilinia',created:'2026-11-16',updated:'2026-11-18',
+   desc:'Els autors del temari d’Introducció al Pensament Científic de la UNED (curs 2026).',
    wds:[
-    'Q913',   // Sòcrates      (local)
-    'Q859',   // Plató         (local)
-    'Q868',   // Aristòtil     (local)
-    'Q59180', // Diògenes      (local)
-    'Q2054',  // Sèneca        ~4aC–65
-    'Q183144',// Epictet        50–135
-    'Q1430',  // Marc Aureli   121–180
-    'Q9438',  // Tomàs d'Aquino 1225–1274
-    'Q1399',  // Maquiavel     1469–1527
-    'Q9191',  // René Descartes 1596–1650
-    'Q37621', // Thomas Hobbes 1588–1679
-    'Q37160', // David Hume    1711–1776
-    'Q6527',  // Rousseau      1712–1778
-    'Q9312',  // Immanuel Kant 1724–1804
-    'Q9235',  // Hegel         1770–1831
-    'Q9358',  // Nietzsche     1844–1900
-    'Q34670', // Albert Camus  1913–1960
-    'Q9364'   // Jean-Paul Sartre 1905–1980
+    'Q37388',   // Francis Bacon       1561–1626
+    'Q37160',   // David Hume          1711–1776
+    'Q81244',   // Karl Popper         1902–1994
+    'Q184980',  // Thomas Kuhn         1922–1996
+    'Q296249',  // Imre Lakatos        1922–1974
+    'Q78497',   // Paul Feyerabend     1924–1994
+    'Q314172',  // Pierre Duhem        1861–1916
+    'Q214969',  // W. V. O. Quine      1908–2000
+    'Q208452',  // Thomas Bayes        1702–1761
+    'Q16732191',// Deborah Mayo        1953–
+    'Q188357',  // Ian Hacking         1936–2023
+    'Q809744',  // Bas van Fraassen    1941–
+    'Q321606',  // John Worrall        1946–
+    'Q619',     // Copèrnic            1473–1543
+    'Q36620',   // Tycho Brahe         1546–1601
+    'Q8963',    // Kepler              1571–1630
+    'Q307',     // Galileu             1564–1642
+    'Q935',     // Isaac Newton        1643–1727
+    'Q104154',  // Le Verrier          1811–1877
+    'Q20015',   // John Couch Adams    1819–1892
+    'Q39607',   // Lavoisier           1743–1794
+    'Q159636',  // Joseph Priestley    1733–1804
+    'Q8750',    // Michael Faraday     1791–1867
+    'Q9095',    // James Clerk Maxwell 1831–1879
+    'Q41257',   // Heinrich Hertz      1857–1894
+    'Q59736',   // Ignaz Semmelweis    1818–1865   (de la col·lecció local d'en Bernat)
+    'Q937'      // Albert Einstein     1879–1955
+  ]},
+  // Ètica: els autors del temari d’Ètica 1 de la UNED. Q-ids resolts pel títol de l'article de la
+  // Viquipèdia i verificats amb l'any esperat i la mateixa SPARQL que byIds() (23/11/2026).
+  {id:'eticauned',name:'UNED: Ètica 1 - 2026',author:'Babilinia',created:'2026-11-23',updated:'2026-11-23',
+   desc:'Els autors del temari d’Ètica 1 de la UNED (curs 2026).',
+   wds:[
+    'Q913',       // Sòcrates             -470
+    'Q859',       // Plató                -428
+    'Q868',       // Aristòtil            -384
+    'Q43216',     // Epicur               -341
+    'Q182128',    // Pico della Mirandola 1463
+    'Q37160',     // David Hume           1711
+    'Q6527',      // Rousseau             1712
+    'Q9312',      // Kant                 1724
+    'Q9235',      // Hegel                1770
+    'Q6512',      // Kierkegaard          1813
+    'Q9358',      // Nietzsche            1844
+    'Q9215',      // Freud                1856
+    'Q15948',     // Durkheim             1858
+    'Q9387',      // Max Weber            1864
+    'Q295393',    // Marcel Mauss         1872
+    'Q9391',      // Wittgenstein         1889
+    'Q123190',    // Piaget               1896
+    'Q75812',     // Norbert Elias        1897
+    'Q9364',      // Sartre               1905
+    'Q128126',    // Lévi-Strauss         1908
+    'Q324542',    // Aranguren            1909
+    'Q311745',    // Kohlberg             1927
+    'Q76357'      // Habermas             1929
   ]},
   {id:'nobel',name:'Il·lustres premis Nobel',author:'Babilinia',created:'2026-09-07',updated:'2026-09-07',
    desc:'Una selecció de guanyadors del Nobel de totes les disciplines. Llista completa a <a href="https://www.nobelprize.org/prizes/lists/all-nobel-prizes/" target="_blank" rel="noopener">nobelprize.org</a>.',
@@ -197,52 +238,6 @@ const COLLECTIONS=[
     'Q164038',   // Josep Guardiola i Sala      1971–avui   
     'Q1835'      // Zinédine Zidane             1972–avui   
   ]},
-  {id:'religions',name:'Fundadors de religions',author:'Babilinia',created:'2026-09-21',updated:'2026-09-21',
-   desc:'Les persones que hi ha a l’origen de les grans religions i tradicions espirituals.',
-   wds:[
-    // El contingut d’aquesta col·leccio NO es qui hi ha, es QUAN. Dues coses alhora:
-    //
-    // 1) EL NUS. Mahavira (-599), Laozi (-580), Confuci (-551) i el Buda (-501) neixen dins
-    //    del mateix segle, a la Xina i a l’India, sense saber els uns dels altres. S’inventen
-    //    per separat el jainisme, el taoisme, el confucianisme i el budisme. Karl Jaspers en
-    //    va dir «era axial». En un llibre son quatre capitols separats per geografia; aqui es
-    //    UNA COLUMNA, i la columna es el fet.
-    //    ⚠️ Els anys no son sempre els tradicionals de la bibliografia, sino els del rang
-    //    PREFERIT de Wikidata, que es el que segueix la SPARQL: Laozi surt a -580 i no a -604.
-    //    Si toques aquest comentari, mira ABANS que diu el canvas.
-    // 2) EL REPARTIMENT. Despres el ritme no s’atura: Jesus, Mani, Mahoma, Nanak, la
-    //    Reforma, i una pluja al segle XIX-XX (Smith, Bahá’u’lláh, Eddy, Russell, Hubbard).
-    //    Fundar religions no es cosa «dels antics»: passa a cada epoca.
-    //
-    // ⚠️ Tres que hi haurien de ser i no hi son, cada una per un motiu diferent — i les TRES
-    // desapareixerien EN SILENCI si no s’hi para compte (detall a CLAUDE.md):
-    //   · Mahavira: el seu P31 a Wikidata es «tirthankara» i «esser huma possiblement
-    //     fictici», no Q5, i byIds(humansOnly=true) el filtra. Per aixo es a PEOPLE en local.
-    //   · El Buda tambe es a PEOPLE en local, pero per un altre motiu: a Wikidata el P569 i el
-    //     P570 PREFERITS son tots dos -0500 —es com hi modelen «segle V aC»— i per la SPARQL
-    //     naixia i moria el mateix any: una barra de 8px, el minim que pinta render(). En local
-    //     hi va amb les dates tradicionals (-563/-483), que a Wikidata hi son amb rang normal.
-    //   · Zaratustra: te P569 = -628 amb rang NORMAL, pero la declaracio PREFERIDA es «sense
-    //     valor» —les seves dates son disputades de debo— i wdt:P569 segueix el rang preferit,
-    //     aixi que la SPARQL no torna data i wdParse el descarta. Fora: no vull sostenir el
-    //     nus axial amb una data que la font declina afirmar.
-    //   · Christine de Pizan: directament no te any de naixement a Wikidata.
-    'Q9333',     // Laozi                       -604–-500             taoisme
-    'Q9422',     // Mahavira                    -599–-527    (local)  jainisme
-    'Q9441',     // Buda                        -563–-483             budisme
-    'Q4604',     // Confuci                     -551–-479    (local)  confucianisme
-    'Q302',      // Jesucrist                   -4–30        (local)  cristianisme
-    'Q203922',   // Mani                        216–274               maniqueisme
-    'Q9458',     // Mahoma                      571–632      (local)  islam
-    'Q83322',    // Guru Nanak                  1469–1539             sikhisme
-    'Q9554',     // Martí Luter                 1483–1546    (local)  protestantisme
-    'Q37577',    // Joan Calví                  1509–1564             calvinisme
-    'Q47102',    // Joseph Smith                1805–1844             mormonisme
-    'Q101054',   // Bahá’u’lláh                 1817–1892             fe bahà’í
-    'Q235069',   // Mary Baker Eddy             1821–1910             Ciència Cristiana
-    'Q313456',   // Charles Taze Russell        1852–1916             testimonis de Jehovà
-    'Q216896'    // L. Ron Hubbard              1911–1986             cienciologia
-  ]},
   {id:'dones',name:'Dones a la història',author:'Babilinia',created:'2026-09-21',updated:'2026-09-21',
    desc:'Dones que van marcar la seva època en la ciència, la política, l’art i la literatura.',
    wds:[
@@ -302,69 +297,6 @@ const COLLECTIONS=[
     'Q40909', // Virginia Woolf      1882–1941
     'Q41408', // García Lorca        1898–1936
     'Q7251'   // Alan Turing         1912–1954
-  ]},
-  // Filosofia de la ciència: els autors i els casos històrics de «Què és aquesta cosa anomenada
-  // ciència?» (Chalmers), per a l'assignatura de la UNED. Q-ids resolts pel títol de l'article de la
-  // Viquipèdia i verificats amb l'any esperat i la mateixa SPARQL que byIds() (16/11/2026).
-  {id:'ipcuned',name:'UNED: IPC - 2026',author:'Babilinia',created:'2026-11-16',updated:'2026-11-18',
-   desc:'Els autors del temari d’Introducció al Pensament Científic de la UNED (curs 2026).',
-   wds:[
-    'Q37388',   // Francis Bacon       1561–1626
-    'Q37160',   // David Hume          1711–1776
-    'Q81244',   // Karl Popper         1902–1994
-    'Q184980',  // Thomas Kuhn         1922–1996
-    'Q296249',  // Imre Lakatos        1922–1974
-    'Q78497',   // Paul Feyerabend     1924–1994
-    'Q314172',  // Pierre Duhem        1861–1916
-    'Q214969',  // W. V. O. Quine      1908–2000
-    'Q208452',  // Thomas Bayes        1702–1761
-    'Q16732191',// Deborah Mayo        1953–
-    'Q188357',  // Ian Hacking         1936–2023
-    'Q809744',  // Bas van Fraassen    1941–
-    'Q321606',  // John Worrall        1946–
-    'Q619',     // Copèrnic            1473–1543
-    'Q36620',   // Tycho Brahe         1546–1601
-    'Q8963',    // Kepler              1571–1630
-    'Q307',     // Galileu             1564–1642
-    'Q935',     // Isaac Newton        1643–1727
-    'Q104154',  // Le Verrier          1811–1877
-    'Q20015',   // John Couch Adams    1819–1892
-    'Q39607',   // Lavoisier           1743–1794
-    'Q159636',  // Joseph Priestley    1733–1804
-    'Q8750',    // Michael Faraday     1791–1867
-    'Q9095',    // James Clerk Maxwell 1831–1879
-    'Q41257',   // Heinrich Hertz      1857–1894
-    'Q59736',   // Ignaz Semmelweis    1818–1865   (de la col·lecció local d'en Bernat)
-    'Q937'      // Albert Einstein     1879–1955
-  ]},
-  // Ètica: els autors del temari d’Ètica 1 de la UNED. Q-ids resolts pel títol de l'article de la
-  // Viquipèdia i verificats amb l'any esperat i la mateixa SPARQL que byIds() (23/11/2026).
-  {id:'eticauned',name:'UNED: Ètica 1 - 2026',author:'Babilinia',created:'2026-11-23',updated:'2026-11-23',
-   desc:'Els autors del temari d’Ètica 1 de la UNED (curs 2026).',
-   wds:[
-    'Q913',       // Sòcrates             -470
-    'Q859',       // Plató                -428
-    'Q868',       // Aristòtil            -384
-    'Q43216',     // Epicur               -341
-    'Q182128',    // Pico della Mirandola 1463
-    'Q37160',     // David Hume           1711
-    'Q6527',      // Rousseau             1712
-    'Q9312',      // Kant                 1724
-    'Q9235',      // Hegel                1770
-    'Q6512',      // Kierkegaard          1813
-    'Q9358',      // Nietzsche            1844
-    'Q9215',      // Freud                1856
-    'Q15948',     // Durkheim             1858
-    'Q9387',      // Max Weber            1864
-    'Q295393',    // Marcel Mauss         1872
-    'Q9391',      // Wittgenstein         1889
-    'Q123190',    // Piaget               1896
-    'Q75812',     // Norbert Elias        1897
-    'Q9364',      // Sartre               1905
-    'Q128126',    // Lévi-Strauss         1908
-    'Q324542',    // Aranguren            1909
-    'Q311745',    // Kohlberg             1927
-    'Q76357'      // Habermas             1929
   ]}
 ];
 
