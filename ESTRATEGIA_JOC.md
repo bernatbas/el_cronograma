@@ -33,6 +33,10 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
 - **Partida a mig fer desada (29/11/2026)**: «Abans o després?», «Contemporanis?» i «Ordena» desen on
   són després de cada jugada (`hb_*_prog`, només per avui, s'esborra en acabar; `llegeixProg`). Sortir,
   saltar a un altre joc, canviar l'idioma o recarregar ja no fan perdre la partida. El Memory ja ho feia.
+- **Contingut local (29/11/2026)**: l'«Abans o després?», el «Contemporanis?» i l'«Ordena» trien d'entre els
+  globals + els locals (`regio`) de la regió de l'idioma, a l'atzar i sense quota. El repte és **per regió**
+  (català ≠ castellà). La regió queda fixada tot el dia (`hb_joc_regio`, `regioDelJoc`). Detall i raons a
+  `ESTRATEGIA.md` §6.2. Personatge del dia i Memory, sense canvis (Wikidata).
 
 - **Ratxa (tots els jocs)** = dies seguits **acabant** el joc, guanyis o perdis. Helper únic
   `tocaRatxa(key)`; fallar no la trenca mai i qui no havia jugat comença a 1. Abandonar a mitja

@@ -1243,6 +1243,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // ?lang=xx: el contingut de db.js surt entre ⟪ ⟫, com el que passa per L() al cronograma. Aixi el
   // test de pseudotraduccio veu si un nom dels jocs ve de les dades (i per tant es tradueix) o no.
   function marcaPseudo(o){ if(I18N_PSEUDO&&o){ if(o.name) o.name='⟪'+o.name+'⟫'; if(o.desc) o.desc='⟪'+o.desc+'⟫'; } return o; }
+  // Contingut LOCAL als jocs (29/11/2026, decisió d'en Bernat): el repte del dia surt d'una llavor sobre
+  // els globals + els locals de la regió de l'idioma (ca → cat, es → es; coincidència exacta, com al
+  // cronograma), a l'atzar i sense quota: la dosi la marca la BD. Qui juga en català i qui juga en
+  // castellà tenen reptes diferents. ⚠️ La regió queda FIXADA tot el dia amb la primera que es fa servir
+  // (hb_joc_regio): canviar d'idioma a mig dia canviaria el repte, faria perdre la partida desada i la
+  // vista de «ja jugat» ensenyaria un repte que no s'ha jugat. L'endemà ja agafa l'idioma nou.
+  function regioDelJoc(){
+    const d=new Date(), p=n=>String(n).padStart(2,'0'), avui=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+    const ara=LANG==='ca'?'cat':(LANG==='es'?'es':'');
+    let s=null; try{ s=JSON.parse(localStorage.getItem('hb_joc_regio')||'null'); }catch(_){}
+    if(s&&s.date===avui&&typeof s.reg==='string') return s.reg;
+    try{ localStorage.setItem('hb_joc_regio',JSON.stringify({date:avui,reg:ara})); }catch(_){}
+    return ara;
+  }
+  if(window.HB_DATA){
+    const reg=regioDelJoc(), meu=o=>!o.regio||String(o.regio).split(',').indexOf(reg)>=0;
+    HB_DATA.PEOPLE=(HB_DATA.PEOPLE||[]).filter(meu); HB_DATA.EVENTS=(HB_DATA.EVENTS||[]).filter(meu);
+  }
   if(window.HB_DATA){ (HB_DATA.PEOPLE||[]).forEach(function(o){ marcaPseudo(localitza(o)); }); (HB_DATA.EVENTS||[]).forEach(function(o){ marcaPseudo(localitza(o)); }); }
 
   // --- Catàleg de jocs ---

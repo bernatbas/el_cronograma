@@ -229,14 +229,14 @@ en català). Einstein → Hitler, Marx, Mandela, Lincoln, Darwin, Van Gogh, Pica
 la vista dels de fora, a qui no diuen res.
 
 **Un sol camp, i només quan ho marca en Bernat**: `regio` a `PEOPLE` i `EVENTS`. Sense `regio` (per
-defecte, també Gaudí o Picasso), és **global**: competeix amb tothom i entra als jocs. Amb `regio`:
+defecte, també Gaudí o Picasso), és **global**: competeix amb tothom i entra als jocs de tothom. Amb `regio`:
 
 | | Persona local | Esdeveniment local |
 |---|---|---|
 | «Mostra context» | Només a la **plaça local**, per a la seva regió | — |
 | Canvas | Si l'afegeixes tu (cerca, col·lecció) | **Només** a la seva regió; als altres desapareix (surt sol amb el zoom) |
 | Cerca | Tothom (si la busques, la vols) | Només la seva regió |
-| Jocs | **Mai** (`HB_DATA` filtra a `db.js`) | **Mai** |
+| Jocs | **Només a la seva regió** (`regioDelJoc`, `joc.html`) | **Només a la seva regió** |
 
 **Valors**: `cat` (Catalunya: tota la zona catalanoparlant; l'idioma no permet distingir València o les
 Illes) i `es` (Espanya). **Multiselecció i coincidència exacta**: `regio:'cat,es'` surt a tots dos, i res
@@ -247,9 +247,15 @@ no inclou res. Decisió d'en Bernat: a Madrid no coneixen la meitat dels catalan
 Quan hi hagi més idiomes o calgui separar Amèrica Llatina, es refà aquí (i a `REGIO_VALORS` de `dash.py`).
 
 **Contingut a 29/11/2026**: 21 persones `cat`, 22 `es`, la Caballé `cat,es`; 6 esdeveniments `cat` i 7 `es`.
-Als jocs queden 124 persones i 60 esdeveniments (abans 127 i 60).
 
-**Decisió pendent** (backlog): «el joc és igual per a tothom» (ara) o «el joc em representa».
+**Jocs (decidit el 29/11/2026): «el joc em representa».** El repte del dia surt d'una llavor sobre els
+**globals + els locals de la regió de l'idioma**, a l'atzar i **sense quota**: la dosi la marca la BD.
+Raó d'en Bernat: els locals no són menys coneguts, al seu territori ho són tant o més; només tenen menys
+Viquipèdies. Conseqüència acceptada: qui juga en català i qui juga en castellà tenen reptes diferents (els
+amics que comparen resultats solen jugar en el mateix idioma). La regió **queda fixada tot el dia** amb la
+primera que es fa servir (`hb_joc_regio`): canviar d'idioma a mig dia no canvia el repte (si no, es perdria
+la partida desada i la vista de «ja jugat» ensenyaria un repte que no s'ha jugat). El Personatge del dia i
+el Memory no canvien: surten de Wikidata (`personatges.js`), no de la BD.
 Esdeveniments locals amb un article massa general (la mort de Franco enllaça Franco, 134 Viquipèdies) porten
 `imp:55` perquè no surtin abans d'hora en fer zoom.
 
