@@ -1544,7 +1544,11 @@ function renderGA(d){
   el("gajocs").innerHTML = d.jocs.map(function(j){
     const m=JOC_METRICA[j.id]||{k:"errors_dia", nom:"Errors de mitjana", unit:"errors"};
     const v=j[m.k];
-    const mini='<div><b>'+j.iniciat+'</b><span>jugadors</span></div>'+
+    // Jugadors PER DIA (29/11/2026): el total del període són persones DIFERENTS (GA no les compta dos cops),
+    // i no es llegia: 1 persona que juga cada dia hi suma 1, i 30 persones d'un sol dia, 30. Mitjana dels
+    // dies acabats (avui va a mig fer i l'abaixaria); el total, al globus.
+    const dj=j.jugadors_dia.slice(0,-1), jdia=dj.length?sum(dj)/dj.length:j.jugadors_dia[0]||0;
+    const mini='<div title="'+j.iniciat+' persones diferents en tot el període"><b>'+num(Math.round(jdia*10)/10)+'</b><span>jugadors/dia</span></div>'+
              '<div><b>'+j.partides+'</b><span>partides</span></div>'+
              '<div><b>'+Math.min(100,pct(j.completat,j.iniciat))+'%</b><span>acaben</span></div>'+
              '<div><b>'+num(j.ratxa)+'</b><span>ratxa mitjana</span></div>';
