@@ -266,6 +266,25 @@ jobs:
       # Si falta, la pagina en castella ensenya el catala sense dir res. El dashboard els escriu
       # sols en afegir una persona; aqui es comprova que cap no se n'escapi (afegida a ma, p.ex.).
       # '' es valid: vol dir «no n'hi ha» (desc sense castella ni angles, persona sense article).
+      # La guia de benvinguda anomena Shakespeare, Galileu i Cervantes, i es tradueix a tots els idiomes:
+      # han de ser GLOBALS (sense `regio`). Un local només surt a la seva regió i el text mentiria a la resta.
+      - name: Guia — personatges globals
+        run: |
+          python3 - <<'EOF'
+          import re, sys
+          src = open('db.js', encoding='utf-8').read()
+          fail = []
+          for pid in ('shakespeare', 'galileu', 'migueldecervantessaave'):
+              m = re.search(r"\n\s*\{id:'" + pid + r"'[^\n]*", src)
+              if not m:
+                  fail.append(pid + ': no és a PEOPLE')
+              elif re.search(r"\bregio:'", m.group(0)):
+                  fail.append(pid + ': porta regio (ha de ser global)')
+          if fail:
+              sys.exit("ERROR guia:\n- " + "\n- ".join(fail))
+          print("OK: Shakespeare, Galileu i Cervantes són globals")
+          EOF
+
       - name: Contingut en castellà i anglès (db.js)
         run: |
           python3 - <<'EOF'

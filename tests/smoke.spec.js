@@ -1016,16 +1016,22 @@ test('Guia: a cada pas, globus i halo apunten on toquen', async ({ page }) => {
 });
 
 // El text del pas 2 diu que Galileu i Cervantes vivien alhora que Shakespeare. Si algun dia el seu
-// context (que surt de la BD) ja no els porta, el text mentiria.
-test('Guia: el context de Shakespeare continua portant Galileu i Cervantes', async ({ page }) => {
-  await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"results":{"bindings":[]}}', contentType: 'application/json' }));
-  await freshIndex(page);
-  const noms = await page.evaluate(() => {
-    state.pinned.add('shakespeare'); recomputePresent(); showContext('shakespeare');
-    return PEOPLE.filter(p => state.present.has(p.id)).map(p => L(p.name));
+// context (que surt de la BD) ja no els porta, el text mentiria. EN CADA IDIOMA (29/11/2026): en català i
+// castellà hi ha una plaça local que en podria desplaçar un, i la guia es tradueix (els tres han de ser
+// GLOBALS, sense `regio`: ho comprova també el check del CI «Guia: personatges globals»).
+for (const lang of ['ca', 'es', 'en']) {
+  test(`Guia (${lang}): el context de Shakespeare continua portant Galileu i Cervantes`, async ({ page }) => {
+    await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"results":{"bindings":[]}}', contentType: 'application/json' }));
+    await page.goto(INDEX + '?lang=' + lang);
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    const ids = await page.evaluate(() => {
+      state.pinned.add('shakespeare'); recomputePresent(); showContext('shakespeare');
+      return PEOPLE.filter(p => state.present.has(p.id)).map(p => p.id);
+    });
+    expect(ids).toContain('galileu');
+    expect(ids).toContain('migueldecervantessaave');
+    expect(ids.length).toBeLessThanOrEqual(15);                    // un context petit: es llegeix d'una mirada
   });
-  expect(noms.some(n => /Galil/.test(n))).toBe(true);
-  expect(noms.some(n => /Cervantes/.test(n))).toBe(true);
-  expect(noms.length).toBeLessThanOrEqual(15);                    // un context petit: es llegeix d'una mirada
-});
+}
 

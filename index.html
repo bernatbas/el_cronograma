@@ -883,7 +883,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .guia-halo{position:fixed;border-radius:10px;pointer-events:none;z-index:81;opacity:0;transition:opacity .2s;animation:guiaHalo 1.6s ease-out infinite;}
   .guia-halo.on{opacity:1;}
   @keyframes guiaHalo{0%{box-shadow:0 0 0 2px rgba(232,160,140,.95);}100%{box-shadow:0 0 0 12px rgba(232,160,140,0);}}
-  .guia{position:fixed;z-index:82;width:290px;background:#FFF7F2;color:#4A3530;border:1px solid #EDCFC4;border-radius:14px;padding:14px 16px 12px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 30px rgba(74,53,48,.16);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;}
+  .guia{position:fixed;z-index:82;width:290px;background:#FFF7F2;color:#4A3530;border:2px solid #DFA898;border-radius:14px;padding:14px 16px 12px;font-size:13.5px;line-height:1.5;box-shadow:0 10px 30px rgba(74,53,48,.16);opacity:0;transform:translateY(4px);transition:opacity .2s,transform .2s;}   /* vora de 2px i més marcada (29/11/2026): d'1px, de nit, gairebé no es veia */
   .guia.on{opacity:1;transform:none;}
   .guia.g0{width:400px;padding:24px 26px 18px;font-size:15.5px;line-height:1.6;border-radius:18px;}   /* la benvinguda, amb més presència */
   .guia.g0 h4{font-size:26px;margin-bottom:10px;}
@@ -912,10 +912,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .guia .gfi{height:30px;margin-left:6px;padding:0 14px;border-radius:var(--r-card);border:none;background:#B8503C;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
   .guia .gfi:hover{background:#A8442F;}
   .guia::after{content:"";position:absolute;width:12px;height:12px;background:#FFF7F2;transform:rotate(45deg);display:none;}
-  .guia.p-baix::after{display:block;top:-7px;left:var(--gx,30px);border-left:1px solid #EDCFC4;border-top:1px solid #EDCFC4;}
-  .guia.p-dalt::after{display:block;bottom:-7px;left:var(--gx,30px);border-right:1px solid #EDCFC4;border-bottom:1px solid #EDCFC4;}
-  .guia.p-dreta::after{display:block;left:-7px;top:var(--gy,20px);border-left:1px solid #EDCFC4;border-bottom:1px solid #EDCFC4;}
-  .guia.p-esq::after{display:block;right:-7px;top:var(--gy,20px);border-right:1px solid #EDCFC4;border-top:1px solid #EDCFC4;}
+  .guia.p-baix::after{display:block;top:-8px;left:var(--gx,30px);border-left:2px solid #DFA898;border-top:2px solid #DFA898;}
+  .guia.p-dalt::after{display:block;bottom:-8px;left:var(--gx,30px);border-right:2px solid #DFA898;border-bottom:2px solid #DFA898;}
+  .guia.p-dreta::after{display:block;left:-8px;top:var(--gy,20px);border-left:2px solid #DFA898;border-bottom:2px solid #DFA898;}
+  .guia.p-esq::after{display:block;right:-8px;top:var(--gy,20px);border-right:2px solid #DFA898;border-top:2px solid #DFA898;}
 
   /* ===== Cerca compacta (22/11/2026): mòbil en vertical i finestres estretes (≤440px) =====
      A 360px el cercador feia ~100px i els resultats, el mateix. Tancada, el MATEIX <input> fa de lupa:
@@ -969,7 +969,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .event.evPop .edot{animation-name:evPopFosc;}
   @keyframes evPopFosc{0%{box-shadow:0 0 0 0 rgba(231,229,225,.6);}6%{transform:translateX(-50%) scale(1.5);}16%{transform:translateX(-50%) scale(1);box-shadow:0 0 0 12px rgba(231,229,225,0);}24%{box-shadow:0 0 0 0 rgba(231,229,225,.5);}40%{box-shadow:0 0 0 11px rgba(231,229,225,0);}50%{box-shadow:0 0 0 0 rgba(231,229,225,.42);}68%{box-shadow:0 0 0 11px rgba(231,229,225,0);}78%{box-shadow:0 0 0 0 rgba(231,229,225,.34);}100%{box-shadow:0 0 0 10px rgba(231,229,225,0);}}
     .secnav.navcollapsed .mode.on{background:rgba(184,80,60,.22);color:#F0A493;}
-    .guia,.guia::after{background:#2B2422;border-color:#5A3F37;}
+    .guia,.guia::after{background:#2B2422;border-color:#9A5545;}
     .guia{color:#E7DCD8;box-shadow:0 10px 30px rgba(0,0,0,.5);}
     .guia h4{color:#F0A493;}
     .guia .gx{color:#A8948E;}
