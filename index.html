@@ -618,6 +618,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
   /* ===== People bars (the "data": a bar per lifespan; living ones fade to the future) ===== */
   .bars{position:absolute;left:0;}
+  /* Data aproximada o disputada (camp approx, 29/11/2026): les dues puntes s'esvaeixen en 10px
+     (APX_FADE) CENTRATS en l'any que es creu, 5 abans i 5 després. Píxels fixos i no anys, a posta:
+     és un senyal, no un «±N anys». El render ja eixampla la barra 5px per banda. */
+  .bar.apx{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);}
+  .bar.apx .menu{right:9px;}   /* fora de la franja esvaïda, si no el ⋮ quedava mig transparent */
   .bar{position:absolute;height:var(--bar-h,26px);border-radius:var(--r-card);display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:500;color:#fff;cursor:pointer;white-space:nowrap;overflow:visible;transition:opacity .12s;box-shadow:0 1px 3px rgba(40,44,60,.18);}
   .bar .lbl{pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.42);min-width:0;}
   .bar.sel{outline:2px solid var(--text);outline-offset:1px;}
@@ -1825,6 +1830,7 @@ function restoreState(){
   // porten i eren en catala): es tornen a demanar en segon pla, sense esperar els 30 dies del TTL.
   const altres=PEOPLE.filter(p=>p._session&&/^Q\d+$/.test(p.wd||'')&&(p._lang||'ca')!==LANG).map(p=>p.wd);
   if(altres.length)setTimeout(()=>refreshStale(altres),0);
+  PEOPLE.filter(p=>p._session&&!p._apx).forEach(p=>apxDemana(p.wd));   // dates aproximades de les que encara no s'han mirat
 }
 scroll.addEventListener('scroll',scheduleSave);   // persist pan position (no-op until lsReady)
 
@@ -1953,6 +1959,7 @@ function destapaCats(p){
 // no contingut d'autor, i aixi es tradueix sol. Tres valors i prou; qualsevol altre no pinta
 // res (t() d'una clau que no existeix torna '' i deixaria una caixa buida).
 const APPROX_CODIS=['aprox','disputada','aprox_disputada'];
+const APX_FADE=10;   // px de vora esvaïda d'una barra amb data aproximada (5 a cada costat de l'any)
 const approxText=p=>(p&&APPROX_CODIS.indexOf(p.approx)>=0)?t('cro_date_'+p.approx):'';
 const stripeBg=(cols,seg)=>cols.length<2?cols[0]:`repeating-linear-gradient(135deg, ${cols.map((c,i)=>`${c} ${i*seg}px ${(i+1)*seg}px`).join(', ')})`;
 const barBg=p=>hasCat(p)?stripeBg(p.cats.map(a=>CAT_COLORS[a]),14):NOCAT_COLOR;   // two categories → diagonal stripes
@@ -2234,7 +2241,10 @@ function render(){
       const fade=alive?`<span class="fade" style="left:${pillW}px;width:${FUTURE_FADE}px;background:${col}"></span>`:'';   // future fade for the living
       const lblW=pillW-(_coarse?16:20);
       const lblStyle=lblW<28?'display:none':'max-width:'+lblW+'px;overflow:hidden;text-overflow:ellipsis';
-      return `<div class="bar${alive?' alive':''}${state.selected===p.id?' sel':''}" data-id="${p.id}" style="left:${p._startX}px;top:${top}px;width:${pillW}px;background:${col}">${fade}<span class="lbl" style="${lblStyle}">${esc(L(p.name))}</span><button class="menu" data-menu="${p.id}" title="${esc(t('cro_bar_opts'))}">⋮</button></div>`;
+      // Data aproximada: vores esvaïdes (veure .bar.apx). No als vius (la màscara s'empassaria el seu
+      // esvaïment cap al futur, que penja per fora de la barra) ni a les barres massa curtes per veure-ho.
+      const apx=!alive&&pillW>=24&&!!approxText(p), h=apx?APX_FADE/2:0;
+      return `<div class="bar${alive?' alive':''}${apx?' apx':''}${state.selected===p.id?' sel':''}" data-id="${p.id}" style="left:${p._startX-h}px;top:${top}px;width:${pillW+2*h}px;background:${col}">${fade}<span class="lbl" style="${lblStyle}">${esc(L(p.name))}</span><button class="menu" data-menu="${p.id}" title="${esc(t('cro_bar_opts'))}">⋮</button></div>`;
     }).join('');
   }else{
     barsLayer.innerHTML=`<div class="emptyState" style="top:6px">${t('cro_empty_canvas')}</div>`;
@@ -2775,8 +2785,60 @@ function wdBusca(term){
 // Un resultat de Wikidata passa a ser una persona de PEOPLE (de sessió). Torna l'id.
 function wdAPersona(w){
   const id='wd_'+w.qid;
-  if(!PEOPLE.some(p=>p.id===id))PEOPLE.push({id,wd:w.qid,name:w.name,birth:w.birth,death:w.death,cats:guessCats(w.desc),gender:'',wiki:w.article,desc:w.desc||'',_lang:LANG,_session:true,_ts:Date.now()});
+  if(!PEOPLE.some(p=>p.id===id)){PEOPLE.push({id,wd:w.qid,name:w.name,birth:w.birth,death:w.death,cats:guessCats(w.desc),gender:'',wiki:w.article,desc:w.desc||'',_lang:LANG,_session:true,_ts:Date.now()});apxDemana(w.qid);}
   return id;
+}
+// ── Dates aproximades de les persones de Wikidata (29/11/2026) ──────────────────────────────────
+// Les de la BD ja porten `approx` (el posa el dashboard). Les que entren per la cerca, una col·lecció o
+// el joc no en portaven: aquí es calcula amb la MATEIXA regla que _tools/dash.py (_wd_year i
+// resolve_person): la data bona és la de rang preferit (o la primera), i
+//   precisió pitjor que l'any (< 9)                      -> aprox
+//   les dates no rebutjades se separen més de 2 anys     -> disputada
+// Va a part, en segon pla i per lots, perquè la consulta principal (wdFields) no es toqui: amb
+// totes les declaracions, una fila per combinació naixement×mort. `_apx` marca que ja s'ha mirat
+// (es desa amb la persona); si la consulta falla no es marca, i es torna a provar en arrencar.
+// Només toca les `_session`: la de la BD és curada i mana. Els anys de la SPARQL van desplaçats 1 en
+// els aC (veure wdYear), però aquí només es fan servir per mesurar diferències, que no canvien.
+var _apxQ=new Set(),_apxT=0;
+function apxDemana(qid){
+  if(!/^Q\d+$/.test(qid||''))return;
+  _apxQ.add(qid);clearTimeout(_apxT);_apxT=setTimeout(apxBuida,400);
+}
+function apxBuida(){
+  const ids=[..._apxQ].slice(0,150);ids.forEach(q=>_apxQ.delete(q));
+  if(!ids.length)return;
+  if(_apxQ.size)_apxT=setTimeout(apxBuida,400);
+  const query=`SELECT ?item ?w ?y ?pr ?rk WHERE { VALUES ?item { ${ids.map(q=>'wd:'+q).join(' ')} } `
+    // ⚠️ Tot el patró DINS de cada branca del UNION: amb ?v i ?st compartits fora, Wikidata
+    // es quedava pensant i tornava un 502 (provat: 20s i error, contra 0,7s així).
+    +`{ ?item p:P569 ?st. ?st psv:P569 ?v. ?v wikibase:timeValue ?t; wikibase:timePrecision ?pr. ?st wikibase:rank ?rk. BIND("b" AS ?w) } `
+    +`UNION { ?item p:P570 ?st. ?st psv:P570 ?v. ?v wikibase:timeValue ?t; wikibase:timePrecision ?pr. ?st wikibase:rank ?rk. BIND("d" AS ?w) } `
+    +`FILTER(?rk != wikibase:DeprecatedRank) BIND(YEAR(?t) AS ?y) }`;
+  wdFetch(WDQ+encodeURIComponent(query),{headers:{Accept:'application/sparql-results+json'}}).then(data=>{
+    const binds=(data&&data.results&&data.results.bindings)||[];
+    const per={};   // qid -> {b:[{y,pr,pref}], d:[...]}
+    binds.forEach(b=>{
+      if(!b.item||!b.w||!b.y||!b.pr)return;
+      const q=b.item.value.split('/').pop(),w=b.w.value;
+      ((per[q]=per[q]||{b:[],d:[]})[w]||[]).push({y:+b.y.value,pr:+b.pr.value,pref:/PreferredRank$/.test((b.rk&&b.rk.value)||'')});
+    });
+    let canvi=false;
+    ids.forEach(q=>{
+      const p=PEOPLE.find(x=>x.wd===q&&x._session);if(!p)return;
+      const f=per[q]||{b:[],d:[]};
+      let inexacta=false,disputada=false;
+      ['b','d'].forEach(k=>{
+        const v=f[k];if(!v.length)return;
+        const best=v.find(x=>x.pref)||v[0];
+        if(best.pr<9)inexacta=true;
+        const ys=v.map(x=>x.y);if(Math.max(...ys)-Math.min(...ys)>2)disputada=true;
+      });
+      const a=inexacta&&disputada?'aprox_disputada':inexacta?'aprox':disputada?'disputada':'';
+      if((p.approx||'')!==a){if(a)p.approx=a;else delete p.approx;canvi=true;}
+      if(!p._apx){p._apx=1;canvi=true;}
+    });
+    if(canvi){render();scheduleSave();}
+  }).catch(()=>{});   // sense xarxa: es queden sense marcar i es torna a provar el proper cop
 }
 
 const localRow=p=>{const added=state.present.has(p.id);return `<div class="row ${added?'disabled':''}" data-add="${p.id}"><span class="swatch" style="background:${swatchBg(p)}"></span>${esc(L(p.name))}<span class="yr">${added?t('cro_already_added'):p.birth+'\u2013'+(p.death==null?'':p.death)}</span></div>`;};
@@ -3280,7 +3342,8 @@ function refreshStale(qids){
       if(w.birth==null)return;
       const p=PEOPLE.find(x=>x.wd===w.qid);if(!p)return;
       const canviIdioma=(p._lang||'ca')!==LANG;   // la descripcio vella seria d'un altre idioma: no la conservis
-      p.name=w.name;p.birth=w.birth;p.death=w.death;p.wiki=w.article;p.desc=w.desc||(canviIdioma?'':p.desc);if(!canviIdioma)p.cats=guessCats(w.desc);   // canviar d'idioma no ha de canviar el color: la categoria es dedueix de la descripcio i cada idioma la redacta diferentp._lang=LANG;p._ts=Date.now();changed=true;
+      p.name=w.name;p.birth=w.birth;p.death=w.death;p.wiki=w.article;p.desc=w.desc||(canviIdioma?'':p.desc);if(!canviIdioma)p.cats=guessCats(w.desc);p._lang=LANG;p._ts=Date.now();changed=true;   // canviar d'idioma no ha de canviar el color: la categoria es dedueix de la descripcio i cada idioma la redacta diferent
+      delete p._apx;apxDemana(p.wd);   // dates noves: es torna a mirar si són aproximades
     });
     if(changed){recomputePresent();render();scheduleSave();}
   }).catch(()=>{});
@@ -3941,6 +4004,7 @@ function mostraPersonatge(p,opts){
   if(!existing){
     PEOPLE.push({id,wd:p.qid,name:p.name,birth:p.birth,death:p.death,cats:guessCats(p.desc),
       gender:'',wiki:p.wiki,desc:p.desc||'',_lang:LANG,_session:true,_ts:Date.now()});
+    apxDemana(p.qid||p.wd);
   }else{
     // Una entrada desada d'abans pot venir sense anys: el traspas els aporta i s'han d'escriure.
     if(existing.birth==null&&p.birth!=null) existing.birth=p.birth;
@@ -4092,6 +4156,7 @@ function bootFromJoc(){
         if(!local){
           PEOPLE.push({id:'wd_'+p.qid,wd:p.qid,name:p.name,birth:p.birth,death:p.death,
             cats:guessCats(p.desc),gender:'',wiki:p.wiki||'',desc:p.desc||'',_lang:LANG,_session:true,_ts:Date.now()});
+          apxDemana(p.qid||p.wd);
         }else{
           if(local.birth==null&&p.birth!=null) local.birth=p.birth;
           if(local.death==null&&p.death!=null) local.death=p.death;
