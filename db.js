@@ -643,7 +643,7 @@ const PEOPLE=[
 // Es manté el nom perquè joc.html ja hi parlava així quan això era data.js.
 // Dos filtres (29/11/2026):
 //  - els LOCALS (`regio`) SÍ que hi entren, però només per a la seva regió: el filtre el fa joc.html
-//    (regioDelJoc), que és qui sap l'idioma. Aquí es deixen passar tots;
+//    (regioJoc / buildPool), que és qui sap l'idioma. Aquí es deixen passar tots;
 //  - el que s'ha donat d'ALTA avui (`alta`, el posen el dashboard i _tools/bd.py) tampoc, fins demà: el repte
 //    del dia es construeix amb la BD, i una persona nova a mig dia el canviaria a qui encara no l'ha jugat.
 //    Al cronograma, en canvi, surt al moment. Sense `alta` (tot el d'abans), sempre hi entra.

@@ -236,7 +236,7 @@ defecte, també Gaudí o Picasso), és **global**: competeix amb tothom i entra 
 | «Mostra context» | Només a la **plaça local**, per a la seva regió | — |
 | Canvas | Si l'afegeixes tu (cerca, col·lecció) | **Només** a la seva regió; als altres desapareix (surt sol amb el zoom) |
 | Cerca | Tothom (si la busques, la vols) | Només la seva regió |
-| Jocs | **Només a la seva regió** (`regioDelJoc`, `joc.html`) | **Només a la seva regió** |
+| Jocs | **Només a la seva regió** (`regioJoc`, `joc.html`) | **Només a la seva regió** |
 
 **Valors**: `cat` (Catalunya: tota la zona catalanoparlant; l'idioma no permet distingir València o les
 Illes) i `es` (Espanya). **Multiselecció i coincidència exacta**: `regio:'cat,es'` surt a tots dos, i res
@@ -252,9 +252,11 @@ Quan hi hagi més idiomes o calgui separar Amèrica Llatina, es refà aquí (i a
 **globals + els locals de la regió de l'idioma**, a l'atzar i **sense quota**: la dosi la marca la BD.
 Raó d'en Bernat: els locals no són menys coneguts, al seu territori ho són tant o més; només tenen menys
 Viquipèdies. Conseqüència acceptada: qui juga en català i qui juga en castellà tenen reptes diferents (els
-amics que comparen resultats solen jugar en el mateix idioma). La regió **queda fixada tot el dia** amb la
-primera que es fa servir (`hb_joc_regio`): canviar d'idioma a mig dia no canvia el repte (si no, es perdria
-la partida desada i la vista de «ja jugat» ensenyaria un repte que no s'ha jugat). El Personatge del dia i
+amics que comparen resultats solen jugar en el mateix idioma). La regió **es fixa per a cada joc en
+començar-lo** (es desa com a `reg` dins del seu `_prog`/`_daily`): canviar d'idioma a mig joc o un cop jugat
+només el tradueix (si no, es perdria la partida i la vista de «ja jugat» ensenyaria un repte que no s'ha
+jugat); un joc que encara no has començat sí que canvia de contingut. Activat el 30/11/2026 (`LOCALS_DES`):
+abans el pool era només global, i així el push no va canviar el repte del dia a qui no l'havia jugat. El Personatge del dia i
 el Memory no canvien: surten de Wikidata (`personatges.js`), no de la BD.
 Esdeveniments locals amb un article massa general (la mort de Franco enllaça Franco, 134 Viquipèdies) porten
 `imp:55` perquè no surtin abans d'hora en fer zoom.

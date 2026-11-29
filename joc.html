@@ -1243,24 +1243,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // ?lang=xx: el contingut de db.js surt entre ⟪ ⟫, com el que passa per L() al cronograma. Aixi el
   // test de pseudotraduccio veu si un nom dels jocs ve de les dades (i per tant es tradueix) o no.
   function marcaPseudo(o){ if(I18N_PSEUDO&&o){ if(o.name) o.name='⟪'+o.name+'⟫'; if(o.desc) o.desc='⟪'+o.desc+'⟫'; } return o; }
-  // Contingut LOCAL als jocs (29/11/2026, decisió d'en Bernat): el repte del dia surt d'una llavor sobre
-  // els globals + els locals de la regió de l'idioma (ca → cat, es → es; coincidència exacta, com al
-  // cronograma), a l'atzar i sense quota: la dosi la marca la BD. Qui juga en català i qui juga en
-  // castellà tenen reptes diferents. ⚠️ La regió queda FIXADA tot el dia amb la primera que es fa servir
-  // (hb_joc_regio): canviar d'idioma a mig dia canviaria el repte, faria perdre la partida desada i la
-  // vista de «ja jugat» ensenyaria un repte que no s'ha jugat. L'endemà ja agafa l'idioma nou.
-  function regioDelJoc(){
-    const d=new Date(), p=n=>String(n).padStart(2,'0'), avui=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
-    const ara=LANG==='ca'?'cat':(LANG==='es'?'es':'');
-    let s=null; try{ s=JSON.parse(localStorage.getItem('hb_joc_regio')||'null'); }catch(_){}
-    if(s&&s.date===avui&&typeof s.reg==='string') return s.reg;
-    try{ localStorage.setItem('hb_joc_regio',JSON.stringify({date:avui,reg:ara})); }catch(_){}
-    return ara;
-  }
-  if(window.HB_DATA){
-    const reg=regioDelJoc(), meu=o=>!o.regio||String(o.regio).split(',').indexOf(reg)>=0;
-    HB_DATA.PEOPLE=(HB_DATA.PEOPLE||[]).filter(meu); HB_DATA.EVENTS=(HB_DATA.EVENTS||[]).filter(meu);
-  }
   if(window.HB_DATA){ (HB_DATA.PEOPLE||[]).forEach(function(o){ marcaPseudo(localitza(o)); }); (HB_DATA.EVENTS||[]).forEach(function(o){ marcaPseudo(localitza(o)); }); }
 
   // --- Catàleg de jocs ---
@@ -1287,6 +1269,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   const fmtYear = y => y<0 ? Math.abs(y)+' '+t('bce') : String(y);
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function readLS(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ return null; } }
+  // ---- Contingut LOCAL als jocs (29/11/2026, decisió d'en Bernat) ----
+  // El repte del dia de l'Abans o després, l'Ordena i el Contemporanis surt d'una llavor sobre els globals +
+  // els locals (`regio`) de la regió de l'idioma (ca → cat, es → es; coincidència exacta, com al cronograma),
+  // a l'atzar i sense quota: la dosi la marca la BD. db.js els deixa passar tots; el filtre és aquí.
+  // ⚠️ La regió queda FIXADA PER A CADA JOC en començar-lo (primera jugada desada): es desa com a `reg`
+  // dins del seu _prog / _daily (writeLS l'hi posa sol). Canviar d'idioma a mig joc (o un cop jugat) només
+  // el tradueix; un joc que encara no has començat sí que canvia de contingut. Sense `reg` desat, mana l'idioma.
+  // LOCALS_DES: el dia que es va activar. Abans, el pool era només global, i així el push no va canviar el
+  // repte del dia a qui encara no l'havia jugat.
+  var LOCALS_DES='2026-11-30';
+  var CLAUS_JOC={hb_ad_prog:'ad',hb_ad_daily:'ad',hb_ord_prog:'ord',hb_ord_daily:'ord',hb_con_prog:'con',hb_con_daily:'con'};
+  function regioAra(){ return todayStr()<LOCALS_DES ? '' : (LANG==='ca'?'cat':(LANG==='es'?'es':'')); }
+  function regioJoc(joc){
+    const T=todayStr();
+    for(const k in CLAUS_JOC){ if(CLAUS_JOC[k]!==joc) continue; const v=readLS(k); if(v&&v.date===T&&typeof v.reg==='string') return v.reg; }
+    return regioAra();
+  }
+  function esDeRegio(o,reg){ return !o.regio || String(o.regio).split(',').indexOf(reg)>=0; }
   // L'índex de personatges (personatges.js → window.HB_PERSONATGES, ~820 KB), que només fan servir el
   // Personatge del dia i el Memory. Abans era un <script> normal a la capçalera i la pàgina dels jocs
   // esperava a baixar-lo sencer abans de pintar res (29/11/2026). Es demana UN cop; si falla, llista buida
@@ -1304,7 +1304,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     });
     return persP;
   }
-  function writeLS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+  function writeLS(k,v){ if(CLAUS_JOC[k]&&v&&typeof v==='object'&&v.reg==null) v.reg=regioJoc(CLAUS_JOC[k]); try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
   // Partida A MIG FER (29/11/2026): cada joc desa on és després de cada jugada, i en tornar-hi (sortir
   // al hub, saltar a un altre joc, canviar l'idioma, recarregar) continua on era. Només val per al
   // dia d'avui, i en acabar s'esborra (mana el *_daily). Es desen CLAUS, no textos: el repte del dia és
@@ -1360,12 +1360,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
   // Pool d'items per als jocs cronològics: esdeveniments + persones (naixement i mort).
   // NO incloem marcs/eres: els seus anys d'inici/fi són massa imprecisos.
-  function buildPool(){
+  function buildPool(reg){
     const pool=[];
     (HB_DATA.EVENTS||[]).forEach(e=>{
+      if(!esDeRegio(e,reg)) return;
       if(typeof e.year==='number') pool.push({key:'ev:'+e.id,kind:'event',name:e.name,year:e.year,desc:e.desc});
     });
     (HB_DATA.PEOPLE||[]).forEach(p=>{
+      if(!esDeRegio(p,reg)) return;
       // Data que no ens crèiem del tot (veure APX_GAP). Des del 29/11/2026 la BD diu QUINA punta
       // (approx_on: 'naix'/'mort'; sense el camp, totes dues): la carta de la data segura és normal.
       const apN=!!p.approx&&p.approx_on!=='mort', apM=!!p.approx&&p.approx_on!=='naix';
@@ -1656,7 +1658,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // Pool del dia: cada PERSONA hi surt NOMÉS UN COP (naixement O mort, triat per la llavor).
     // Així mai comparem el naixement d'algú contra la seva pròpia mort, ni surt duplicada.
     function dailyPool(rng){
-      const raw = buildPool();
+      const raw = buildPool(regioJoc('ad'));
       const events = raw.filter(x=>x.kind==='event');
       const byPerson = {};
       raw.filter(x=>x.kind==='person').forEach(it=>{
@@ -1941,7 +1943,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const daily=readLS(DAILY_KEY);
       if(daily && daily.date===today){
         failItems=[]; comodiItem=null;
-        const allPool=buildPool(); const byKey={};
+        const allPool=buildPool(regioJoc('ad')); const byKey={};
         allPool.forEach(function(it){byKey[it.key]=it;});
         if(daily.failKeys) failItems=daily.failKeys.map(function(k){return byKey[k];}).filter(Boolean);
         if(daily.comodiKey) comodiItem=byKey[daily.comodiKey]||null;
@@ -2257,7 +2259,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     // Un ítem per persona (naixement O mort segons la llavor del dia) + esdeveniments. Determinista.
     function dailyPool(rng){
-      const raw=buildPool();
+      const raw=buildPool(regioJoc('ord'));
       const events=raw.filter(x=>x.kind==='event');
       const byPerson={};
       raw.filter(x=>x.kind==='person').forEach(it=>{ const pid=it.key.split(':')[1]; (byPerson[pid]=byPerson[pid]||[]).push(it); });
@@ -2882,7 +2884,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // Entitats jugables: persones amb naixement conegut + esdeveniments amb any.
     function beings(ds){
       const out=[]; const NOW=nowYear();
+      const reg=regioJoc('con');
       (HB_DATA.PEOPLE||[]).forEach(function(p){
+        if(!esDeRegio(p,reg)) return;
         if(typeof p.birth!=='number') return;
         const alive=(typeof p.death!=='number');
         out.push({uid:'pe:'+p.id, type:'person', id:p.id, name:p.name, by:p.birth, dy:alive?NOW:p.death, alive:alive, approx:!!p.approx,
@@ -2890,6 +2894,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           crono:(p.wd?{qid:p.wd,name:p.name,birth:p.birth,death:(typeof p.death==='number'?p.death:null),img:null,desc:p.desc||''}:null)});
       });
       (HB_DATA.EVENTS||[]).forEach(function(e){
+        if(!esDeRegio(e,reg)) return;
         if(typeof e.year!=='number') return;
         out.push({uid:'ev:'+e.id, type:'event', id:e.id, name:e.name, by:e.year, dy:e.year,
           crono:{kind:'event',id:e.id,name:e.name,year:e.year}});

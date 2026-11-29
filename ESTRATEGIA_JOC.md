@@ -35,7 +35,7 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   saltar a un altre joc, canviar l'idioma o recarregar ja no fan perdre la partida. El Memory ja ho feia.
 - **Contingut local (29/11/2026)**: l'«Abans o després?», el «Contemporanis?» i l'«Ordena» trien d'entre els
   globals + els locals (`regio`) de la regió de l'idioma, a l'atzar i sense quota. El repte és **per regió**
-  (català ≠ castellà). La regió queda fixada tot el dia (`hb_joc_regio`, `regioDelJoc`). Detall i raons a
+  (català ≠ castellà). La regió es fixa per a cada joc en començar-lo (`reg` dins del `_prog`/`_daily`, `regioJoc`). Detall i raons a
   `ESTRATEGIA.md` §6.2. Personatge del dia i Memory, sense canvis (Wikidata).
 
 - **Ratxa (tots els jocs)** = dies seguits **acabant** el joc, guanyis o perdis. Helper únic
