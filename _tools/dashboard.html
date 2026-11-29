@@ -411,17 +411,13 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       <!-- Per a «Mostra context» (29/11/2026). Viquipèdies = importància, s'omple sol de Wikidata.
            Regió = NOMÉS si és un personatge LOCAL (rellevant aquí i prou): no entrarà als jocs i a
            «Mostra context» només sortirà a la plaça local. Buit per defecte, fins i tot per a Gaudí.
-           Les regions del desplegable són les de REGIONS a dash.py: si n'afegeixes una allà, posa-la també aquí. -->
+           Dos valors (cat, es), els de REGIO_VALORS a dash.py i REGIO_USUARI a l'index. -->
       <div class="fields dgrid" style="grid-template-columns:1fr 1fr">
         <div class="f"><label for="dregio">Local de (regió)<button type="button" class="wm" id="w-dregio" hidden aria-label="Mostra l\'avís">⚠</button></label>
           <select id="dregio">
             <option value="">— Per a tothom (no és local)</option>
-            <option value="ES-CT">Catalunya (ES-CT)</option>
-            <option value="ES-VC">País Valencià (ES-VC)</option>
-            <option value="ES-IB">Illes Balears (ES-IB)</option>
-            <option value="FR-66">Catalunya del Nord (FR-66)</option>
-            <option value="AD">Andorra (AD)</option>
-            <option value="ES">Espanya (ES)</option>
+            <option value="cat">Catalunya</option>
+            <option value="es">Espanya</option>
           </select><div class="wmsg" id="m-dregio" hidden></div></div>
         <div class="f"><label for="dsitelinks">Viquipèdies (importància)<button type="button" class="wm" id="w-dsitelinks" hidden aria-label="Mostra l\'avís">⚠</button></label>
           <input type="text" id="dsitelinks" style="font-family:var(--mono)"><div class="wmsg" id="m-dsitelinks" hidden></div></div>

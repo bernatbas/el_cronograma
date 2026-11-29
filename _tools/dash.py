@@ -212,16 +212,17 @@ def _wd_get(url):
 # `regio` vol dir «personatge local d'aquí», i NOMÉS el posa en Bernat a mà (decisió seva): sense
 # `regio` (Gaudí, Picasso, tothom per defecte) la persona entra als jocs i competeix pels 8 llocs de
 # «Mostra context»; amb `regio`, NO entra als jocs de la BD i a «Mostra context» només surt a la plaça
-# local, per a qui és d'aquella regió. Codis ISO 3166 (ES-CT, ES-VC, ES-IB, FR-66, AD, ES…), més d'un
-# separats per comes. Aquí NO s'omple sol: el lloc de naixement només serveix per AVISAR al formulari
-# («nascut a ES-CT: si només és rellevant aquí, posa-hi la regió»).
-REGIONS = [   # (item de Wikidata, codi) — de la més concreta a la més general
-    ("Q5705", "ES-CT"),    # Catalunya
-    ("Q5720", "ES-VC"),    # País Valencià
-    ("Q5765", "ES-IB"),    # Illes Balears
-    ("Q12709", "FR-66"),   # Pirineus Orientals (Catalunya del Nord)
-    ("Q228", "AD"),        # Andorra
-    ("Q29", "ES"),         # Espanya
+# local, per a qui és d'aquella regió. Dos valors i prou (decisió d'en Bernat, 29/11/2026): 'cat'
+# (Catalunya: tota la zona catalanoparlant, perquè l'idioma no permet distingir més) i 'es' (Espanya).
+# Aquí NO s'omple sol: el lloc de naixement només serveix per AVISAR al formulari.
+REGIO_VALORS = {"cat": "Catalunya", "es": "Espanya"}
+REGIONS = [   # (item de Wikidata, valor de `regio`) — de la més concreta a la més general
+    ("Q5705", "cat"),     # Catalunya
+    ("Q5720", "cat"),     # País Valencià
+    ("Q5765", "cat"),     # Illes Balears
+    ("Q12709", "cat"),    # Pirineus Orientals (Catalunya del Nord)
+    ("Q228", "cat"),      # Andorra
+    ("Q29", "es"),        # Espanya
 ]
 WDQS = "https://query.wikidata.org/sparql?format=json&query="
 
@@ -482,7 +483,7 @@ def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
         regio_of = _regions_of_places([bpl]) or {}
     neix = regio_of.get(bpl, "") if bpl else ""
     if neix:
-        warnings.append({"field": "dregio", "msg": "Nascut a %s. Si només és rellevant aquí (no als jocs ni per a tothom), posa-hi la regió." % neix})
+        warnings.append({"field": "dregio", "msg": "Nascut a %s. Si només és rellevant allà (no als jocs ni per a tothom), marca-ho a «Local de»." % REGIO_VALORS.get(neix, neix)})
 
     return {"human": True, "name": name, "desc": desc, "birth": birth, "death": death,
             "cats": cats, "gender": gender, "wiki": wiki_url, "approx": approx,
@@ -617,9 +618,9 @@ def db_add_person(d):
     approx = (d.get("approx") or "").strip()
     if approx not in ("", "aprox", "disputada", "aprox_disputada"):
         return False, "Codi d'incertesa desconegut: %r" % approx
-    regio = re.sub(r"\s+", "", d.get("regio") or "").upper()
-    if regio and not re.fullmatch(r"[A-Z]{2}(-[A-Z0-9]{1,3})?(,[A-Z]{2}(-[A-Z0-9]{1,3})?)*", regio):
-        return False, "Regió no vàlida: %r (codis ISO 3166, com ES-CT o ES, separats per comes)" % regio
+    regio = (d.get("regio") or "").strip()
+    if regio and regio not in REGIO_VALORS:
+        return False, "Regió no vàlida: %r (només %s)" % (regio, ", ".join(REGIO_VALORS))
     d = dict(d, regio=regio)
 
     rec = dict(d)
