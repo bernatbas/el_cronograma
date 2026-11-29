@@ -575,6 +575,8 @@ def person_literal(d):
         ("desc:'%s'" % _js_str(d["desc"])) if d.get("desc") else None,
         "desc_es:'%s'" % _js_str(d.get("desc_es")),
         ("approx:'%s'" % _js_str(d["approx"])) if d.get("approx") else None,
+        # data d'alta: als jocs no hi entra fins l'endemà (veure el final de db.js)
+        ("alta:'%s'" % _js_str(d["alta"])) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d.get("alta") or "")) else None,
         # quina punta (naix/mort); sense el camp = totes dues (veure _person_fields)
         ("approx_on:'%s'" % _js_str(d["approx_on"])) if d.get("approx") and d.get("approx_on") in ("naix", "mort") else None,
         # Importància (Viquipèdies on té article) i regió: per a «Mostra context» (29/11/2026).
@@ -638,6 +640,7 @@ def db_add_person(d):
     d = dict(d, regio=regio)
 
     rec = dict(d)
+    rec["alta"] = date.today().isoformat()   # als jocs, a partir de demà (veure el final de db.js)
     rec.update({"id": pid, "qid": qid, "cats": cats, "approx": approx,
                 "birth": birth, "death": death, "name": name})
     head = src0[:close].rstrip()

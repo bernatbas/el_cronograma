@@ -108,6 +108,9 @@ No tenen formulari: s'escriuen a mà (`bd.py afegeix-events`). Camps: `id`, `nam
 - **Wikidata talla (429)** si se li demana massa de pressa: `bd.py` espera i reintenta; tandes de 15–20.
 - Els apòstrofs han de ser tipogràfics (’): `bd.py` ja els converteix (veure el `CLAUDE.md`).
 - El castellà (`name_es`, `desc_es`, `wiki_es`) és obligatori (check del CI): `resol` l'omple.
+- Tota alta porta **`alta:'AAAA-MM-DD'`** (el posen el formulari i `bd.py` sols): al cronograma surt al
+  moment, però **als jocs no entra fins l'endemà**, perquè el repte del dia no canviï a mitja jornada.
+  Corregir una entrada que JA hi és (dates, `approx`, `regio`) sí que el canvia: aquell push, a la nit.
 - Només es toca `db.js`, i sempre a través de `bd.py`. Si alguna cosa no quadra, s'atura i es diu.
 
 ## Afegir una persona

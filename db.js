@@ -640,6 +640,15 @@ const PEOPLE=[
 
 // Els jocs només necessiten PEOPLE i EVENTS, i els llegeixen com a window.HB_DATA.
 // Es manté el nom perquè joc.html ja hi parlava així quan això era data.js.
-// Els personatges i esdeveniments LOCALS (`regio`) no entren als jocs: el repte és el
-// mateix per a tothom, i un local només diu alguna cosa a la seva regió (29/11/2026).
-window.HB_DATA={PEOPLE:PEOPLE.filter(p=>!p.regio),EVENTS:EVENTS.filter(e=>!e.regio)};   // tampoc els esdeveniments locals
+// Dos filtres (29/11/2026):
+//  - els LOCALS (`regio`) no entren als jocs: el repte és el mateix per a tothom, i un local només diu
+//    alguna cosa a la seva regió;
+//  - el que s'ha donat d'ALTA avui (`alta`, el posen el dashboard i _tools/bd.py) tampoc, fins demà: el repte
+//    del dia es construeix amb la BD, i una persona nova a mig dia el canviaria a qui encara no l'ha jugat.
+//    Al cronograma, en canvi, surt al moment. Sense `alta` (tot el d'abans), sempre hi entra.
+//    `avui` en hora LOCAL, com el todayStr() dels jocs.
+(function(){
+  const d=new Date(), p=n=>String(n).padStart(2,'0'), avui=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+  const alJoc=o=>!o.regio&&(!o.alta||o.alta<avui);
+  window.HB_DATA={PEOPLE:PEOPLE.filter(alJoc),EVENTS:EVENTS.filter(alJoc)};
+})();

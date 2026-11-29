@@ -245,6 +245,7 @@ def cmd_afegeix(a):
         if (rec.get("regio") or "").strip() and not rg:
             sys.exit("Regió no vàlida %r a %s" % (rec["regio"], rec["name"]))
         rec["regio"] = rg
+        rec["alta"] = time.strftime("%Y-%m-%d")   # als jocs, a partir de demà (veure el final de db.js)
         lit = dash.person_literal(rec)
         if rec.get("imp") is not None:
             lit = lit[:-2] + ",imp:%d}," % int(rec["imp"])
@@ -305,6 +306,7 @@ def cmd_afegeix_events(a):
         parts += ["desc:'%s'" % _js(it["desc"]), "desc_es:'%s'" % _js(it["desc_es"])]
         if rg:
             parts.append("regio:'%s'" % rg)
+        parts.append("alta:'%s'" % time.strftime("%Y-%m-%d"))   # als jocs, a partir de demà
         lit = "  {" + ",".join(parts) + "},"
         y = int(it["year"])
         k = next((n for n, l in enumerate(lines)
