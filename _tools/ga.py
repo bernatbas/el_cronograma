@@ -175,6 +175,19 @@ def _per_dia(rows, dies, val, dim=None, clau=None):
     return [m[d] for d in dies]
 
 
+def _noms_bd():
+    """QID (o id local) -> nom, de db.js: els reports porten el QID, i el dashboard ensenya el nom."""
+    import re
+    try:
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "db.js"), encoding="utf-8").read()
+    except OSError:
+        return {}
+    out = {}
+    for m in re.finditer(r"\{id:'([^']+)'(?:,wd:'(Q\d+)')?,name:'((?:[^'\\]|\\.)*)'", src):
+        out[m.group(2) or m.group(1)] = m.group(3)
+    return out
+
+
 def overview(n=30):
     dies = _dies(n)
     S, E = dies[0], dies[-1]
@@ -223,6 +236,16 @@ def overview(n=30):
                      order=[{"metric": {"metricName": "eventCount"}, "desc": True}], limit=12)
     guia = {r["eventName"]: r for r in report(["eventName"], ["eventCount", "totalUsers"], S, E,
                                                filtre=en_llista("eventName", ["guia_oberta", "guia_tancada"]))}
+
+    # Idioma (propietat d'usuari, registrada a GA) i errors reportats des del cronograma (29/11/2026).
+    idiomes = report(["customUser:idioma"], ["activeUsers"], S, E)
+    try:   # `camp` només es pot consultar si està registrat a GA (Definicions personalitzades)
+        reps = report(["customEvent:qid", "customEvent:camp"], ["eventCount"], S, E, filtre=igual("eventName", "report_error"),
+                      order=[{"metric": {"metricName": "eventCount"}, "desc": True}], limit=20)
+    except GAError:
+        reps = report(["customEvent:qid"], ["eventCount"], S, E, filtre=igual("eventName", "report_error"),
+                      order=[{"metric": {"metricName": "eventCount"}, "desc": True}], limit=20)
+    noms = _noms_bd()
 
     embut = report(["customEvent:joc", "eventName"], ["totalUsers"], S, E,
                    filtre=en_llista("eventName", ["joc_vist", "joc_iniciat", "joc_completat"]))
@@ -276,6 +299,7 @@ def overview(n=30):
             "nous_dia": _per_dia(nvr, dies, "activeUsers", "newVsReturning", "new"),
             "recurrents_dia": _per_dia(nvr, dies, "activeUsers", "newVsReturning", "returning"),
             "fonts": [{"font": r["sessionSource"], "mitja": r["sessionMedium"], "n": r["sessions"]} for r in fonts],
+            "idiomes": sorted([{"l": r["customUser:idioma"], "n": r["activeUsers"]} for r in idiomes], key=lambda x: -x["n"]),
             "dispositius": sorted([{"d": r["deviceCategory"], "n": r["activeUsers"]} for r in disp], key=lambda x: -x["n"]),
         },
         "pagines": {
@@ -289,6 +313,9 @@ def overview(n=30):
             "afegits": [{"nom": r["customEvent:nom"], "n": r["eventCount"]} for r in afegits if r["customEvent:nom"] not in ("", "(not set)")],
             "guia_oberta": guia.get("guia_oberta", {}).get("totalUsers", 0),
             "guia_tancada": guia.get("guia_tancada", {}).get("totalUsers", 0),
+            "reports": [{"qid": r["customEvent:qid"], "nom": noms.get(r["customEvent:qid"], ""),
+                         "camp": r.get("customEvent:camp", ""), "n": r["eventCount"]}
+                        for r in reps if r["customEvent:qid"] not in ("", "(not set)")],
         },
         "jocs": jocs,
     }

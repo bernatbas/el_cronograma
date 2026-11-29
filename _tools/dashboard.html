@@ -583,7 +583,8 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
     <div class="ga2" style="margin-top:12px">
       <div class="card pad"><div class="gsub">D’on venen<span class="hint">sessions</span></div><div id="gafonts"></div>
         <div class="gnote">WhatsApp i els enllaços desats surten com a «directe»: no passen cap origen.</div></div>
-      <div class="card pad"><div class="gsub">Dispositiu<span class="hint">usuaris</span></div><div id="gadisp"></div></div>
+      <div class="card pad"><div class="gsub">Dispositiu<span class="hint">usuaris</span></div><div id="gadisp"></div>
+        <div class="gsub" style="margin-top:18px">Idioma<span class="hint">usuaris</span></div><div id="gaidioma"></div></div>
     </div>
   </section>
 
@@ -601,7 +602,8 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
     <div class="ga2">
       <div class="card pad"><div class="gsub">Accions<span class="hint">per dia · total</span></div><div id="gaaccions"></div></div>
       <div class="card pad"><div class="gsub">Personatges afegits des del cercador<span class="hint">vegades</span></div><div id="gaafegits"></div>
-        <div class="gsub" style="margin-top:18px">Guia de benvinguda<span class="hint">usuaris</span></div><div id="gaguia"></div></div>
+        <div class="gsub" style="margin-top:18px">Guia de benvinguda<span class="hint">usuaris</span></div><div id="gaguia"></div>
+        <div class="gsub" style="margin-top:18px">Errors reportats<span class="hint">vegades</span></div><div id="gareports"></div></div>
     </div>
   </section>
 
@@ -1521,6 +1523,14 @@ function renderGA(d){
     return '<tr><td>'+esc(EV_NOM[a.ev]||a.ev)+'</td><td class="sp">'+gaSpark(a.dia, D, function(x){ return (x||0)+" vegades"; })+'</td><td>'+sum(a.dia)+'</td></tr>';
   }).join("")+'</tbody></table>';
   el("gaafegits").innerHTML = gaLlista(d.crono.afegits.map(function(x){ return {l:esc(x.nom), n:x.n}; }), "Ningú ha afegit cap personatge");
+  const IDIOMA_NOM={ca:"Català",es:"Castellà",en:"Anglès"}, itot=sum(g.idiomes.map(function(x){ return x.n; }));
+  // «(not set)»: usuaris que no han enviat l'idioma (visites d'abans del 22/11/2026, quan es va començar a enviar).
+  const idi={}; g.idiomes.forEach(function(x){ const k=(x.l&&x.l!=="(not set)")?x.l:"?"; idi[k]=(idi[k]||0)+x.n; });
+  el("gaidioma").innerHTML = gaLlista(Object.keys(idi).sort(function(a,b){ return idi[b]-idi[a]; }).map(function(k){
+    return {l:esc(k==="?"?"Sense dada":(IDIOMA_NOM[k]||k))+'<small>'+pct(idi[k],itot)+'%</small>', n:idi[k]}; }), "Encara res");
+  const CAMP_NOM={name:"nom",birth:"naixement",death:"mort",desc:"descripció",cat:"categoria",img:"foto",other:"altres"};
+  el("gareports").innerHTML = gaLlista(d.crono.reports.map(function(x){
+    return {l:esc(x.nom||x.qid)+(x.camp&&x.camp!=="(not set)"?'<small>'+esc(CAMP_NOM[x.camp]||x.camp)+'</small>':''), n:x.n}; }), "Ningú n’ha reportat cap");
   el("gaguia").innerHTML = gaLlista([{l:"L’han vista", n:d.crono.guia_oberta},{l:"L’han tancat", n:d.crono.guia_tancada}]) +
     '<div class="gnote">Encara no sabem fins a quin pas arriben: la guia no envia res en canviar de pas.</div>';
 

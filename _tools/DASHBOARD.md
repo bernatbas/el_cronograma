@@ -235,6 +235,9 @@ perquè «Refresca» no les repeteixi. Es carrega **a part del boot** (Google ta
 - ⚠️ Les cerques (`cerca_wikidata`) s'envien mentre escrius («Sh», «Sha»…): no serveixen per a un
   rànquing. Per això la llista és de **personatges afegits** (`personatge_afegit`, paràmetre `nom`).
 - ⚠️ WhatsApp no passa origen: surt com a «Directe».
+- **Idioma** (propietat d'usuari `idioma`, registrada) i **errors reportats** (`report_error`: `qid` + `camp`) des del
+  29/11/2026. «Sense dada» = visites d'abans que s'enviés l'idioma. El `camp` només surt quan està registrat a GA;
+  mentrestant, la llista ensenya només qui. Pendents de registrar també: `pas` (`guia_tancada`) i `des_de` (`joc_seguent`).
 
 **Què hi ha**, de dalt a baix:
 
