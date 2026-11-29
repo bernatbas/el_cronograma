@@ -636,6 +636,7 @@ const PEOPLE=[
   {id:'sorjuana',wd:'Q183074',name:'Sor Juana Inés de la Cruz',name_es:'Sor Juana Inés de la Cruz',birth:1651,death:1695,cats:['literature'],gender:'F',wiki:'https://ca.wikipedia.org/wiki/Juana_In%C3%A9s_de_la_Cruz',wiki_es:'https://es.wikipedia.org/wiki/Juana_In%C3%A9s_de_la_Cruz',desc:'Poeta i monja de la Nova Espanya',desc_es:'Poeta y monja novohispana',approx:'disputada',sitelinks:76,approx_on:'naix',alta:'2026-11-29'},
   {id:'chanel',wd:'Q45661',name:'Coco Chanel',name_es:'Coco Chanel',birth:1883,death:1971,cats:['art'],gender:'F',wiki:'https://ca.wikipedia.org/wiki/Coco_Chanel',wiki_es:'https://es.wikipedia.org/wiki/Coco_Chanel',desc:'Dissenyadora de moda francesa',desc_es:'Diseñadora de moda francesa',sitelinks:127,alta:'2026-11-29'},
   {id:'marilyn',wd:'Q4616',name:'Marilyn Monroe',name_es:'Marilyn Monroe',birth:1926,death:1962,cats:['cinema'],gender:'F',wiki:'https://ca.wikipedia.org/wiki/Marilyn_Monroe',wiki_es:'https://es.wikipedia.org/wiki/Marilyn_Monroe',desc:'Actriu estatunidenca',desc_es:'Actriz estadounidense',sitelinks:244,alta:'2026-11-29'},
+  {id:'miquelmartiipol',wd:'Q2915938',name:'Miquel Martí i Pol',name_es:'Miquel Martí i Pol',birth:1929,death:2003,cats:['literature'],wiki:'https://ca.wikipedia.org/wiki/Miquel_Mart%C3%AD_i_Pol',wiki_es:'https://es.wikipedia.org/wiki/Miquel_Mart%C3%AD_i_Pol',desc:'Poeta català',desc_es:'Poeta, escritor y traductor español',alta:'2026-11-29',sitelinks:16,regio:'cat'},
 ];
 
 // Els jocs només necessiten PEOPLE i EVENTS, i els llegeixen com a window.HB_DATA.
