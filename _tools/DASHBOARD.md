@@ -237,7 +237,8 @@ perquè «Refresca» no les repeteixi. Es carrega **a part del boot** (Google ta
 - ⚠️ WhatsApp no passa origen: surt com a «Directe».
 - **Idioma** (propietat d'usuari `idioma`, registrada) i **errors reportats** (`report_error`: `qid` + `camp`) des del
   29/11/2026. «Sense dada» = visites d'abans que s'enviés l'idioma. El `camp` només surt quan està registrat a GA;
-  mentrestant, la llista ensenya només qui. Pendents de registrar també: `pas` (`guia_tancada`) i `des_de` (`joc_seguent`).
+  `camp` registrat el 29/11/2026. També des d'aquell dia: `pas` (a quin pas es tanca la guia, a «Guia de
+  benvinguda») i `des_de` (si se salta al joc següent des de la barra o des del final, sota els jocs).
 
 **Què hi ha**, de dalt a baix:
 

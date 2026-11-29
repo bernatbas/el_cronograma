@@ -246,6 +246,9 @@ def overview(n=30):
         reps = report(["customEvent:qid"], ["eventCount"], S, E, filtre=igual("eventName", "report_error"),
                       order=[{"metric": {"metricName": "eventCount"}, "desc": True}], limit=20)
     noms = _noms_bd()
+    # Registrades el 29/11/2026: només compten d'aquell dia endavant (abans surten com a «(not set)»).
+    pas_guia = report(["customEvent:pas"], ["totalUsers"], S, E, filtre=igual("eventName", "guia_tancada"))
+    salts = report(["customEvent:des_de"], ["eventCount"], S, E, filtre=igual("eventName", "joc_seguent"))
 
     embut = report(["customEvent:joc", "eventName"], ["totalUsers"], S, E,
                    filtre=en_llista("eventName", ["joc_vist", "joc_iniciat", "joc_completat"]))
@@ -313,9 +316,12 @@ def overview(n=30):
             "afegits": [{"nom": r["customEvent:nom"], "n": r["eventCount"]} for r in afegits if r["customEvent:nom"] not in ("", "(not set)")],
             "guia_oberta": guia.get("guia_oberta", {}).get("totalUsers", 0),
             "guia_tancada": guia.get("guia_tancada", {}).get("totalUsers", 0),
+            "guia_pas": sorted([{"pas": r["customEvent:pas"], "n": r["totalUsers"]} for r in pas_guia
+                                if r["customEvent:pas"] not in ("", "(not set)")], key=lambda x: x["pas"]),
             "reports": [{"qid": r["customEvent:qid"], "nom": noms.get(r["customEvent:qid"], ""),
                          "camp": r.get("customEvent:camp", ""), "n": r["eventCount"]}
                         for r in reps if r["customEvent:qid"] not in ("", "(not set)")],
         },
         "jocs": jocs,
+        "salts": {r["customEvent:des_de"]: r["eventCount"] for r in salts},
     }

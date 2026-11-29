@@ -611,6 +611,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
     <div class="shead"><h2>Jocs</h2>
       <span class="hint sub" title="Mitjanes de les partides acabades. Cada línia és un dia: diu com de difícil va ser el repte d’aquell dia.">un repte per dia: com de difícil va ser cada un</span></div>
     <div class="ga2" id="gajocs"></div>
+    <div class="gnote" id="gasalts" style="margin-top:10px"></div>
   </section>
   </div><!-- /tab-analytics -->
 
@@ -1532,7 +1533,9 @@ function renderGA(d){
   el("gareports").innerHTML = gaLlista(d.crono.reports.map(function(x){
     return {l:esc(x.nom||x.qid)+(x.camp&&x.camp!=="(not set)"?'<small>'+esc(CAMP_NOM[x.camp]||x.camp)+'</small>':''), n:x.n}; }), "Ningú n’ha reportat cap");
   el("gaguia").innerHTML = gaLlista([{l:"L’han vista", n:d.crono.guia_oberta},{l:"L’han tancat", n:d.crono.guia_tancada}]) +
-    '<div class="gnote">Encara no sabem fins a quin pas arriben: la guia no envia res en canviar de pas.</div>';
+    (d.crono.guia_pas.length
+      ? '<div class="gsub" style="margin-top:12px">La tanquen al pas<span class="hint">usuaris</span></div>'+gaLlista(d.crono.guia_pas.map(function(x){ return {l:"Pas "+esc(x.pas), n:x.n}; }))
+      : '<div class="gnote">El pas on la tanquen es compta des del 29/11/2026: encara no n’hi ha cap.</div>');
 
   // Cada joc té la seva mètrica: la que diu com de difícil va ser el repte del dia.
   const JOC_METRICA = {
@@ -1541,6 +1544,9 @@ function renderGA(d){
     memory:        {k:"errors_dia",  nom:"Errors de mitjana", unit:"errors"},
     contemporanis: {k:"encerts_dia", nom:"Encerts de mitjana", unit:"de 5", max:5}
   };
+  const SL=d.salts||{}, nb=SL.barra||0, nf=SL["final"]||0, nx=SL["(not set)"]||0;
+  el("gasalts").innerHTML = "Salts al joc següent: <b>"+(nb+nf+nx)+"</b>"+((nb||nf)?" · "+nb+" des de la barra, "+nf+" des del final":"")+
+    (nx?' <span style="opacity:.7">('+nx+" d’abans del 29/11, sense origen)</span>":"");
   el("gajocs").innerHTML = d.jocs.map(function(j){
     const m=JOC_METRICA[j.id]||{k:"errors_dia", nom:"Errors de mitjana", unit:"errors"};
     const v=j[m.k];
