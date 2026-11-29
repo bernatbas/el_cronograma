@@ -901,15 +901,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .guia p{margin:0;}
   .guia .gx{position:absolute;right:8px;top:8px;width:22px;height:22px;border:none;background:none;color:#A99089;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;border-radius:6px;}
   .guia .gx:hover{background:rgba(184,80,60,.1);color:#8A3A2B;}
-  .guia .gchip{display:inline-block;margin-top:8px;background:#FBE6DE;color:#9A3E2B;border:1px solid #EDCFC4;border-radius:999px;padding:3px 12px;font:inherit;font-size:12.5px;cursor:pointer;}
-  .guia .gchip:hover{background:#F7D9CD;}
+  .guia .gchip{display:inline-block;margin-top:10px;background:var(--topbar-bg);color:#fff;border:none;border-radius:var(--r-card);padding:7px 14px;font:inherit;font-size:13px;font-weight:600;line-height:1.2;cursor:pointer;box-shadow:0 2px 9px rgba(184,80,60,.28);}   /* com els botons de la pàgina (forma de .btn, ple com el «← Al joc»): abans una píndola pàl·lida que no destacava, sobretot de nit */
+  .guia .gchip:hover{background:#A44634;}
   .guia .gft{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
   .guia .gdots span{display:inline-block;width:6px;height:6px;border-radius:3px;background:#EBC6B9;margin-right:4px;vertical-align:middle;transition:width .2s;}
   .guia .gdots span.on{background:#C9634D;width:14px;}
   .guia .gar{width:30px;height:30px;margin-left:6px;border-radius:50%;border:1px solid #E3B6A8;background:#fff;color:#B8503C;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;}
   .guia .gar:hover{background:#FBE6DE;}
   .guia .gar[disabled]{opacity:.3;cursor:default;background:#fff;}
-  .guia .gfi{height:30px;margin-left:6px;padding:0 14px;border-radius:999px;border:none;background:#B8503C;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+  .guia .gfi{height:30px;margin-left:6px;padding:0 14px;border-radius:var(--r-card);border:none;background:#B8503C;color:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
   .guia .gfi:hover{background:#A8442F;}
   .guia::after{content:"";position:absolute;width:12px;height:12px;background:#FFF7F2;transform:rotate(45deg);display:none;}
   .guia.p-baix::after{display:block;top:-7px;left:var(--gx,30px);border-left:1px solid #EDCFC4;border-top:1px solid #EDCFC4;}
@@ -973,8 +973,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .guia{color:#E7DCD8;box-shadow:0 10px 30px rgba(0,0,0,.5);}
     .guia h4{color:#F0A493;}
     .guia .gx{color:#A8948E;}
-    .guia .gchip{background:rgba(184,80,60,.22);color:#F3B7A8;border-color:#6A4338;}
-    .guia .gchip:hover{background:rgba(184,80,60,.32);}
+    .guia .gchip{background:#C9634D;color:#fff;box-shadow:none;}
+    .guia .gchip:hover{background:#D4705A;}
     .guia .gdots span{background:#5A3F37;}
     .guia .gdots span.on{background:#E5887A;}
     .guia .gar,.guia .gar[disabled]{background:#3A302D;border-color:#6A4338;color:#F0A493;}
