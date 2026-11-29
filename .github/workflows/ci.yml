@@ -395,13 +395,15 @@ jobs:
   # ho haurien sabut d'una cosa que ja feia minuts que era publica.
   # Ara el desplegament es una feina mes i depen de les altres: si els tests peten, el web es
   # queda amb l'ultima versio bona. El preu son els ~2 minuts que triga el CI.
-  deploy:
-    name: Publica a GitHub Pages
+  # ⚠️ DOS jobs i no un (29/11/2026). Amb l'upload i el deploy al MATEIX job, de tant en tant el
+  # deploy no trobava el paquet que s'acabava de pujar («Found 0 artifact(s)», mig segon després de
+  # «successfully uploaded»): l'API de GitHub encara no el veia. Va passar dos cops en una setmana i
+  # el web es quedava amb la versió vella amb tots els tests en verd. Separar-los és el patró de la
+  # plantilla oficial de GitHub Pages: el canvi de job dona temps que el paquet sigui visible.
+  build-pages:
+    name: Prepara el paquet del web
     needs: [structural, playwright]
     runs-on: ubuntu-24.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
 
@@ -418,5 +420,13 @@ jobs:
         with:
           path: .
 
+  deploy:
+    name: Publica a GitHub Pages
+    needs: build-pages
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
