@@ -1962,8 +1962,12 @@ const APPROX_CODIS=['aprox','disputada','aprox_disputada'];
 const APX_FADE=10;   // px de vora esvaïda d'una barra amb data aproximada (5 a cada costat de l'any)
 const approxText=p=>(p&&APPROX_CODIS.indexOf(p.approx)>=0)?t('cro_date_'+p.approx):'';
 const stripeBg=(cols,seg)=>cols.length<2?cols[0]:`repeating-linear-gradient(135deg, ${cols.map((c,i)=>`${c} ${i*seg}px ${(i+1)*seg}px`).join(', ')})`;
-const barBg=p=>hasCat(p)?stripeBg(p.cats.map(a=>CAT_COLORS[a]),14):NOCAT_COLOR;   // two categories → diagonal stripes
-const swatchBg=p=>hasCat(p)?stripeBg(p.cats.map(a=>CAT_COLORS[a]),7):NOCAT_COLOR;
+// Colors de la persona: les categories amagades a la llegenda NO pinten (29/11/2026). Freud
+// (ciència+filosofia) amb Ciència amagada surt només blau. Si les té totes amagades, la persona
+// ja no es pinta al canvas i al quadrat d'«A la vista» (atenuat) hi conserva els seus colors.
+const catsVisibles=p=>{const v=p.cats.filter(c=>!state.hiddenCats.has(c));return v.length?v:p.cats;};
+const barBg=p=>hasCat(p)?stripeBg(catsVisibles(p).map(a=>CAT_COLORS[a]),14):NOCAT_COLOR;   // two categories → diagonal stripes
+const swatchBg=p=>hasCat(p)?stripeBg(catsVisibles(p).map(a=>CAT_COLORS[a]),7):NOCAT_COLOR;
 const hexA=(hex,a)=>{const n=parseInt(hex.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;};                                   // hex → translucent rgba
 const shade=(hex,f)=>{const n=parseInt(hex.slice(1),16);const r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);return `rgb(${r},${g},${b})`;};   // darken toward black
 // MODE FOSC: els tints dels marcs es barregen amb el FONS, no amb el blanc, i la tinta dels noms
