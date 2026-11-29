@@ -589,7 +589,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
   </section>
 
   <section id="ga-pagines">
-    <div class="shead"><h2>Cronograma ↔ Jocs</h2></div>
+    <div class="shead"><h2>Cronograma ↔ Jocs</h2><span class="hint gper" data-q="persones diferents"></span></div>
     <div class="stats" id="gapagstats"></div>
     <div class="card pad" style="margin-top:12px">
       <div class="gsub">% d’usuaris<span class="gleg"><span><i style="background:var(--terracota)"></i>Obren els jocs</span><span><i style="background:var(--terracota-dark)"></i>Comencen un joc</span></span><span class="hint">sobre el total del dia</span></div>
@@ -598,7 +598,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
   </section>
 
   <section id="ga-crono">
-    <div class="shead"><h2>Cronograma</h2></div>
+    <div class="shead"><h2>Cronograma</h2><span class="hint gper" data-q="total"></span></div>
     <div class="ga2">
       <div class="card pad"><div class="gsub">Accions<span class="hint">per dia · total</span></div><div id="gaaccions"></div></div>
       <div class="card pad"><div class="gsub">Personatges afegits des del cercador<span class="hint">vegades</span></div><div id="gaafegits"></div>
@@ -608,7 +608,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
   </section>
 
   <section id="ga-jocs">
-    <div class="shead"><h2>Jocs</h2>
+    <div class="shead"><h2>Jocs</h2><span class="hint gper" data-q="total"></span>
       <span class="hint sub" title="Mitjanes de les partides acabades. Cada línia és un dia: diu com de difícil va ser el repte d’aquell dia.">un repte per dia: com de difícil va ser cada un</span></div>
     <div class="ga2" id="gajocs"></div>
     <div class="gnote" id="gasalts" style="margin-top:10px"></div>
@@ -1493,6 +1493,9 @@ function renderGA(d){
   off.hidden=true;
   const D=d.dies, g=d.global, P=d.pagines;
   el("garang").textContent = dmy(D[0])+" – "+dmy(D[D.length-1])+" · "+D.length+(D.length===1?" dia":" dies");
+  // Cada secció diu de quin període són les xifres (29/11/2026): sense això, «56» no es podia llegir.
+  // «persones diferents»: algú que torna cada dia compta 1.
+  document.querySelectorAll(".gper").forEach(function(x){ x.textContent=x.dataset.q+" · "+dm(D[0])+"–"+dm(D[D.length-1]); });
 
   const avui=g.per_dia[D.length-1], mitjana=sum(g.per_dia.slice(0,-1))/Math.max(1,D.length-1);
   const mob=(g.dispositius.find(function(x){ return x.d==="mobile"; })||{n:0}).n, dtot=sum(g.dispositius.map(function(x){ return x.n; }));
