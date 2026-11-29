@@ -1199,6 +1199,8 @@ const I18N={
     cro_fav_unmark:'Treu dels favorits',
     cro_fav_add:'Posa’l al cronograma',
     cro_fav_already:'ja hi és',
+    cro_fav_added: v => v.name+', afegit a favorits',
+    cro_fav_removed: v => v.name+', tret dels favorits',
     cro_onview:'A la vista',
     cro_events:'Esdeveniments',
     cro_newcol:'+ Nova col·lecció',
@@ -1382,6 +1384,8 @@ const I18N={
     cro_fav_unmark:'Quitar de favoritos',
     cro_fav_add:'Ponlo en el cronograma',
     cro_fav_already:'ya está',
+    cro_fav_added: v => v.name+', añadido a favoritos',
+    cro_fav_removed: v => v.name+', quitado de favoritos',
     cro_onview:'En pantalla',
     cro_events:'Acontecimientos',
     cro_newcol:'+ Nueva colección',
@@ -1563,6 +1567,8 @@ const I18N={
     cro_fav_unmark:'Remove from favorites',
     cro_fav_add:'Add to the timeline',
     cro_fav_already:'already there',
+    cro_fav_added: v => v.name+' added to favorites',
+    cro_fav_removed: v => v.name+' removed from favorites',
     cro_onview:'On screen',
     cro_events:'Events',
     cro_newcol:'+ New collection',
@@ -4069,7 +4075,8 @@ function toggleFav(p){
 // ja va deixar-les desparellades dues vegades.
 function toggleFavISincronitza(per){
   const qid=favKey(per); if(!qid)return;
-  toggleFav(per);
+  const ara=toggleFav(per);
+  showToast(t(ara?'cro_fav_added':'cro_fav_removed',{name:L(per.name)}));   // totes les estrelles passen per aquí (fitxa, «A la vista», menú ⋮)
   render();                                   // refa «A la vista» i la llista de Favorits
   const b=$('#detail .favbtn');                // i la fitxa, si es oberta i es d'aquesta persona
   if(b && state.selected===per.id){
