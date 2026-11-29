@@ -59,11 +59,11 @@ TEXTOS = {
         "arrel": "index.html",
         "joc": "joc.html",
         "jocs": {
-            "ordena": ("Sort the timeline", "Daily history challenge: put events and people in order, from oldest to most recent."),
+            "ordena": ("Put in order", "Daily history challenge: put events and people in order, from oldest to most recent."),
             "abansdespres": ("Before or after?", "Daily history challenge: did it happen before or after? Learn to place events and people in time."),
             "memory": ("Memory", "Daily history challenge: find the pairs and put a face to the people of history."),
             "contemporanis": ("Contemporaries?", "Daily history challenge: were they alive at the same time? Find out who lived alongside whom."),
-            "personatgedia": ("Person of the day", "Every day, a real person from history to discover: who they were, when they lived and why they are remembered."),
+            "personatgedia": ("Character of the day", "Every day, a real character from history to discover: who they were, when they lived and why they are remembered."),
         },
     },
 }

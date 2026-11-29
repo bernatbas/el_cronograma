@@ -325,7 +325,7 @@ const ERAS=[
   {name:'Edat Antiga',name_es:'Edad Antigua',name_en:'Antiquity',start:-3300,end:476},
   {name:'Edat Mitjana',name_es:'Edad Media',name_en:'Middle Ages',start:476,end:1492},
   {name:'Edat Moderna',name_es:'Edad Moderna',name_en:'Early Modern Period',start:1492,end:1789},
-  {name:'Edat Contemporània',name_es:'Edad Contemporánea',name_en:'Late Modern Period',start:1789,end:NOW_YEAR}
+  {name:'Edat Contemporània',name_es:'Edad Contemporánea',name_en:'Modern Era',start:1789,end:NOW_YEAR}
 ];
 // MARCS: toggleable historical frames. Each is a set of period `blocks`, told apart by colour.
 // All blocks render identically (same size/shape) and share the same stacking area over the eras.
