@@ -3370,7 +3370,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(on){tanca();return;}
       try{localStorage.setItem('hb_lang',o.dataset.lang);sessionStorage.removeItem('hb_lang_sessio');}catch(_){}
       const u=new URL(location.href);u.searchParams.delete('lang');u.pathname=u.pathname.replace(/^\/[a-z]{2}\//,'/');
-      location.replace(u.toString());
+      // ⚠️ Si l'adreça nova és IDÈNTICA a l'actual i porta # (un joc: joc.html#/ordena), replace() només
+      // salta a l'àncora i NO recarrega: el selector no feia res a mig joc (29/11/2026). Llavors, reload().
+      if(u.toString()===location.href)location.reload();else location.replace(u.toString());
     });
   });
   function tanca(){ls.classList.remove('open');btn.setAttribute('aria-expanded','false');}
