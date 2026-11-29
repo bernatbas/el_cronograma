@@ -1457,6 +1457,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
   function readLS(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ return null; } }
   function writeLS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+  // Partida A MIG FER (29/11/2026): cada joc desa on és després de cada jugada, i en tornar-hi (sortir
+  // al hub, saltar a un altre joc, canviar l'idioma, recarregar) continua on era. Només val per al
+  // dia d'avui, i en acabar s'esborra (mana el *_daily). Es desen CLAUS, no textos: el repte del dia és
+  // determinista, així que en reprendre'l es refà igual i les claus hi tornen a apuntar (també en un
+  // altre idioma: canvia el nom, no la clau).
+  function llegeixProg(k){ const p=readLS(k); return (p && p.date===todayStr()) ? p : null; }
+  function esborraProg(k){ try{ localStorage.removeItem(k); }catch(_){} }
 
   // ---- Utils del repte diari: determinisme per data (mitjanit LOCAL de cada jugador) ----
   function todayStr(d){ d=d||new Date(); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
@@ -1633,6 +1640,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // ===== Mòdul: «Abans o després?» — REPTE DIARI (determinista per data + 1 intent/dia) =====
   const AbansDespres = (function(){
     const DAILY_KEY='hb_ad_daily';    // { date, score, perfect, failKeys }
+    const PROG_KEY='hb_ad_prog';      // partida a mig fer (veure desaProg)
     const STREAK_KEY='hb_ad_streak';  // { last, days }
     // Ronda de ROUND_N preguntes amb VIDES vides. Abans s'acabava al primer error i el final era
     // esgotar la baralla (160 cartes, inabastable): «ronda perfecta» no la feia ningu. Ara es
@@ -1816,10 +1824,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       answered++;
       const pb=root.querySelector('.gprog>i'); if(pb) pb.style.width=(answered/ROUND_N*100)+'%';
       current=candidate;
-      if(answered>=ROUND_N){ candidate=null; timer=setTimeout(()=>finish(true),delay); return; }
+      if(answered>=ROUND_N){ candidate=null; desaProg(); timer=setTimeout(()=>finish(true),delay); return; }
       const nxt=nextCandidate();
-      if(nxt){ candidate=nxt; timer=setTimeout(()=>{ locked=false; render(); },delay); }
-      else { candidate=null; timer=setTimeout(()=>finish(true),delay); }   // baralla esgotada
+      if(nxt){ candidate=nxt; desaProg(); timer=setTimeout(()=>{ locked=false; render(); },delay); }
+      else { candidate=null; desaProg(); timer=setTimeout(()=>finish(true),delay); }   // baralla esgotada
+    }
+    // On és la partida, per reprendre-la (llegeixProg). La baralla del dia es refà igual en tornar, així
+    // que n'hi ha prou amb la posició (idx) i les claus de les dues cartes de la taula.
+    function desaProg(){
+      writeLS(PROG_KEY,{date:todayStr(), idx:idx, cur:current?current.key:null, cand:candidate?candidate.key:null,
+        score:score, lives:lives, answered:answered, skipUsed:skipUsed, comodi:comodiItem?comodiItem.key:null,
+        fails:failPairs.map(function(pr){ return [pr[0].key,pr[1].key]; }), seq:adSeq});
     }
 
     function render(){
@@ -1924,7 +1939,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const hs=root.querySelectorAll('.glives .heart');
         const perdut=hs[VIDES-1-lives]; if(perdut){ perdut.classList.add('empty','lost'); }
         const gl=root.querySelector('.glives'); if(gl) gl.setAttribute('aria-label',lives+'/'+VIDES);
-        if(lives<=0){ timer=setTimeout(()=>finish(false),2100); return; }
+        if(lives<=0){ desaProg(); timer=setTimeout(()=>finish(false),2100); return; }
         avanca(2100);   // queda un cor: la carta fallada (ja revelada) passa a ser la referencia
       }
     }
@@ -1955,6 +1970,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       failItems=failPairs.map(function(pr){ return pr[1]; }).filter(Boolean);
       const failKeys=failItems.length?failItems.map(function(it){return it.key;}):null;
       writeLS(DAILY_KEY,{date:today,score:score,perfect:!!perfect,failKeys:failKeys,comodiKey:comodiItem?comodiItem.key:null,seq:adSeq});
+      esborraProg(PROG_KEY);
       showResult(score,!!perfect);
     }
 
@@ -2034,6 +2050,21 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       current=deck[idx++]||null;
       candidate=current?nextCandidate():null;
       if(!current||!candidate){ root.innerHTML='<div class="err">'+t('err_not_enough')+'</div>'; return; }
+      // Partida a mig fer: es reprèn on era (veure desaProg).
+      const pr=llegeixProg(PROG_KEY);
+      if(pr){
+        const byK={}; deck.forEach(function(it){ byK[it.key]=it; });
+        const cur=byK[pr.cur];
+        if(cur){
+          idx=pr.idx; current=cur; candidate=pr.cand?(byK[pr.cand]||null):null;
+          score=pr.score||0; lives=(pr.lives!=null)?pr.lives:VIDES; answered=pr.answered||0; skipUsed=!!pr.skipUsed;
+          comodiItem=pr.comodi?(byK[pr.comodi]||null):null; adSeq=pr.seq||'';
+          failPairs=(pr.fails||[]).map(function(f){ return [byK[f[0]],byK[f[1]]]; }).filter(function(f){ return f[0]&&f[1]; });
+          gaStarted=answered>0;
+          if(lives<=0){ finish(false); return; }      // va sortir just després de perdre l'últim cor
+          if(!candidate){ finish(true); return; }     // ...o just després de l'última pregunta
+        }
+      }
       render();
     }
 
@@ -2311,6 +2342,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // ===== Mòdul: «Ordena la línia» — REPTE DIARI (determinista per data + 1 intent/dia) =====
   const OrdenaLinia = (function(){
     const DAILY_KEY='hb_ord_daily';    // { date, correct }
+    const PROG_KEY='hb_ord_prog';      // partida a mig fer: { date, order:[claus] }
     const STREAK_KEY='hb_ord_streak';  // { last, days } — ratxa de dies ENCERTANT (falla => 0)
     // Mateixa mètrica de dificultat que «Abans o després?»: g = |ln(edatA/edatB)|, edat des de refYear.
     const O = { refYear:2026, gHardMax:0.55, gMidMin:0.70, gMidMax:1.10, gEasyMin:1.20 };
@@ -2406,7 +2438,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(dragRow){ dragRow.classList.remove('dragging'); dragRow=null; }
       syncOrder();
     }
-    function syncOrder(){ const list=root.querySelector('.ordlist'); order=Array.prototype.slice.call(list.querySelectorAll('.orditem')).map(el=>byKey[el.dataset.key]); }
+    function syncOrder(){ const list=root.querySelector('.ordlist'); order=Array.prototype.slice.call(list.querySelectorAll('.orditem')).map(el=>byKey[el.dataset.key]); if(!locked) writeLS(PROG_KEY,{date:todayStr(),order:order.map(x=>x.key)}); }
 
     // Aplica la revelació al tauler actual (anys + colors). animate=true només en enviar (evita el flip en reentrar).
     function applyReveal(animate){
@@ -2439,6 +2471,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const days=bumpStreak(res.allCorrect);
       track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days});
       writeLS(DAILY_KEY,{date:todayStr(),correct:res.allCorrect,order:order.map(x=>x.key)});
+      esborraProg(PROG_KEY);
       // .resolved compacta les files (60 -> 41px). Abans només la posava el camí de «ja jugat avui»
       // i just després d'enviar el resultat feia scroll (52px a 1366×657) fins que recarregaves.
       const rw=root.querySelector('.ordwrap'); if(rw) rw.classList.add('resolved');
@@ -2493,6 +2526,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(!five){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
       byKey={}; five.forEach(it=>{ byKey[it.key]=it; });
       let o, guard=0; do{ o=shuffle(five.slice()); guard++; }while(isSorted(o)&&guard<25);
+      // Partida a mig fer: l'ordre on havies deixat les cartes (l'inicial és a l'atzar, no es refà igual).
+      const pr=llegeixProg(PROG_KEY);
+      if(pr && Array.isArray(pr.order) && pr.order.length===five.length){ const r=pr.order.map(k=>byKey[k]); if(r.every(Boolean)){ o=r; gaOrdStarted=true; } }
       order=o; locked=false; render();
     }
 
@@ -2911,6 +2947,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Anys-only => les vores (solapament 0) queden EXCLOSES. Event-event tampoc es proposa.
   const Contemporanis = (function(){
     const DAILY_KEY='hb_con_daily';    // { date, score, marks:[bool×5], v }
+    const PROG_KEY='hb_con_prog';      // partida a mig fer: { date, marks, v }
     const STREAK_KEY='hb_con_streak';  // { last, days } — ratxa de dies jugats
     const DAILY_V=1;
     // Dificultat PERCEPTIVA i logarítmica, mateixa essència que «Abans o després?» i «Ordena»:
@@ -3106,6 +3143,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const pair=round[idx];
       const correct=((ans==='yes')===pair.coincide);
       marks[idx]=correct; if(correct) score++;
+      writeLS(PROG_KEY,{date:todayStr(), marks:marks.slice(), v:DAILY_V});
       const flash=correct?'flash-ok':'flash-no';
       const cc=root.querySelector('.concards'); if(cc){
         cc.innerHTML=barra(idx)+card(pair.a,true,flash,pairYrClass(pair))+card(pair.b,true,flash,pairYrClass(pair));
@@ -3123,6 +3161,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const days=bumpStreak();
       track('joc_completat',{joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days});
       writeLS(DAILY_KEY,{date:todayStr(), score:score, marks:marks.slice(), v:DAILY_V});
+      esborraProg(PROG_KEY);
       showResult();
     }
 
@@ -3192,7 +3231,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         score=(daily.score!=null)?daily.score:marks.filter(Boolean).length;
         showResult(); return;
       }
-      idx=0; score=0; marks=[]; locked=false; render();
+      idx=0; score=0; marks=[]; locked=false;
+      const pr=llegeixProg(PROG_KEY);
+      if(pr && pr.v===DAILY_V && Array.isArray(pr.marks) && pr.marks.length<=5){
+        marks=pr.marks.slice(); idx=marks.length; score=marks.filter(Boolean).length; gaStarted=marks.length>0;
+        if(idx>=5){ finish(); return; }   // havia respost l'última i va sortir abans del resultat
+      }
+      render();
     }
 
     // Hook de depuració per als tests (no afecta el joc).
