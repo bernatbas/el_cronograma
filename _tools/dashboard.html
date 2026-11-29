@@ -408,6 +408,25 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
           </select><div class="wmsg" id="m-dcat" hidden></div></div>
       </div>
 
+      <!-- Per a «Mostra context» (29/11/2026). Viquipèdies = importància, s'omple sol de Wikidata.
+           Regió = NOMÉS si és un personatge LOCAL (rellevant aquí i prou): no entrarà als jocs i a
+           «Mostra context» només sortirà a la plaça local. Buit per defecte, fins i tot per a Gaudí.
+           Les regions del desplegable són les de REGIONS a dash.py: si n'afegeixes una allà, posa-la també aquí. -->
+      <div class="fields dgrid" style="grid-template-columns:1fr 1fr">
+        <div class="f"><label for="dregio">Local de (regió)<button type="button" class="wm" id="w-dregio" hidden aria-label="Mostra l\'avís">⚠</button></label>
+          <select id="dregio">
+            <option value="">— Per a tothom (no és local)</option>
+            <option value="ES-CT">Catalunya (ES-CT)</option>
+            <option value="ES-VC">País Valencià (ES-VC)</option>
+            <option value="ES-IB">Illes Balears (ES-IB)</option>
+            <option value="FR-66">Catalunya del Nord (FR-66)</option>
+            <option value="AD">Andorra (AD)</option>
+            <option value="ES">Espanya (ES)</option>
+          </select><div class="wmsg" id="m-dregio" hidden></div></div>
+        <div class="f"><label for="dsitelinks">Viquipèdies (importància)<button type="button" class="wm" id="w-dsitelinks" hidden aria-label="Mostra l\'avís">⚠</button></label>
+          <input type="text" id="dsitelinks" style="font-family:var(--mono)"><div class="wmsg" id="m-dsitelinks" hidden></div></div>
+      </div>
+
       <div class="fields dgrid" style="grid-template-columns:1fr">
         <div class="f"><label for="ddesc">Descripció<button type="button" class="wm" id="w-ddesc" hidden aria-label="Mostra l\'avís">⚠</button></label>
           <input type="text" id="ddesc"><div class="wmsg" id="m-ddesc" hidden></div></div>
@@ -1227,7 +1246,7 @@ function renderDensity(list){
 }
 
 /* ---------- editor (previsualització en viu) ---------- */
-const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es"];
+const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es","dregio","dsitelinks"];
 function dval(id){ return el(id).value.trim(); }
 
 /* Obligatoris: sense aquests l'entrada no es pot pintar al cronograma.
@@ -1307,6 +1326,7 @@ async function resolveQ(){
     el("ddeath").value=(d.death==null)?"":d.death;
     el("dwiki").value=d.wiki||""; el("ddesc").value=d.desc||"";
     el("dnom_es").value=d.name_es||""; el("dwiki_es").value=d.wiki_es||""; el("ddesc_es").value=d.desc_es||"";
+    el("dregio").value=""; el("dsitelinks").value=(d.sitelinks==null)?"":d.sitelinks;
     // La nota d'incertesa la calcula el servidor a partir de la precisio de Wikidata. No es
     // editable: va amagada i viatja del resolve al commit. Si s'edita l'any a ma, la nota
     // segueix valent — una data aproximada no deixa de ser-ho perque en triis una de millor.
@@ -1328,7 +1348,8 @@ async function dbCommit(){
         id:dval("did"), qid:dval("dqid"), name:dval("dnom"),
         birth:dval("dbirth"), death:dval("ddeath"),
         cats:cat?[cat]:[], wiki:dval("dwiki"), desc:dval("ddesc"), approx:DAPPROX,
-        name_es:dval("dnom_es"), wiki_es:dval("dwiki_es"), desc_es:dval("ddesc_es")})});
+        name_es:dval("dnom_es"), wiki_es:dval("dwiki_es"), desc_es:dval("ddesc_es"),
+        regio:dval("dregio"), sitelinks:dval("dsitelinks")})});
     const d = await r.json();
     if(!d.ok){ showError(d.msg); btn.textContent="Afegeix a la BD i committeja"; renderPreview(); return; }
     btn.textContent="✓ "+d.msg; clearFields(); el("dq").value="";
@@ -1728,7 +1749,8 @@ el("dsync").addEventListener("click", syncDescs);
    recorda (no tornara a sortir mentre Wikidata proposi el mateix). Res no s'escriu fins a «Aplica». */
 const REV_NOMS = {name:"Nom", name_es:"Nom (castellà)", birth:"Naixement", death:"Mort",
   cats:"Categories", gender:"Gènere", wiki:"Viquipèdia", wiki_es:"Viquipèdia (castellà)",
-  desc:"Descripció", desc_es:"Descripció (castellà)", approx:"Data aprox./disputada"};
+  desc:"Descripció", desc_es:"Descripció (castellà)", approx:"Data aprox./disputada",
+  sitelinks:"Viquipèdies", regio:"Regió"};
 let REV = null;
 function revFmt(f, v){
   if(v===null || v===undefined || v==="") return "—";

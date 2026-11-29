@@ -584,6 +584,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .reportpop .rp-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--text2);font-size:20px;line-height:1;cursor:pointer;}
   .reportpop .rp-x:hover{background:var(--soft);color:var(--text);}
   .toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .18s,transform .18s,visibility 0s;}
+  .toast.accio{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 16px;}
+  .toast .tbtn{border:1px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:6px;padding:5px 11px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;}
+  .toast .tbtn:hover{background:rgba(255,255,255,.12);}
   .bartip{position:fixed;display:none;background:#2C2C2B;color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:var(--r-card);white-space:nowrap;z-index:40;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.24);}
   .bartip.on{display:block;}
 
@@ -1263,6 +1266,9 @@ const I18N={
     // -- fitxa de detall --
     cro_present:'actualitat',
     cro_context:'Mostra context',
+    cro_ctx_more:'Mostra’n més',
+    cro_ctx_added: v => '+'+v.n+' contemporanis',
+    cro_ctx_none:'No n’hi ha més',
     cro_delete:'Esborra',
     cro_detail:'Veure detall',
     cro_report:'Reportar error',
@@ -1441,6 +1447,9 @@ const I18N={
     // -- fitxa de detall --
     cro_present:'actualidad',
     cro_context:'Mostrar contexto',
+    cro_ctx_more:'Mostrar más',
+    cro_ctx_added: v => '+'+v.n+' contemporáneos',
+    cro_ctx_none:'No hay más',
     cro_delete:'Borrar',
     cro_detail:'Ver detalle',
     cro_report:'Informar de un error',
@@ -1777,7 +1786,16 @@ let _settleT;   // ha d'anar aquí dalt: personBar() crida scheduleSettle() dura
 // El toast es centra NOMES pel CSS (.toast{left:50%;transform:translateX(-50%)}). Abans hi
 // havia un canvasBlind() per descomptar l'amplada de la barra lateral, pero des que la barra
 // va passar a estar en flux (canvi #41) ja no en tapa gens: retornava 0 sempre.
-function showToast(msg){toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),2200);}
+function showToast(msg){toastEl.textContent=msg;toastEl.classList.remove('accio');toastEl.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),2200);}
+// Amb un botó (29/11/2026, «+8 contemporanis · Mostra'n més»): dura més i accepta clics.
+function showToastAccio(msg,etiqueta,fn){
+  toastEl.textContent='';
+  const sp=document.createElement('span');sp.textContent=msg;
+  const b=document.createElement('button');b.type='button';b.className='tbtn';b.textContent=etiqueta;
+  b.onclick=()=>{toastEl.classList.remove('on');fn();};
+  toastEl.append(sp,b);toastEl.classList.add('on','accio');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),6000);
+}
 // Reportar un error d'una persona: event de GA, sense servidor. El QID és el de la PERSONA (els que no
 // en tenen, com en Bernat, van amb el seu id local); de qui ho envia no s'envia res. A GA cal registrar
 // `qid` i `camp` com a dimensions personalitzades d'event perquè surtin als informes.
@@ -2234,7 +2252,7 @@ function openDetail(p){
     ${approxText(p)?`<div class="approx">${esc(approxText(p))}</div>`:''}
     <div class="desc">${descHtml(L(p.desc))}</div>
     <div class="actions">
-      <button class="dbtn" data-act="context">${t('cro_context')}</button>
+      <button class="dbtn" data-act="context">${ctxEtiqueta(p)}</button>
       <button class="dbtn favbtn" data-act="fav" aria-label="${esc(esFav(favKey(p))?t('cro_fav_unmark'):t('cro_fav_mark'))}" aria-pressed="${esFav(favKey(p))}">${favIco(esFav(favKey(p)))}</button>
       <button class="dbtn favbtn repbtn" data-act="report" aria-label="${t('cro_report')}">⚠</button>
       ${personQid(p.id)?`<button class="dbtn" data-act="addto">${t('cro_coll_addto')}</button>`:''}
@@ -3120,20 +3138,58 @@ function removePerson(id,opts){
 // DETERMINISTA: recorre només la BD original (salta els `_session` baixats de Wikidata/localStorage),
 // així "Mostra context" dóna el mateix resultat per a tothom, independentment de l'historial de cerques.
 // El dataset canònic el controla l'autor editant la llista PEOPLE; qui vulgui més gent l'afegeix a mà.
-function showContext(id){
-  const t=PEOPLE.find(p=>p.id===id);if(!t)return;
-  pushUndo('cro_act_context');
-  hideDetail();   // tanca el panell de detall perquè es vegi el context que s'afegeix (mòbil i desktop)
-  state.focus=id;   // l'original queda fixat al carril de dalt; els personatges de context, a sota
-  const a1=t.birth,a2=deathOf(t);
+// ===== «Mostra context» per QUALITAT, no per quantitat (29/11/2026) =====
+// Abans hi entrava TOTHOM qui va coincidir en vida (±20 anys): a partir del 1800, 40 o 50 persones.
+// Ara, de 8 en 8 i els més RELLEVANTS primer:
+//  - importància = en quantes Viquipèdies té article (`sitelinks`, el dashboard l'omple), o `imp` si
+//    s'hi ha posat a mà; és el mateix criteri que fa servir el zoom dels esdeveniments;
+//  - com a molt CTX_MAX_CAT de la mateixa categoria per tanda (que no surtin 8 polítics); si la varietat
+//    deixa places buides, s'omplen amb els següents per importància;
+//  - els que ja són a la vista no compten: cada tanda és gent nova;
+//  - PLAÇA LOCAL: qui porta `regio` (personatge local, el marca en Bernat al dashboard) no competeix
+//    amb la resta: només surt a qui és d'aquella regió (REGIO_USUARI, de l'idioma), i hi ocupa 1 dels 8;
+//  - «Mostra'n més» és tornar a demanar el context: la tanda següent (avís i botó de la fitxa).
+// Determinista, com abans: la mateixa persona dona sempre el mateix context (només la BD, mai `_session`).
+const CTX_N=8, CTX_MAX_CAT=3;
+// Regió de qui mira, de l'idioma (de moment): català = zona catalanoparlant; castellà = Espanya (ES i
+// totes les ES-…). Quan hi hagi més idiomes o es separi Amèrica Llatina, es refà aquí.
+const REGIO_USUARI=LANG==='ca'?['ES-CT','ES-VC','ES-IB','FR-66','AD']:(LANG==='es'?['ES']:[]);
+const esLocalMeu=p=>!!p.regio&&String(p.regio).split(',').some(r=>REGIO_USUARI.some(u=>r===u||r.indexOf(u+'-')===0));
+const impDe=p=>typeof p.imp==='number'?p.imp:(p.sitelinks||0);
+function ctxTanda(tp){
+  const a1=tp.birth,a2=deathOf(tp),glob=[],loc=[];
   PEOPLE.forEach(o=>{
-    if(o._session)return;                          // ← només BD original, mai el que s'hagi baixat en local
-    if(o.id===id||state.present.has(o.id))return;
-    const gap=Math.max(0,Math.max(o.birth-a2,a1-deathOf(o)));   // 0 if the lifespans overlap
-    if(gap<=20)state.pinned.add(o.id);
+    if(o._session||o.id===tp.id||state.present.has(o.id)||typeof o.birth!=='number')return;   // només BD original
+    const gap=Math.max(0,Math.max(o.birth-a2,a1-deathOf(o)));   // 0 si les vides se solapen
+    if(gap>20)return;
+    if(o.regio){if(esLocalMeu(o))loc.push(o);return;}   // local d'una altra regió: no és per a aquest usuari
+    glob.push(o);
   });
+  const ord=(x,y)=>impDe(y)-impDe(x)||String(x.id).localeCompare(String(y.id));
+  glob.sort(ord);loc.sort(ord);
+  const local=loc[0]||null, nG=CTX_N-(local?1:0), perCat={}, tria=[], resta=[];
+  glob.forEach(o=>{
+    const c=hasCat(o)?o.cats[0]:'none';
+    if(tria.length<nG&&(perCat[c]||0)<CTX_MAX_CAT){tria.push(o);perCat[c]=(perCat[c]||0)+1;}else resta.push(o);
+  });
+  while(tria.length<nG&&resta.length)tria.push(resta.shift());
+  if(local)tria.push(local);
+  return {tria,queden:glob.length+loc.length-tria.length};
+}
+// La fitxa i el ⋮ diuen «Mostra'n més» quan el context d'aquesta persona ja s'ha demanat i en queden.
+const ctxEtiqueta=p=>t(p&&state.focus===p.id&&ctxTanda(p).tria.length?'cro_ctx_more':'cro_context');
+function showContext(id){
+  const tp=PEOPLE.find(p=>p.id===id);if(!tp)return;
+  const {tria,queden}=ctxTanda(tp);
+  hideDetail();   // tanca el panell de detall perquè es vegi el context que s'afegeix (mòbil i desktop)
+  if(!tria.length){state.focus=id;render();panToPerson(id);showToast(t('cro_ctx_none'));return;}
+  pushUndo('cro_act_context');
+  state.focus=id;   // l'original queda fixat al carril de dalt; els personatges de context, a sota
+  tria.forEach(o=>state.pinned.add(o.id));
   clearFitLatch();
   recomputePresent();render();panToPerson(id);
+  if(queden>0)showToastAccio(t('cro_ctx_added',{n:tria.length}),t('cro_ctx_more'),()=>showContext(id));
+  else showToast(t('cro_ctx_added',{n:tria.length}));
 }
 
 // Little ⋮ menu anchored to a bar (or opened from the detail panel).
@@ -3142,7 +3198,7 @@ function openBarMenu(id,anchorEl){
   const rm=SEED_PINNED.includes(id)?'':`<button class="danger" data-act="remove" data-id="${id}">${t('cro_delete')}</button>`;
   // "Veure detall" first: zoomed far out a bar can shrink to just its ⋮ button, leaving no pill left
   // to click, so the menu has to offer the same thing clicking the bar would.
-  barmenu.innerHTML=`<button data-act="detail" data-id="${id}">${t('cro_detail')}</button><button data-act="context" data-id="${id}">${t('cro_context')}</button><button data-act="addmenu" data-id="${id}" class="bmexp">${t('cro_coll_addto')}<span class="bmchev">›</span></button><button data-act="report" data-id="${id}">${t('cro_report')}</button>${rm}`;
+  barmenu.innerHTML=`<button data-act="detail" data-id="${id}">${t('cro_detail')}</button><button data-act="context" data-id="${id}">${ctxEtiqueta(PEOPLE.find(x=>x.id===id))}</button><button data-act="addmenu" data-id="${id}" class="bmexp">${t('cro_coll_addto')}<span class="bmchev">›</span></button><button data-act="report" data-id="${id}">${t('cro_report')}</button>${rm}`;
   const r=anchorEl.getBoundingClientRect();
   barmenu.style.left=Math.min(r.left,window.innerWidth-170)+'px';
   barmenu.style.top=(r.bottom+4)+'px';

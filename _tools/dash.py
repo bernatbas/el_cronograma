@@ -208,6 +208,58 @@ def _wd_get(url):
         return None
 
 
+# ===== Personatge LOCAL: el camp `regio` (29/11/2026) =====
+# `regio` vol dir «personatge local d'aquí», i NOMÉS el posa en Bernat a mà (decisió seva): sense
+# `regio` (Gaudí, Picasso, tothom per defecte) la persona entra als jocs i competeix pels 8 llocs de
+# «Mostra context»; amb `regio`, NO entra als jocs de la BD i a «Mostra context» només surt a la plaça
+# local, per a qui és d'aquella regió. Codis ISO 3166 (ES-CT, ES-VC, ES-IB, FR-66, AD, ES…), més d'un
+# separats per comes. Aquí NO s'omple sol: el lloc de naixement només serveix per AVISAR al formulari
+# («nascut a ES-CT: si només és rellevant aquí, posa-hi la regió»).
+REGIONS = [   # (item de Wikidata, codi) — de la més concreta a la més general
+    ("Q5705", "ES-CT"),    # Catalunya
+    ("Q5720", "ES-VC"),    # País Valencià
+    ("Q5765", "ES-IB"),    # Illes Balears
+    ("Q12709", "FR-66"),   # Pirineus Orientals (Catalunya del Nord)
+    ("Q228", "AD"),        # Andorra
+    ("Q29", "ES"),         # Espanya
+]
+WDQS = "https://query.wikidata.org/sparql?format=json&query="
+
+
+def _regions_of_places(places):
+    """{lloc: codi} per a una llista de Q-ids de llocs (una sola consulta). Codi '' si no és de cap
+    regió coneguda. None si Wikidata no respon (qui crida no ha de tocar res)."""
+    places = [p for p in dict.fromkeys(places) if p and re.fullmatch(r"Q\d+", p)]
+    if not places:
+        return {}
+    vals = " ".join("wd:" + r for r, _ in REGIONS)
+    q = ("SELECT ?place ?r WHERE { VALUES ?place { %s } VALUES ?r { %s } "
+         "{ ?place wdt:P131* ?r } UNION { ?place wdt:P17 ?r } UNION { FILTER(?place = ?r) } }"
+         % (" ".join("wd:" + p for p in places), vals))
+    d = _wd_get(WDQS + urllib.parse.quote(q))
+    if d is None:
+        return None
+    rank = {r: i for i, (r, _) in enumerate(REGIONS)}
+    best = {}
+    for b in (d.get("results") or {}).get("bindings", []):
+        pl = b["place"]["value"].rsplit("/", 1)[-1]
+        r = b["r"]["value"].rsplit("/", 1)[-1]
+        if pl not in best or rank[r] < rank[best[pl]]:
+            best[pl] = r
+    codi = dict(REGIONS)
+    return {p: codi[best[p]] if p in best else "" for p in places}
+
+
+def _birthplace(ent):
+    for c in ((ent.get("claims") or {}).get("P19") or []):
+        if c.get("rank") == "deprecated":
+            continue
+        v = ((c.get("mainsnak") or {}).get("datavalue") or {}).get("value")
+        if isinstance(v, dict) and v.get("id"):
+            return v["id"]
+    return None
+
+
 def _qid_from_wikipedia(url):
     """Enllac d'article -> (QID, titol). Via pageprops; cap parseig d'HTML."""
     try:
@@ -306,7 +358,7 @@ def existing_people():
             set(re.findall(r"wd:'(Q\d+)'", seg)))
 
 
-def _person_fields(ent, qid, title="", wiki_url="", q=""):
+def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
     """Tots els camps d'una persona a partir de la seva entitat de Wikidata, igual en AFEGIR-la
     (resolve_person) que en REVISAR la BD (db_review): una sola manera de llegir Wikidata, aixi
     la revisio proposa exactament el que hi posaria afegir-la de nou. {"human": False} si no
@@ -423,6 +475,15 @@ def _person_fields(ent, qid, title="", wiki_url="", q=""):
     if es["wiki_es_src"] == "en":
         warnings.append({"field": "dwiki_es", "msg": "No hi ha article a la Viquipedia en castella: enllaç a l'anglesa"})
 
+    # Regió del lloc de naixement: NOMÉS per avisar (veure REGIONS), el camp `regio` el posa en Bernat.
+    # La revisió de tota la BD no la demana (regio_of={}); afegint-ne una sola, es pregunta aquí.
+    bpl = _birthplace(ent)
+    if regio_of is None:
+        regio_of = _regions_of_places([bpl]) or {}
+    neix = regio_of.get(bpl, "") if bpl else ""
+    if neix:
+        warnings.append({"field": "dregio", "msg": "Nascut a %s. Si només és rellevant aquí (no als jocs ni per a tothom), posa-hi la regió." % neix})
+
     return {"human": True, "name": name, "desc": desc, "birth": birth, "death": death,
             "cats": cats, "gender": gender, "wiki": wiki_url, "approx": approx,
             "name_es": es["name_es"], "desc_es": es["desc_es"], "wiki_es": es["wiki_es"],
@@ -506,6 +567,9 @@ def person_literal(d):
         ("desc:'%s'" % _js_str(d["desc"])) if d.get("desc") else None,
         "desc_es:'%s'" % _js_str(d.get("desc_es")),
         ("approx:'%s'" % _js_str(d["approx"])) if d.get("approx") else None,
+        # Importància (Viquipèdies on té article) i regió: per a «Mostra context» (29/11/2026).
+        ("sitelinks:%d" % int(d["sitelinks"])) if str(d.get("sitelinks") or "").isdigit() else None,
+        ("regio:'%s'" % _js_str(d["regio"])) if d.get("regio") else None,
     ]
     return "  {" + ",".join(x for x in parts if x) + "},"
 
@@ -553,6 +617,10 @@ def db_add_person(d):
     approx = (d.get("approx") or "").strip()
     if approx not in ("", "aprox", "disputada", "aprox_disputada"):
         return False, "Codi d'incertesa desconegut: %r" % approx
+    regio = re.sub(r"\s+", "", d.get("regio") or "").upper()
+    if regio and not re.fullmatch(r"[A-Z]{2}(-[A-Z0-9]{1,3})?(,[A-Z]{2}(-[A-Z0-9]{1,3})?)*", regio):
+        return False, "Regió no vàlida: %r (codis ISO 3166, com ES-CT o ES, separats per comes)" % regio
+    d = dict(d, regio=regio)
 
     rec = dict(d)
     rec.update({"id": pid, "qid": qid, "cats": cats, "approx": approx,
@@ -1351,7 +1419,7 @@ MAX_AGE = 110         # longevitat per sobre de la qual val la pena mirar-s'ho
 # --------------------------------------------------------------------------
 REVISIO_IGNORA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "revisio_ignora.json")
 REVISIO_CAMPS = ["name", "name_es", "birth", "death", "cats", "gender",
-                 "wiki", "wiki_es", "desc", "desc_es", "approx"]
+                 "wiki", "wiki_es", "desc", "desc_es", "approx", "sitelinks"]
 
 
 def _ignora_load():
@@ -1364,7 +1432,7 @@ def _ignora_load():
 
 def _obj_val(obj, field):
     """Valor actual d'un camp dins del literal d'una persona, normalitzat per comparar."""
-    if field == "birth":
+    if field in ("birth", "sitelinks"):
         return _n(obj, field)
     if field == "death":
         m = re.search(r"\bdeath\s*:\s*(null|-?\d+)", obj)
@@ -1377,7 +1445,7 @@ def _obj_val(obj, field):
 
 def _new_val(fields, field):
     v = fields.get(field)
-    if field in ("birth", "death"):
+    if field in ("birth", "death", "sitelinks"):
         return v
     if field == "cats":
         return list(v or [])
@@ -1393,7 +1461,7 @@ def _url_norm(u):
 
 # Marcats d'entrada (es proposa aplicar-los): el que Wikidata sap millor que nosaltres.
 # Desmarcats: noms i categories, que solen ser decisions preses a ma.
-REVISIO_MARCATS = {"birth", "death", "gender", "wiki", "wiki_es", "desc", "desc_es", "approx"}
+REVISIO_MARCATS = {"birth", "death", "gender", "wiki", "wiki_es", "desc", "desc_es", "approx", "sitelinks"}
 
 
 def db_review():
@@ -1412,13 +1480,14 @@ def db_review():
             return {"ok": False, "msg": "Wikidata no respon: torna-ho a provar"}
         ents.update(e["entities"])
     ign = _ignora_load()
+    regio_of = {}   # la regió no es revisa: la posa en Bernat a mà (veure REGIONS)
     out, errors = [], []
     for pid, q, o in persones:
         ent = ents.get(q)
         if not ent or "missing" in ent:
             errors.append("%s (%s): Wikidata no la troba" % (pid, q))
             continue
-        fl = _person_fields(ent, q)
+        fl = _person_fields(ent, q, regio_of=regio_of)
         if not fl.get("human"):
             errors.append("%s (%s): a Wikidata no consta com a persona" % (pid, q))
             continue
@@ -1434,6 +1503,9 @@ def db_review():
             if camp in ("birth", "death") and prec is not None and prec < 9:
                 continue
             if camp in ("wiki", "wiki_es") and _url_norm(old) == _url_norm(new):
+                continue
+            # Els sitelinks pugen d'un en un cada setmana: només es proposa quan falten o es mouen un 10%.
+            if camp == "sitelinks" and old and new and abs(new - old) < max(3, old * 0.1):
                 continue
             if old == new:
                 continue
@@ -1455,6 +1527,10 @@ def _set_field(obj, field, value):
         if re.search(r"\bdeath\s*:", obj):
             return re.sub(r"\bdeath\s*:\s*(null|-?\d+)", "death:" + lit, obj, count=1)
         return obj[:-1].rstrip() + ",death:" + lit + "}"
+    if field == "sitelinks":
+        if re.search(r"\bsitelinks\s*:", obj):
+            return re.sub(r"\bsitelinks\s*:\s*\d+", "sitelinks:%d" % int(value), obj, count=1)
+        return obj[:-1].rstrip() + ",sitelinks:%d}" % int(value)
     if field == "cats":
         lit = "cats:[%s]" % ",".join("'%s'" % _js_str(c) for c in value if re.fullmatch(r"[a-z]+", c))
         return re.sub(r"\bcats\s*:\s*\[[^\]]*\]", lit, obj, count=1)
