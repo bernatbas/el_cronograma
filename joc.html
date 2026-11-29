@@ -1427,6 +1427,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Compte enrere fins al repte nou: UN sol component a la portada i al final dels 5 jocs (21/11/2026).
   // Cada lloc li posa el seu id i el seu tic; el text i l'aspecte són sempre els mateixos.
   function compteHTML(id){ return '<span class="cdchip">'+ICO_RELL+t('new_challenge_in')+' <b id="'+id+'">--:--:--</b></span>'; }
+  // I el seu rellotge, el mateix per a tots (29/11/2026; abans n'hi havia cinc còpies): tic cada segon
+  // fins que l'element #id ja no hi és (s'ha canviat de pantalla). Torna el temporitzador, que cada joc
+  // atura en sortir; `prev`, el que tenia, s'atura abans de començar.
+  function tictac(id,prev){
+    if(prev) clearInterval(prev);
+    let h=null;
+    const tick=function(){ const el=document.getElementById(id); if(!el){ if(h) clearInterval(h); return false; } el.textContent=fmtDur(msToMidnight()); return true; };
+    if(tick()) h=setInterval(tick,1000);
+    return h;
+  }
+  // Compartir el resultat, igual a tots els jocs: el menú del sistema si n'hi ha (mòbil); si no, al
+  // porta-retalls i «Copiat!» dins del botó.
+  function comparteix(text,btn){
+    if(navigator.share){ navigator.share({text:text}).catch(function(){}); return; }
+    const done=function(){ copiatAlBoto(btn); };
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(done); }
+    else done();
+  }
   const ICO_CASA='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.4 9 3.4l6 5"/><path d="M4.6 7.8V14.4h8.8V7.8"/></svg>';
   const ICO_COMP='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.2V2.8"/><path d="M5.6 6.1 9 2.8l3.4 3.3"/><path d="M3.8 9.8v4.6h10.4V9.8"/></svg>';
   const ICO_SEG='<svg class="seg1" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.8 12 9l-5.2 5.2"/></svg>'
@@ -1891,18 +1909,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Array.from i no slice: cada quadret són dos caràcters UTF-16.
       const q=Array.from(adSeq), files=[];
       for(let i=0;i<q.length;i+=10) files.push(q.slice(i,i+10).join(''));
-      const text=shareCard('abansdespres','',todayStr(),sc,t(sc===1?'res_k_hit1':'hits_in_row'),days,files.join('\n'));
-      if(navigator.share){ navigator.share({text:text}).catch(()=>{}); return; }
-      const done=()=>copiatAlBoto(btn);
-      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(done); }
-      else { done(); }
+      comparteix(shareCard('abansdespres','',todayStr(),sc,t(sc===1?'res_k_hit1':'hits_in_row'),days,files.join('\n')),btn);
     }
 
-    function startCountdown(){
-      if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
-      const tick=()=>{ const el=root&&root.querySelector('#cd'); if(!el){ if(cdTimer){clearInterval(cdTimer);cdTimer=null;} return; } el.textContent=fmtDur(msToMidnight()); };
-      tick(); cdTimer=setInterval(tick,1000);
-    }
+    function startCountdown(){ cdTimer=tictac('cd',cdTimer); }
 
     function start(){
       if(timer){ clearTimeout(timer); timer=null; }
@@ -2355,11 +2365,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // Abans: dies seguits ENCERTANT, i fallar la posava a 0. Ara compta acabar, encertis o no.
     function bumpStreak(){ return tocaRatxa(STREAK_KEY); }
 
-    function startCd(){
-      if(ocdTimer){ clearInterval(ocdTimer); ocdTimer=null; }
-      const tick=()=>{ const el=root&&root.querySelector('#ocd'); if(!el){ if(ocdTimer){clearInterval(ocdTimer);ocdTimer=null;} return; } el.textContent=fmtDur(msToMidnight()); };
-      tick(); ocdTimer=setInterval(tick,1000);
-    }
+    function startCd(){ ocdTimer=tictac('ocd',ocdTimer); }
     function showBanner(correct, wrong, marks){
       const foot=root.querySelector('.ordfoot'); if(!foot) return;
       const st=readLS(STREAK_KEY); const days=st?(st.days||0):0;
@@ -2385,13 +2391,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const squares=(marks||[]).map(m=>m?'🟩':'🟥').join('');
       return shareCard('ordena','',todayStr(),be+'/5',t('res_k_placed'),days,squares);
     }
-    function ordDoShare(marks, days, btn){
-      const text=ordShareText(marks,days);
-      if(navigator.share){ navigator.share({text:text}).catch(()=>{}); return; }
-      const done=()=>copiatAlBoto(btn);
-      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(done); }
-      else { done(); }
-    }
+    function ordDoShare(marks, days, btn){ comparteix(ordShareText(marks,days),btn); }
 
     function buildAndRender(){
       if(!dataOk()){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
@@ -2730,13 +2730,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           +'<div class="cdn">'+compteHTML(cdId)+'</div>'
           +'<div class="memshare">'+endBtnsHTML('memory','id="'+shareId+'"',true)+'</div>'
           +'</div>';
-        if(cdTimer){ clearTimeout(cdTimer); cdTimer=null; }
-        (function tick(){ const el=document.getElementById(cdId); if(el){ el.textContent=fmtDur(msToMidnight()); cdTimer=setTimeout(tick,1000); } })();
+        cdTimer=tictac(cdId,cdTimer);
         var shareBtn=document.getElementById(shareId);
         if(shareBtn){ shareBtn.addEventListener('click',function(){
-          var txt=shareCard('memory',(mode==='easy'?t('easy'):t('hard')).toLowerCase(),state.date,ms.errors,t(ms.errors===1?'res_k_error1':'res_k_errors'),days,'');
-          if(navigator.share){ navigator.share({text:txt}).catch(function(){}); return; }
-          if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ copiatAlBoto(shareBtn); }); }
+          comparteix(shareCard('memory',(mode==='easy'?t('easy'):t('hard')).toLowerCase(),state.date,ms.errors,t(ms.errors===1?'res_k_error1':'res_k_errors'),days,''),shareBtn);
         }); }
         wireEndBtns(root);
         root.querySelectorAll('.mem-grid-done .mem-card').forEach(function(card){
@@ -3043,18 +3040,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     function doShare(days,btn){
       const squares=marks.map(function(m){ return m?'🟩':'🟥'; }).join('');
-      const out=shareCard('contemporanis','',todayStr(),score+'/5',t('con_hits'),days,squares);
-      if(navigator.share){ navigator.share({text:out}).catch(function(){}); return; }
-      const done=function(){ copiatAlBoto(btn); };
-      if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(out).then(done).catch(done); }
-      else done();
+      comparteix(shareCard('contemporanis','',todayStr(),score+'/5',t('con_hits'),days,squares),btn);
     }
 
-    function startCountdown(){
-      if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
-      const tick=function(){ const el=root&&root.querySelector('#ccd'); if(!el){ if(cdTimer){clearInterval(cdTimer);cdTimer=null;} return; } el.textContent=fmtDur(msToMidnight()); };
-      tick(); cdTimer=setInterval(tick,1000);
-    }
+    function startCountdown(){ cdTimer=tictac('ccd',cdTimer); }
 
     function showResult(){
       if(ansTimer){ clearTimeout(ansTimer); ansTimer=null; }
@@ -3157,11 +3146,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     return '<span class="tagd">'+(g.discover?t('badge_discover'):ICO_CAL+t('badge_daily'))+'</span>';
   }
   function stopHubCd(){ if(hubCd){ clearInterval(hubCd); hubCd=null; } }
-  function startHubCd(){
-    stopHubCd();
-    const tick=function(){ const el=document.getElementById('hubcd'); if(!el){ stopHubCd(); return; } el.textContent=fmtDur(msToMidnight()); };
-    tick(); hubCd=setInterval(tick,1000);
-  }
+  function startHubCd(){ stopHubCd(); hubCd=tictac('hubcd'); }
   function renderMenu(){
     if(!dataOk()){
       app.innerHTML=`<div class="err">${t('err_no_data')}</div>`;
