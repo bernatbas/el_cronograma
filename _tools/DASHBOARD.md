@@ -107,7 +107,8 @@ No tenen formulari: s'escriuen a mà (`bd.py afegeix-events`). Camps: `id`, `nam
 
 - **Wikidata talla (429)** si se li demana massa de pressa: `bd.py` espera i reintenta; tandes de 15–20.
 - Els apòstrofs han de ser tipogràfics (’): `bd.py` ja els converteix (veure el `CLAUDE.md`).
-- El castellà (`name_es`, `desc_es`, `wiki_es`) és obligatori (check del CI): `resol` l'omple.
+- El castellà (`name_es`, `desc_es`, `wiki_es`) i l'anglès (`name_en`, `desc_en`, `wiki_en`) són obligatoris (check
+  del CI): `resol` els omple. Als esdeveniments els escrius tu (els tres idiomes).
 - Tota alta porta **`alta:'AAAA-MM-DD'`** (el posen el formulari i `bd.py` sols): al cronograma surt al
   moment, però **als jocs no entra fins l'endemà**, perquè el repte del dia no canviï a mitja jornada.
   Corregir una entrada que JA hi és (dates, `approx`, `regio`) sí que el canvia: aquell push, a la nit.
@@ -135,7 +136,10 @@ Dues coses les calcula el servidor i no el formulari, a posta:
   Nom: `es` → `mul` → `en` → el català. Descripció: `es` → **`en`** (decisió d'en Bernat) → `''`.
   Article: `eswiki` → `enwiki` → `''`. El formulari els ensenya (es poden corregir) i avisa quan la
   descripció o l'article són els anglesos. `person_literal()` els escriu **sempre**, buits si cal: el
-  check del CI «Contingut en castellà» els exigeix a totes les persones.
+  check del CI «Contingut en castellà i anglès» els exigeix a totes les persones.
+- **L'anglès** (29/11/2026): `_en_fields()`, igual però sense cap altre idioma de reserva: nom `en` → `mul` →
+  el català; descripció i article, només anglesos (si no n'hi ha, `''` i un avís). Té el seu requadre al
+  formulari. La revisió de la BD encara no compara els camps anglesos.
 
 - **Importància i regió** (29/11/2026): `sitelinks` (en quantes Viquipèdies té article) s'omple sol i
   es pot corregir; és el que ordena «Mostra context» (veure `ESTRATEGIA.md` §6.1). **«Local de»** són dues
@@ -209,8 +213,8 @@ només deixa la feina feta: res queda clavat fins que prems el botó. Si aquell 
 clavat, el suggeriment **no el trepitja**.
 
 ⚠️ Els homenatges del **Contemporanis** porten nom i descripció a dins (no van a Wikidata en temps real):
-`_con_line()` hi escriu també `name_es` i `desc_es` (de `resolve_person`, la mateixa norma que a
-`PEOPLE`), i el check del CI «Contingut en castellà» els exigeix.
+`_con_line()` hi escriu també `name_es`, `desc_es`, `name_en` i `desc_en` (de `resolve_person`, la mateixa norma
+que a `PEOPLE`), i el check del CI «Contingut en castellà i anglès» els exigeix.
 
 ## Analytics
 

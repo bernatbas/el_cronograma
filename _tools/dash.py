@@ -198,6 +198,20 @@ def _es_fields(ent, name_ca):
             "desc_es_src": desc_src, "wiki_es_src": wiki_src}
 
 
+# Anglès (29/11/2026), com el castellà però sense cap altre idioma de reserva: en anglès no hi ha
+# res millor que l'anglès. '' = «no n'hi ha».
+#   nom: label en -> mul -> el catala · desc: en -> '' · wiki: article en -> ''
+def _en_fields(ent, name_ca):
+    lab = ent.get("labels") or {}
+    des = ent.get("descriptions") or {}
+    sl = ent.get("sitelinks") or {}
+    v = lambda d, k: (d.get(k) or {}).get("value") or ""
+    t = (sl.get("enwiki") or {}).get("title")
+    return {"name_en": v(lab, "en") or v(lab, "mul") or (name_ca or ""),
+            "desc_en": _clean_desc(v(des, "en")),
+            "wiki_en": ("https://en.wikipedia.org/wiki/%s" % urllib.parse.quote(t.replace(" ", "_"))) if t else ""}
+
+
 def _wd_get(url):
     """GET + JSON contra una API de Wikimedia. None si falla."""
     try:
@@ -476,6 +490,11 @@ def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
     approx_on = "naix" if (dub_n and not dub_m) else ("mort" if (dub_m and not dub_n) else "")
 
     es = _es_fields(ent, name)
+    en = _en_fields(ent, name)
+    if not en["desc_en"]:
+        warnings.append({"field": "ddesc_en", "msg": "Wikidata no en te descripcio en angles"})
+    if not en["wiki_en"]:
+        warnings.append({"field": "dwiki_en", "msg": "No hi ha article a la Viquipedia en angles"})
     if es["desc_es_src"] == "en":
         warnings.append({"field": "ddesc_es", "msg": "Wikidata no en te descripcio en castella: he posat l'anglesa"})
     elif not es["desc_es"]:
@@ -495,6 +514,7 @@ def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
     return {"human": True, "name": name, "desc": desc, "birth": birth, "death": death,
             "cats": cats, "gender": gender, "wiki": wiki_url, "approx": approx, "approx_on": approx_on if approx else "",
             "name_es": es["name_es"], "desc_es": es["desc_es"], "wiki_es": es["wiki_es"],
+            "name_en": en["name_en"], "desc_en": en["desc_en"], "wiki_en": en["wiki_en"],
             "sitelinks": len(ent.get("sitelinks") or {}), "warnings": warnings,
             "birth_prec": bp, "death_prec": dp}
 
@@ -574,6 +594,10 @@ def person_literal(d):
         "wiki_es:'%s'" % _js_str(d.get("wiki_es")),
         ("desc:'%s'" % _js_str(d["desc"])) if d.get("desc") else None,
         "desc_es:'%s'" % _js_str(d.get("desc_es")),
+        # Anglès (29/11/2026): igual que el castellà, sempre present
+        "name_en:'%s'" % _js_str(d.get("name_en") or d.get("name")),
+        "wiki_en:'%s'" % _js_str(d.get("wiki_en")),
+        "desc_en:'%s'" % _js_str(d.get("desc_en")),
         ("approx:'%s'" % _js_str(d["approx"])) if d.get("approx") else None,
         # data d'alta: als jocs no hi entra fins l'endemà (veure el final de db.js)
         ("alta:'%s'" % _js_str(d["alta"])) if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(d.get("alta") or "")) else None,
@@ -1162,6 +1186,8 @@ def parse_con_pinned():
             "desc": _con_field(body, "desc"),
             "name_es": _con_field(body, "name_es"),
             "desc_es": _con_field(body, "desc_es"),
+            "name_en": _con_field(body, "name_en"),
+            "desc_en": _con_field(body, "desc_en"),
         })
     out.sort(key=lambda p: p["date"])
     return out
@@ -1182,6 +1208,7 @@ def _con_line(e, coma):
         extra += ",desc:'%s'" % _js_str(e["desc"])
     # Castella, com a PEOPLE (veure _es_fields): sempre present, buit si no n'hi ha
     extra += ",desc_es:'%s'" % _js_str(e.get("desc_es"))
+    extra += ",name_en:'%s',desc_en:'%s'" % (_js_str(e.get("name_en") or e["name"]), _js_str(e.get("desc_en")))
     return "      '%s':{qid:'%s',name:'%s',name_es:'%s',by:%d,dy:%s%s}%s" % (
         e["date"], e["qid"], _js_str(e["name"]), _js_str(e.get("name_es") or e["name"]),
         int(e["by"]), dy, extra, coma)
@@ -1246,7 +1273,8 @@ def con_pinned_set(d):
     entries.append({"date": ds, "qid": qid, "name": r.get("name") or qid,
                     "by": r["birth"], "dy": r.get("death"),
                     "approx": r.get("approx") or "", "desc": r.get("desc") or "",
-                    "name_es": r.get("name_es") or "", "desc_es": r.get("desc_es") or ""})
+                    "name_es": r.get("name_es") or "", "desc_es": r.get("desc_es") or "",
+                    "name_en": r.get("name_en") or "", "desc_en": r.get("desc_en") or ""})
     return _con_write(entries, "Joc: clava %s al Contemporanis del %s"
                       % (r.get("name") or qid, ds))
 

@@ -867,6 +867,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       <div class="langmenu" role="menu">
         <button class="langopt" type="button" role="menuitemradio" data-lang="ca" lang="ca"><span class="lcode">CA</span>Català</button>
         <button class="langopt" type="button" role="menuitemradio" data-lang="es" lang="es"><span class="lcode">ES</span>Español</button>
+        <button class="langopt" type="button" role="menuitemradio" data-lang="en" lang="en"><span class="lcode">EN</span>English</button>
       </div>
     </div>
   </div>
@@ -897,7 +898,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   //   - deteccio: ?lang > sessio > hb_lang (selector) > idioma PRINCIPAL del navegador > 'ca' (detectLang).
   // Per activar un idioma: afegir el codi a I18N_SUPPORTED, omplir I18N[codi] i validar-lo.
   const I18N_DEFAULT='ca';
-  const I18N_SUPPORTED=['ca','es'];   // idiomes ACTIUS (traduits + validats). Castella actiu des del 22/11/2026.
+  const I18N_SUPPORTED=['ca','es','en'];   // idiomes ACTIUS (traduits + validats). Castella actiu des del 22/11/2026, angles des del 29/11/2026.
+  // Els que s'agafen SOLS del navegador. L'angles NOMES si el tria l'usuari (selector o ?lang=en): decisio d'en Bernat, 29/11/2026.
+  const I18N_AUTO=['ca','es'];
   const LANG_KEY='hb_lang';
   const I18N={
     ca:{
@@ -1121,6 +1124,115 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       mem_no_crono_title:'Lo siento mucho, pero en la Wikipedia no aparece el año de nacimiento',
       mem_loading:'Buscando personajes…',
       mem_err_load:'No se han podido cargar los personajes. Comprueba la conexión y vuelve a intentarlo.',
+    },
+    en:{
+      // -- comu --
+      bce:'BC',
+      new_challenge_in:'New challenge in',
+      streak_days: v => 'days in a row',
+      share_lbl:'Share',
+      next_game:'Next game',
+      copied:'Copied! ✅',
+      retry:'Try again',
+      close:'Close',
+      desc_none_person:'Sorry, we don’t have a description yet. When you finish the game you can help out on Wikidata and add one yourself.',
+      desc_none:'Sorry, we don’t have a description yet.',
+      read_more_lbl:'Read more',
+      err_no_data:'We’ve run out of history! We’re making more. Come back tomorrow 🛠️',
+      meta_birth:'🎂 birth',
+      meta_death:'🕯️ death',
+      // -- capcalera / peu (compartit amb index) --
+      doc_title:'Babilinia · Games',
+      // previsualització en compartir (metaIdioma): les etiquetes del <head>, en aquest idioma
+      doc_desc:'Daily history challenges to play and learn: place events and people in time and discover new ones every day.',
+      doc_og_desc:'If learning history has always been hard for you, all is not lost: now you can also waste your time.',
+      doc_og_alt:'Babilinia: the website that wasn’t built in a day',
+      doc_locale:'en_US',
+      nav_sections:'Sections',
+      nav_cronograma:'Timeline',
+      nav_jocs:'Games',
+      back_all:'All games',
+      footer_source:'Data from',
+      footer_by:'by',
+      lang_label:'Language',
+      // -- menu de jocs --
+      badge_discover:'🌟 Discover',
+      badge_daily:'Daily challenge',
+      badge_soon:'🚧 Coming soon',
+      badge_done:'✓ Done today',
+      badge_streak:v=>v.n+(v.n===1?' day':' days'),
+      hub_title:'Today’s challenges',
+      t_ordena:'Sort the timeline',
+      d_ordena:'Put these 5 historical events in the right order.',
+      t_abansdespres:'Before or after?',
+      d_abansdespres:'Build a streak by saying whether each item comes before or after. A new challenge every day.',
+      t_personatgedia:'Person of the day',
+      d_personatgedia:'Every day, a real person from history to discover and learn about.',
+      t_memory:'Memory',
+      d_memory:'Find the pairs of people. Easy (photo×2) or hard (photo+name). New every day.',
+      t_personatge:'Guess the person',
+      d_personatge:'Progressive clues (era, category, description) until you get it right.',
+      t_contemporanis:'Contemporaries?',
+      d_contemporanis:'Were these two people alive at the same time? Yes or no.',
+      // -- Contemporanis? --
+      con_q:'Did they overlap?',
+      con_pairs:'The pairs',
+      con_yes:'Yes',
+      con_no:'No',
+      con_alive:'today',
+      con_fb_ok:'Correct ✓',
+      con_fb_no:'Wrong ✗',
+      con_hits:'correct',
+      con_err:'Not enough data to play. Come back tomorrow 🛠️',
+      // -- Abans o despres? --
+      before:'Before',
+      after:'After',
+      joker:'Wildcard',
+      joker_spent:'Used',
+      joker_title:'Wildcard: skip this pair (once per game)',
+      joker_used_title:'Wildcard already used in this game',
+      hits_in_row:'correct',
+      err_not_enough:'Not enough data to play.',
+      // -- Personatge del dia --
+      searching_wikidata:'Searching Wikidata…',
+      no_desc:'No description available.',
+      fav_on:'★ In favorites',
+      fav_off:'☆ Add to favorites',
+      fav_lbl:'Favorites',
+      see_crono_lbl:'See on the timeline',
+      inv_who_f:'this woman',
+      inv_who_m:'this guy',
+      inv_who_n:'this person',
+      inv_title:'Photo missing',
+      inv_text: v => 'If you have a picture of '+v.who+', I invite you to upload it to Wikipedia: together we’ll make the world a better place 🌍',
+      inv_cta:'Upload an image to Commons »',
+      inv_no:'Not now',
+      inv_help:'How do I upload an image? ↗',
+      err_no_person:'We couldn’t find a person today. Try again.',
+      err_list_missing:'The list of people is missing (personatges.js). Generate it with gen_personatges.py.',
+      err_wikidata:'Couldn’t connect to Wikidata. Check your connection and try again.',
+      // -- Ordena la línia --
+      oldest:'▲ oldest',
+      newest:'▼ newest',
+      ord_submit:'Got it!',
+      // -- Memory --
+      mem_easy:'🟢 Easy',
+      mem_hard:'🔴 Hard',
+      easy:'Easy',
+      hard:'Hard',
+      errors_count: v => v.n+' error'+(v.n!==1?'s':''),
+      res_lvl1:'Amazing 🤩',
+      res_lvl2:'Nice work 😌',
+      res_lvl3:'Well, as long as you had fun… 🙄',
+      res_lvl4:'Yikes, what a mess… 🙈',
+      res_k_placed:'placed right',
+      res_k_errors:'errors',
+      res_k_hit1:'correct',
+      res_k_error1:'error',
+      mem_no_crono:'Not available on the timeline',
+      mem_no_crono_title:'Sorry, but Wikipedia doesn’t give the year of birth',
+      mem_loading:'Finding people…',
+      mem_err_load:'Couldn’t load the people. Check your connection and try again.',
     }
   };
   function detectLang(){
@@ -1139,7 +1251,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // NOMES l'idioma PRINCIPAL del navegador (decisio d'en Bernat, 22/11/2026): amb «en-US, es-ES»
       // toca catala, no castella. Si el principal no el tenim, el default i prou.
       const nav=String((navigator.languages&&navigator.languages[0])||navigator.language||'').slice(0,2).toLowerCase();
-      if(I18N_SUPPORTED.indexOf(nav)>=0) return nav;
+      if(I18N_AUTO.indexOf(nav)>=0) return nav;
     }catch(_){}
     return I18N_DEFAULT;
   }
@@ -1154,7 +1266,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // /es/ porta aqui amb ?lang=es. ⚠️ Per aixo els enllaços que s'obren DESPRES d'aquest punt han de ser
   // absoluts (/joc.html, /index.html): un de relatiu aniria a parar dins de /es/. Els fitxers de la
   // capçalera (db.js, img/…) ja s'han carregat abans i no els afecta.
-  const LANG_PAGINES=['es'];
+  const LANG_PAGINES=['es','en'];
   (function(){
     try{
       const u=new URL(location.href);
@@ -2864,11 +2976,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     //   by = any de naixement · dy = any de mort, o null si es viu
     //   approx:true si la data no es fiable a l'any (veure APX_GAP); per a figures actuals, no cal
     const CON_PINNED={
-      '2026-10-27':{qid:'Q37181',name:'Luiz Inácio Lula da Silva',name_es:'Luiz Inácio Lula da Silva',by:1945,dy:null,desc:'35è i 39è president del Brasil',desc_es:'35.º y 39.º presidente de la República Federativa del Brasil'},
-      '2026-10-28':{qid:'Q210735',name:'Tomás de Torquemada',name_es:'Tomás de Torquemada',by:1420,dy:1498,desc:'Frare dominic i inquisidor castellà',desc_es:'Fraile dominico e inquisidor general castellano'},
-      '2026-11-13':{qid:'Q464300',name:'Eva Gonzalès',name_es:'Eva Gonzalès',by:1849,dy:1883,desc:'Pintora francesa',desc_es:'Pintora francesa'},
-      '2026-11-27':{qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense'},
-      '2026-12-03':{qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense'}
+      '2026-10-27':{qid:'Q37181',name:'Luiz Inácio Lula da Silva',name_es:'Luiz Inácio Lula da Silva',by:1945,dy:null,desc:'35è i 39è president del Brasil',desc_es:'35.º y 39.º presidente de la República Federativa del Brasil',name_en:'Luiz Inácio Lula da Silva',desc_en:'35th and 39th president of Brazil'},
+      '2026-10-28':{qid:'Q210735',name:'Tomás de Torquemada',name_es:'Tomás de Torquemada',by:1420,dy:1498,desc:'Frare dominic i inquisidor castellà',desc_es:'Fraile dominico e inquisidor general castellano',name_en:'Tomás de Torquemada',desc_en:'Castilian Dominican friar and inquisitor'},
+      '2026-11-13':{qid:'Q464300',name:'Eva Gonzalès',name_es:'Eva Gonzalès',by:1849,dy:1883,desc:'Pintora francesa',desc_es:'Pintora francesa',name_en:'Eva Gonzalès',desc_en:'French painter'},
+      '2026-11-27':{qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
+      '2026-12-03':{qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'}
     };
     // Entitat jugable a partir d'una entrada del calendari, amb la mateixa forma que les de beings().
     function pinnedBeing(ds){

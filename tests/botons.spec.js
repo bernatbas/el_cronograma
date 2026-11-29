@@ -11,7 +11,7 @@ import fs from 'fs';
 
 const SCAN = fs.readFileSync('tests/botons-scan.js', 'utf8');
 const WIKIDATA = /wikidata\.org|wikimedia\.org|wikipedia\.org/;
-const IDIOMES = ['ca', 'es'];
+const IDIOMES = ['ca', 'es', 'en'];
 
 async function escaneja(page, etapa, trobats) {
   for (const x of await page.evaluate(SCAN)) trobats.add(`${etapa} | «${x.text}» sobren ${x.sobra}px @ ${x.on}`);

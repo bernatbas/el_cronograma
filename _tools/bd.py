@@ -20,7 +20,7 @@ Ordres:
       Afegeix les persones d'un fitxer de `resol` (o una llista [{qid, ...correccions}]). Cada element pot
       sobreescriure camps: id, name, name_es, cats, desc, desc_es, regio ('cat', 'es', 'cat,es'), imp.
   python3 _tools/bd.py afegeix-events FITXER.json [--dry] [--missatge "..."]
-      Afegeix esdeveniments: [{id, name, name_es, year, wiki, wiki_es, desc, desc_es, qid?, sitelinks?,
+      Afegeix esdeveniments: [{id, name, name_es, name_en, year, wiki, wiki_es, wiki_en, desc, desc_es, desc_en, qid?, sitelinks?,
       imp?, regio?}]. Si porta qid i no sitelinks, els demana a Wikidata. S'insereixen per ordre d'any.
 """
 import argparse
@@ -290,7 +290,7 @@ def cmd_afegeix_events(a):
                 it["sitelinks"] = sl[it["qid"]]
     nous = []
     for it in items:
-        for k in ("id", "name", "name_es", "year", "wiki", "wiki_es", "desc", "desc_es"):
+        for k in ("id", "name", "name_es", "name_en", "year", "wiki", "wiki_es", "wiki_en", "desc", "desc_es", "desc_en"):
             if it.get(k) in (None, ""):
                 sys.exit("A l'esdeveniment %r li falta %s" % (it.get("id"), k))
         if it["id"] in ja or not re.fullmatch(r"[a-z0-9]+", it["id"]):
@@ -298,12 +298,13 @@ def cmd_afegeix_events(a):
         rg = ",".join(r for r in dash.REGIO_VALORS if r in re.split(r"[,\s]+", it.get("regio") or ""))
         parts = ["id:'%s'" % it["id"], "name:'%s'" % _js(it["name"]), "name_es:'%s'" % _js(it["name_es"]),
                  "year:%d" % int(it["year"]), "wiki:'%s'" % it["wiki"].replace("'", "%27"),
-                 "wiki_es:'%s'" % it["wiki_es"].replace("'", "%27")]
+                 "wiki_es:'%s'" % it["wiki_es"].replace("'", "%27"),
+                 "name_en:'%s'" % _js(it["name_en"]), "wiki_en:'%s'" % it["wiki_en"].replace("'", "%27")]
         if it.get("sitelinks") is not None:
             parts.append("sitelinks:%d" % int(it["sitelinks"]))
         if it.get("imp") is not None:
             parts.append("imp:%d" % int(it["imp"]))
-        parts += ["desc:'%s'" % _js(it["desc"]), "desc_es:'%s'" % _js(it["desc_es"])]
+        parts += ["desc:'%s'" % _js(it["desc"]), "desc_es:'%s'" % _js(it["desc_es"]), "desc_en:'%s'" % _js(it["desc_en"])]
         if rg:
             parts.append("regio:'%s'" % rg)
         parts.append("alta:'%s'" % time.strftime("%Y-%m-%d"))   # als jocs, a partir de demà

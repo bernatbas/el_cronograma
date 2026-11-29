@@ -266,7 +266,7 @@ jobs:
       # Si falta, la pagina en castella ensenya el catala sense dir res. El dashboard els escriu
       # sols en afegir una persona; aqui es comprova que cap no se n'escapi (afegida a ma, p.ex.).
       # '' es valid: vol dir «no n'hi ha» (desc sense castella ni angles, persona sense article).
-      - name: Contingut en castellà (db.js)
+      - name: Contingut en castellà i anglès (db.js)
         run: |
           python3 - <<'EOF'
           import re, sys
@@ -280,8 +280,8 @@ jobs:
               return src[m.start():j]
 
           def falten(o):
-              return [f + '_es' for f in ('name', 'desc', 'wiki')
-                      if re.search(r"\b" + f + r":'", o) and not re.search(r"\b" + f + r"_es:'", o)]
+              return [f + '_' + lg for lg in ('es', 'en') for f in ('name', 'desc', 'wiki')
+                      if re.search(r"\b" + f + r":'", o) and not re.search(r"\b" + f + '_' + lg + r":'", o)]
 
           fail, compte = [], {}
           # Una linia = un objecte a PEOPLE, EVENTS, ERAS i MARCS (marc i blocs).

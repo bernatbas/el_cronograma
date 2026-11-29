@@ -445,6 +445,19 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
             <input type="text" id="ddesc_es"><div class="wmsg" id="m-ddesc_es" hidden></div></div>
         </div>
       </fieldset>
+      <fieldset class="lang">
+        <legend><span class="lcode">EN</span>Anglès <span class="lhint">s’omple sol de Wikidata</span></legend>
+        <div class="fields dgrid" style="grid-template-columns:1fr 2fr">
+          <div class="f"><label for="dnom_en">Nom<button type="button" class="wm" id="w-dnom_en" hidden aria-label="Mostra l\'avís">⚠</button></label>
+            <input type="text" id="dnom_en"><div class="wmsg" id="m-dnom_en" hidden></div></div>
+          <div class="f"><label for="dwiki_en">Enllaç a la Viquipèdia<button type="button" class="wm" id="w-dwiki_en" hidden aria-label="Mostra l\'avís">⚠</button></label>
+            <input type="text" id="dwiki_en"><div class="wmsg" id="m-dwiki_en" hidden></div></div>
+        </div>
+        <div class="fields dgrid" style="grid-template-columns:1fr">
+          <div class="f"><label for="ddesc_en">Descripció<button type="button" class="wm" id="w-ddesc_en" hidden aria-label="Mostra l\'avís">⚠</button></label>
+            <input type="text" id="ddesc_en"><div class="wmsg" id="m-ddesc_en" hidden></div></div>
+        </div>
+      </fieldset>
 
       <div class="gate">
         <span class="seal" id="dseal">Falten camps obligatoris</span>
@@ -1243,7 +1256,7 @@ function renderDensity(list){
 }
 
 /* ---------- editor (previsualització en viu) ---------- */
-const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es","dsitelinks"];
+const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es","dnom_en","dwiki_en","ddesc_en","dsitelinks"];
 // Regió local: caselles (multiselecció, coincidència exacta al web). Cap = per a tothom.
 function regioVal(){ return Array.prototype.map.call(document.querySelectorAll('#dregio input:checked'),function(c){ return c.value; }).join(","); }
 function regioBuida(){ document.querySelectorAll('#dregio input').forEach(function(c){ c.checked=false; }); }
@@ -1326,6 +1339,7 @@ async function resolveQ(){
     el("ddeath").value=(d.death==null)?"":d.death;
     el("dwiki").value=d.wiki||""; el("ddesc").value=d.desc||"";
     el("dnom_es").value=d.name_es||""; el("dwiki_es").value=d.wiki_es||""; el("ddesc_es").value=d.desc_es||"";
+    el("dnom_en").value=d.name_en||""; el("dwiki_en").value=d.wiki_en||""; el("ddesc_en").value=d.desc_en||"";
     regioBuida(); el("dsitelinks").value=(d.sitelinks==null)?"":d.sitelinks;
     // La nota d'incertesa la calcula el servidor a partir de la precisio de Wikidata. No es
     // editable: va amagada i viatja del resolve al commit. Si s'edita l'any a ma, la nota
@@ -1349,6 +1363,7 @@ async function dbCommit(){
         birth:dval("dbirth"), death:dval("ddeath"),
         cats:cat?[cat]:[], wiki:dval("dwiki"), desc:dval("ddesc"), approx:DAPPROX, approx_on:DAPPROX_ON,
         name_es:dval("dnom_es"), wiki_es:dval("dwiki_es"), desc_es:dval("ddesc_es"),
+        name_en:dval("dnom_en"), wiki_en:dval("dwiki_en"), desc_en:dval("ddesc_en"),
         regio:regioVal(), sitelinks:dval("dsitelinks")})});
     const d = await r.json();
     if(!d.ok){ showError(d.msg); btn.textContent="Afegeix a la BD i committeja"; renderPreview(); return; }

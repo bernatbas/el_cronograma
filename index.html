@@ -1021,6 +1021,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         <div class="langmenu" role="menu">
           <button class="langopt" type="button" role="menuitemradio" data-lang="ca" lang="ca"><span class="lcode">CA</span>Català</button>
           <button class="langopt" type="button" role="menuitemradio" data-lang="es" lang="es"><span class="lcode">ES</span>Español</button>
+          <button class="langopt" type="button" role="menuitemradio" data-lang="en" lang="en"><span class="lcode">EN</span>English</button>
         </div>
       </div>
     </div>
@@ -1119,7 +1120,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 // Les funcions detectLang/t/wdLangs/applyI18nStatic son COPIA LITERAL del joc: si
 // n'has de tocar una, toca-la als dos fitxers alhora.
 const I18N_DEFAULT='ca';
-const I18N_SUPPORTED=['ca','es'];   // idiomes ACTIUS (traduits + validats). Castella actiu des del 22/11/2026.
+const I18N_SUPPORTED=['ca','es','en'];   // idiomes ACTIUS (traduits + validats). Castella actiu des del 22/11/2026, angles des del 29/11/2026.
+// Els que s'agafen SOLS del navegador. L'angles NOMES si el tria l'usuari (selector o ?lang=en): decisio d'en Bernat, 29/11/2026.
+const I18N_AUTO=['ca','es'];
 const LANG_KEY='hb_lang';
 const I18N={
   ca:{
@@ -1485,6 +1488,187 @@ const I18N={
     cro_not_found_desc: v => 'Wikidata no devuelve ninguna entidad para '+v.qid+'.',
     cro_offline:'Sin conexión',
     cro_offline_desc:'No se ha podido consultar Wikidata y no hay copia local de este personaje.'
+  },
+  en:{
+    // -- compartides amb joc.html: MATEIXA clau i MATEIX valor als dos fitxers --
+    bce:'BC',
+    retry:'Try again',
+    close:'Close',
+    cro_rep_title: v => 'What’s wrong with '+v.name+'?',
+    cro_rep_name:'Name', cro_rep_birth:'Birth', cro_rep_death:'Death', cro_rep_desc:'Description',
+    cro_rep_cat:'Category', cro_rep_img:'Photo', cro_rep_other:'Other',
+    cro_rep_thanks:'Thanks! We’ll look into it.',
+    cro_rep_pick:'Choose an option', cro_rep_send:'Send',
+    searching_wikidata:'Searching Wikidata…',
+    t_personatgedia:'Person of the day',
+    // -- compartides: topbar, footer i titol del document --
+    doc_title:'Babilinia · Timeline',
+    // previsualització en compartir (metaIdioma): les etiquetes del <head>, en aquest idioma
+    doc_desc:'Interactive timeline of history: people, events and eras, to see what was happening at the same time and who lived alongside whom.',
+    doc_og_desc:'All of history on one line. Find out who lived alongside whom.',
+    doc_og_alt:'Babilinia: the website that wasn’t built in a day',
+    doc_locale:'en_US',
+    nav_sections:'Sections',
+    nav_cronograma:'Timeline',
+    nav_jocs:'Games',
+    footer_source:'Data from',
+    footer_by:'by',
+    lang_label:'Language',
+    // -- categories --
+    cat_philosophy:'Philosophy',
+    cat_music:'Music',
+    cat_literature:'Literature',
+    cat_science:'Science',
+    cat_politics:'Politics',
+    cat_painting:'Painting',
+    cat_religion:'Religion',
+    cat_sport:'Sport',
+    cat_cinema:'Cinema',
+    cat_art:'Art',
+    cat_none:'No category',
+    // -- topbar del cronograma --
+    cro_search_ph:'Search and add a person…',
+    cro_search_clear:'Clear search',
+    cro_undo:'Undo',
+    cro_undo_of: v => 'Undo: '+v.what,
+    cro_act_context:'show context',
+    cro_act_coll_on: v => 'activate “'+v.name+'”',
+    undo_coll_new: v => 'save “'+v.name+'”',
+    undo_fav_add: v => 'add “'+v.name+'” from favorites',
+    undo_coll_del: v => 'delete “'+v.name+'”',
+    undo_coll_rename: v => 'rename “'+v.name+'”',
+    undo_coll_rm: v => 'remove from “'+v.name+'”',
+    undo_coll_add: v => 'add to “'+v.name+'”',
+    cro_act_coll_off: v => 'deactivate “'+v.name+'”',
+    cro_act_add: v => 'add '+v.name,
+    cro_act_remove: v => 'remove '+v.name,
+    cro_act_remove_items: v => 'remove '+v.n+' items',
+    cro_act_marc: v => 'toggle “'+v.name+'”',
+    cro_act_events:'toggle events',
+    cro_act_reset:'Reset',
+    cro_fit:'Overview',
+    cro_fit_title:'Zoom to fit everything visible; click again to undo',
+    cro_reset:'Reset',
+    cro_reset_title:'Restore defaults',
+    // -- barra lateral --
+    cro_cfg:'Settings',
+    cro_cfg_title:'Frames, collections and people on screen',
+    cro_marcs:'Historical frames',
+    cro_marcs_short:'Frames',
+    cro_collections:'Collections',
+    cro_favorits:'Favorites',
+    cro_favorits_short:'Favorites',
+    cro_fav_empty:'You don’t have any yet.',
+    cro_fav_mark:'Add to favorites',
+    cro_fav_unmark:'Remove from favorites',
+    cro_fav_add:'Add to the timeline',
+    cro_fav_already:'already there',
+    cro_onview:'On screen',
+    cro_events:'Events',
+    cro_newcol:'+ New collection',
+    cro_coll_add_people:'+ Add people',
+    cro_coll_add_view: v => '+ Add ' + (v.n===1 ? 'the one on screen' : 'the '+v.n+' on screen'),
+    cro_coll_create:'Create',
+    cro_coll_name_ph:'Collection name',
+    cro_coll_rename:'Rename',
+    cro_coll_savebtn:'Save',
+    cro_coll_cancel:'Cancel',
+    cro_coll_needname:'Give it a name before saving',
+    cro_coll_opts:'Collection options',
+    cro_bar_opts:'Options',   // the ⋮ on each bar
+    cro_chip_collapse:'Collapse',   // tooltip of the open “+N” chip of the frames
+    cro_coll_empty_members:'No one here yet.',
+    cro_coll_rm_member:'Remove from the collection',
+    cro_coll_del_btn:'Delete collection',
+    cro_coll_renamed: v => 'now called “'+v.name+'”',
+    cro_coll_addto:'Add to collection',
+    cro_coll_addnew:'+ New collection',
+    cro_coll_noqid:'This person has no Wikidata Q-id: they can’t be saved to a collection.',
+    cro_coll_added: v => 'added to “'+v.name+'”',
+    cro_coll_removed: v => 'removed from “'+v.name+'”',
+    cro_coll_saved: v => '“'+v.name+'” saved with '+v.n+(v.n===1?' person':' people'),
+    cro_coll_saved_empty: v => '“'+v.name+'” created, still empty',
+    cro_coll_share:'Share collection',
+    cro_coll_link_copied:'Link copied',
+    cro_coll_by: v => 'by '+v.a,
+    cro_coll_people: v => v.n===1 ? '1 person' : v.n+' people',
+    cro_coll_created: v => 'created on '+v.d,
+    cro_coll_updated: v => 'updated on '+v.d,
+    cro_coll_more: v => '… and '+v.n+' more',
+    cro_coll_activate:'Activate',
+    cro_coll_deactivate:'Deactivate',
+    cro_coll_desc_ph:'Add a description…',
+    cro_coll_private:'Only you can see it',
+    cro_center:'Show',
+    cro_remove:'Remove',
+    cro_empty_people:'No people yet. Search for one above.',
+    cro_sidebar_show:'Show sidebar',
+    cro_sidebar_hide:'Hide sidebar',
+    // -- canvas --
+    cro_today:'today',
+    cro_loading:'Loading…',
+    cro_consulting:'Querying Wikidata…',
+    guia_t0:'Welcome to Babilinia',
+    guia_p0:'At school, history comes in boxes: art on one side, science on the other, kings and wars somewhere else. Here we put it all on a single line. And things happen.',
+    guia_t1:'Let’s start with someone famous',
+    guia_p1:'Type a name in the search box. If no one comes to mind, try this one:',
+    guia_t2:'Now, the trick',
+    guia_p2:'Tap the bar and choose “Show context”.',
+    guia_p2_sh:'While Shakespeare was writing, Galileo was pointing his telescope at the sky and Cervantes was publishing Don Quixote.',
+    guia_p2_gen:'Here’s who was alive at the same time, from every field: art, science, politics… You’re bound to find a surprise.',
+    guia_t3:'Collections',
+    guia_p3:'Here are collections of people to explore. Try “La Il·lustració” and you’ll get them all at once. And whenever you like, create your own.',
+    guia_p3_mob:'Tap this button: there are collections of people to explore. Try “La Il·lustració” and you’ll get them all at once. And whenever you like, create your own.',
+    guia_p3_fet:'There it is, all at a glance. And if you want one of your own, create it with whoever you like.',
+    guia_t4:'Travel through time',
+    guia_p4:'Zoom and drag to move forward and back in time. If you get lost, “Overview” fits everything on the screen.',
+    guia_p4_mob:'Zoom and drag to move forward and back in time. If you get lost, this button fits everything on the screen.',
+    guia_t5:'One more thing',
+    guia_p5:'If you feel like testing yourself, Games has a new challenge every day.',
+    guia_prev:'Back',
+    guia_next:'Next',
+    guia_fi:'Finish',
+    cro_empty_canvas:'Click a collection on the left or search for a person — or just study the periods.',
+    cro_rotate:'Turn your phone sideways to see the timeline better',
+    cro_rotate_close:'Close notice',
+    // -- fitxa de detall --
+    cro_present:'present',
+    cro_context:'Show context',
+    cro_ctx_more:'Show more',
+    cro_ctx_added: v => '+'+v.n+' contemporaries',
+    cro_ctx_none:'No more',
+    cro_delete:'Delete',
+    cro_detail:'View details',
+    cro_report:'Report an error',
+    cro_milestone:'Historical milestone',
+    cro_duration: v => 'Duration: '+v.n+' years',
+    // -- cerca --
+    cro_already_added:'already added',
+    cro_wd_fail:'⚠ Couldn’t connect to Wikidata',
+    cro_wd_none:'No people found on Wikidata',
+    cro_wd_nodate:'no dates',
+    cro_date_aprox:'Approximate date',
+    cro_date_disputada:'Disputed date',
+    cro_date_aprox_disputada:'Approximate and disputed date',
+    cro_wd_nodate_why:'It’s not known when they lived: Wikidata lists their dates as unknown, so they can’t be placed on the timeline.',
+    cro_wd_nodate_cta:'If you have information, you can add it on Wikidata',
+    cro_no_match:'No matches',
+    cro_coll_fail: v => v.name+' · couldn’t connect to Wikidata',
+    cro_coll_lost: v => v.name+' · '+v.n+' couldn’t be loaded',
+    // -- barra de personatge (mode ?person=) --
+    cro_pb_fail:'Couldn’t load',
+    cro_back_to_game:'Back to the game',
+    cro_back_to_game_t:'Back to the game where you left off',
+    cro_pb_recenter:'Center it on screen again',
+    cro_pb_rehighlight:'Highlight it on screen again',
+    cro_pb_remove_person:'Remove the person from the screen',
+    cro_pb_remove_items:'Remove the items from the screen',
+    cro_bad_qid:'Invalid identifier',
+    cro_bad_qid_desc:'The link doesn’t contain a valid Wikidata QID.',
+    cro_not_found:'Person not found',
+    cro_not_found_desc: v => 'Wikidata returns no entity for '+v.qid+'.',
+    cro_offline:'Offline',
+    cro_offline_desc:'Couldn’t query Wikidata and there’s no local copy of this person.'
   }
 };
 function detectLang(){
@@ -1503,7 +1687,7 @@ function detectLang(){
     // NOMES l'idioma PRINCIPAL del navegador (decisio d'en Bernat, 22/11/2026): amb «en-US, es-ES»
     // toca catala, no castella. Si el principal no el tenim, el default i prou.
     const nav=String((navigator.languages&&navigator.languages[0])||navigator.language||'').slice(0,2).toLowerCase();
-    if(I18N_SUPPORTED.indexOf(nav)>=0) return nav;
+    if(I18N_AUTO.indexOf(nav)>=0) return nav;
   }catch(_){}
   return I18N_DEFAULT;
 }
@@ -1525,7 +1709,7 @@ try{ if(typeof gtag!=='undefined') gtag('set','user_properties',{idioma:LANG}); 
 // /es/ porta aqui amb ?lang=es. ⚠️ Per aixo els enllaços que s'obren DESPRES d'aquest punt han de ser
 // absoluts (/joc.html, /index.html): un de relatiu aniria a parar dins de /es/. Els fitxers de la
 // capçalera (db.js, img/…) ja s'han carregat abans i no els afecta.
-const LANG_PAGINES=['es'];
+const LANG_PAGINES=['es','en'];
 (function(){
   try{
     const u=new URL(location.href);
