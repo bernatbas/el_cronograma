@@ -3151,12 +3151,13 @@ function removePerson(id,opts){
 //  - «Mostra'n més» és tornar a demanar el context: la tanda següent (avís i botó de la fitxa).
 // Determinista, com abans: la mateixa persona dona sempre el mateix context (només la BD, mai `_session`).
 const CTX_N=8, CTX_MAX_CAT=3;
-// Regió de qui mira, de l'idioma (de moment): `regio` només pot ser 'cat' (Catalunya: tota la zona
-// catalanoparlant, l'idioma no permet distingir més) o 'es' (Espanya). En català compten els de
-// Catalunya; en castellà, els d'Espanya i també els de Catalunya, que hi és a dins. Quan hi hagi més
-// idiomes o es separi Amèrica Llatina, es refà aquí (i a REGIO_VALORS de dash.py).
-const REGIO_USUARI=LANG==='ca'?['cat']:(LANG==='es'?['es','cat']:[]);
-const esLocalMeu=p=>!!p.regio&&REGIO_USUARI.indexOf(p.regio)>=0;
+// Regió de qui mira, de l'idioma (de moment): català = 'cat' (Catalunya, tota la zona catalanoparlant:
+// l'idioma no permet distingir més), castellà = 'es' (Espanya). `regio` d'una persona pot portar-ne
+// diverses («cat,es») i la coincidència és EXACTA: res no inclou res (decisió d'en Bernat, 29/11/2026:
+// a Madrid no coneixen la meitat dels catalans, i al revés). Quan hi hagi més idiomes o es separi
+// Amèrica Llatina, es refà aquí (i a REGIO_VALORS de dash.py).
+const REGIO_USUARI=LANG==='ca'?['cat']:(LANG==='es'?['es']:[]);
+const esLocalMeu=p=>!!p.regio&&String(p.regio).split(',').some(r=>REGIO_USUARI.indexOf(r)>=0);
 const impDe=p=>typeof p.imp==='number'?p.imp:(p.sitelinks||0);
 function ctxTanda(tp){
   const a1=tp.birth,a2=deathOf(tp),glob=[],loc=[];

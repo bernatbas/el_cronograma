@@ -212,8 +212,9 @@ def _wd_get(url):
 # `regio` vol dir «personatge local d'aquí», i NOMÉS el posa en Bernat a mà (decisió seva): sense
 # `regio` (Gaudí, Picasso, tothom per defecte) la persona entra als jocs i competeix pels 8 llocs de
 # «Mostra context»; amb `regio`, NO entra als jocs de la BD i a «Mostra context» només surt a la plaça
-# local, per a qui és d'aquella regió. Dos valors i prou (decisió d'en Bernat, 29/11/2026): 'cat'
-# (Catalunya: tota la zona catalanoparlant, perquè l'idioma no permet distingir més) i 'es' (Espanya).
+# local, per a qui és d'aquella regió. Valors (decisió d'en Bernat, 29/11/2026): 'cat' (Catalunya: tota
+# la zona catalanoparlant, perquè l'idioma no permet distingir més) i 'es' (Espanya). MULTISELECCIÓ i
+# COINCIDÈNCIA EXACTA: «cat,es» surt a tots dos; res no inclou res (un 'cat' no surt en castellà).
 # Aquí NO s'omple sol: el lloc de naixement només serveix per AVISAR al formulari.
 REGIO_VALORS = {"cat": "Catalunya", "es": "Espanya"}
 REGIONS = [   # (item de Wikidata, valor de `regio`) — de la més concreta a la més general
@@ -618,9 +619,12 @@ def db_add_person(d):
     approx = (d.get("approx") or "").strip()
     if approx not in ("", "aprox", "disputada", "aprox_disputada"):
         return False, "Codi d'incertesa desconegut: %r" % approx
-    regio = (d.get("regio") or "").strip()
-    if regio and regio not in REGIO_VALORS:
-        return False, "Regió no vàlida: %r (només %s)" % (regio, ", ".join(REGIO_VALORS))
+    # Una o més regions (multiselecció, 29/11/2026), en l'ordre de REGIO_VALORS i sense repetir.
+    tria = [r for r in re.split(r"[,\s]+", (d.get("regio") or "").strip()) if r]
+    dolentes = [r for r in tria if r not in REGIO_VALORS]
+    if dolentes:
+        return False, "Regió no vàlida: %s (només %s)" % (", ".join(dolentes), ", ".join(REGIO_VALORS))
+    regio = ",".join(r for r in REGIO_VALORS if r in tria)
     d = dict(d, regio=regio)
 
     rec = dict(d)

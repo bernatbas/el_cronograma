@@ -216,6 +216,8 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 /* ===== editor ===== */
 .fields{display:grid;grid-template-columns:2fr 1fr;gap:9px;margin-bottom:11px}
 /* Requadre d'un idioma de traduccio dins del formulari de la BD */
+.regchk{display:flex;gap:16px;align-items:center;min-height:34px}
+.regchk label{display:flex;align-items:center;gap:6px;font-weight:400;cursor:pointer}
 fieldset.lang{border:1px solid var(--border);border-radius:var(--r);padding:6px 12px 1px;margin:4px 0 14px;min-width:0;background:var(--soft)}
 fieldset.lang legend{display:flex;align-items:center;gap:7px;padding:0 6px;font-size:12px;font-weight:600}
 fieldset.lang .lcode{font:600 10px/1 var(--mono);letter-spacing:.04em;padding:3px 5px;border-radius:4px;background:var(--text);color:var(--canvas)}
@@ -411,14 +413,13 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       <!-- Per a «Mostra context» (29/11/2026). Viquipèdies = importància, s'omple sol de Wikidata.
            Regió = NOMÉS si és un personatge LOCAL (rellevant aquí i prou): no entrarà als jocs i a
            «Mostra context» només sortirà a la plaça local. Buit per defecte, fins i tot per a Gaudí.
-           Dos valors (cat, es), els de REGIO_VALORS a dash.py i REGIO_USUARI a l'index. -->
+           Valors: els de REGIO_VALORS a dash.py i REGIO_USUARI a l'index; se'n poden marcar diversos. -->
       <div class="fields dgrid" style="grid-template-columns:1fr 1fr">
-        <div class="f"><label for="dregio">Local de (regió)<button type="button" class="wm" id="w-dregio" hidden aria-label="Mostra l\'avís">⚠</button></label>
-          <select id="dregio">
-            <option value="">— Per a tothom (no és local)</option>
-            <option value="cat">Catalunya</option>
-            <option value="es">Espanya</option>
-          </select><div class="wmsg" id="m-dregio" hidden></div></div>
+        <div class="f"><label>Local de (cap = per a tothom)<button type="button" class="wm" id="w-dregio" hidden aria-label="Mostra l\'avís">⚠</button></label>
+          <div class="regchk" id="dregio">
+            <label><input type="checkbox" value="cat"> Catalunya</label>
+            <label><input type="checkbox" value="es"> Espanya</label>
+          </div><div class="wmsg" id="m-dregio" hidden></div></div>
         <div class="f"><label for="dsitelinks">Viquipèdies (importància)<button type="button" class="wm" id="w-dsitelinks" hidden aria-label="Mostra l\'avís">⚠</button></label>
           <input type="text" id="dsitelinks" style="font-family:var(--mono)"><div class="wmsg" id="m-dsitelinks" hidden></div></div>
       </div>
@@ -1242,7 +1243,10 @@ function renderDensity(list){
 }
 
 /* ---------- editor (previsualització en viu) ---------- */
-const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es","dregio","dsitelinks"];
+const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es","dsitelinks"];
+// Regió local: caselles (multiselecció, coincidència exacta al web). Cap = per a tothom.
+function regioVal(){ return Array.prototype.map.call(document.querySelectorAll('#dregio input:checked'),function(c){ return c.value; }).join(","); }
+function regioBuida(){ document.querySelectorAll('#dregio input').forEach(function(c){ c.checked=false; }); }
 function dval(id){ return el(id).value.trim(); }
 
 /* Obligatoris: sense aquests l'entrada no es pot pintar al cronograma.
@@ -1301,7 +1305,7 @@ function showError(msg){
 let DAPPROX = "";
 
 function clearFields(){
-  DF.forEach(function(f){ el(f).value=""; });
+  DF.forEach(function(f){ el(f).value=""; }); regioBuida();
   DAPPROX = "";
   clearWarns();
   renderPreview();
@@ -1322,7 +1326,7 @@ async function resolveQ(){
     el("ddeath").value=(d.death==null)?"":d.death;
     el("dwiki").value=d.wiki||""; el("ddesc").value=d.desc||"";
     el("dnom_es").value=d.name_es||""; el("dwiki_es").value=d.wiki_es||""; el("ddesc_es").value=d.desc_es||"";
-    el("dregio").value=""; el("dsitelinks").value=(d.sitelinks==null)?"":d.sitelinks;
+    regioBuida(); el("dsitelinks").value=(d.sitelinks==null)?"":d.sitelinks;
     // La nota d'incertesa la calcula el servidor a partir de la precisio de Wikidata. No es
     // editable: va amagada i viatja del resolve al commit. Si s'edita l'any a ma, la nota
     // segueix valent — una data aproximada no deixa de ser-ho perque en triis una de millor.
@@ -1345,7 +1349,7 @@ async function dbCommit(){
         birth:dval("dbirth"), death:dval("ddeath"),
         cats:cat?[cat]:[], wiki:dval("dwiki"), desc:dval("ddesc"), approx:DAPPROX,
         name_es:dval("dnom_es"), wiki_es:dval("dwiki_es"), desc_es:dval("ddesc_es"),
-        regio:dval("dregio"), sitelinks:dval("dsitelinks")})});
+        regio:regioVal(), sitelinks:dval("dsitelinks")})});
     const d = await r.json();
     if(!d.ok){ showError(d.msg); btn.textContent="Afegeix a la BD i committeja"; renderPreview(); return; }
     btn.textContent="✓ "+d.msg; clearFields(); el("dq").value="";
