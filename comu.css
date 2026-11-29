@@ -1,0 +1,125 @@
+/* comu.css — el que comparteixen index.html i joc.html (29/11/2026).
+   Abans aquest bloc era COPIAT als dos fitxers i el CI vigilava que fossin byte-idèntics; ara viu
+   aquí un sol cop. Cada pàgina l'enllaça just on era el bloc (entre dos <style>), així l'ordre de la
+   cascada és exactament el d'abans: el que hi ha a sobre i a sota de cada pàgina no canvia de pes. */
+/* ===== Botons de secció (Cronograma · Jocs · …) =====
+   El CSS i el JS (comu.js) són únics; el MARKUP (el <nav class="modeswitch"> i el selector d'idioma)
+   segueix escrit a cada pàgina i ha de ser idèntic als dos fitxers.
+
+   Són botons INDEPENDENTS, no un toggle segmentat: el de la secció actual va marcat i la
+   resta queden disponibles. Afegir una tercera pàgina és només afegir un <a> més.
+   Viu a topbar-left (identitat: «on sóc»), no a la zona d'accions de la dreta.
+   L'aspecte replica .topbar .btn / .topbar .btn.on a TOTS els punts de tall, però
+   autocontingut: així les dues pàgines es veuen igual i la topbar fa la mateixa alçada,
+   sense saltet en navegar. ⚠️ Si canvies l'estil de .btn, actualitza també aquest bloc.
+
+   ESCALA DE COMPRESSIÓ (per ordre; el cercador és l'últim que es toca):
+    1. tot sencer: marca de text + botons en fila
+    2. es plega el menú: la marca passa a botó amb fletxa i obre un desplegable
+    3. els botons d'acció passen a icones
+    4. la marca passa a «HB» (en obrir el menú es torna a veure el nom sencer)
+    5. només si no queda més remei, el cercador baixa del seu mínim
+   El cercador ha de poder mostrar «Cercant a Wikidata…» en UNA línia: 180px mesurats.
+   Els llindars els decideix el JS amb una fórmula que NO depèn del contingut de la pàgina,
+   perquè les dues pàgines es plegan a la mateixa amplada (si no, navegar faria un salt
+   estrany: menú plegat en una i desplegat en l'altra). */
+.topbar{z-index:20;}   /* per sobre de .sidebar (z-index:10): si no, el desplegable hi queda darrere */
+.topbar-left{flex:0 0 auto;min-width:auto;}
+/* Separador vertical entre el menú i el cercador: marca on acaba la navegació («on sóc») i on
+   comencen les opcions de la pàgina. Del mateix marró que la vora inferior de la topbar.
+   NOMÉS surt quan l'aire entre els dos s'esgota — si hi ha espai de separació, la separació ja
+   la fa l'espai i la barreta no cal. Ho decideix el JS mesurant l'aire (classe .sep).
+   Va dins de .modeswitch amb ::after; el JS afegeix .sep a .secnav i el selector descendant l'activa. */
+.modeswitch::after{content:'';flex:0 0 auto;width:2px;height:22px;border-radius:1px;background:#612E25;margin-left:6px;display:none;}
+.secnav.sep .modeswitch::after{display:block;}
+.topbar-right{flex:1 1 auto;min-width:0;justify-content:flex-end;}
+/* El cercador cedeix espai, però NO s'estira sense límit: si sobra amplada, es queda a 420 i
+   l'aire va entre el separador i el cercador. 180 = «Cercant a Wikidata…» en una línia. */
+.topbar-right .search{flex:1 1 auto;min-width:180px;max-width:420px;}
+@media (max-width:480px){ .topbar-right .search{min-width:120px;} }   /* pas 5: últim recurs */
+/* Mòbil estret en vertical (360 i menys): amb el selector d'idioma (22/11/2026) a 120 el cercador
+   trepitjava la marca. Abans que trepitjar res, que s'encongeixi més (en tocar-lo, el text es llegeix igual). */
+@media (max-width:400px){ .topbar-right .search{min-width:60px;} }
+.topbar.navopen .search{min-width:110px;}   /* amb el menú obert la marca creix: el cercador cedeix mentre estigui obert */
+.secnav{display:flex;align-items:center;gap:14px;min-width:0;}
+/* La marca és un <button> per poder obrir el desplegable. Es neutralitza NOMÉS el chrome
+   del botó: gens de font ni color aquí, perquè les regles de .brand (Oswald 20px 600, blanc)
+   ja guanyen a l'estil per defecte del navegador. Amb font:inherit sortia en font del
+   sistema a 14px i en color fosc sobre el terracota. */
+.secnav>.brand{display:inline-flex;align-items:center;gap:6px;margin:0;padding:0;border:0;background:none;cursor:default;-webkit-appearance:none;appearance:none;}
+.brand-short{display:none;}
+/* Logo Babilinia: la «I» és un zigurat (l'Etemenanki de Babilònia), amb el punt com a temple.
+   El pal fa exactament l'alçada de les majúscules d'Oswald (0,81em) i seu a la línia de base:
+   el dibuix fa 32 unitats d'alt i el pal n'ocupa 23 → 0,81×32/23 = 1,127em. */
+.brand-i{height:1.127em;width:.563em;fill:currentColor;vertical-align:baseline;margin-right:.06em;}
+.brand-short .brand-i{margin-right:0;}
+.brandcaret{display:none;width:12px;height:12px;flex:0 0 auto;opacity:.85;transition:transform .15s;}
+.modeswitch{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;}
+.mode{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:38px;min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);font-family:inherit;font-size:14px;font-weight:500;line-height:1;color:#fff;text-decoration:none;white-space:nowrap;transition:background .14s,border-color .14s;}
+.mode:hover{background:rgba(255,255,255,.22);}
+.mode.on{background:#fff;border-color:#fff;color:#B23A2E;font-weight:600;cursor:default;}
+.mode.on:hover{background:#fff;}
+.mode-ic{display:none;width:17px;height:17px;flex:0 0 auto;}
+@media (max-width:860px){ .mode{min-width:32px;min-height:32px;padding:4px 8px;font-size:13px;} }
+@media (max-height:560px){ .mode{min-width:30px;min-height:30px;padding:3px 8px;font-size:13px;} }
+@media (pointer:coarse){ .mode{min-width:30px;min-height:30px;padding:3px 10px;font-size:13px;} }
+@media (max-width:600px),(pointer:coarse){ .mode-tx{display:none;} .mode-ic{display:block;} }
+/* --- pas 3: els botons d'acció passen a icones (regles pròpies de l'index; al joc no hi ha .controls) --- */
+@media (max-width:720px){
+  .controls #fitAll .btn-tx,.controls #reset .btn-tx{display:none;}
+  .controls #fitAll .btn-ic,.controls #reset .btn-ic{display:block;}
+  /* amplada FIXA perquè tots quedin quadrats iguals: si no, «Vista global» es veia més gran
+     que les lupes tot i ser ja una icona */
+  .controls .btn{width:34px;min-width:34px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;}
+}
+/* --- pas 2: plegat: la marca fa de botó i obre el desplegable --- */
+.secnav.navcollapsed{position:relative;gap:0;}
+/* min-height igual que .btn a cada tram: si la marca-botó és més alta que els botons
+   d'acció, la topbar creix en plegar-se (feia 75→79px) i es veu el salt. */
+.secnav.navcollapsed>.brand{cursor:pointer;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);border-radius:8px;padding:0 10px;min-height:38px;transition:background .14s;}
+@media (max-width:860px){ .secnav.navcollapsed>.brand{min-height:32px;padding:0 8px;} }
+@media (max-height:560px){ .secnav.navcollapsed>.brand{min-height:30px;padding:0 8px;} }
+@media (pointer:coarse){ .secnav.navcollapsed>.brand{min-height:30px;padding:0 10px;} }
+.secnav.navcollapsed>.brand:hover{background:rgba(255,255,255,.22);}
+.secnav.navcollapsed .brandcaret{display:block;}
+.secnav.navcollapsed.open>.brand{background:#fff;border-color:#fff;color:#B23A2E;}
+.secnav.navcollapsed.open .brandcaret{transform:rotate(180deg);}
+.secnav.navcollapsed .modeswitch{display:none;position:absolute;top:calc(100% + 8px);left:0;flex-direction:column;align-items:stretch;gap:2px;min-width:196px;padding:6px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 28px rgba(40,44,60,.22);z-index:40;}
+.secnav.navcollapsed.open .modeswitch{display:flex;}
+.secnav.navcollapsed .mode{justify-content:flex-start;min-width:0;min-height:0;padding:9px 10px;border:0;background:none;border-radius:6px;color:var(--text);font-size:14px;font-weight:500;}
+.secnav.navcollapsed .mode:hover{background:var(--soft);}
+.secnav.navcollapsed .mode.on{background:#F7E5E0;color:#B23A2E;font-weight:600;}
+.secnav.navcollapsed .mode-tx{display:inline;}
+.secnav.navcollapsed .mode-ic{display:block;}
+/* --- pas 4: marca abreujada; en obrir el menú es torna a veure sencera --- */
+.secnav.hb .brand-long{display:none;}
+.secnav.hb .brand-short{display:inline;}
+.secnav.hb.open .brand-long{display:inline;}
+.secnav.hb.open .brand-short{display:none;}
+/* --- Selector d'idioma (22/11/2026): a la dreta de la topbar, a les dues pàgines ---
+   Mides calcades de .mode a cada tram (38 / 32 a ≤860 / 30 a alçada ≤560 i en tàctil): tot el que
+   hi ha a la topbar ha de fer l'alçada de .btn o la barra fa un saltet en navegar. A ≤720 perd la
+   fletxa i queda quadrat (34px), com els botons d'acció en icona. El desplegable copia el del menú
+   plegat. Autosuficient: no depèn del codi de cap pàgina (al joc, aquest bloc viu FORA del mòdul). */
+.langsel{position:relative;flex:0 0 auto;}
+.langbtn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:38px;min-height:38px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);font-family:inherit;font-size:14px;font-weight:400;line-height:1;color:#fff;cursor:pointer;transition:background .14s;}
+.langbtn:hover{background:rgba(255,255,255,.22);}
+.langsel.open .langbtn{background:#fff;border-color:#fff;color:#B23A2E;}
+.langcaret{display:block;width:10px;height:10px;flex:0 0 auto;opacity:.85;transition:transform .15s;}
+.langsel.open .langcaret{transform:rotate(180deg);}
+@media (max-width:860px){ .langbtn{min-width:32px;min-height:32px;padding:4px 8px;font-size:13px;} }
+@media (max-height:560px){ .langbtn{min-width:30px;min-height:30px;padding:3px 8px;font-size:13px;} }
+@media (pointer:coarse){ .langbtn{min-width:30px;min-height:30px;padding:3px 8px;font-size:13px;} }
+/* Al cronograma va just després dels botons d'acció i ha de quedar-ne a la MATEIXA distància (el gap
+   de .controls: 6px; en tàctil, 8 i 8). Sense això heretava el de .topbar-right, 14px. */
+.controls+.langsel{margin-left:-8px;}
+@media (pointer:coarse){ .controls+.langsel{margin-left:0;} }
+@media (max-width:720px){ .langcaret{display:none;} .langbtn{width:34px;min-width:34px;padding:0;} }
+@media (max-width:720px) and (pointer:coarse){ .langbtn{width:36px;min-width:36px;} }   /* en tàctil els d'icona en fan 36 */
+.langmenu{display:none;position:absolute;top:calc(100% + 8px);right:0;flex-direction:column;align-items:stretch;gap:2px;min-width:160px;padding:6px;background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:0 12px 28px rgba(40,44,60,.22);z-index:40;}
+.langsel.open .langmenu{display:flex;}
+.langopt{display:flex;align-items:center;gap:10px;padding:9px 10px;border:0;background:none;border-radius:6px;color:var(--text);font-family:inherit;font-size:14px;font-weight:500;line-height:1.2;text-align:left;cursor:pointer;}
+.langopt:hover{background:var(--soft);}
+.langopt.on{background:#F7E5E0;color:#B23A2E;font-weight:600;cursor:default;}
+.langopt .lcode{min-width:20px;font-size:11px;font-weight:600;letter-spacing:.04em;opacity:.55;}
+/* ===== fi del bloc compartit ===== */
