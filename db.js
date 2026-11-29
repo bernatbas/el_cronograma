@@ -400,12 +400,12 @@ const ERAS=[
 // Add more frames here later (Amèrica, Àsia…) — each just needs a colour and its blocks.
 const MARCS=[
   {id:'west',name:'Occident',name_es:'Occidente',color:'#5E9FE8',blocks:[
-    {name:'Paleolític',name_es:'Paleolítico',start:-12000,end:-9000,wiki:'https://ca.wikipedia.org/wiki/Paleolític',wiki_es:'https://es.wikipedia.org/wiki/Paleol%C3%ADtico'},
-    {name:'Neolític',name_es:'Neolítico',start:-9000,end:-3000,wiki:'https://ca.wikipedia.org/wiki/Neolític',wiki_es:'https://es.wikipedia.org/wiki/Neol%C3%ADtico'},
+    {name:'Paleolític',name_es:'Paleolítico',start:-12000,end:-10000,wiki:'https://ca.wikipedia.org/wiki/Paleolític',wiki_es:'https://es.wikipedia.org/wiki/Paleol%C3%ADtico'},
+    {name:'Neolític',name_es:'Neolítico',start:-10000,end:-3000,wiki:'https://ca.wikipedia.org/wiki/Neolític',wiki_es:'https://es.wikipedia.org/wiki/Neol%C3%ADtico'},
     {name:'Edat dels Metalls',name_es:'Edad de los Metales',start:-3000,end:-800,wiki:'https://ca.wikipedia.org/wiki/Edat_dels_metalls',wiki_es:'https://es.wikipedia.org/wiki/Edad_de_los_Metales'},
     {name:'Primeres civilitzacions',name_es:'Primeras civilizaciones',start:-3300,end:-500,wiki:'https://ca.wikipedia.org/wiki/Bressol_de_la_civilització',wiki_es:'https://es.wikipedia.org/wiki/Cuna_de_la_civilizaci%C3%B3n'},
-    {name:'Grècia clàssica',name_es:'Grecia clásica',start:-800,end:-323,wiki:'https://ca.wikipedia.org/wiki/Antiga_Grècia',wiki_es:'https://es.wikipedia.org/wiki/Antigua_Grecia'},
-    {name:'Hel·lenisme',name_es:'Helenismo',start:-323,end:-31,wiki:'https://ca.wikipedia.org/wiki/Hel·lenisme',wiki_es:'https://es.wikipedia.org/wiki/Helenismo_(Academia)'},
+    {name:'Grècia antiga',name_es:'Grecia antigua',start:-800,end:-323,wiki:'https://ca.wikipedia.org/wiki/Antiga_Grècia',wiki_es:'https://es.wikipedia.org/wiki/Antigua_Grecia'},
+    {name:'Hel·lenisme',name_es:'Helenismo',start:-323,end:-31,wiki:'https://ca.wikipedia.org/wiki/Hel·lenisme',wiki_es:'https://es.wikipedia.org/wiki/Per%C3%ADodo_helen%C3%ADstico'},
     {name:'República romana',name_es:'República romana',start:-509,end:-27,wiki:'https://ca.wikipedia.org/wiki/República_Romana',wiki_es:'https://es.wikipedia.org/wiki/Rep%C3%BAblica_romana'},
     {name:'Imperi Romà',name_es:'Imperio romano',start:-27,end:476,wiki:'https://ca.wikipedia.org/wiki/Imperi_Romà',wiki_es:'https://es.wikipedia.org/wiki/Imperio_romano'},
     {name:'Alta edat mitjana',name_es:'Alta Edad Media',start:476,end:1000,wiki:'https://ca.wikipedia.org/wiki/Alta_edat_mitjana',wiki_es:'https://es.wikipedia.org/wiki/Alta_Edad_Media'},
