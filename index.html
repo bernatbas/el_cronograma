@@ -1226,7 +1226,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 //   - clau localStorage 'hb_lang', codis ISO 639-1 ('ca'|'es'|'en').
 //   - deteccio: ?lang > sessio > hb_lang (selector) > idioma PRINCIPAL del navegador > 'ca' (detectLang).
 // Per activar un idioma: afegir el codi a I18N_SUPPORTED, omplir I18N[codi] i validar-lo.
-// Les funcions detectLang/t/setLang/wdLangs/applyI18nStatic son COPIA LITERAL del joc: si
+// Les funcions detectLang/t/wdLangs/applyI18nStatic son COPIA LITERAL del joc: si
 // n'has de tocar una, toca-la als dos fitxers alhora.
 const I18N_DEFAULT='ca';
 const I18N_SUPPORTED=['ca','es'];   // idiomes ACTIUS (traduits + validats). Castella actiu des del 22/11/2026.
@@ -1315,7 +1315,6 @@ const I18N={
     cro_coll_add_view: v => '+ Afegeix ' + (v.n===1 ? 'el de la vista' : 'els '+v.n+' de la vista'),
     cro_coll_create:'Crea',
     cro_coll_name_ph:'Nom de la col·lecció',
-    cro_coll_del:'Elimina aquesta col·lecció',
     cro_coll_rename:'Canvia-li el nom',
     cro_coll_savebtn:'Desa',
     cro_coll_cancel:'Cancel·la',
@@ -1323,7 +1322,6 @@ const I18N={
     cro_coll_opts:'Opcions de la col·lecció',
     cro_bar_opts:'Opcions',   // el ⋮ de cada barra
     cro_chip_collapse:'Recollir',   // globus del xip «+N» dels marcs, obert
-    cro_coll_n: v => v.n===1 ? 'Col·lecció · 1 personatge' : 'Col·lecció · '+v.n+' personatges',
     cro_coll_empty_members:'Encara no hi ha ningú.',
     cro_coll_rm_member:'Treu-lo de la col·lecció',
     cro_coll_del_btn:'Elimina la col·lecció',
@@ -1335,7 +1333,6 @@ const I18N={
     cro_coll_removed: v => 'tret de «'+v.name+'»',
     cro_coll_saved: v => '«'+v.name+'» desada amb '+v.n+(v.n===1?' personatge':' personatges'),
     cro_coll_saved_empty: v => '«'+v.name+'» creada, encara buida',
-    cro_open_site:'Obre el lloc web',
     cro_coll_share:'Comparteix la col·lecció',
     cro_coll_link_copied:'Enllaç copiat',
     cro_coll_by: v => 'per '+v.a,
@@ -1345,7 +1342,6 @@ const I18N={
     cro_coll_more: v => '… i '+v.n+' més',
     cro_coll_activate:'Activa',
     cro_coll_deactivate:'Desactiva',
-    cro_coll_share_btn:'Comparteix',
     cro_coll_desc_ph:'Afegeix-hi una descripció…',
     cro_coll_private:'Només tu la veus',
     cro_center:'Mostra’l',
@@ -1497,7 +1493,6 @@ const I18N={
     cro_coll_add_view: v => '+ Añadir ' + (v.n===1 ? 'el de la pantalla' : 'los '+v.n+' de la pantalla'),
     cro_coll_create:'Crear',
     cro_coll_name_ph:'Nombre de la colección',
-    cro_coll_del:'Eliminar esta colección',
     cro_coll_rename:'Cambiarle el nombre',
     cro_coll_savebtn:'Guardar',
     cro_coll_cancel:'Cancelar',
@@ -1505,7 +1500,6 @@ const I18N={
     cro_coll_opts:'Opciones de la colección',
     cro_bar_opts:'Opciones',   // el ⋮ de cada barra
     cro_chip_collapse:'Recoger',   // globus del xip «+N» dels marcs, obert
-    cro_coll_n: v => v.n===1 ? 'Colección · 1 personaje' : 'Colección · '+v.n+' personajes',
     cro_coll_empty_members:'Todavía no hay nadie.',
     cro_coll_rm_member:'Quitarlo de la colección',
     cro_coll_del_btn:'Eliminar la colección',
@@ -1517,7 +1511,6 @@ const I18N={
     cro_coll_removed: v => 'quitado de «'+v.name+'»',
     cro_coll_saved: v => '«'+v.name+'» guardada con '+v.n+(v.n===1?' personaje':' personajes'),
     cro_coll_saved_empty: v => '«'+v.name+'» creada, todavía vacía',
-    cro_open_site:'Abrir el sitio web',
     cro_coll_share:'Compartir la colección',
     cro_coll_link_copied:'Enlace copiado',
     cro_coll_by: v => 'por '+v.a,
@@ -1527,7 +1520,6 @@ const I18N={
     cro_coll_more: v => '… y '+v.n+' más',
     cro_coll_activate:'Activar',
     cro_coll_deactivate:'Desactivar',
-    cro_coll_share_btn:'Compartir',
     cro_coll_desc_ph:'Añade una descripción…',
     cro_coll_private:'Solo la ves tú',
     cro_center:'Muéstralo',
@@ -1667,7 +1659,6 @@ function t(key,vars){
   else if(vars) v=v.replace(/\{(\w+)\}/g,function(m,k){ return vars[k]!=null?vars[k]:m; });
   return I18N_PSEUDO?'⟦'+v+'⟧':v;
 }
-function setLang(code){ if(I18N_SUPPORTED.indexOf(code)<0) return; LANG=code; try{ localStorage.setItem(LANG_KEY,code); document.documentElement.lang=code; }catch(_){} }
 // Prioritat d'idiomes per a Wikidata segons l'idioma actiu (p.ex. 'en' => 'en|ca|es').
 // 'mul' al final: Wikidata va migrar els noms en alfabet llati a UNA etiqueta multilingue
 // i va esborrar les per idioma. «Albert Einstein» s'escriu igual en ca/es/en/de/fr, aixi
@@ -2917,7 +2908,7 @@ function addWikidataPerson(qid){
 const wdYear=iso=>{const m=/^(-?\d+)/.exec(iso);if(!m)return null;const y=parseInt(m[1],10);return y<=0?y-1:y;};   // ISO astronomical -> our aC convention
 const WDQ='https://query.wikidata.org/sparql?format=json&query=';
 // Els camps de la SPARQL depenen de l'idioma actiu, aixi que es construeixen a cada crida
-// (no es poden precalcular en una const: setLang() els invalidaria).
+// (canviar d'idioma recarrega la pàgina, però així no depenen de l'ordre d'arrencada).
 //   - wikibase:language vol llista separada per COMES, no per barres com wdLangs().
 //   - l'article de Viquipedia surt del wiki de l'idioma actiu.
 function wdFields(){
@@ -3731,7 +3722,7 @@ function bootDefault(cb){if(scroll.clientWidth>0){applyMetrics();if(restoredView
 // Aqui fem servir wbgetentities (com el joc), per tant NO s'ha d'aplicar wdYear: seria un any
 // de mes. Mateix parser que joc.html a proposit.
 const PERSON_KEY='hb_view_person';
-// languages ordenat per wdLangs(): funcio, no const, perque setLang() ha de poder canviar-ho.
+// languages ordenat per wdLangs().
 function wdEntUrl(){return 'https://www.wikidata.org/w/api.php?action=wbgetentities&props=labels%7Cdescriptions%7Cclaims%7Csitelinks/urls&languages='+encodeURIComponent(wdLangs())+'&format=json&origin=*&ids=';}
 const COMMONS_FP='https://commons.wikimedia.org/wiki/Special:FilePath/';
 const pbar=$('#personbar');
@@ -4643,7 +4634,7 @@ if(CFG_MQ.addEventListener)CFG_MQ.addEventListener('change',setupCfg);
   window.addEventListener('pageshow',e=>{if(e.persisted)reavalua();});   // bfcache: el back-button restaura la pàgina sense re-executar el JS; reavalua garanteix que la barreta es recalculi
 })();
 // --- Selector d'idioma (22/11/2026). Autosuficient a posta: al joc aquest bloc viu FORA del mòdul
-// on hi ha LANG i setLang(), així que llegeix l'idioma actiu de <html lang> (el posen totes dues
+// on hi ha LANG, així que llegeix l'idioma actiu de <html lang> (el posen totes dues
 // pàgines) i, en triar-ne un, el desa a hb_lang (la clau compartida), oblida el ?lang de la sessió
 // i recarrega: el contingut es tradueix NOMÉS en arrencar (localitza()).
 (function(){
