@@ -2,6 +2,32 @@
 
 <!-- ## Títol = obert · ## [TANCAT] Títol = tancat (no apareix al dashboard) -->
 
+## Contacte: que la gent pugui escriure
+Ara el web no té cap manera de contactar, queixar-se, comentar o demanar ajuda (el «Reporta un error» és
+anònim i no es pot respondre). Idea acordada el 29/11/2026, a pams:
+1. **`hola@babilinia.com`** amb Cloudflare Email Routing (gratis): reenvia al correu d'en Bernat. Ho fa ell
+   al panell de Cloudflare (Email → Email Routing); afegeix MX/TXT al DNS i no toca el web.
+2. **Enllaç «Contacte» al peu** de les dues pàgines (`mailto:`, sense formulari: un formulari vol un servei extern).
+3. **Babilín**: «Escriu-nos» al seu menú, amb les FAQ i «Torna a veure la guia» (branca `mascota`).
+4. Més endavant, si cal **respondre** des de @babilinia.com: **Zoho Mail** (pla gratuït, un domini) o Google
+   Workspace (~6–7 €/mes).
+
+## Manifest: d'on neix Babilinia i per què
+Una pàgina pròpia (mateix aspecte que el web, ca/es/en), enllaçada des del peu i des del Babilín. **El text és
+d'en Bernat** (la veu és seva); jo l'ajudo a estructurar-lo. Preguntes per arrencar, per respondre en brut:
+- Quin moment o frustració et va fer començar?
+- Què volies veure que no existia?
+- Què **no** és Babilinia (quizzes, memoritzar…)?
+- Per a qui és?
+- Què vols que sigui sempre (gratuït, sense anuncis, dades obertes…)?
+- Per què «Babilinia», i per què el zigurat?
+
+## Idea: test A/B (més endavant)
+Per mesurar l'impacte d'un canvi gros (p. ex. el Babilín): sorteig al navegador (A/B desat a `localStorage`,
+cadascú veu sempre la mateixa), el codi a `main` i la variant com a **propietat d'usuari** a GA (cal
+registrar-la). Decidir **abans** 1–2 mètriques (% que juga, jocs acabats, % que torna en 7 dies) i deixar-lo
+2–4 setmanes: amb poc trànsit només es veuen diferències grans. Xoca amb «la mascota apareix tota de cop».
+
 ## Motor d'importància per a personatges
 El motor de zoom semàntic (§2–§4 de ESTRATEGIA.md) funciona per a events però no per a personatges: a zoom baix les etiquetes es trepitgen. Mesurat a «Vista global» amb la col·lecció de 18 filòsofs: 18/18 etiquetes desborden la barra (barra mitjana 29px vs noms de 100–190px), 6 col·lisions de nom sobre nom.
 
@@ -11,6 +37,9 @@ Primer pas: estendre PEOPLE amb `sitelinks` i `imp`, baixar sitelinks de Wikidat
 Segon pas: toggle «mostra-ho tot / filtra per importància» — Fase 3 del full de ruta.
 
 ## Activar es/en (selector d’idioma + traduccions)
+> ✅ Anglès actiu des del 29/11/2026 (interfície, contingut, jocs, `/en/`). **Només si es tria**: el navegador
+> en anglès segueix entrant en català (decisió d'en Bernat).
+
 
 Pla acordat el 22/11/2026, **per fases** (cadascuna validada abans de la següent):
 
