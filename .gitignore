@@ -5,7 +5,9 @@ Thumbs.db
 # Editors & tooling
 .vscode/
 .idea/
-.claude/
+# .claude/: local, menys les skills del projecte (p. ex. /omplir-bd), que sí que es comparteixen
+.claude/*
+!.claude/skills/
 
 # Local-only working context (not for the public repo)
 CLAUDE.md

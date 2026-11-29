@@ -52,6 +52,14 @@ Totes tres hi són perquè això escriu al repo i fa commits.
 `/api/push` i `/api/shutdown` no són a la llista: empènyer la branca on ets és legítim, i
 aturar el servidor no escriu res.
 
+## Omplir la BD des d'una conversa: `/omplir-bd` (29/11/2026)
+
+A més del formulari, hi ha una skill del projecte (`.claude/skills/omplir-bd/SKILL.md`): en una sessió nova
+de Claude Code, `/omplir-bd`, i proposa llistes numerades de candidats verificats (globals per defecte, o
+d'una regió, època o tema). Fa servir **`_tools/bd.py`**, una línia d'ordres sobre les MATEIXES funcions
+d'aquest dashboard (`resolve_person`, `person_literal`…): `estat`, `llista`, `verifica`, `resol`,
+`afegeix` i `afegeix-events` (els esdeveniments no tenen formulari). Un commit local per tanda, mai push.
+
 ## Afegir una persona
 
 Dos passos: **resoldre** i **afegir**.
