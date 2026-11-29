@@ -53,6 +53,10 @@ Pla acordat el 22/11/2026, **per fases** (cadascuna validada abans de la següen
 5. **Rellevància regional**: ítem propi, «Rellevància regional (gent local)».
 
 ## Rellevància regional (gent local)
+> ✅ **Primera versió feta (29/11/2026)**: camp `regio` (cat/es, multiselecció, coincidència exacta, el
+> marca en Bernat), plaça local a «Mostra context», esdeveniments locals i fora dels jocs. Regió de
+> l'usuari per l'idioma. Detall a `ESTRATEGIA.md` §6.1–6.2. El que hi ha a sota era la proposta inicial;
+> el que queda obert: «la teva terra» triada per l'usuari, Amèrica Llatina, i la decisió dels jocs.
 Fase 5 de l’i18n, pensada el 23/11/2026 i **aparcada**: el primer llançament és per a Catalunya i ja va bé
 així. Es revisa quan toqui escalar a Espanya.
 

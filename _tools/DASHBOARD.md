@@ -76,6 +76,14 @@ Dues coses les calcula el servidor i no el formulari, a posta:
   descripció o l'article són els anglesos. `person_literal()` els escriu **sempre**, buits si cal: el
   check del CI «Contingut en castellà» els exigeix a totes les persones.
 
+- **Importància i regió** (29/11/2026): `sitelinks` (en quantes Viquipèdies té article) s'omple sol i
+  es pot corregir; és el que ordena «Mostra context» (veure `ESTRATEGIA.md` §6.1). **«Local de»** són dues
+  caselles, *Catalunya* i *Espanya*, **buides per defecte**: només es marquen si la persona és rellevant
+  NOMÉS allà (no entrarà als jocs i a «Mostra context» ocuparà la plaça local, §6.2). El servidor no la
+  marca mai sol: si la persona va néixer a la zona catalanoparlant o a Espanya (`_regions_of_places`,
+  lloc de naixement P19 → P131*/P17), **avisa** al camp. `db_add_person` només accepta `cat`, `es` o
+  totes dues (`REGIO_VALORS`). La revisió de la BD refresca `sitelinks` i no toca mai `regio`.
+
 `db_add_person()` torna a validar-ho tot pel seu compte (QID, id, anys, categories) i, després
 d'escriure, comprova que l'array segueixi quadrant. No es refia del cos de la petició.
 

@@ -196,9 +196,62 @@ L'esquema de camps de `EVENTS`, `MARCS`, `PEOPLE`, `ERAS` i `COLLECTIONS` viu a 
 (secció «Dades»), per no tenir-lo en dos llocs i que se'ns desincronitzi.
 
 Aquí només el que és estratègia: `sitelinks` i `imp` (§3) són els camps que alimenten el motor
-d'importància.
+d'importància. Des del 29/11/2026 també els porten les **persones** (§6.1), i `regio` marca persones i
+esdeveniments **locals** (§6.2).
 
 > ⏳ Pendent: afegir `sitelinks`/`imp` **als blocs** quan estenguem el zoom semàntic als marcs.
+
+## 6.1 Importància de les persones i «Mostra context» (29/11/2026)
+
+**Problema**: «Mostra context» hi posava TOTHOM qui va coincidir en vida (±20 anys). Mesurat: 4 persones
+de mitjana abans de l'any 500, 17 entre 1500 i 1800, **44 entre 1800 i 1900** (Einstein, 50). Molta gent
+i, sovint, poc rellevant: va de qualitat, no de quantitat (en Bernat).
+
+**Importància d'una persona** = el mateix que els esdeveniments (§3): **en quantes Viquipèdies té article**
+(`sitelinks`, el dashboard l'omple sol i la revisió el refresca quan es mou un 10%), o `imp` si s'hi ha
+posat a mà. `impDe(p)` a l'index. Calibratge (29/11/2026): la meitat de la BD passa de 193; el 10% no
+arriba a 68. Gaudí 131, Miró 105, Llull 75, Casals 64, Verdaguer 37.
+
+**Regla** (`ctxTanda`): candidats = qui va coincidir en vida (±20 anys), **només BD** (mai `_session`) i
+sense els que ja són a la vista; ordenats per importància; **8 per tanda** (`CTX_N`), com a molt **3 de la
+mateixa categoria** (`CTX_MAX_CAT`; si la varietat deixa forats, s'omplen amb els següents);
+**1 dels 8 és la plaça local** (§6.2) si n'hi ha. **«Mostra'n més»** (avís amb botó i el botó de la fitxa)
+torna a demanar-lo: la tanda següent, fins que s'acaben. Determinista.
+
+Resultats: Shakespeare → Galileu, Luter, Miquel Àngel, Descartes, Cervantes, Kepler, Felip II (+ Pau Claris
+en català). Einstein → Hitler, Marx, Mandela, Lincoln, Darwin, Van Gogh, Picasso, Chaplin.
+
+⚠️ La guia de benvinguda diu que el context de Shakespeare porta Galileu i Cervantes, i un test ho vigila.
+
+## 6.2 Contingut local: el camp `regio` (29/11/2026)
+
+**Problema**: en Bernat vol afegir gent i fets d'aquí (Ramon Llull, l'11 de setembre) sense «contaminar»
+la vista dels de fora, a qui no diuen res.
+
+**Un sol camp, i només quan ho marca en Bernat**: `regio` a `PEOPLE` i `EVENTS`. Sense `regio` (per
+defecte, també Gaudí o Picasso), és **global**: competeix amb tothom i entra als jocs. Amb `regio`:
+
+| | Persona local | Esdeveniment local |
+|---|---|---|
+| «Mostra context» | Només a la **plaça local**, per a la seva regió | — |
+| Canvas | Si l'afegeixes tu (cerca, col·lecció) | **Només** a la seva regió; als altres desapareix (surt sol amb el zoom) |
+| Cerca | Tothom (si la busques, la vols) | Només la seva regió |
+| Jocs | **Mai** (`HB_DATA` filtra a `db.js`) | **Mai** |
+
+**Valors**: `cat` (Catalunya: tota la zona catalanoparlant; l'idioma no permet distingir València o les
+Illes) i `es` (Espanya). **Multiselecció i coincidència exacta**: `regio:'cat,es'` surt a tots dos, i res
+no inclou res. Decisió d'en Bernat: a Madrid no coneixen la meitat dels catalans, i al revés; i un model
+«embut» (un inclou l'altre) no aguanta quan arribi Amèrica Llatina.
+
+**Regió de l'usuari** (`REGIO_USUARI`), de moment **de l'idioma**: català → `cat`, castellà → `es`. Sense IP.
+Quan hi hagi més idiomes o calgui separar Amèrica Llatina, es refà aquí (i a `REGIO_VALORS` de `dash.py`).
+
+**Contingut a 29/11/2026**: 21 persones `cat`, 22 `es`, la Caballé `cat,es`; 6 esdeveniments `cat` i 7 `es`.
+Als jocs queden 124 persones i 60 esdeveniments (abans 127 i 60).
+
+**Decisió pendent** (backlog): «el joc és igual per a tothom» (ara) o «el joc em representa».
+Esdeveniments locals amb un article massa general (la mort de Franco enllaça Franco, 134 Viquipèdies) porten
+`imp:55` perquè no surtin abans d'hora en fer zoom.
 
 ---
 
@@ -258,8 +311,8 @@ s'ha fet**. (Abans vivia en un quart document, `CONTEXT.md`, que es va fusionar 
   - Mesurat a «Vista global» amb la col·lecció de 18 filòsofs: **les 18 de 18** etiquetes
     desborden la seva barra (barra mitjana de 29px contra noms de 100–190px), amb un
     desbordament màxim de **160px** i **6 col·lisions** de nom sobre nom.
-  - `PEOPLE` **no té els camps** `sitelinks` ni `imp` (només els té `EVENTS`, §6): el primer pas
-    és estendre l'esquema i baixar els `sitelinks` de Wikidata també per a les persones.
+  - ✅ (29/11/2026) `PEOPLE` ja porta `sitelinks` (i admet `imp`): de moment el fa servir «Mostra
+    context» (§6.1). El zoom de les etiquetes de les barres encara no.
   - ⚠️ **No és copiar el motor dels events.** Un event és un **punt** i pot degradar a mode punt;
     una persona és un **rang** (la barra = la durada de la vida, i l'amplada no es pot tocar
     sense mentir). El que sobra a zoom baix és **l'etiqueta**, no la barra. Cal decidir què es
