@@ -412,8 +412,11 @@ jobs:
       # Actions no hi ha Jekyll i es publicaria TOT: el dashboard i el dash.py inclosos.
       # S'hi afegeix tests/ i la configuracio, que tampoc pinten res al web (el
       # tests/smoke.spec.js si que s'hi servia, i no ha de servir-s'hi).
+      # I els documents de treball (BACKLOG, ESTRATEGIA…) i els scripts de l'arrel (gen_personatges.py):
+      # fins al 29/11/2026 babilinia.com/BACKLOG.md es podia llegir. Llista NEGRA a posta, no blanca:
+      # un fitxer nou del web (un .js o un .css compartit) no s'ha de quedar fora per oblit.
       - name: Treu del paquet el que no es el web
-        run: rm -rf _tools tests .github playwright.config.js package.json package-lock.json node_modules
+        run: rm -rf _tools tests .github playwright.config.js package.json package-lock.json node_modules ./*.md ./*.py
 
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
