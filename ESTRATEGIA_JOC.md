@@ -22,6 +22,18 @@ l'app principal: **un sol HTML, offline-friendly, sense build**.
 
 El registre de sota és **cronològic** i hi ha decisions que en substitueixen d'altres. El que val avui:
 
+- **Barra de joc comuna (29/11/2026)**: `🏠 · icona i nom del joc · marcador · Següent joc »`, **sempre**
+  visible, a mig joc i al resultat, igual als 5 jocs. La pinta el **router** (`muntaNav`, `#gamenav`)
+  fora de `main#app`, així el CSS de cada joc no se n'assabenta; cada joc hi posa el seu marcador amb
+  `setNavStat()` (cors i punts a l'Abans o després, puntets al Contemporanis, errors al Memory). Fa
+  la mateixa amplada que el joc (`ajustaNav`, mesura el que hi ha pintat). Si el nom no hi cap,
+  «Següent joc» passa a «»» i després marxa l'emoji; el nom no marxa mai. Substitueix la capçalera de
+  cada joc i la casa i el «Següent» del final (al final només hi queda «Comparteix»). **Sense
+  targeta** al voltant del joc (decidit: caixa dins de caixa i alçada perduda al mòbil).
+- **Partida a mig fer desada (29/11/2026)**: «Abans o després?», «Contemporanis?» i «Ordena» desen on
+  són després de cada jugada (`hb_*_prog`, només per avui, s'esborra en acabar; `llegeixProg`). Sortir,
+  saltar a un altre joc, canviar l'idioma o recarregar ja no fan perdre la partida. El Memory ja ho feia.
+
 - **Ratxa (tots els jocs)** = dies seguits **acabant** el joc, guanyis o perdis. Helper únic
   `tocaRatxa(key)`; fallar no la trenca mai i qui no havia jugat comença a 1. Abandonar a mitja
   partida no compta. Al Personatge del dia, acabar = obrir-lo. (Abans l'Ordena comptava dies
