@@ -56,9 +56,59 @@ aturar el servidor no escriu res.
 
 A més del formulari, hi ha una skill del projecte (`.claude/skills/omplir-bd/SKILL.md`): en una sessió nova
 de Claude Code, `/omplir-bd`, i proposa llistes numerades de candidats verificats (globals per defecte, o
-d'una regió, època o tema). Fa servir **`_tools/bd.py`**, una línia d'ordres sobre les MATEIXES funcions
-d'aquest dashboard (`resolve_person`, `person_literal`…): `estat`, `llista`, `verifica`, `resol`,
-`afegeix` i `afegeix-events` (els esdeveniments no tenen formulari). Un commit local per tanda, mai push.
+d'una regió, època o tema). La skill només porta el flux de la conversa: **les regles viuen aquí** i als
+altres documents, i la skill els llegeix. Un commit local per tanda, mai push.
+
+### L'eina: `_tools/bd.py`
+
+Línia d'ordres sobre les MATEIXES funcions d'aquest dashboard (`resolve_person`, `person_literal`…): una
+persona entra exactament igual que pel formulari. Les ordres i els seus arguments, a la capçalera del
+fitxer (`python3 _tools/bd.py -h`): `estat` (forats per època, categoria, gènere i regió), `llista`,
+`verifica` (títol d'article → Q-id, anys, Viquipèdies, ja hi és?), `resol`, `afegeix` i `afegeix-events`
+(els esdeveniments no tenen formulari). `--dry` ensenya el que escriuria. Fitxers de treball, fora del repo.
+
+### Verificar un candidat (abans de proposar-lo)
+
+El mètode és el del `CLAUDE.md` («Q-ids de Wikidata: verificar-los sempre»): pel **títol de l'article**
+(`bd.py verifica --wiki ca|es`), amb **l'any esperat al costat** de cada nom. Fora: `JA A LA BD`,
+`no és persona (P31≠Q5)` i sense data de naixement (les tres maneres de desaparèixer en silenci, també al
+`CLAUDE.md`). Els anys aC de la consulta surten desplaçats 1: és normal.
+
+### Global o local
+
+Les regles del camp `regio` (què vol dir, valors `cat`/`es`, coincidència exacta, què passa als jocs) són a
+`ESTRATEGIA.md` §6.2. **Ho decideix en Bernat**: es proposa, no es marca sol. Orientació per proposar:
+global si es coneix fora (en general més de ~60 Viquipèdies i rellevant a l'estranger), local si fora d'aquí
+no diu res; català conegut a tot Espanya, `cat,es`.
+
+### Revisar el que torna Wikidata (abans d'afegir)
+
+Errors trobats el 29/11/2026 en afegir 40 persones, i que tornaran a sortir:
+- **Categories** (les vàlides i la regla d'«Art», al `CLAUDE.md`): segona categoria sobrera (Bécquer
+  «pintura», Ochoa «literatura», Cajal «art», Rodoreda «pintura»), exploradors sense cap (posa `politics`,
+  com Colom i Marco Polo), Hernán Cortés «literatura», l'Abat Oliba «literatura» (és `religion`).
+- **Descripcions**: buides, amb dates al davant («(1744-1811) polític…»), que només repeteixen el nom i
+  les dates, o amb errades («la Regne de Valéncia»). Curtes, en el to de les que ja hi ha.
+- **Ids**: `resol` els fa massa llargs (`narcismonturioliestarr`); curts i llegibles (`monturiol`).
+- **`imp`**: només si les Viquipèdies enganyen (un article massa general); `imp:55`.
+- **Cap text nou sense que en Bernat el vegi**: descripcions escrites o canviades, a la llista abans d'afegir.
+
+### Esdeveniments
+
+No tenen formulari: s'escriuen a mà (`bd.py afegeix-events`). Camps: `id`, `name`, `name_es`, `year`,
+`wiki`, `wiki_es`, `desc`, `desc_es` i, opcionals, `qid` (per treure'n les Viquipèdies), `imp` i `regio`.
+- Els dos articles han d'existir (`verifica --wiki ca` i `--wiki es`). **Compte amb els homònims**:
+  «El dos de mayo de 1808 en Madrid» és el quadre de Goya, no l'aixecament.
+- Si l'únic article és general (la mort de Franco → l'article de Franco), `imp:55`.
+- Descripció: una o dues frases, el fet i la conseqüència. P. ex.: «Barcelona cau després de catorze mesos
+  de setge. La Nova Planta acaba amb les institucions catalanes. És l'origen de la Diada.»
+
+### Paranys
+
+- **Wikidata talla (429)** si se li demana massa de pressa: `bd.py` espera i reintenta; tandes de 15–20.
+- Els apòstrofs han de ser tipogràfics (’): `bd.py` ja els converteix (veure el `CLAUDE.md`).
+- El castellà (`name_es`, `desc_es`, `wiki_es`) és obligatori (check del CI): `resol` l'omple.
+- Només es toca `db.js`, i sempre a través de `bd.py`. Si alguna cosa no quadra, s'atura i es diu.
 
 ## Afegir una persona
 
