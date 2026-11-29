@@ -419,12 +419,25 @@ const MARCS=[
     {name:'Avantguardes',name_es:'Vanguardias',start:1905,end:1945,wiki:'https://ca.wikipedia.org/wiki/Avantguardisme',wiki_es:'https://es.wikipedia.org/wiki/Vanguardismo'},
     {name:'Món contemporani',name_es:'Mundo contemporáneo',start:1945,end:NOW_YEAR,wiki:'https://ca.wikipedia.org/wiki/Edat_contemporània',wiki_es:'https://es.wikipedia.org/wiki/Edad_Contempor%C3%A1nea'}
   ]},
+  // Espanya (29/11/2026): comença amb els pobles preromans i no omple el 100% del temps a posta;
+  // els blocs es poden encavalcar (al-Àndalus i els regnes cristians, el Segle d’Or) o deixar buits.
   {id:'es',name:'Espanya',name_es:'España',color:'#C2A07C',blocks:[
-    {name:'Antic Règim borbònic',name_es:'Antiguo Régimen borbónico',start:1700,end:1808,wiki:'https://ca.wikipedia.org/wiki/Antic_Règim',wiki_es:'https://es.wikipedia.org/wiki/Antiguo_R%C3%A9gimen_en_Francia'},
+    {name:'Ibers i celtes',name_es:'Íberos y celtas',start:-600,end:-218,wiki:'https://ca.wikipedia.org/wiki/Ibers',wiki_es:'https://es.wikipedia.org/wiki/Historia_antigua_de_la_pen%C3%ADnsula_ib%C3%A9rica'},
+    {name:'Hispània romana',name_es:'Hispania romana',start:-218,end:409,wiki:'https://ca.wikipedia.org/wiki/Hisp%C3%A0nia',wiki_es:'https://es.wikipedia.org/wiki/Hispania_romana'},
+    {name:'Regne visigot',name_es:'Reino visigodo',start:418,end:711,wiki:'https://ca.wikipedia.org/wiki/Regne_Visigot',wiki_es:'https://es.wikipedia.org/wiki/Reino_visigodo'},
+    {name:'Al-Àndalus',name_es:'Al-Ándalus',start:711,end:1492,wiki:'https://ca.wikipedia.org/wiki/Al-%C3%80ndalus',wiki_es:'https://es.wikipedia.org/wiki/Al-%C3%81ndalus'},
+    {name:'Regnes cristians',name_es:'Reinos cristianos',start:722,end:1479,wiki:'https://ca.wikipedia.org/wiki/Conquesta_d%27al-%C3%80ndalus',wiki_es:'https://es.wikipedia.org/wiki/Reconquista'},
+    {name:'Reis Catòlics',name_es:'Reyes Católicos',start:1479,end:1516,wiki:'https://ca.wikipedia.org/wiki/Reis_Cat%C3%B2lics',wiki_es:'https://es.wikipedia.org/wiki/Reyes_Cat%C3%B3licos'},
+    {name:'Monarquia dels Àustries',name_es:'Monarquía de los Austrias',start:1516,end:1700,wiki:'https://ca.wikipedia.org/wiki/Dinastia_dels_Habsburg',wiki_es:'https://es.wikipedia.org/wiki/Casa_de_Austria'},
+    {name:'Segle d’Or',name_es:'Siglo de Oro',start:1492,end:1681,wiki:'https://ca.wikipedia.org/wiki/Segle_d%27or_espanyol',wiki_es:'https://es.wikipedia.org/wiki/Siglo_de_Oro'},
+    {name:'Antic Règim borbònic',name_es:'Antiguo Régimen borbónico',start:1700,end:1808,wiki:'https://ca.wikipedia.org/wiki/Antic_R%C3%A8gim',wiki_es:'https://es.wikipedia.org/wiki/Antiguo_R%C3%A9gimen_de_Espa%C3%B1a'},
     {name:'Construcció de l’estat liberal a Espanya',name_es:'Construcción del Estado liberal en España',start:1808,end:1874,wiki:'https://ca.wikipedia.org/wiki/Construcci%C3%B3_de_l%27estat_liberal_a_Espanya',wiki_es:'https://es.wikipedia.org/wiki/Configuraci%C3%B3n_del_Estado_liberal_en_Espa%C3%B1a_(1833-1868)'},
     {name:'Restauració',name_es:'Restauración',start:1874,end:1931,wiki:'https://ca.wikipedia.org/wiki/Restauració_borbònica',wiki_es:'https://es.wikipedia.org/wiki/Restauraci%C3%B3n_borb%C3%B3nica_en_Espa%C3%B1a'},
-    {name:'II República',name_es:'II República',start:1931,end:1939,wiki:'https://ca.wikipedia.org/wiki/Segona_República_Espanyola',wiki_es:'https://es.wikipedia.org/wiki/Segunda_Rep%C3%BAblica_espa%C3%B1ola'},
-    {name:'Franquisme',name_es:'Franquismo',start:1939,end:1975,wiki:'https://ca.wikipedia.org/wiki/Franquisme',wiki_es:'https://es.wikipedia.org/wiki/Franquismo_(ideolog%C3%ADa)'}
+    {name:'II República',name_es:'II República',start:1931,end:1936,wiki:'https://ca.wikipedia.org/wiki/Segona_Rep%C3%BAblica_Espanyola',wiki_es:'https://es.wikipedia.org/wiki/Segunda_Rep%C3%BAblica_espa%C3%B1ola'},
+    {name:'Guerra Civil',name_es:'Guerra Civil',start:1936,end:1939,wiki:'https://ca.wikipedia.org/wiki/Guerra_Civil_espanyola',wiki_es:'https://es.wikipedia.org/wiki/Guerra_civil_espa%C3%B1ola'},
+    {name:'Franquisme',name_es:'Franquismo',start:1939,end:1975,wiki:'https://ca.wikipedia.org/wiki/Franquisme',wiki_es:'https://es.wikipedia.org/wiki/Dictadura_de_Francisco_Franco'},
+    {name:'Transició',name_es:'Transición',start:1975,end:1982,wiki:'https://ca.wikipedia.org/wiki/Transici%C3%B3_democr%C3%A0tica_espanyola',wiki_es:'https://es.wikipedia.org/wiki/Transici%C3%B3n_espa%C3%B1ola'},
+    {name:'Democràcia',name_es:'Democracia',start:1982,end:NOW_YEAR,wiki:'https://ca.wikipedia.org/wiki/Constituci%C3%B3_espanyola_de_1978',wiki_es:'https://es.wikipedia.org/wiki/Constituci%C3%B3n_espa%C3%B1ola_de_1978'}
   ]}
 ];
 const EVENTS=[
