@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Babilín · galeria</title>
+<style>
+  /* Colors del Babilín: els valors clars són els de babilin.js (per defecte); el mode fosc els redefineix. */
+  .dia{--bab-ombra:rgba(0,0,0,.08);background:#FFFFFF;color:#2C2C2B}
+  .nit{--bab-cos:#C25A45;--bab-base:#A84B39;--bab-ma:#A84B39;--bab-cara:#2A120E;--bab-ombra:rgba(0,0,0,.45);background:#1C1C1B;color:#E7E5E1}
+  body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#F0EFED}
+  section{padding:20px 24px}
+  h2{font:500 15px system-ui;margin:0 0 12px;opacity:.7}
+  .fila{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+  figure{margin:0;text-align:center}
+  figure .babilin{width:96px;height:auto;display:block}
+  figcaption{font-size:12px;opacity:.65;margin-top:4px}
+  .mides .babilin{display:block}
+</style></head>
+<body>
+<section class="dia"><h2>Mode dia</h2><div class="fila" id="dia"></div></section>
+<section class="nit"><h2>Mode nit</h2><div class="fila" id="nit"></div></section>
+<section class="dia mides"><h2>Mides (dia · nit)</h2><div class="fila" id="mides"></div></section>
+<script src="../babilin.js"></script>
+<script>
+  const extra=[['hola',{mirall:true},'hola (mirall)'],['assenyala',{mirall:true},'assenyala (mirall)']];
+  function omple(id){
+    const el=document.getElementById(id);
+    BABILIN_POSES.forEach(p=>{ el.insertAdjacentHTML('beforeend',`<figure>${babilinSVG(p)}<figcaption>${p}</figcaption></figure>`); });
+    extra.forEach(([p,o,n])=>{ el.insertAdjacentHTML('beforeend',`<figure>${babilinSVG(p,o)}<figcaption>${n}</figcaption></figure>`); });
+  }
+  omple('dia'); omple('nit');
+  const m=document.getElementById('mides');
+  [32,48,64,128].forEach(px=>{
+    m.insertAdjacentHTML('beforeend',`<figure><div style="display:flex;gap:8px;align-items:flex-end"><div style="width:${px}px">${babilinSVG('repos')}</div><div class="nit" style="width:${px}px;padding:4px;border-radius:6px">${babilinSVG('repos')}</div></div><figcaption>${px}px</figcaption></figure>`);
+  });
+  document.querySelectorAll('#mides .babilin').forEach(s=>{s.style.width='100%';});
+</script>
+</body></html>
