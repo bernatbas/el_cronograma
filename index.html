@@ -4006,9 +4006,14 @@ function fetchPerson(qid){
 // L'estat plegat es recorda (es una preferencia, com la de la barra lateral) pero NO es part
 // de `state` ni del Desfes: plegar una seccio no es una dada.
 const SECPLEG_LS='historiabasica.seccions';
+// Per defecte (29/11/2026, decisió d'en Bernat): a la primera visita només queda oberta «Col·leccions»,
+// que és la que fa servir la guia (pas 3); Marcs, Favorits i A la vista surten plegats i la barra respira.
+// Qui ja hi ha tocat té la seva tria desada i no l'afecta. Només barra lateral: al mòbil són pestanyes.
+const SECPLEG_DEF=['regions','favorits','onview'];
 function llegeixPlegades(){
-  try{ const a=JSON.parse(localStorage.getItem(SECPLEG_LS)||'[]'); return Array.isArray(a)?a:[]; }
-  catch(ex){ return []; }
+  try{ const v=localStorage.getItem(SECPLEG_LS); if(v==null) return SECPLEG_DEF.slice();
+       const a=JSON.parse(v); return Array.isArray(a)?a:[]; }
+  catch(ex){ return SECPLEG_DEF.slice(); }
 }
 function plegaSeccio(h3,plegada){
   const sec=h3.closest('section'); if(!sec)return;
