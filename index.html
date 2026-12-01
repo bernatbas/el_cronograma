@@ -1743,6 +1743,7 @@ const LANG_PAGINES=['es','en'];
   }catch(_){}
 })();
 try{ document.documentElement.lang=LANG; }catch(_){}
+if(typeof resumPreconnecta==='function')resumPreconnecta(I18N[LANG]?LANG:'ca');   // resum de la Viquipèdia a la fitxa (resum.js)
 // t(clau[,vars]): valor de l'idioma actiu amb fallback a I18N_DEFAULT. Accepta funcions i {var}.
 // Si la clau falta a l'idioma actiu cau al catala, i si no hi es enlloc torna '' (alguns llocs
 // hi compten). En tots dos casos AVISA per consola, un sol cop per clau: un text que cau al

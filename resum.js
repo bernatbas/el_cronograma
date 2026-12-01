@@ -64,3 +64,14 @@ function resumWiki(url,lang){
     .then(r=>r.ok?r.json():null).then(d=>{const v=d&&d.type!=='disambiguation'?netejaResum(d.extract):'';RESUM_CAU.set(url,v);return v;})
     .catch(()=>'').finally(()=>clearTimeout(tm));
 }
+
+// Obre la connexió amb la Viquipèdia de l'idioma en carregar la pàgina (preconnect): la PRIMERA petició
+// triga ~580 ms només a connectar (mesurat), i les següents ~15 ms. Així el primer resum ja arriba de pressa.
+// crossorigin perquè fetch() demana en mode CORS anònim, i el preconnect només serveix si coincideix.
+function resumPreconnecta(lang){
+  try{
+    if(!/^[a-z]{2}$/.test(lang||''))return;
+    const l=document.createElement('link');l.rel='preconnect';l.href='https://'+lang+'.wikipedia.org';l.crossOrigin='anonymous';
+    document.head.appendChild(l);
+  }catch(_){}
+}

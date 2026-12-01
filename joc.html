@@ -1286,6 +1286,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }catch(_){}
   })();
   try{ document.documentElement.lang=LANG; }catch(_){}
+  if(typeof resumPreconnecta==='function') resumPreconnecta(I18N[LANG]?LANG:'ca');   // pistes i Personatge del dia (resum.js)
   // t(clau[,vars]): valor de l'idioma actiu amb fallback a I18N_DEFAULT. Accepta funcions i {var}.
   // Si la clau falta a l'idioma actiu cau al catala, i si no hi es enlloc torna '' (alguns llocs
   // hi compten). En tots dos casos AVISA per consola, un sol cop per clau: un text que cau al
@@ -2314,6 +2315,20 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // --- Render ---
     function renderLoading(){ root.innerHTML=''; const w=el('div','pwrap'), l=el('div','ploading'); l.appendChild(el('div','pspin')); l.appendChild(document.createTextNode(t('searching_wikidata'))); w.appendChild(l); root.appendChild(w); }
     function renderError(msg){ root.innerHTML=''; const w=el('div','pwrap'), p=el('div','perror'); p.appendChild(el('div',null,'⚠️')); p.appendChild(el('div',null,msg)); const b=el('button','pretry',t('retry')); b.addEventListener('click',start); p.appendChild(b); w.appendChild(p); root.appendChild(w); }
+    // Resum de la Viquipèdia (01/12/2026, resum.js: les mateixes regles que la fitxa del cronograma) en lloc de
+    // la descripció curta, que només diu el que ja diuen les etiquetes d'ofici i país. Més curt (240 lletres):
+    // als jocs, tot sense scroll. Es demana ABANS de pintar la carta (encara surt el «Cercant…»), perquè el
+    // text no salti; si triga més de 1,5 s o no hi ha article en aquest idioma, la descripció curta.
+    // No cal cap altra cita: el botó «Llegeix-ne més» ja porta a l'article.
+    function ambResum(p){
+      if(!p||!p.wiki||typeof resumWiki!=='function') return Promise.resolve();
+      return new Promise(function(res){
+        let fet=false;
+        const fi=function(r){ if(fet) return; fet=true; if(r) p.resum=netejaResum(r,2,240); res(); };
+        resumWiki(p.wiki, I18N[LANG]?LANG:'ca').then(fi);
+        setTimeout(function(){ fi(''); }, 1500);
+      });
+    }
     function renderPerson(p){
       track('personatge_dia_descobert',{});
       root.innerHTML='';
@@ -2322,7 +2337,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       else { card.appendChild(el('div','pimg ph','👤')); }
       const body=el('div','pbody');
       body.appendChild(el('h2','pname',p.name));
-      body.appendChild(el('p','pdesc',p.desc||t('no_desc')));
+      body.appendChild(el('p','pdesc',p.resum||p.desc||t('no_desc')));   // el resum de la Viquipèdia (ambResum), o la descripció curta
       const chips=el('div','pchips');
       p.occ.forEach(function(o){ chips.appendChild(el('span','pchip',o)); });
       p.country.forEach(function(c){ chips.appendChild(el('span','pchip',c)); });
@@ -2363,7 +2378,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     function start(){
       renderLoading();
-      pickDaily(todayStr()).then(function(p){ if(!alive) return; if(!p){ renderError(t('err_no_person')); return; } person=p; addToAlbum(p); bumpStreak(); renderPerson(p); })
+      pickDaily(todayStr()).then(function(p){ if(!alive) return; if(!p){ renderError(t('err_no_person')); return; } person=p; addToAlbum(p); bumpStreak(); ambResum(p).then(function(){ if(alive) renderPerson(p); }); })
       .catch(function(err){ if(!alive) return; if(err&&err.code==='LIST_MISSING'){ renderError(t('err_list_missing')); } else { renderError(t('err_wikidata')); } });
     }
     // Precompute en background: prepara el personatge del dia (omple la caché) en carregar la pàgina.

@@ -33,6 +33,9 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
 - **Partida a mig fer desada (29/11/2026)**: «Abans o després?», «Contemporanis?» i «Ordena» desen on
   són després de cada jugada (`hb_*_prog`, només per avui, s'esborra en acabar; `llegeixProg`). Sortir,
   saltar a un altre joc, canviar l'idioma o recarregar ja no fan perdre la partida. El Memory ja ho feia.
+- **Personatge del dia (01/12/2026)**: sota el nom, el resum de la Viquipèdia (`ambResum`, `resum.js`, màx. 240 lletres)
+  en lloc de la descripció curta; es demana abans de pintar la carta (fins a 1,5 s, si no la curta). Al mòbil en
+  vertical la línia es talla a 2 línies (`line-clamp`): tot sense scroll.
 - **Pista de l'«Abans o després?» (01/12/2026)**: en tocar el nom d'una PERSONA surt el resum de la Viquipèdia
   (`resum.js`, les mateixes regles que la fitxa del cronograma), amb anys i segles tapats a la carta de la pregunta
   (`tapaAnys`) i «Viquipèdia» al peu, sense enllaç (l'article donaria la resposta). Sense resum o si triga més de
