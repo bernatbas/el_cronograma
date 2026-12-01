@@ -33,6 +33,10 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
 - **Partida a mig fer desada (29/11/2026)**: «Abans o després?», «Contemporanis?» i «Ordena» desen on
   són després de cada jugada (`hb_*_prog`, només per avui, s'esborra en acabar; `llegeixProg`). Sortir,
   saltar a un altre joc, canviar l'idioma o recarregar ja no fan perdre la partida. El Memory ja ho feia.
+- **Pista de l'«Abans o després?» (01/12/2026)**: en tocar el nom d'una PERSONA surt el resum de la Viquipèdia
+  (`resum.js`, les mateixes regles que la fitxa del cronograma), amb anys i segles tapats a la carta de la pregunta
+  (`tapaAnys`) i «Viquipèdia» al peu, sense enllaç (l'article donaria la resposta). Sense resum o si triga més de
+  900 ms, la descripció curta. Els esdeveniments es queden amb la seva, escrita a mà.
 - **Contingut local (29/11/2026)**: l'«Abans o després?», el «Contemporanis?» i l'«Ordena» trien d'entre els
   globals + els locals (`regio`) de la regió de l'idioma, a l'atzar i sense quota. El repte és **per regió**
   (català ≠ castellà). La regió es fixa per a cada joc en començar-lo (`reg` dins del `_prog`/`_daily`, `regioJoc`). Detall i raons a

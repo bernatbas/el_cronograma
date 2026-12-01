@@ -104,6 +104,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 </style>
 <link rel="stylesheet" href="comu.css">
 <script src="comu.js"></script>
+<script src="resum.js"></script>
 <style>
   .search{position:relative;width:320px;flex:0 0 auto;}
   .search input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:14px;outline:none;background:var(--soft);}
@@ -2506,66 +2507,12 @@ function openDetail(p){
 // demanat EN OBRIR la fitxa: mesurat, mediana 76 ms i màxim 245 ms. No es desa a la BD (sempre al dia
 // i res a mantenir). Llicència CC BY-SA: per això l'enllaç «Viquipèdia» al final. Sense xarxa o sense
 // article, la fitxa queda com abans. Cau en memòria: tornar a obrir la mateixa fitxa no torna a demanar.
-const RESUM_CAU=new Map();
-const RESUM_ABR=/^(?:aC|dC|a\.C|d\.C|s|St|Sta|Sr|Sra|Dr|c|ca|núm|vol|pàg|p|Jr|Sant|San|Mt|ap|S|[A-Z])$/;
-// Neteja provada amb 37 resums en ca/es/en: treu pronunciacions [ˈ…], parèntesis (dates, llocs, altres
-// noms), «AFI»/«pronunciació…», espais i comes soltes; i en deixa com a molt 2 frases i ~300 caràcters.
-function netejaResum(t,frases,maxc){
-  frases=frases||2;maxc=maxc||300;
-  t=String(t||'').replace(/\n/g,' ').replace(/\[[^\]]*\]/g,'');
-  t=t.replace(/\s*,\s*(?:AFI|IPA)\b[^,.;]*,/gi,'');
-  for(let i=0;i<3;i++)t=t.replace(/\([^()]*\)/g,'');
-  t=t.replace(/\b(?:AFI|IPA|pronunciació|pronunciación|pronunciation|pron\.)[^,.;)]*[:)]?/gi,'').replace(/[()]/g,'');
-  t=t.replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').replace(/,\s*(?:,\s*)+/g,', ').replace(/,(?=[A-Za-zÀ-ÿ])/g,', ').replace(/^[\s,;:]+/,'').trim();
-  t=seglesMaj(t);
-  // Restes que deixa treure els parèntesis (revisats 70 resums, 01/12/2026):
-  t=t.replace(/,\s*(?:en\s+)?[a-zà-ÿ]+:\s+[^,]*?\s+(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,' ');   // «Semmelweis, hongarès: Ignác Fülöp Semmelweis fou» → «Semmelweis fou»
-  t=t.replace(/^([^;,.]{2,80});[^.]*?;\s*(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,'$1 ');   // «René Descartes; latinización: …; fue» → «René Descartes fue»
-  t=t.replace(/^([^,]{2,80}),\s+(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,'$1 ');                  // «Johannes Kepler, va ser» → sense coma
-  t=t.replace(/\s+(?:amb|de|del|dels|en|a|al|per|com|i|o|y|con|el|la|and|of|with|by|the)\.(?=\s|$)/g,'.');   // «la petita noblesa amb.» → «la petita noblesa.»
-  const parts=[];let ini=0;const re=/[.!?]\s+(?=[A-ZÀ-ÖØ-Þ«"“])/g;let m;
-  while((m=re.exec(t))){const w=(t.slice(ini,m.index).match(/(\S+)$/)||['',''])[1];if(RESUM_ABR.test(w))continue;parts.push(t.slice(ini,m.index+1));ini=m.index+m[0].length;}
-  parts.push(t.slice(ini));
-  let out='';
-  for(let i=0;i<parts.length;i++){if(i>=frases||(out&&out.length+parts[i].length>maxc))break;out=(out+' '+parts[i]).trim();}
-  if(out.length>maxc)out=out.slice(0,maxc).replace(/\s+\S*$/,'').replace(/[,;:]$/,'')+'…';
-  return out;
-}
-// Treu els anys entre parèntesis de la descripció curta («filòsof escocès (1711-1776)»): Wikidata n'hi posa
-// a vegades i la fitxa ja els diu a dalt. Només parèntesis que són una data o un interval, res més.
-function senseAnys(d){
-  return String(d||'').replace(/\s*\(\s*(?:c\.\s*|ca\.\s*|n\.\s*|m\.\s*|b\.\s*|d\.\s*)?-?\d{1,4}(?:\s*(?:aC|a\.\s?C\.|dC|d\.\s?C\.|BC|BCE|AD|CE))?(?:\s*[-–—]\s*(?:c\.\s*)?-?\d{0,4}(?:\s*(?:aC|a\.\s?C\.|dC|d\.\s?C\.|BC|BCE|AD|CE))?)?\s*\)/gi,'').trim();
-}
-// Segles en xifres romanes en majúscula: «segle xviii» → «segle XVIII», «segles xii i xiii», «siglo v a. C.».
-// Només els numerals que van DARRERE de segle/siglo (o d'un altre numeral del mateix grup, «xii i xiii»):
-// la «i» catalana és també el numeral I, i per això només es tracta com a numeral just després de «segle».
-function seglesMaj(t){
-  const ROM=/^(?=[ivxlc])c{0,3}(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/i;
-  return t.replace(/\b(segles?|siglos?|s\.)((?:\s*(?:[ivxlc]+\b|y\b|al\b|a\b|o\b|el\b|[-–]))+)/gi,(m,w,rest)=>{
-    let primer=true;
-    return w+rest.replace(/[A-Za-z]+/g,tok=>{
-      const es=ROM.test(tok)&&(primer||tok.length>1||/^[vx]$/i.test(tok));   // la «i» sola només just després de «segle»
-      primer=false;
-      return es?tok.toUpperCase():tok;
-    });
-  });
-}
-function resumWiki(url){
-  const m=/^https?:\/\/([a-z-]+\.wikipedia\.org)\/wiki\/(.+)$/.exec(url||'');
-  if(!m)return Promise.resolve('');
-  if(RESUM_CAU.has(url))return Promise.resolve(RESUM_CAU.get(url));
-  let title=m[2];try{title=encodeURIComponent(decodeURIComponent(title));}catch(_){}
-  const ctl=typeof AbortController!=='undefined'?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),6000);
-  return fetch('https://'+m[1]+'/api/rest_v1/page/summary/'+title,ctl?{signal:ctl.signal}:{})
-    .then(r=>r.ok?r.json():null).then(d=>{const v=d&&d.type!=='disambiguation'?netejaResum(d.extract):'';RESUM_CAU.set(url,v);return v;})
-    .catch(()=>'').finally(()=>clearTimeout(tm));
-}
+// Les regles i la crida viuen a resum.js (compartit amb els jocs): netejaResum, senseAnys, seglesMaj, resumWiki.
 function pintaResum(p){
   // Només l'article en l'IDIOMA ACTIU: si no n'hi ha, el camp wiki_xx pot apuntar al d'un altre idioma
   // (el dashboard cau a l'anglès), i un resum en anglès dins d'una fitxa en català no hi pinta res.
   const url=p.wiki||'';
-  if(!url.startsWith('https://'+(I18N[LANG]?LANG:'ca')+'.wikipedia.org/'))return;
-  resumWiki(url).then(txt=>{
+  resumWiki(url,I18N[LANG]?LANG:'ca').then(txt=>{
     const box=$('#detail .dresum');
     if(!txt||!box||state.selected!==p.id)return;   // ja s'ha tancat o és una altra fitxa
     box.textContent=txt+' ';
