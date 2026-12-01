@@ -591,6 +591,32 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app .oyr{font-size:clamp(18px,3.6vh,27px);}
     .ordfoot{margin-top:auto;padding-top:6px;}
   }
+  /* ELS ALTRES JOCS EN VERTICAL TAMBÉ OMPLEN L'ALÇADA (01/12/2026, com l'«Ordena»). El joc creix fins a omplir la
+     pantalla, fins a un màxim (que no quedi desproporcionat); si en sobra, queda centrat. Lletra amb vh. main#app
+     dóna més pes que les regles de pantalla baixa de més avall. */
+  @media (orientation:portrait){
+    main#app:has(> .game.ad),main#app:has(> .game.con),main#app:has(> .pwrap),main#app:has(> .mem-grid){display:flex;flex-direction:column;}
+    /* Abans o després?: les dues cartes es reparteixen l'alçada (fins a 200px cada una) */
+    main#app .game.ad{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
+    main#app .game.ad .cards2{flex:1 1 auto;max-height:500px;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);}
+    main#app .game.ad #candslot{display:flex;flex-direction:column;}
+    main#app .game.ad #candslot>.itemcard{flex:1 1 auto;}
+    main#app .game.ad .itemcard{display:flex;flex-direction:column;justify-content:center;}
+    main#app .game.ad .itemcard .nm{font-size:clamp(15px,2.8vh,22px);}
+    main#app .game.ad .itemcard .yr{font-size:clamp(24px,4.8vh,40px);min-height:0;}
+    /* Contemporanis?: les cartes creixen (fins a 300px) */
+    main#app .game.con{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
+    main#app .game.con .concards{flex:1 1 auto;max-height:290px;grid-template-rows:auto minmax(0,1fr);}
+    main#app .game.con .conchoices{width:100%;}   /* en columna flex s'encongia a l'amplada del text */
+    main#app .game.con .concards .itemcard.con{min-height:0;justify-content:center;}
+    main#app .game.con .concards .itemcard.con .nm{font-size:clamp(16px,3vh,24px);flex:0 0 auto;}
+    /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
+    main#app > .mem-grid{margin-top:auto;margin-bottom:auto;width:100%;box-sizing:border-box;}   /* width: amb marges automàtics, en columna flex s'encongia a res */
+    /* Personatge del dia: la foto creix i omple el que queda */
+    main#app .pwrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%;}
+    main#app .pwrap .pcard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;}
+    main#app .pwrap .pimg{flex:1 1 0;height:auto;min-height:150px;max-height:460px;}   /* base 0: la foto ocupa el que queda, no la seva mida natural */
+  }
   /* «Ordena la línia»: ESCRIPTORI (01/12/2026) = llista a l'esquerra i botó/resultat en una columna a la dreta, com
      al mòbil en horitzontal. El resultat no competeix amb l'alçada de la llista, i no hi ha res a reservar. */
   @media (min-width:861px) and (pointer:fine){

@@ -63,6 +63,9 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   (`resum.js`, les mateixes regles que la fitxa del cronograma), amb anys i segles tapats a la carta de la pregunta
   (`tapaAnys`) i «Viquipèdia» al peu, sense enllaç (l'article donaria la resposta). Sense resum o si triga més de
   900 ms, la descripció curta. Els esdeveniments es queden amb la seva, escrita a mà.
+- **Tots els jocs en vertical omplen l'alçada (01/12/2026)**: Abans o després (les dues cartes, fins a 200px cada una),
+  Contemporanis (fins a 290px el bloc de cartes, centrat si sobra), Memory (el tauler, que depèn de l'amplada, centrat
+  entre els botons i el resultat enganxat a baix) i Personatge del dia (la foto omple el que queda, 150–460px).
 - **«Ordena» en vertical omple l'alçada (01/12/2026)**: el resultat (o la còpia invisible) enganxat a baix i la llista
   creix fins a omplir la resta (files fins a 76px, lletra amb `vh`); per sota del mínim, scroll. ⚠️ El scroll que compta
   és el de `main#app`, no el del document (body no fa scroll): mesurar-lo allà. Amb aquesta mesura bona, a 320×460
