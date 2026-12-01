@@ -577,6 +577,20 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .ordbanner .rtitle.perfect{color:#2E8B57;}
   .ordbanner .streak{font-size:14px;font-weight:600;margin:6px 0 2px;}
   /* «Ordena la línia»: DESKTOP/TABLET amb finestra baixa (barra de pestanyes+marcadors menja alcada) => compactem perque no aparegui mai la barra de scroll */
+  /* «Ordena la línia»: VERTICAL, el joc omple l'alçada (01/12/2026, decisió d'en Bernat). El resultat (o la seva còpia
+     invisible) queda enganxat A BAIX i la llista creix fins a omplir el que queda: les files es fan més altes (fins a
+     un màxim, que no quedin desproporcionades) i la lletra creix amb l'alçada de la pantalla. Si no hi cap, les files
+     es queden a la mínima i fa scroll. Igual jugant i resolt: el lloc del resultat sempre hi és. */
+  @media (orientation:portrait){
+    main#app:has(> .ordwrap){display:flex;flex-direction:column;}
+    .ordwrap{flex:1 0 auto;display:flex;flex-direction:column;width:100%;}
+    .ordlist{flex:1 1 auto;}
+    main#app .orditem{flex:1 1 0;min-height:auto;max-height:76px;}   /* mínim = el que ocupa el text (a 320×460, ~29px: sense scroll) */   /* main#app: més pes que les regles de pantalla baixa de més avall */
+    main#app .onm{font-size:clamp(13px,2.4vh,17px);line-height:1.2;}
+    main#app .ometa{font-size:clamp(10px,1.7vh,12px);}
+    main#app .oyr{font-size:clamp(18px,3.6vh,27px);}
+    .ordfoot{margin-top:auto;padding-top:6px;}
+  }
   /* «Ordena la línia»: ESCRIPTORI (01/12/2026) = llista a l'esquerra i botó/resultat en una columna a la dreta, com
      al mòbil en horitzontal. El resultat no competeix amb l'alçada de la llista, i no hi ha res a reservar. */
   @media (min-width:861px) and (pointer:fine){
@@ -693,7 +707,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gameover.con .stat .k{font-size:10px;}
     .gameover.con .confailt{font-size:10.5px;}
     .gameover.con .confailwrap{gap:3px;margin:2px 0 6px;}
-    .gameover.con .concrono{padding:4px 8px;font-size:11px;line-height:1.25;}
+    .gameover.con .concrono{padding:2px 8px;font-size:11px;line-height:1.15;}   /* 01/12/2026: 4→2px, el resultat feia 12px de scroll */
     .pimg{height:80px;}   /* 120 → 80 (21/11/2026): deixa lloc als botons del final */
     .pchips{margin-bottom:8px;}
     .pfi{margin-top:6px;}
@@ -723,7 +737,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gameover.ad .rtitle,.gameover.con .rtitle{font-size:15px;}
     .gameover.ad .adrow{padding:4px 8px;}
     .gameover.ad .stats,.gameover.con .stats{margin:2px 0 4px;}
-    .gameover.con .concrono{padding:5px 10px;font-size:12px;line-height:1.25;}
+    .gameover.con .concrono{padding:3px 8px;font-size:11px;line-height:1.15;}   /* 01/12/2026: 5→3px i la columna de la llista més ampla: feia 56px de scroll */
+    .gameover.con{grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);}
+    .gameover.con .confailwrap{gap:3px;}
+    .gameover.con .confailt{margin-bottom:0;}
   }
   /* ...i al portatil, amb la lletra i els aires de sempre: n'hi ha prou amb les dues columnes. */
   @media (min-width:861px) and (max-height:820px){
@@ -742,7 +759,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      L'etiqueta «▼ més nou» a sota de la llista hi afegia 20px a una pantalla que ja feia scroll. Ara les
      dues etiquetes diuen on va cada cosa, i el subtítol («de més antic (dalt) a més nou (baix)») sobra. */
   @media (orientation:portrait) and (max-height:500px){
-    /* 320×460: tot una mica més petit perquè hi càpiga sencer, sense amagar res. IGUAL jugant i resolt. */
+    /* 320×460: tot una mica més petit perquè hi càpiga sencer, sense amagar res. IGUAL jugant i resolt.
+       (01/12/2026) El compte enrere i «Comparteix» en una sola fila, i menys aire entre files: amb l'espai del
+       resultat reservat, la llista + el resultat demanaven 36px més dels que hi ha. */
+    .ordbanner{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:10px;}
+    .ordbanner > .rtitle,.ordbanner > .stats{grid-column:1 / -1;}
+    .ordbanner > .cdn{margin:0;}
+    .ordbanner .endbtns .endbtn{padding-top:6px;padding-bottom:6px;}
+    main#app .ordlist{gap:3px;}
+    .ordfoot{padding-top:0;}
     main:has(.ordwrap){padding-top:10px;padding-bottom:8px;}
     .ordfoot{margin-top:2px;}
     .ordbar{margin-bottom:3px;}

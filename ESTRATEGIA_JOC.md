@@ -63,6 +63,10 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   (`resum.js`, les mateixes regles que la fitxa del cronograma), amb anys i segles tapats a la carta de la pregunta
   (`tapaAnys`) i «Viquipèdia» al peu, sense enllaç (l'article donaria la resposta). Sense resum o si triga més de
   900 ms, la descripció curta. Els esdeveniments es queden amb la seva, escrita a mà.
+- **«Ordena» en vertical omple l'alçada (01/12/2026)**: el resultat (o la còpia invisible) enganxat a baix i la llista
+  creix fins a omplir la resta (files fins a 76px, lletra amb `vh`); per sota del mínim, scroll. ⚠️ El scroll que compta
+  és el de `main#app`, no el del document (body no fa scroll): mesurar-lo allà. Amb aquesta mesura bona, a 320×460
+  l'Ordena i el resultat del Contemporanis feien scroll (i a 568×320 el del Contemporanis, 56px): arreglats.
 - **Cartes (01/12/2026)**: a l'«Abans o després?» la carta de la PREGUNTA porta la vora terracota (aixecada) i la de
   referència, gris fosc; en obrir el joc la primera surt del revés (dors amb trama i el zigurat) i es gira als 0,8 s;
   en respondre, la carta puja al lloc de la de dalt (`renderPuja`, FLIP) i la nova entra per sota. Al «Contemporanis?»
