@@ -257,9 +257,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .itemcard.ref{border:3px solid #6E6A64;}
   .itemcard.new{border:3px solid var(--topbar-bg);box-shadow:0 10px 24px rgba(184,80,60,.22);}
   /* En obrir el joc, la primera carta de la pregunta surt del revés i es gira (girPendent): dors terracota amb «?». */
-  .itemcard.dors{background:var(--topbar-bg);pointer-events:none;}
+  /* Dors de carta clàssic (01/12/2026): trama de rombes, doble marc crema i, al mig, un medalló amb el zigurat del logo. */
+  .itemcard.dors{background-color:var(--topbar-bg);border-color:var(--topbar-bg);pointer-events:none;
+    background-image:repeating-linear-gradient(45deg,rgba(255,236,220,.13) 0 1.5px,transparent 1.5px 11px),repeating-linear-gradient(-45deg,rgba(255,236,220,.13) 0 1.5px,transparent 1.5px 11px);}
   .itemcard.dors > *{visibility:hidden;}
-  .itemcard.dors::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-size:46px;font-weight:600;color:rgba(255,255,255,.92);}
+  .itemcard.dors::before{content:'';position:absolute;inset:7px;border:1.5px solid rgba(255,236,220,.8);border-radius:5px;box-shadow:inset 0 0 0 3px var(--topbar-bg),inset 0 0 0 4px rgba(255,236,220,.4);pointer-events:none;}
+  .itemcard.dors::after{content:'';position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#F6E7DA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 0 16 32'%3E%3Cpath fill='%23B8503C' d='M7 9h6v18.5h2.5V30H18v2H2v-2h2.5v-2.5H7z M5.5 9h9v2.5h-9z M8.25 3.2h3.5v3.5h-3.5z'/%3E%3C/svg%3E") center/22px 40px no-repeat;box-shadow:0 0 0 3px var(--topbar-bg),0 0 0 4.5px rgba(255,236,220,.85),0 4px 10px rgba(0,0,0,.25);}
   #candslot .itemcard.gira{transform:scaleX(0)!important;transition:transform .17s ease-in!important;}
   .itemcard .meta{font-size:12px;color:var(--text2);font-weight:600;letter-spacing:.02em;margin-bottom:4px;min-height:16px;}
   .itemcard .meta.ev{font-size:16px;opacity:.75;}
