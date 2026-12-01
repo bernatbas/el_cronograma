@@ -1480,6 +1480,22 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
   // Pool d'items per als jocs cronològics: esdeveniments + persones (naixement i mort).
   // NO incloem marcs/eres: els seus anys d'inici/fi són massa imprecisos.
+  // ── Resum de la Viquipèdia d'una PERSONA, comú als jocs (01/12/2026) ──
+  // ambResum(p[, ms]) posa a p.resum el resum net (resum.js: les mateixes regles que la fitxa del cronograma),
+  // tallat a 240 lletres (als jocs, tot sense scroll). Resol quan el té o al cap de `ms` (per defecte 1,5 s),
+  // el que passi abans; si no n'hi ha (sense article en aquest idioma), p.resum es queda buit i cadascú fa servir
+  // la descripció curta. Cau a resumWiki: demanar-lo dues vegades no torna a sortir a la xarxa.
+  // El fan servir el Personatge del dia (abans de pintar la carta) i el Memory (en segon pla, en carregar).
+  function ambResum(p, ms){
+    if(!p||!p.wiki||typeof resumWiki!=='function') return Promise.resolve(p);
+    return new Promise(function(res){
+      let fet=false;
+      const fi=function(r){ if(fet) return; fet=true; if(r) p.resum=netejaResum(r,2,240); res(p); };
+      resumWiki(p.wiki, I18N[LANG]?LANG:'ca').then(function(r){ if(r&&!p.resum) p.resum=netejaResum(r,2,240); fi(r); });
+      setTimeout(function(){ fi(''); }, ms||1500);
+    });
+  }
+
   // ── Globus de la pista, COMÚ als jocs (01/12/2026: abans vivia dins de l'«Abans o després?») ──
   // El fan servir l'«Abans o després?» i l'«Ordena». L'element que l'obre porta [data-desc].
   // ── Descripció en tocar el nom (16/11/2026) ─────────────────────────────────────────
@@ -2321,20 +2337,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // --- Render ---
     function renderLoading(){ root.innerHTML=''; const w=el('div','pwrap'), l=el('div','ploading'); l.appendChild(el('div','pspin')); l.appendChild(document.createTextNode(t('searching_wikidata'))); w.appendChild(l); root.appendChild(w); }
     function renderError(msg){ root.innerHTML=''; const w=el('div','pwrap'), p=el('div','perror'); p.appendChild(el('div',null,'⚠️')); p.appendChild(el('div',null,msg)); const b=el('button','pretry',t('retry')); b.addEventListener('click',start); p.appendChild(b); w.appendChild(p); root.appendChild(w); }
-    // Resum de la Viquipèdia (01/12/2026, resum.js: les mateixes regles que la fitxa del cronograma) en lloc de
-    // la descripció curta, que només diu el que ja diuen les etiquetes d'ofici i país. Més curt (240 lletres):
-    // als jocs, tot sense scroll. Es demana ABANS de pintar la carta (encara surt el «Cercant…»), perquè el
-    // text no salti; si triga més de 1,5 s o no hi ha article en aquest idioma, la descripció curta.
-    // No cal cap altra cita: el botó «Llegeix-ne més» ja porta a l'article.
-    function ambResum(p){
-      if(!p||!p.wiki||typeof resumWiki!=='function') return Promise.resolve();
-      return new Promise(function(res){
-        let fet=false;
-        const fi=function(r){ if(fet) return; fet=true; if(r) p.resum=netejaResum(r,2,240); res(); };
-        resumWiki(p.wiki, I18N[LANG]?LANG:'ca').then(fi);
-        setTimeout(function(){ fi(''); }, 1500);
-      });
-    }
+    // El resum de sota el nom el posa ambResum() (comú als jocs, abans de buildPool). No cal cap altra cita:
+    // el botó «Llegeix-ne més» ja porta a l'article.
     function renderPerson(p){
       track('personatge_dia_descobert',{});
       root.innerHTML='';
@@ -2867,7 +2871,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         +'<img class="mem-pimg" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">'
         +'<div class="mem-pname">'+esc(p.name)+'</div>'
         +(datesStr?'<div class="mem-pdates">'+datesStr+'</div>':'')
-        +(p.desc?'<div class="mem-pdesc">'+esc(p.desc)+'</div>':'')
+        +((p.resum||p.desc)?'<div class="mem-pdesc">'+esc(p.resum||p.desc)+'</div>':'')   // el resum de la Viquipèdia (ambResum) o la curta
         +'<div class="mem-pbtns"><button class="endbtn" type="button">'+ICO_CAL+'<span class="lbl">'+t('see_crono_lbl')+'</span></button></div>'
         +'</div>';
       const btns=ov.querySelector('.mem-pbtns');
@@ -2973,6 +2977,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           ensurePool().then(function(p){
             if(!root) return;
             currentPool=p;
+            if(p) p.forEach(function(x){ ambResum(x); });   // resums en segon pla: en trobar la parella ja hi seran
             if(!p){
               root.innerHTML=''
                 +'<div class="perror"><div style="font-size:26px;margin-bottom:6px;">⚠️</div>'
