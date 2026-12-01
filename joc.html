@@ -2339,8 +2339,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       body.appendChild(el('h2','pname',p.name));
       body.appendChild(el('p','pdesc',p.resum||p.desc||t('no_desc')));   // el resum de la Viquipèdia (ambResum), o la descripció curta
       const chips=el('div','pchips');
-      p.occ.forEach(function(o){ chips.appendChild(el('span','pchip',o)); });
-      p.country.forEach(function(c){ chips.appendChild(el('span','pchip',c)); });
+      // Etiquetes (01/12/2026): només la PRIMERA ciutadania i els anys de vida. Els oficis ja els diu el resum de
+      // la Viquipèdia, i amb dos països Wikidata sovint hi posava dos estats històrics seguits.
+      (p.country||[]).slice(0,1).forEach(function(c){ chips.appendChild(el('span','pchip',c)); });
       const life=(p.birth!=null?fmtYear(p.birth):'?')+' – '+(p.death!=null?fmtYear(p.death):'…');
       chips.appendChild(el('span','pchip yr',life));
       body.appendChild(chips);
