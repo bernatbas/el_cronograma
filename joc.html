@@ -1619,25 +1619,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       .replace(/\b(segles?|siglos?|s\.|mil·lennis?|milenios?)(\s+)[IVXLC]+\b(?:\s*(?:i|y|-|–|al?)\s*[IVXLC]+\b)?/gi, (m,w,sp)=>w+sp+'···')
       .replace(/\d[\d.,]*\d|\d/g, '····');
   }
-  // Pista SENSE dates, per al resum de la Viquipèdia a la carta de la pregunta (01/12/2026). Tapar amb «····» deixava
-  // frases com «El ···· va ser un dels fundadors…», que no s'entenien. Ara:
-  //   1. la PRIMERA frase es queda sempre (diu qui és), però se'n treu la data amb la seva preposició
-  //      («del segle XIII», «el 1921», «del 1189 al 1199», «l'any 1945»);
-  //   2. de la resta, només es queden les frases sense cap data;
-  //   3. si encara queda alguna xifra, tapaAnys (últim recurs).
-  const DATA_RE=/\d|\b(?:segles?|siglos?|mil·lennis?|milenios?)\s+[IVXLC]+\b|\b\d+(?:st|nd|rd|th)\s+century\b/i;
-  function treuDates(t){
-    return String(t)
-      .replace(/\s*,?\s*\b(?:del|al|el|des del|fins al|entre el|entre|l['’]any|en el|en|de|a|desde|hasta|in|from|since|until|between|to|and|i|y)\s+(?:c\.\s*)?\d{1,4}(?:\s*(?:aC|dC|a\.\s?C\.|d\.\s?C\.|BC|BCE|AD|CE))?\b/gi,'')
-      .replace(/\s*,?\s*\b(?:del|al|el|en el|durant el|a finals del|a principis del|a mitjan|des del|in the|during the|from the)\s+(?:segles?|siglos?)\s+[IVXLC]+\b(?:\s*(?:i|y|-|–|al?)\s*[IVXLC]+\b)?/gi,'')
-      .replace(/\s*,?\s*\b(?:in the|during the|of the)\s+\d+(?:st|nd|rd|th)(?:[- ]century)\b/gi,'')
-      .replace(/\s+([,.;:])/g,'$1').replace(/,\s*\./g,'.').replace(/\s{2,}/g,' ').trim();
-  }
-  function pistaSenseDates(txt){
-    const frases=String(txt).split(/(?<=[.!?])\s+(?=[A-ZÀ-ÖØ-Þ«"“])/);
-    const out=[treuDates(frases[0])].concat(frases.slice(1).filter(function(f){ return !DATA_RE.test(f); }));
-    return tapaAnys(out.join(' '));
-  }
   // Text pla escapat; només es deixa passar el <br> (com descHtml() al cronograma).
   function descHtml(txt){
     return txt.split(/<br\s*\/?>/i).map(function(part){
@@ -1666,7 +1647,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const buit=!txt;
     const pop=document.createElement('div');
     pop.className='descpop'; pop.setAttribute('role','dialog');
-    pop.innerHTML='<button class="descx" type="button" aria-label="'+t('close')+'">×</button><div class="descnm"></div><div class="desctx'+(buit?' none':'')+'">'+(buit ? descHtml(t(it.kind==='person'&&it.wd?'desc_none_person':'desc_none')) : descHtml(tapat?(deWiki?pistaSenseDates(txt):tapaAnys(txt)):txt))+'</div>';
+    pop.innerHTML='<button class="descx" type="button" aria-label="'+t('close')+'">×</button><div class="descnm"></div><div class="desctx'+(buit?' none':'')+'">'+(buit ? descHtml(t(it.kind==='person'&&it.wd?'desc_none_person':'desc_none')) : descHtml(tapat?tapaAnys(txt):txt))+'</div>';
     pop.querySelector('.descnm').textContent=it.name;
     if(deWiki){ const fw=document.createElement('div'); fw.className='descfont'; fw.textContent=t('font_wiki'); pop.appendChild(fw); }
     document.body.appendChild(pop);
