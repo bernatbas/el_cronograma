@@ -1485,7 +1485,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // tallat a 240 lletres (als jocs, tot sense scroll). Resol quan el té o al cap de `ms` (per defecte 1,5 s),
   // el que passi abans; si no n'hi ha (sense article en aquest idioma), p.resum es queda buit i cadascú fa servir
   // la descripció curta. Cau a resumWiki: demanar-lo dues vegades no torna a sortir a la xarxa.
-  // El fan servir el Personatge del dia (abans de pintar la carta) i el Memory (en segon pla, en carregar).
+  // El fa servir el Personatge del dia (abans de pintar la carta). Al Memory NO (decisió d'en Bernat: no hi aporta).
   function ambResum(p, ms){
     if(!p||!p.wiki||typeof resumWiki!=='function') return Promise.resolve(p);
     return new Promise(function(res){
@@ -2871,7 +2871,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         +'<img class="mem-pimg" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">'
         +'<div class="mem-pname">'+esc(p.name)+'</div>'
         +(datesStr?'<div class="mem-pdates">'+datesStr+'</div>':'')
-        +((p.resum||p.desc)?'<div class="mem-pdesc">'+esc(p.resum||p.desc)+'</div>':'')   // el resum de la Viquipèdia (ambResum) o la curta
+        +(p.desc?'<div class="mem-pdesc">'+esc(p.desc)+'</div>':'')
         +'<div class="mem-pbtns"><button class="endbtn" type="button">'+ICO_CAL+'<span class="lbl">'+t('see_crono_lbl')+'</span></button></div>'
         +'</div>';
       const btns=ov.querySelector('.mem-pbtns');
@@ -2977,7 +2977,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           ensurePool().then(function(p){
             if(!root) return;
             currentPool=p;
-            if(p) p.forEach(function(x){ ambResum(x); });   // resums en segon pla: en trobar la parella ja hi seran
             if(!p){
               root.innerHTML=''
                 +'<div class="perror"><div style="font-size:26px;margin-bottom:6px;">⚠️</div>'
@@ -3041,7 +3040,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // COPIA: el calendari es consulta cada dia i no s'ha de quedar modificat.
       const q=CON_PINNED[ds]&&marcaPseudo(localitza(Object.assign({},CON_PINNED[ds]))); if(!q||typeof q.by!=='number') return null;
       const NOW=nowYear(), viu=(q.dy==null);
-      return {uid:'pin:'+q.qid, type:'person', id:'pin_'+q.qid, name:q.name, by:q.by, dy:viu?NOW:q.dy,
+      return {uid:'pin:'+q.qid, type:'person', kind:'person', desc:q.desc||'', id:'pin_'+q.qid, name:q.name, by:q.by, dy:viu?NOW:q.dy,
         alive:viu, approx:!!q.approx, apxN:!!q.approx, apxM:!!q.approx,
         crono:{qid:q.qid,name:q.name,birth:q.by,death:viu?null:q.dy,img:null,desc:q.desc||''}};
     }
@@ -3054,14 +3053,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(!esDeRegio(p,reg)) return;
         if(typeof p.birth!=='number') return;
         const alive=(typeof p.death!=='number');
-        out.push({uid:'pe:'+p.id, type:'person', id:p.id, name:p.name, by:p.birth, dy:alive?NOW:p.death, alive:alive, approx:!!p.approx,
+        out.push({uid:'pe:'+p.id, type:'person', kind:'person', desc:p.desc, wiki:p.wiki, id:p.id, name:p.name, by:p.birth, dy:alive?NOW:p.death, alive:alive, approx:!!p.approx,
           apxN:!!p.approx&&p.approx_on!=='mort', apxM:!!p.approx&&p.approx_on!=='naix',
           crono:(p.wd?{qid:p.wd,name:p.name,birth:p.birth,death:(typeof p.death==='number'?p.death:null),img:null,desc:p.desc||''}:null)});
       });
       (HB_DATA.EVENTS||[]).forEach(function(e){
         if(!esDeRegio(e,reg)) return;
         if(typeof e.year!=='number') return;
-        out.push({uid:'ev:'+e.id, type:'event', id:e.id, name:e.name, by:e.year, dy:e.year,
+        out.push({uid:'ev:'+e.id, type:'event', kind:'event', desc:e.desc, id:e.id, name:e.name, by:e.year, dy:e.year,
           crono:{kind:'event',id:e.id,name:e.name,year:e.year}});
       });
       // L'homenatjat del dia, si n'hi ha i no el tenim ja a la BD (no el volem duplicat).
@@ -3180,8 +3179,19 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function card(b, reveal, flash, ysz){
       const yr=reveal?yearsLabel(b):'<span class="q">?</span>';
       const cls='itemcard con'+(flash?(' '+flash):'');
-      return '<div class="'+cls+'"><div class="nm">'+b.name+'</div><div class="yr'+(reveal?' reveal':'')+(ysz||'')+'">'+yr+'</div></div>';
+      return '<div class="'+cls+'"><div class="nm" data-desc="1" role="button" tabindex="0" data-u="'+b.uid+'">'+b.name+'</div><div class="yr'+(reveal?' reveal':'')+(ysz||'')+'">'+yr+'</div></div>';
     }
+    // Pista (01/12/2026): tocar el nom obre el globus comú (obreDesc), com a l'«Abans o després?» i l'«Ordena»:
+    // resum de la Viquipèdia per a les persones, amb anys i segles tapats mentre la resposta és «?».
+    function wireConDesc(pair){
+      root.querySelectorAll('.concards .nm[data-desc]').forEach(function(nm){
+        const it=(nm.dataset.u===pair.a.uid)?pair.a:pair.b;
+        const obre=function(){ obreDesc(nm, it, !!nm.closest('.itemcard').querySelector('.yr .q')); };
+        nm.addEventListener('click',obre);
+        nm.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); obre(); } });
+      });
+    }
+    function conEsc(e){ if(e.key==='Escape') tancaDesc(); }
     function dots(){
       let h='';
       for(let i=0;i<5;i++){ let c='condot'; if(i<marks.length){ c+=marks[i]?' ok':' no'; } else if(i===idx){ c+=' cur'; } h+='<span class="'+c+'"></span>'; }
@@ -3201,6 +3211,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         +'<div class="conchoices"><button class="choice conyes" data-a="yes"><span class="big">✓</span>'+t('con_yes')+'</button><button class="choice conno" data-a="no"><span class="big">✗</span>'+t('con_no')+'</button></div>'
         +'</div>';
       root.querySelectorAll('.conchoices .choice').forEach(function(b){ b.addEventListener('click',function(){ answer(b.getAttribute('data-a')); }); });
+      tancaDesc(); wireConDesc(pair);
       setNavStat('<div class="conprog">'+dots()+'</div>');
     }
 
@@ -3215,6 +3226,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const cc=root.querySelector('.concards'); if(cc){
         cc.innerHTML=barra(idx)+card(pair.a,true,flash,pairYrClass(pair))+card(pair.b,true,flash,pairYrClass(pair));
         const pb=cc.querySelector('.gprog>i'); if(pb){ void pb.offsetWidth; pb.style.width=((idx+1)/5*100)+'%'; }   // s'omple en respondre, amb la transicio
+        tancaDesc(); wireConDesc(pair);   // ara amb els anys a la vista: la pista ja surt sencera
       }
       const cq=root.querySelector('.conq'); if(cq){ cq.textContent=correct?t('con_fb_ok'):t('con_fb_no'); cq.className='conq '+(correct?'ok':'no'); }
       root.querySelectorAll('.conchoices .choice').forEach(function(b){ b.disabled=true; if(b.getAttribute('data-a')===ans) b.classList.add(correct?'sel-ok':'sel-no'); });
@@ -3304,8 +3316,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     try{ window.__CON={ round:function(ds){ ds=ds||todayStr(); return buildRound(mulberry32(seedFromStr('con:'+ds)),ds); }, pinned:CON_PINNED }; }catch(_){}
 
     return {
-      mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'contemporanis'}); start(); },
-      unmount(){ if(ansTimer){ clearTimeout(ansTimer); ansTimer=null; } if(cdTimer){ clearInterval(cdTimer); cdTimer=null; } root=null; }
+      mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'contemporanis'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',conEsc); start(); },
+      unmount(){ document.removeEventListener('pointerdown',foraDesc,true); document.removeEventListener('keydown',conEsc); tancaDesc(); if(ansTimer){ clearTimeout(ansTimer); ansTimer=null; } if(cdTimer){ clearInterval(cdTimer); cdTimer=null; } root=null; }
     };
   })();
 

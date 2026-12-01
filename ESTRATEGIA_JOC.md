@@ -36,8 +36,9 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
 - **Personatge del dia (01/12/2026)**: sota el nom, el resum de la Viquipèdia (`ambResum`, `resum.js`, màx. 240 lletres)
   en lloc de la descripció curta; es demana abans de pintar la carta (fins a 1,5 s, si no la curta). Al mòbil en
   vertical la línia es talla a 2 línies (`line-clamp`): tot sense scroll.
-- **Memory (01/12/2026)**: el panell de la parella trobada ensenya el resum de la Viquipèdia (`ambResum`, comú als jocs),
-  demanat en segon pla en carregar el tauler; si encara no ha arribat, la descripció curta.
+- **Pista del «Contemporanis?» (01/12/2026)**: tocar el nom d'una carta obre el globus comú (`obreDesc`): resum de la
+  Viquipèdia per a les persones, descripció pròpia per als esdeveniments, anys i segles tapats fins a respondre.
+- **Memory (01/12/2026)**: es queda amb la descripció curta; el resum no hi aporta res (decisió d'en Bernat).
 - **Pista de l'«Ordena» (01/12/2026)**: tocar el NOM d'una fila sense moure el dit (< 6 px) obre el mateix globus
   (comú: `obreDesc`, abans de `buildPool`), amb anys i segles tapats; arrossegar segueix movent la fila. Un cop
   resolt, la fila porta al cronograma com abans (sense pista).
