@@ -598,7 +598,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app:has(> .game.ad),main#app:has(> .game.con),main#app:has(> .pwrap),main#app:has(> .mem-grid){display:flex;flex-direction:column;}
     /* Abans o després?: les dues cartes es reparteixen l'alçada (fins a 200px cada una) */
     main#app .game.ad{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
-    main#app .game.ad .cards2{flex:1 1 auto;max-height:500px;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);}
+    main#app .game.ad .cards2{flex:1 1 auto;max-height:430px;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);}   /* 430: cartes de ~175px, que els botons no quedin petits al costat */
+    /* Els botons també creixen amb l'alçada (01/12/2026): amb cartes grans i botons de sempre, quedaven desproporcionats */
+    main#app .game.ad .choice{padding-top:clamp(10px,2.8vh,26px);padding-bottom:clamp(10px,2.8vh,26px);font-size:clamp(15px,2.6vh,20px);}
+    main#app .game.ad .choice .big{font-size:clamp(20px,4.4vh,36px);}
+    main#app .game.ad .pass .jk{font-size:clamp(20px,3.8vh,30px);}
+    main#app .game.ad .pass .jt{font-size:clamp(10px,1.6vh,12px);}
     main#app .game.ad #candslot{display:flex;flex-direction:column;}
     main#app .game.ad #candslot>.itemcard{flex:1 1 auto;}
     main#app .game.ad .itemcard{display:flex;flex-direction:column;justify-content:center;}
@@ -608,6 +613,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app .game.con{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
     main#app .game.con .concards{flex:1 1 auto;max-height:290px;grid-template-rows:auto minmax(0,1fr);}
     main#app .game.con .conchoices{width:100%;}   /* en columna flex s'encongia a l'amplada del text */
+    main#app .game.con .conchoices .choice{padding-top:clamp(10px,2.6vh,22px);padding-bottom:clamp(10px,2.6vh,22px);font-size:clamp(15px,2.6vh,20px);}   /* creixen com els de l'Abans o després */
+    main#app .game.con .conchoices .choice .big{font-size:clamp(18px,3.4vh,27px);}
     main#app .game.con .concards .itemcard.con{min-height:0;justify-content:center;}
     main#app .game.con .concards .itemcard.con .nm{font-size:clamp(16px,3vh,24px);flex:0 0 auto;}
     /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
