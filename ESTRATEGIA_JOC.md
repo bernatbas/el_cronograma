@@ -63,6 +63,11 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   (`resum.js`, les mateixes regles que la fitxa del cronograma), amb anys i segles tapats a la carta de la pregunta
   (`tapaAnys`) i «Viquipèdia» al peu, sense enllaç (l'article donaria la resposta). Sense resum o si triga més de
   900 ms, la descripció curta. Els esdeveniments es queden amb la seva, escrita a mà.
+- **Estirar per refrescar (01/12/2026, només jocs i tàctil)**: la pàgina no fa scroll (body 100dvh) i el gest natiu no
+  funciona; un de propi: a dalt de tot, estirar cap avall més de 80 px i deixar anar recarrega (la partida a mig fer
+  ja es desa). No compta si comença en una fila de l'Ordena, la carta de l'Abans o després, un globus o una finestra,
+  ni si és horitzontal o el cancel·la el sistema. Al cronograma no hi és a posta (arrossegar mou la línia).
+- **:hover només amb ratolí** als elements que es toquen una i altra vegada (a l'iPhone «Abans» es quedava marcat).
 - **Contingut local (29/11/2026)**: l'«Abans o després?», el «Contemporanis?» i l'«Ordena» trien d'entre els
   globals + els locals (`regio`) de la regió de l'idioma, a l'atzar i sense quota. El repte és **per regió**
   (català ≠ castellà). La regió es fixa per a cada joc en començar-lo (`reg` dins del `_prog`/`_daily`, `regioJoc`). Detall i raons a
