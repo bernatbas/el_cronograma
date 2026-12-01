@@ -627,6 +627,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .detail .chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;padding:3px 10px;border-radius:var(--r-card);background:var(--soft);border:1px solid var(--border);}
   .detail .meta{font-size:12px;color:var(--text2);margin:6px 0;}
   .detail .desc{font-size:14px;margin:14px 0;}
+  .detail .desc:has(+.dresum:not([hidden])){margin-bottom:6px;color:var(--text2);}   /* amb resum, la descripció curta de Wikidata fa de subtítol */
+  .detail .dresum{font-size:14px;line-height:1.55;margin:0 0 14px;}
+  .detail .dresum a{color:var(--text2);font-size:12px;margin-left:4px;text-decoration:none;white-space:nowrap;}
+  .detail .dresum a:hover{text-decoration:underline;}
   .detail a.wiki{display:inline-block;margin-top:8px;color:var(--blue);text-decoration:none;font-size:14px;}
   .detail a.wiki:hover{text-decoration:underline;}
   .detail .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
@@ -796,6 +800,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .detail .dhead{margin-bottom:10px;gap:6px;}
     .detail .meta{margin:2px 0;}
     .detail .desc{font-size:13px;line-height:1.45;margin:10px 0;}
+    .detail .dresum{font-size:13px;line-height:1.45;margin:0 0 10px;}
     .detail .actions{margin-top:14px;padding-top:12px;}
     /* Llegenda: que no ocupi massa amplada en pantalla petita */
     .legend{max-width:52vw;}
@@ -1284,6 +1289,7 @@ const I18N={
     cro_delete:'Esborra',
     cro_detail:'Veure detall',
     cro_report:'Reportar error',
+    cro_font_wiki:'Viquipèdia',
     cro_milestone:'Fita històrica',
     cro_duration: v => 'Durada: '+v.n+' anys',
     // -- cerca --
@@ -1467,6 +1473,7 @@ const I18N={
     cro_delete:'Borrar',
     cro_detail:'Ver detalle',
     cro_report:'Informar de un error',
+    cro_font_wiki:'Wikipedia',
     cro_milestone:'Hito histórico',
     cro_duration: v => 'Duración: '+v.n+' años',
     // -- cerca --
@@ -1650,6 +1657,7 @@ const I18N={
     cro_delete:'Delete',
     cro_detail:'View details',
     cro_report:'Report an error',
+    cro_font_wiki:'Wikipedia',
     cro_milestone:'Historical milestone',
     cro_duration: v => 'Duration: '+v.n+' years',
     // -- cerca --
@@ -2464,6 +2472,7 @@ function openDetail(p){
     <div class="dhead"><span class="life">${approxText(p)&&p.approx_on!=='mort'?'~':''}${fmtY(p.birth)} – ${isAlive(p)?t('cro_present'):(approxText(p)&&p.approx_on!=='naix'?'~':'')+fmtY(p.death)}</span>${hasCat(p)?p.cats.map(a=>`<span class="chip"><span class="swatch" style="background:${CAT_COLORS[a]}"></span>${t('cat_'+a)}</span>`).join(''):`<span class="chip"><span class="swatch" style="background:${NOCAT_COLOR}"></span>${t('cat_none')}</span>`}<span class="chip era">${eraLabel(p.birth)}</span></div>
     ${approxText(p)?`<div class="approx">${esc(approxText(p))}</div>`:''}
     <div class="desc">${descHtml(L(p.desc))}</div>
+    <div class="dresum" hidden></div>
     <div class="actions">
       <button class="dbtn" data-act="context">${ctxEtiqueta(p)}</button>
       <button class="dbtn favbtn" data-act="fav" aria-label="${esc(esFav(favKey(p))?t('cro_fav_unmark'):t('cro_fav_mark'))}" aria-pressed="${esFav(favKey(p))}">${favIco(esFav(favKey(p)))}</button>
@@ -2487,7 +2496,55 @@ function openDetail(p){
     if(act==='remove')removePerson(p.id);
     else{if(typeof gtag!=='undefined')gtag('event','mostra_context',{personatge:L(p.name)});showContext(p.id);}
   });
+  pintaResum(p);
   render();
+}
+
+// ===== Resum de la Viquipèdia a la fitxa (01/12/2026) =====
+// La descripció de Wikidata només serveix per distingir homònims («Físic francès») i no ensenya res.
+// El resum és el primer paràgraf de l'article, en l'idioma actiu (p.wiki ja és el d'aquest idioma),
+// demanat EN OBRIR la fitxa: mesurat, mediana 76 ms i màxim 245 ms. No es desa a la BD (sempre al dia
+// i res a mantenir). Llicència CC BY-SA: per això l'enllaç «Viquipèdia» al final. Sense xarxa o sense
+// article, la fitxa queda com abans. Cau en memòria: tornar a obrir la mateixa fitxa no torna a demanar.
+const RESUM_CAU=new Map();
+const RESUM_ABR=/^(?:aC|dC|a\.C|d\.C|s|St|Sta|Sr|Sra|Dr|c|ca|núm|vol|pàg|p|Jr|Sant|San|Mt|ap|S|[A-Z])$/;
+// Neteja provada amb 37 resums en ca/es/en: treu pronunciacions [ˈ…], parèntesis (dates, llocs, altres
+// noms), «AFI»/«pronunciació…», espais i comes soltes; i en deixa com a molt 2 frases i ~300 caràcters.
+function netejaResum(t,frases,maxc){
+  frases=frases||2;maxc=maxc||300;
+  t=String(t||'').replace(/\n/g,' ').replace(/\[[^\]]*\]/g,'');
+  t=t.replace(/\s*,\s*(?:AFI|IPA)\b[^,.;]*,/gi,'');
+  for(let i=0;i<3;i++)t=t.replace(/\([^()]*\)/g,'');
+  t=t.replace(/\b(?:AFI|IPA|pronunciació|pronunciación|pronunciation|pron\.)[^,.;)]*[:)]?/gi,'').replace(/[()]/g,'');
+  t=t.replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').replace(/,\s*(?:,\s*)+/g,', ').replace(/,(?=[A-Za-zÀ-ÿ])/g,', ').replace(/^[\s,;:]+/,'').trim();
+  const parts=[];let ini=0;const re=/[.!?]\s+(?=[A-ZÀ-ÖØ-Þ«"“])/g;let m;
+  while((m=re.exec(t))){const w=(t.slice(ini,m.index).match(/(\S+)$/)||['',''])[1];if(RESUM_ABR.test(w))continue;parts.push(t.slice(ini,m.index+1));ini=m.index+m[0].length;}
+  parts.push(t.slice(ini));
+  let out='';
+  for(let i=0;i<parts.length;i++){if(i>=frases||(out&&out.length+parts[i].length>maxc))break;out=(out+' '+parts[i]).trim();}
+  if(out.length>maxc)out=out.slice(0,maxc).replace(/\s+\S*$/,'').replace(/[,;:]$/,'')+'…';
+  return out;
+}
+function resumWiki(url){
+  const m=/^https?:\/\/([a-z-]+\.wikipedia\.org)\/wiki\/(.+)$/.exec(url||'');
+  if(!m)return Promise.resolve('');
+  if(RESUM_CAU.has(url))return Promise.resolve(RESUM_CAU.get(url));
+  let title=m[2];try{title=encodeURIComponent(decodeURIComponent(title));}catch(_){}
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null;const tm=setTimeout(()=>ctl&&ctl.abort(),6000);
+  return fetch('https://'+m[1]+'/api/rest_v1/page/summary/'+title,ctl?{signal:ctl.signal}:{})
+    .then(r=>r.ok?r.json():null).then(d=>{const v=d&&d.type!=='disambiguation'?netejaResum(d.extract):'';RESUM_CAU.set(url,v);return v;})
+    .catch(()=>'').finally(()=>clearTimeout(tm));
+}
+function pintaResum(p){
+  if(!p.wiki)return;
+  const url=p.wiki;
+  resumWiki(url).then(txt=>{
+    const box=$('#detail .dresum');
+    if(!txt||!box||state.selected!==p.id)return;   // ja s'ha tancat o és una altra fitxa
+    box.textContent=txt+' ';
+    const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=t('cro_font_wiki')+' ↗';
+    box.appendChild(a);box.hidden=false;
+  });
 }
 
 // ===== Fitxa d'una colleccio propia =====
