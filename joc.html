@@ -250,8 +250,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .gprog{grid-column:1/-1;height:4px;border-radius:var(--r-pill);background:#F7E5E0;overflow:hidden;}
   .gprog>i{display:block;height:100%;background:var(--topbar-bg);border-radius:inherit;transition:width .4s ease-out;}
   .itemcard{position:relative;background:var(--canvas);border:1px solid var(--border);border-radius:var(--r-card);padding:18px 18px 16px;text-align:center;}
-  .itemcard.ref{border:3px solid var(--topbar-bg);}
-  .itemcard.new{border-color:var(--border-strong);box-shadow:0 8px 20px rgba(40,44,60,.16);}
+  /* Quina carta es pregunta (01/12/2026): la gent nova creia que era la de dalt, perquè era la que portava la vora
+     terracota. Ara la de REFERÈNCIA (dalt) va amb vora gris fosc i plana, i la de la PREGUNTA (baix) amb la vora
+     terracota i aixecada: l'ull va a la que s'ha de respondre. Totes dues de 3px: una carta passa de pregunta a
+     referència a la ronda següent i no ha de canviar de mida. */
+  .itemcard.ref{border:3px solid #6E6A64;}
+  .itemcard.new{border:3px solid var(--topbar-bg);box-shadow:0 10px 24px rgba(184,80,60,.22);}
+  /* En obrir el joc, la primera carta de la pregunta surt del revés i es gira (girPendent): dors terracota amb «?». */
+  .itemcard.dors{background:var(--topbar-bg);pointer-events:none;}
+  .itemcard.dors > *{visibility:hidden;}
+  .itemcard.dors::after{content:'?';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-size:46px;font-weight:600;color:rgba(255,255,255,.92);}
+  #candslot .itemcard.gira{transform:scaleX(0)!important;transition:transform .17s ease-in!important;}
   .itemcard .meta{font-size:12px;color:var(--text2);font-weight:600;letter-spacing:.02em;margin-bottom:4px;min-height:16px;}
   .itemcard .meta.ev{font-size:16px;opacity:.75;}
   .itemcard .nm{font-size:19px;font-weight:600;line-height:1.25;margin-top:4px;}
@@ -1801,6 +1810,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // perfecta si arribes al final de les 20 amb algun cor, encara que n'hagis perdut un o hagis
     // fet servir el comodi. El comodi tambe compta com una de les 20.
     const ROUND_N=20, VIDES=2;
+    let girPendent=false;   // la primera carta de la partida es gira en obrir el joc (veure .dors)
     let root=null, deck=[], idx=0, current=null, candidate=null, score=0, locked=false, skipUsed=false, timer=null, cdTimer=null, gaStarted=false,
         lives=VIDES, answered=0, failPairs=[], failItems=[], comodiItem=null,
         adSeq='';   // un quadret per pregunta: 🟩 encert, 🟥 error, 🟨 comodí (per compartir)
@@ -1815,7 +1825,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // role: 'ref' (fixada, amb xinxeta) o 'new' (elevada, apareix animada). flip: anima l'any en revelar-se.
     function card(it,opts){
       opts=opts||{};
-      const cls='itemcard '+(opts.role||'')+(opts.enter?' enter':'');
+      const cls='itemcard '+(opts.role||'')+(opts.enter?' enter':'')+(opts.dors?' dors':'');
       const yrInner = opts.reveal ? fmtYear(it.year) : '<span class="q">?</span>';
       const yrCls = 'yr'+(opts.flip?' reveal':'');
       const nmAttr = ' data-desc="1" role="button" tabindex="0"';   // sempre: sense descripció, el globus ho diu
@@ -1955,7 +1965,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
             <div class="gprog" aria-hidden="true"><i style="width:${answered/ROUND_N*100}%"></i></div>
             ${card(current,{role:'ref',reveal:true})}
             <div class="vs">VS</div>
-            <div id="candslot">${card(candidate,{role:'new',enter:true})}</div>
+            <div id="candslot">${card(candidate,girPendent?{role:'new',dors:true}:{role:'new',enter:true})}</div>
           </div>
           <div class="choices">
             <button class="choice" data-a="abans"><span class="big">←</span>${t('before')}</button>
@@ -1967,6 +1977,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         b.addEventListener('click',()=>guess(b.getAttribute('data-a')));
       });
       const sk=root.querySelector('[data-x="skip"]'); if(sk) sk.addEventListener('click',skip);
+      if(girPendent){
+        girPendent=false;
+        const c=root.querySelector('#candslot .itemcard');
+        if(c){
+          if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) c.classList.remove('dors');
+          else setTimeout(function(){ if(!c.isConnected) return; c.classList.add('gira'); setTimeout(function(){ c.classList.remove('dors','gira'); },170); },450);
+        }
+      }
       setNavStat(adStat());
       tancaDesc();
       wireSwipe();
@@ -2148,6 +2166,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       deck=buildPath(pool,rng);  // ordena el pool en un camí amb dificultat controlada (g logarítmic)
       idx=0; score=0; locked=false; skipUsed=false; current=null; candidate=null;
       lives=VIDES; answered=0; failPairs=[]; failItems=[]; comodiItem=null; adSeq='';
+      girPendent=true;   // en obrir el joc, la primera carta de la pregunta es gira
       current=deck[idx++]||null;
       candidate=current?nextCandidate():null;
       if(!current||!candidate){ root.innerHTML='<div class="err">'+t('err_not_enough')+'</div>'; return; }
