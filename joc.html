@@ -221,6 +221,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Nom amb descripcio: es pot tocar. Subratllat de punts discret perque es vegi que s'hi pot clicar. */
   .itemcard .nm[data-desc]{cursor:pointer;text-decoration:underline dotted;text-decoration-color:var(--border-strong);text-underline-offset:4px;text-decoration-thickness:1.5px;}
   .itemcard .nm[data-desc]:hover{text-decoration-color:var(--text2);}
+  .orditem .onm[data-desc]{text-decoration:underline dotted;text-decoration-color:var(--border-strong);text-underline-offset:4px;text-decoration-thickness:1.5px;}   /* «toca el nom»: la mateixa marca que a l'«Abans o després?» */
+  .orditem.crono .onm[data-desc]{text-decoration:none;}   /* resolt: la fila porta al cronograma, ja no és una pista */
   .descpop{position:fixed;z-index:70;width:min(300px,calc(100vw - 20px));background:var(--canvas);color:var(--text);border:1px solid var(--border-strong);border-radius:var(--r-card);box-shadow:0 10px 28px rgba(0,0,0,.22);padding:12px 40px 13px 14px;font-size:14px;line-height:1.45;text-align:left;}
   .descpop .descnm{font-weight:600;margin-bottom:3px;}
   .descpop .desctx{color:var(--text2);}
@@ -1478,6 +1480,66 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
   // Pool d'items per als jocs cronològics: esdeveniments + persones (naixement i mort).
   // NO incloem marcs/eres: els seus anys d'inici/fi són massa imprecisos.
+  // ── Globus de la pista, COMÚ als jocs (01/12/2026: abans vivia dins de l'«Abans o després?») ──
+  // El fan servir l'«Abans o després?» i l'«Ordena». L'element que l'obre porta [data-desc].
+  // ── Descripció en tocar el nom (16/11/2026) ─────────────────────────────────────────
+  // Per quan surt algú que no has vist mai. A la carta de la PREGUNTA (any amagat) els anys i
+  // els segles surten tapats, perquè algunes descripcions duen la resposta («Rei d'Anglaterra de
+  // 1189 a 1199»); les pistes d'època («grec», «romà») s'hi queden. Un cop girada, sencera.
+  // Regles fixes, sense llistes: valen igual per a qualsevol entrada nova de la BD.
+  //   1. qualsevol número -> ····   (1547, 800, 33, 1.480)
+  //   2. un romà NOMÉS darrere de «segle», «s.» o «mil·lenni» -> ···   («Felip II» no es toca)
+  // Quan s'equivoca, tapa de més (edats, ordinals), mai de menys. ⚠️ En traduir, la regla 2
+  // s'ha d'ampliar amb les paraules de cada idioma (el castella ja hi es: «siglo», «milenio», «y»).
+  function descText(it){
+    const d=it&&it.desc; if(!d) return '';
+    return typeof d==='object' ? (d[LANG]||d.ca||'') : String(d);
+  }
+  function tapaAnys(txt){
+    return txt
+      .replace(/\b(segles?|siglos?|s\.|mil·lennis?|milenios?)(\s+)[IVXLC]+\b(?:\s*(?:i|y|-|–|al?)\s*[IVXLC]+\b)?/gi, (m,w,sp)=>w+sp+'···')
+      .replace(/\d[\d.,]*\d|\d/g, '····');
+  }
+  // Text pla escapat; només es deixa passar el <br> (com descHtml() al cronograma).
+  function descHtml(txt){
+    return txt.split(/<br\s*\/?>/i).map(function(part){
+      return part.replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+    }).join('<br>');
+  }
+  let descTok=0;   // cada obertura/tancament el canvia: un resum que arriba tard no reobre res
+  function tancaDesc(){ descTok++; const p=document.querySelector('.descpop'); if(p) p.remove(); }
+  // Tocar fora del globus el tanca (però no tocar un altre nom: aquell n'obrirà un de nou).
+  function foraDesc(e){ if(!document.querySelector('.descpop')) return; if(e.target.closest&&(e.target.closest('.descpop')||e.target.closest('[data-desc]'))) return; tancaDesc(); }
+  // La pista d'una PERSONA és el resum de la Viquipèdia (01/12/2026, resum.js: les mateixes regles que la
+  // fitxa del cronograma), amb els anys i els segles tapats igual a la carta de la pregunta. Si no n'hi ha
+  // (sense article en aquest idioma, sense xarxa) o triga més de 900 ms, la descripció curta de sempre.
+  // Els esdeveniments es queden amb la seva, que ja és escrita a mà.
+  function obreDesc(nmEl, it, tapat){
+    tancaDesc();
+    const tok=descTok, url=it&&it.kind==='person'&&it.wiki;
+    if(!url||typeof resumWiki!=='function') return pintaDesc(nmEl, it, tapat, descText(it));
+    let fet=false;
+    const posa=function(r){ if(fet||tok!==descTok) return; fet=true; pintaDesc(nmEl, it, tapat, r||descText(it), !!r); };
+    resumWiki(url, I18N[LANG]?LANG:'ca').then(posa);
+    setTimeout(function(){ posa(''); }, 900);
+  }
+  function pintaDesc(nmEl, it, tapat, txt, deWiki){
+    // Sense descripció: text de reserva (de persona amb Q-id, que convida a Wikidata, o el curt).
+    const buit=!txt;
+    const pop=document.createElement('div');
+    pop.className='descpop'; pop.setAttribute('role','dialog');
+    pop.innerHTML='<button class="descx" type="button" aria-label="'+t('close')+'">×</button><div class="descnm"></div><div class="desctx'+(buit?' none':'')+'">'+(buit ? descHtml(t(it.kind==='person'&&it.wd?'desc_none_person':'desc_none')) : descHtml(tapat?tapaAnys(txt):txt))+'</div>';
+    pop.querySelector('.descnm').textContent=it.name;
+    if(deWiki){ const fw=document.createElement('div'); fw.className='descfont'; fw.textContent=t('font_wiki'); pop.appendChild(fw); }
+    document.body.appendChild(pop);
+    // Sota el nom i centrat, sense sortir de la pantalla; si a sota no hi cap, a sobre.
+    const r=nmEl.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight, M=10;
+    let left=Math.min(Math.max(M, r.left+r.width/2-pw/2), innerWidth-pw-M);
+    let top=r.bottom+8; if(top+ph>innerHeight-M) top=Math.max(M, r.top-ph-8);
+    pop.style.left=left+'px'; pop.style.top=top+'px';
+    pop.querySelector('.descx').addEventListener('click',tancaDesc);
+  }
+
   function buildPool(reg){
     const pool=[];
     (HB_DATA.EVENTS||[]).forEach(e=>{
@@ -1706,63 +1768,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       return `<div class="${cls}">${meta(it)}<div class="nm"${nmAttr}>${it.name}</div><div class="${yrCls}">${yrInner}</div></div>`;
     }
 
-    // ── Descripció en tocar el nom (16/11/2026) ─────────────────────────────────────────
-    // Per quan surt algú que no has vist mai. A la carta de la PREGUNTA (any amagat) els anys i
-    // els segles surten tapats, perquè algunes descripcions duen la resposta («Rei d'Anglaterra de
-    // 1189 a 1199»); les pistes d'època («grec», «romà») s'hi queden. Un cop girada, sencera.
-    // Regles fixes, sense llistes: valen igual per a qualsevol entrada nova de la BD.
-    //   1. qualsevol número -> ····   (1547, 800, 33, 1.480)
-    //   2. un romà NOMÉS darrere de «segle», «s.» o «mil·lenni» -> ···   («Felip II» no es toca)
-    // Quan s'equivoca, tapa de més (edats, ordinals), mai de menys. ⚠️ En traduir, la regla 2
-    // s'ha d'ampliar amb les paraules de cada idioma (el castella ja hi es: «siglo», «milenio», «y»).
-    function descText(it){
-      const d=it&&it.desc; if(!d) return '';
-      return typeof d==='object' ? (d[LANG]||d.ca||'') : String(d);
-    }
-    function tapaAnys(txt){
-      return txt
-        .replace(/\b(segles?|siglos?|s\.|mil·lennis?|milenios?)(\s+)[IVXLC]+\b(?:\s*(?:i|y|-|–|al?)\s*[IVXLC]+\b)?/gi, (m,w,sp)=>w+sp+'···')
-        .replace(/\d[\d.,]*\d|\d/g, '····');
-    }
-    // Text pla escapat; només es deixa passar el <br> (com descHtml() al cronograma).
-    function descHtml(txt){
-      return txt.split(/<br\s*\/?>/i).map(function(part){
-        return part.replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
-      }).join('<br>');
-    }
-    let descTok=0;   // cada obertura/tancament el canvia: un resum que arriba tard no reobre res
-    function tancaDesc(){ descTok++; const p=document.querySelector('.descpop'); if(p) p.remove(); }
-    // Tocar fora del globus el tanca (però no tocar un altre nom: aquell n'obrirà un de nou).
-    function foraDesc(e){ if(!document.querySelector('.descpop')) return; if(e.target.closest&&(e.target.closest('.descpop')||e.target.closest('.nm[data-desc]'))) return; tancaDesc(); }
-    // La pista d'una PERSONA és el resum de la Viquipèdia (01/12/2026, resum.js: les mateixes regles que la
-    // fitxa del cronograma), amb els anys i els segles tapats igual a la carta de la pregunta. Si no n'hi ha
-    // (sense article en aquest idioma, sense xarxa) o triga més de 900 ms, la descripció curta de sempre.
-    // Els esdeveniments es queden amb la seva, que ja és escrita a mà.
-    function obreDesc(nmEl, it, tapat){
-      tancaDesc();
-      const tok=descTok, url=it&&it.kind==='person'&&it.wiki;
-      if(!url||typeof resumWiki!=='function') return pintaDesc(nmEl, it, tapat, descText(it));
-      let fet=false;
-      const posa=function(r){ if(fet||tok!==descTok) return; fet=true; pintaDesc(nmEl, it, tapat, r||descText(it), !!r); };
-      resumWiki(url, I18N[LANG]?LANG:'ca').then(posa);
-      setTimeout(function(){ posa(''); }, 900);
-    }
-    function pintaDesc(nmEl, it, tapat, txt, deWiki){
-      // Sense descripció: text de reserva (de persona amb Q-id, que convida a Wikidata, o el curt).
-      const buit=!txt;
-      const pop=document.createElement('div');
-      pop.className='descpop'; pop.setAttribute('role','dialog');
-      pop.innerHTML='<button class="descx" type="button" aria-label="'+t('close')+'">×</button><div class="descnm"></div><div class="desctx'+(buit?' none':'')+'">'+(buit ? descHtml(t(it.kind==='person'&&it.wd?'desc_none_person':'desc_none')) : descHtml(tapat?tapaAnys(txt):txt))+'</div>';
-      pop.querySelector('.descnm').textContent=it.name;
-      if(deWiki){ const fw=document.createElement('div'); fw.className='descfont'; fw.textContent=t('font_wiki'); pop.appendChild(fw); }
-      document.body.appendChild(pop);
-      // Sota el nom i centrat, sense sortir de la pantalla; si a sota no hi cap, a sobre.
-      const r=nmEl.getBoundingClientRect(), pw=pop.offsetWidth, ph=pop.offsetHeight, M=10;
-      let left=Math.min(Math.max(M, r.left+r.width/2-pw/2), innerWidth-pw-M);
-      let top=r.bottom+8; if(top+ph>innerHeight-M) top=Math.max(M, r.top-ph-8);
-      pop.style.left=left+'px'; pop.style.top=top+'px';
-      pop.querySelector('.descx').addEventListener('click',tancaDesc);
-    }
+    // El globus de la pista (obreDesc, tapaAnys…) és COMÚ als jocs: viu abans de buildPool.
     // Cada nom es lliga a l'ítem de la SEVA carta en pintar-la (no a `candidate`, que avanca() ja
     // ha canviat mentre la carta resolta encara és a la pantalla). Tapat = l'any encara és «?».
     function wireDesc(){
@@ -2401,6 +2407,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const O = { refYear:2026, gHardMax:0.55, gMidMin:0.70, gMidMax:1.10, gEasyMin:1.20 };
     let root=null, order=[], byKey={}, locked=false, ocdTimer=null;
     let dragRow=null, ghost=null, grab=0, gaOrdStarted=false;
+    let tocX=0, tocY=0, tocNom=null;   // pista: tocar el NOM sense moure el dit (< 6 px) obre el globus; moure'l, arrossega
     function ageOf(it){ return Math.max(1, O.refYear - it.year); }
     function gap(a,b){ return Math.abs(Math.log(ageOf(a)/ageOf(b))); }
 
@@ -2447,7 +2454,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function isSorted(o){ for(let i=1;i<o.length;i++){ if(o[i].year<=o[i-1].year) return false; } return true; }
     // Meta nomes per a persones (naixement/mort); els esdeveniments no porten cap etiqueta.
     function meta(it){ if(it.kind==='event') return ''; return it.anchor==='naix'?t('meta_birth'):t('meta_death'); }
-    function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm">'+it.name+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
+    function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm" data-desc="1">'+it.name+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
 
     function render(){
       root.innerHTML='<div class="ordwrap"><div class="ordbar"><span>'+t('oldest')+'</span></div><div class="ordlist"></div><div class="ordbar ordbot"><span>'+t('newest')+'</span></div><div class="ordfoot"><button class="cta" id="ordsubmit">'+t('ord_submit')+'</button></div></div>';
@@ -2465,6 +2472,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       e.preventDefault();
       if(!gaOrdStarted){ gaOrdStarted=true; track('joc_iniciat',{joc:'ordena',mode:'default'}); }
       dragRow=row;
+      tocX=e.clientX; tocY=e.clientY; tocNom=e.target.closest&&e.target.closest('.onm[data-desc]');
       const r=row.getBoundingClientRect();
       grab=e.clientY-r.top;
       ghost=row.cloneNode(true); ghost.classList.add('ordghost');
@@ -2485,12 +2493,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(ref){ if(dragRow.nextSibling!==ref) list.insertBefore(dragRow,ref); }
       else { if(list.lastElementChild!==dragRow) list.appendChild(dragRow); }
     }
-    function onUp(){
+    function onUp(e){
       window.removeEventListener('pointermove',onMove);
       if(ghost){ ghost.remove(); ghost=null; }
+      const fila=dragRow;
       if(dragRow){ dragRow.classList.remove('dragging'); dragRow=null; }
       syncOrder();
+      // Un toc al nom (sense arrossegar) obre la pista, amb els anys i els segles tapats: encara jugues.
+      if(tocNom && fila && e && Math.hypot(e.clientX-tocX, e.clientY-tocY)<6){ const it=byKey[fila.dataset.key]; if(it) obreDesc(tocNom, it, true); }
+      tocNom=null;
     }
+    function ordEsc(e){ if(e.key==='Escape') tancaDesc(); }
     function syncOrder(){ const list=root.querySelector('.ordlist'); order=Array.prototype.slice.call(list.querySelectorAll('.orditem')).map(el=>byKey[el.dataset.key]); if(!locked) writeLS(PROG_KEY,{date:todayStr(),order:order.map(x=>x.key)}); }
 
     // Aplica la revelació al tauler actual (anys + colors). animate=true només en enviar (evita el flip en reentrar).
@@ -2595,8 +2608,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     try{ window.__ORD={ five:function(ds){ return pickFive(mulberry32(seedFromStr('ord:'+(ds||todayStr())))); } }; }catch(_){}
 
     return {
-      mount(container){ root=container; locked=false; gaOrdStarted=false; track('joc_vist',{joc:'ordena'}); const daily=readLS(DAILY_KEY); if(daily && daily.date===todayStr()){ renderResolved(daily); } else { buildAndRender(); } },
-      unmount(){ if(ocdTimer){ clearInterval(ocdTimer); ocdTimer=null; } window.removeEventListener('pointermove',onMove); if(ghost){ ghost.remove(); ghost=null; } dragRow=null; root=null; }
+      mount(container){ root=container; locked=false; gaOrdStarted=false; track('joc_vist',{joc:'ordena'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',ordEsc); const daily=readLS(DAILY_KEY); if(daily && daily.date===todayStr()){ renderResolved(daily); } else { buildAndRender(); } },
+      unmount(){ document.removeEventListener('pointerdown',foraDesc,true); document.removeEventListener('keydown',ordEsc); tancaDesc(); if(ocdTimer){ clearInterval(ocdTimer); ocdTimer=null; } window.removeEventListener('pointermove',onMove); if(ghost){ ghost.remove(); ghost=null; } dragRow=null; root=null; }
     };
   })();
 

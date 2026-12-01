@@ -36,6 +36,9 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
 - **Personatge del dia (01/12/2026)**: sota el nom, el resum de la Viquipèdia (`ambResum`, `resum.js`, màx. 240 lletres)
   en lloc de la descripció curta; es demana abans de pintar la carta (fins a 1,5 s, si no la curta). Al mòbil en
   vertical la línia es talla a 2 línies (`line-clamp`): tot sense scroll.
+- **Pista de l'«Ordena» (01/12/2026)**: tocar el NOM d'una fila sense moure el dit (< 6 px) obre el mateix globus
+  (comú: `obreDesc`, abans de `buildPool`), amb anys i segles tapats; arrossegar segueix movent la fila. Un cop
+  resolt, la fila porta al cronograma com abans (sense pista).
 - **Pista de l'«Abans o després?» (01/12/2026)**: en tocar el nom d'una PERSONA surt el resum de la Viquipèdia
   (`resum.js`, les mateixes regles que la fitxa del cronograma), amb anys i segles tapats a la carta de la pregunta
   (`tapaAnys`) i «Viquipèdia» al peu, sense enllaç (l'article donaria la resposta). Sense resum o si triga més de
