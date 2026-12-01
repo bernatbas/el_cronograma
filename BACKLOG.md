@@ -22,6 +22,15 @@ d'en Bernat** (la veu és seva); jo l'ajudo a estructurar-lo. Preguntes per arre
 - Què vols que sigui sempre (gratuït, sense anuncis, dades obertes…)?
 - Per què «Babilinia», i per què el zigurat?
 
+## Persones i esdeveniments propis de cada usuari (més endavant)
+Idea (01/12/2026): que qualsevol usuari pugui crear-se **els seus** esdeveniments i persones, que només veu ell
+(com les col·leccions pròpies, al seu navegador). Cas d'ús: un professor que prepara una assignatura i necessita
+gent o fets que no són a Wikidata. Per pensar:
+- On viuen: al `localStorage`, com `historiabasica.mycolls` (sense servidor: només en aquell navegador).
+- Formulari mínim: nom, any (o anys de vida), categoria i una descripció opcional; sense Q-id.
+- Que es puguin posar a les col·leccions pròpies (avui les col·leccions guarden Q-ids: caldria admetre ids locals).
+- No entren mai als jocs ni a «Mostra context» dels altres; i compartir-los voldria posar-los dins de l'enllaç.
+
 ## Idea: test A/B (més endavant)
 Per mesurar l'impacte d'un canvi gros (p. ex. el Babilín): sorteig al navegador (A/B desat a `localStorage`,
 cadascú veu sempre la mateixa), el codi a `main` i la variant com a **propietat d'usuari** a GA (cal
@@ -167,7 +176,9 @@ Per garantir que el joc no canvia al llarg del dia, i el seed no genera contingu
 ## Afegir el mapping de paraules clau a categories en el dashboard
 Poder editar el mapping de paraules clau a categories des del dashboard, veure quines paraules clau són les que porten a algú a catalogar-lo com a músic, i afegir les que detecti que hi falten.
 
-## PErmetre editar la categoria quan no es pot detectar i està "sense categoria"
+## [TANCAT] PErmetre editar la categoria quan no es pot detectar i està "sense categoria"
+> ✅ Tancat (01/12/2026): la categoria només es tria al dashboard (el formulari ja ho permet). Si a algú no li
+> agrada la d'una persona, que ho reporti amb el ⚠ (decisió d'en Bernat).
 
 ## [TANCAT] verdi, beethoven, david caraben... es marquen com a literatura enlloc de música. Cal revisar si hi ha bug
 
