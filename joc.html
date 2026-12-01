@@ -1485,7 +1485,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // tallat a 240 lletres (als jocs, tot sense scroll). Resol quan el té o al cap de `ms` (per defecte 1,5 s),
   // el que passi abans; si no n'hi ha (sense article en aquest idioma), p.resum es queda buit i cadascú fa servir
   // la descripció curta. Cau a resumWiki: demanar-lo dues vegades no torna a sortir a la xarxa.
-  // El fa servir el Personatge del dia (abans de pintar la carta). Al Memory NO (decisió d'en Bernat: no hi aporta).
+  // El fan servir el Personatge del dia (abans de pintar la carta) i el Memory (panell de la parella trobada, en
+  // segon pla en carregar el tauler). En tots dos casos és informació, no pista: no es tapa res.
   function ambResum(p, ms){
     if(!p||!p.wiki||typeof resumWiki!=='function') return Promise.resolve(p);
     return new Promise(function(res){
@@ -2871,7 +2872,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         +'<img class="mem-pimg" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">'
         +'<div class="mem-pname">'+esc(p.name)+'</div>'
         +(datesStr?'<div class="mem-pdates">'+datesStr+'</div>':'')
-        +(p.desc?'<div class="mem-pdesc">'+esc(p.desc)+'</div>':'')
+        +((p.resum||p.desc)?'<div class="mem-pdesc">'+esc(p.resum||p.desc)+'</div>':'')   // resum de la Viquipèdia (ambResum) o la curta; no és pista: res tapat
         +'<div class="mem-pbtns"><button class="endbtn" type="button">'+ICO_CAL+'<span class="lbl">'+t('see_crono_lbl')+'</span></button></div>'
         +'</div>';
       const btns=ov.querySelector('.mem-pbtns');
@@ -2977,6 +2978,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           ensurePool().then(function(p){
             if(!root) return;
             currentPool=p;
+            if(p) p.forEach(function(x){ ambResum(x); });   // resums en segon pla: en trobar la parella ja hi seran
             if(!p){
               root.innerHTML=''
                 +'<div class="perror"><div style="font-size:26px;margin-bottom:6px;">⚠️</div>'

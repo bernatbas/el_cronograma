@@ -38,7 +38,8 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   vertical la línia es talla a 2 línies (`line-clamp`): tot sense scroll.
 - **Pista del «Contemporanis?» (01/12/2026)**: tocar el nom d'una carta obre el globus comú (`obreDesc`): resum de la
   Viquipèdia per a les persones, descripció pròpia per als esdeveniments, anys i segles tapats fins a respondre.
-- **Memory (01/12/2026)**: es queda amb la descripció curta; el resum no hi aporta res (decisió d'en Bernat).
+- **Memory (01/12/2026)**: el panell de la parella trobada ensenya el resum de la Viquipèdia (`ambResum`), demanat en
+  segon pla en carregar el tauler; si encara no ha arribat, la descripció curta. No és pista: no es tapa res.
 - **Pista de l'«Ordena» (01/12/2026)**: tocar el NOM d'una fila sense moure el dit (< 6 px) obre el mateix globus
   (comú: `obreDesc`, abans de `buildPool`), amb anys i segles tapats; arrossegar segueix movent la fila. Un cop
   resolt, la fila porta al cronograma com abans (sense pista).
