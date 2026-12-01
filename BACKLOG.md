@@ -28,7 +28,9 @@ cadascú veu sempre la mateixa), el codi a `main` i la variant com a **propietat
 registrar-la). Decidir **abans** 1–2 mètriques (% que juga, jocs acabats, % que torna en 7 dies) i deixar-lo
 2–4 setmanes: amb poc trànsit només es veuen diferències grans. Xoca amb «la mascota apareix tota de cop».
 
-## Motor d'importància per a personatges
+## Personatges: a zoom baix, només el nom dels més importants
+> Les dades ja hi són (01/12/2026): cada persona té `sitelinks` (i `imp` opcional). Falta la lògica de
+> visualització: quan les etiquetes no hi caben, mostrar primer les dels més importants.
 El motor de zoom semàntic (§2–§4 de ESTRATEGIA.md) funciona per a events però no per a personatges: a zoom baix les etiquetes es trepitgen. Mesurat a «Vista global» amb la col·lecció de 18 filòsofs: 18/18 etiquetes desborden la barra (barra mitjana 29px vs noms de 100–190px), 6 col·lisions de nom sobre nom.
 
 Primer pas: estendre PEOPLE amb `sitelinks` i `imp`, baixar sitelinks de Wikidata.
@@ -86,7 +88,9 @@ Pla acordat el 22/11/2026, **per fases** (cadascuna validada abans de la següen
    les metadades/previsualitzacions (WhatsApp no executa JS), l’`og.png` i si es registra l’idioma a GA.
 5. **Rellevància regional**: ítem propi, «Rellevància regional (gent local)».
 
-## Rellevància regional (gent local)
+## [TANCAT] Rellevància regional (gent local)
+> ✅ Tancat (01/12/2026): la lògica està feta (cronograma, «Mostra context», esdeveniments i jocs). Ampliar-ho
+> (més locals, «la teva terra», Amèrica Llatina) és feina contínua, no un ítem.
 > ✅ **Primera versió feta (29/11/2026)**: camp `regio` (cat/es, multiselecció, coincidència exacta, el
 > marca en Bernat), plaça local a «Mostra context», esdeveniments locals i fora dels jocs. Regió de
 > l'usuari per l'idioma. Detall a `ESTRATEGIA.md` §6.1–6.2. El que hi ha a sota era la proposta inicial;
