@@ -1985,7 +1985,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const c=root.querySelector('#candslot .itemcard');
         if(c){
           if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) c.classList.remove('dors');
-          else setTimeout(function(){ if(!c.isConnected) return; c.classList.add('gira'); setTimeout(function(){ c.classList.remove('dors','gira'); },170); },450);
+          else setTimeout(function(){ if(!c.isConnected) return; c.classList.add('gira'); setTimeout(function(){ c.classList.remove('dors','gira'); },170); },800);   // 0,8 s de dors abans de girar (01/12/2026)
         }
       }
       setNavStat(adStat());
