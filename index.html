@@ -2471,7 +2471,7 @@ function openDetail(p){
     <h2>${p.wiki?`<a class="dwiki" href="${esc(p.wiki)}" target="_blank" rel="noopener noreferrer">${esc(L(p.name))}<span class="dwk" aria-hidden="true">↗</span></a>`:esc(L(p.name))}</h2>
     <div class="dhead"><span class="life">${approxText(p)&&p.approx_on!=='mort'?'~':''}${fmtY(p.birth)} – ${isAlive(p)?t('cro_present'):(approxText(p)&&p.approx_on!=='naix'?'~':'')+fmtY(p.death)}</span>${hasCat(p)?p.cats.map(a=>`<span class="chip"><span class="swatch" style="background:${CAT_COLORS[a]}"></span>${t('cat_'+a)}</span>`).join(''):`<span class="chip"><span class="swatch" style="background:${NOCAT_COLOR}"></span>${t('cat_none')}</span>`}<span class="chip era">${eraLabel(p.birth)}</span></div>
     ${approxText(p)?`<div class="approx">${esc(approxText(p))}</div>`:''}
-    <div class="desc">${descHtml(L(p.desc))}</div>
+    <div class="desc">${descHtml(seglesMaj(senseAnys(L(p.desc))))}</div>
     <div class="dresum" hidden></div>
     <div class="actions">
       <button class="dbtn" data-act="context">${ctxEtiqueta(p)}</button>
@@ -2517,6 +2517,11 @@ function netejaResum(t,frases,maxc){
   for(let i=0;i<3;i++)t=t.replace(/\([^()]*\)/g,'');
   t=t.replace(/\b(?:AFI|IPA|pronunciació|pronunciación|pronunciation|pron\.)[^,.;)]*[:)]?/gi,'').replace(/[()]/g,'');
   t=t.replace(/\s+/g,' ').replace(/\s+([,.;:])/g,'$1').replace(/,\s*(?:,\s*)+/g,', ').replace(/,(?=[A-Za-zÀ-ÿ])/g,', ').replace(/^[\s,;:]+/,'').trim();
+  t=seglesMaj(t);
+  // Restes que deixa treure els parèntesis (revisats 70 resums, 01/12/2026):
+  t=t.replace(/,\s*(?:en\s+)?[a-zà-ÿ]+:\s+[^,]*?\s+(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,' ');   // «Semmelweis, hongarès: Ignác Fülöp Semmelweis fou» → «Semmelweis fou»
+  t=t.replace(/^([^,]{2,80}),\s+(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,'$1 ');                  // «Johannes Kepler, va ser» → sense coma
+  t=t.replace(/\s+(?:amb|de|del|dels|en|a|al|per|com|i|o|y|con|el|la|and|of|with|by|the)\.(?=\s|$)/g,'.');   // «la petita noblesa amb.» → «la petita noblesa.»
   const parts=[];let ini=0;const re=/[.!?]\s+(?=[A-ZÀ-ÖØ-Þ«"“])/g;let m;
   while((m=re.exec(t))){const w=(t.slice(ini,m.index).match(/(\S+)$/)||['',''])[1];if(RESUM_ABR.test(w))continue;parts.push(t.slice(ini,m.index+1));ini=m.index+m[0].length;}
   parts.push(t.slice(ini));
@@ -2524,6 +2529,25 @@ function netejaResum(t,frases,maxc){
   for(let i=0;i<parts.length;i++){if(i>=frases||(out&&out.length+parts[i].length>maxc))break;out=(out+' '+parts[i]).trim();}
   if(out.length>maxc)out=out.slice(0,maxc).replace(/\s+\S*$/,'').replace(/[,;:]$/,'')+'…';
   return out;
+}
+// Treu els anys entre parèntesis de la descripció curta («filòsof escocès (1711-1776)»): Wikidata n'hi posa
+// a vegades i la fitxa ja els diu a dalt. Només parèntesis que són una data o un interval, res més.
+function senseAnys(d){
+  return String(d||'').replace(/\s*\(\s*(?:c\.\s*|ca\.\s*|n\.\s*|m\.\s*|b\.\s*|d\.\s*)?-?\d{1,4}(?:\s*(?:aC|a\.\s?C\.|dC|d\.\s?C\.|BC|BCE|AD|CE))?(?:\s*[-–—]\s*(?:c\.\s*)?-?\d{0,4}(?:\s*(?:aC|a\.\s?C\.|dC|d\.\s?C\.|BC|BCE|AD|CE))?)?\s*\)/gi,'').trim();
+}
+// Segles en xifres romanes en majúscula: «segle xviii» → «segle XVIII», «segles xii i xiii», «siglo v a. C.».
+// Només els numerals que van DARRERE de segle/siglo (o d'un altre numeral del mateix grup, «xii i xiii»):
+// la «i» catalana és també el numeral I, i per això només es tracta com a numeral just després de «segle».
+function seglesMaj(t){
+  const ROM=/^(?=[ivxlc])c{0,3}(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/i;
+  return t.replace(/\b(segles?|siglos?|s\.)((?:\s*(?:[ivxlc]+\b|y\b|al\b|a\b|o\b|el\b|[-–]))+)/gi,(m,w,rest)=>{
+    let primer=true;
+    return w+rest.replace(/[A-Za-z]+/g,tok=>{
+      const es=ROM.test(tok)&&(primer||tok.length>1||/^[vx]$/i.test(tok));   // la «i» sola només just després de «segle»
+      primer=false;
+      return es?tok.toUpperCase():tok;
+    });
+  });
 }
 function resumWiki(url){
   const m=/^https?:\/\/([a-z-]+\.wikipedia\.org)\/wiki\/(.+)$/.exec(url||'');
@@ -2536,8 +2560,10 @@ function resumWiki(url){
     .catch(()=>'').finally(()=>clearTimeout(tm));
 }
 function pintaResum(p){
-  if(!p.wiki)return;
-  const url=p.wiki;
+  // Només l'article en l'IDIOMA ACTIU: si no n'hi ha, el camp wiki_xx pot apuntar al d'un altre idioma
+  // (el dashboard cau a l'anglès), i un resum en anglès dins d'una fitxa en català no hi pinta res.
+  const url=p.wiki||'';
+  if(!url.startsWith('https://'+(I18N[LANG]?LANG:'ca')+'.wikipedia.org/'))return;
   resumWiki(url).then(txt=>{
     const box=$('#detail .dresum');
     if(!txt||!box||state.selected!==p.id)return;   // ja s'ha tancat o és una altra fitxa
