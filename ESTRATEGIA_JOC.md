@@ -40,6 +40,11 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   Viquipèdia per a les persones, descripció pròpia per als esdeveniments, anys i segles tapats fins a respondre.
 - **Memory (01/12/2026)**: el panell de la parella trobada ensenya el resum de la Viquipèdia (`ambResum`), demanat en
   segon pla en carregar el tauler; si encara no ha arribat, la descripció curta. No és pista: no es tapa res.
+- **El joc no canvia de forma en acabar (01/12/2026)**: l'espai del joc i el del resultat es reserven des del principi.
+  «Ordena» (el primer): files sempre compactes (en resoldre només es fa invisible la nansa); en vertical, sota la llista
+  hi ha una còpia invisible del resultat (`ordFantasma`) amb el botó a sobre, i el resultat de veritat ocupa just aquell
+  lloc; a l'escriptori i en horitzontal, el resultat va en una columna a la dreta. Mesurat: cap fila es mou a
+  390×664, 320×460, 568×320, 740×360 i 1366×657, i cap scroll. Pendent: el mateix a «Abans o després?» i «Contemporanis?».
 - **Pista de l'«Ordena» (01/12/2026)**: tocar el NOM d'una fila sense moure el dit (< 6 px) obre el mateix globus
   (comú: `obreDesc`, abans de `buildPool`), amb anys i segles tapats; arrossegar segueix movent la fila. Un cop
   resolt, la fila porta al cronograma com abans (sense pista).

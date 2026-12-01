@@ -524,30 +524,45 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .oyr.reveal{animation:yrFlip .5s ease-out;}
   .orditem.dragging{opacity:.001;}   /* la fila original queda buida sota el ghost, però manté el lloc */
   .ordghost{position:fixed;z-index:999;pointer-events:none;margin:0;transform:scale(1.03);box-shadow:0 14px 30px rgba(40,44,60,.28);border-color:var(--topbar-bg);}
-  .orditem.ok{border:2.5px solid #2E9B5B;background:#E9F7EE;box-shadow:0 6px 18px rgba(45,150,90,.2);animation:okpulse .5s;}
-  .orditem.no{border:2.5px solid #C43A2C;background:#FBECEA;box-shadow:0 6px 18px rgba(196,58,44,.2);animation:nopulse .5s;}
+  .orditem.ok{border-color:#2E9B5B;background:#E9F7EE;box-shadow:inset 0 0 0 1px #2E9B5B,0 6px 18px rgba(45,150,90,.2);animation:okpulse .5s;}   /* vora gruixuda PER DINS (inset): amb border:2.5px la fila creixia 2px en resoldre */
+  .orditem.no{border-color:#C43A2C;background:#FBECEA;box-shadow:inset 0 0 0 1px #C43A2C,0 6px 18px rgba(196,58,44,.2);animation:nopulse .5s;}
   .orditem.rev{border-color:var(--border);}
-  /* Resolt ja no s'arrossega: fora la nansa i «mort/naixement» al costat del nom, en una sola línia
-     (21/11/2026). Cada carta guanya una línia de text, i el resultat hi cap sense scroll. */
-  .ordwrap.resolved .ogrip{display:none;}
-  .ordwrap.resolved .omain{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;min-width:0;}
-  .ordwrap.resolved .ometa{order:1;white-space:nowrap;}
-  .ordwrap.resolved .oyr{line-height:1.1;}   /* l'any marcava l'alçada de la carta (1,5 de línia) */
+  /* EL JOC NO CANVIA DE FORMA EN ACABAR (01/12/2026, decisió d'en Bernat). Abans, en resoldre, les files es
+     compactaven (57 → 41 px a l'ordinador, 45 → 35 al mòbil) i el «mort/naixement» saltava al costat del nom:
+     tot es movia. Ara la fila és sempre la compacta, jugant i resolta; en resoldre només es fa invisible la
+     nansa (visibility, no display: el nom no es mou). L'espai del resultat es reserva des del principi
+     (.ordfantasma, a sota). */
+  .omain{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;}
+  .ometa{order:1;white-space:nowrap;}
+  .oyr{line-height:1.1;}   /* l'any marcava l'alçada de la carta (1,5 de línia) */
+  .orditem{padding-top:8px;padding-bottom:8px;}
+  .ordwrap.resolved .ogrip{visibility:hidden;}
   .ordfoot .ordbanner .stats{margin:4px 0 6px;}
-  .ordwrap.resolved .ordfoot{margin-top:6px;}
-  .ordwrap.resolved .orditem{padding-top:5px;padding-bottom:5px;}
   .orditem.crono:hover{filter:brightness(.97);}
   .orditem.ok .oyr{color:#238049;} .orditem.no .oyr{color:#B4321F;}
-  .ordfoot{margin-top:14px;text-align:center;}
+  .ordfoot{margin-top:10px;text-align:center;display:grid;justify-items:center;}
+  /* Espai del resultat reservat: mentre jugues, el botó va a dalt d'una còpia INVISIBLE del resultat (mateixes
+     peces i mides). En acabar, el resultat de veritat ocupa exactament aquell lloc i no es mou res. */
+  .ordfoot>*{grid-area:1/1;}
+  .ordfoot>.cta{align-self:start;}
+  .ordfoot>.ordbanner{width:100%;}
+  .ordfantasma{visibility:hidden;pointer-events:none;width:100%;}
   .ordbanner{margin-top:4px;}
   .ordbanner .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:22px;font-weight:600;margin:2px 0;}
   .ordbanner .rtitle.perfect{color:#2E8B57;}
   .ordbanner .streak{font-size:14px;font-weight:600;margin:6px 0 2px;}
   /* «Ordena la línia»: DESKTOP/TABLET amb finestra baixa (barra de pestanyes+marcadors menja alcada) => compactem perque no aparegui mai la barra de scroll */
+  /* «Ordena la línia»: ESCRIPTORI (01/12/2026) = llista a l'esquerra i botó/resultat en una columna a la dreta, com
+     al mòbil en horitzontal. El resultat no competeix amb l'alçada de la llista, i no hi ha res a reservar. */
+  @media (min-width:861px) and (pointer:fine){
+    .ordwrap{max-width:860px;display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-areas:"head foot" "list foot" "bot foot";column-gap:36px;align-items:start;}
+    .ordbar{grid-area:head;} .ordbar.ordbot{grid-area:bot;} .ordlist{grid-area:list;}
+    .ordfoot{grid-area:foot;align-self:center;margin:0;}
+    .ordfoot .ordfantasma{display:none;} .ordfoot>.cta{align-self:center;}
+  }
   @media (min-width:861px) and (max-height:820px){
     main{padding-top:14px;padding-bottom:16px;}
     .ordlist{gap:6px;}
-    .orditem{padding:9px 14px;}
     .ordfoot{margin-top:8px;}
     .ordbanner .streak{margin:4px 0 2px;}
   }
@@ -573,8 +588,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     /* Estat RESOLT: deixem que el scroll el faci el contenidor exterior (main), que iOS Safari gestiona sempre be, en comptes de la llista imbricada dins el grid (que iOS sovint no deixa scrollar => quedava tallat sense scroll). */
     /* Fila de la llista «auto» un cop resolt: amb minmax(0,…) la columna del resultat (que travessa les tres
        files) repartia la seva alçada entre el títol i la fila de baix, i hi deixava 80px de forat. */
-    .ordwrap.resolved{height:auto;grid-template-rows:auto auto auto;}
-    .ordwrap.resolved .ordlist{overflow:visible;-webkit-overflow-scrolling:auto;}
+    /* La mateixa graella jugant i resolt (01/12/2026): abans només la resolta era «auto» i les files pujaven 3px. */
+    .ordwrap,.ordwrap.resolved{height:auto;grid-template-rows:auto auto auto;}
+    .ordfoot .ordfantasma{display:none;} .ordfoot>.cta{align-self:center;}   /* columna pròpia: no cal reservar alçada */
+    .ordlist{overflow:visible;-webkit-overflow-scrolling:auto;}
   }
   /* «Abans o després?»: VERTICAL en pantalles baixes. Amb la barra del navegador, un iPhone SE deixa
      ~553px i un iPhone 14 ~664px; el joc en demanava 609 de main i feia scroll a tots dos (abans de la
@@ -701,16 +718,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      L'etiqueta «▼ més nou» a sota de la llista hi afegia 20px a una pantalla que ja feia scroll. Ara les
      dues etiquetes diuen on va cada cosa, i el subtítol («de més antic (dalt) a més nou (baix)») sobra. */
   @media (orientation:portrait) and (max-height:500px){
-    .orditem{padding-top:5px!important;padding-bottom:5px!important;}
-    /* Resultat a 320×460: tot una mica més petit perquè hi càpiga sencer, sense amagar res. */
-    main:has(.ordwrap.resolved){padding-top:10px;padding-bottom:8px;}
-    .ordwrap.resolved .ordfoot{margin-top:2px;}
-    .ordwrap.resolved .ordbar{margin-bottom:3px;}
-    .ordwrap.resolved .ordbar.ordbot{margin-top:3px;margin-bottom:0;}
-    .ordwrap.resolved .orditem{padding-top:3px!important;padding-bottom:3px!important;}
-    .ordwrap.resolved .ordbanner .rtitle{font-size:16px;}
-    .ordwrap.resolved .ordbanner .stat .v{font-size:25px;}
-    .ordwrap.resolved .ordbanner .stats{margin:2px 0 4px;}
+    /* 320×460: tot una mica més petit perquè hi càpiga sencer, sense amagar res. IGUAL jugant i resolt. */
+    main:has(.ordwrap){padding-top:10px;padding-bottom:8px;}
+    .ordfoot{margin-top:2px;}
+    .ordbar{margin-bottom:3px;}
+    .ordbar.ordbot{margin-top:3px;margin-bottom:0;}
+    .orditem{padding-top:3px!important;padding-bottom:3px!important;}
+    .ordbanner .rtitle{font-size:16px;}
+    .ordbanner .stat .v{font-size:25px;}
+    .ordbanner .stats{margin:2px 0 4px;}
     /* Memory acabat a 320×460: el mateix criteri (tot una mica més petit, res amagat). */
     main#app:has(> .mem-grid-done){padding-top:10px;padding-bottom:8px;}
     main#app:has(> .mem-grid-done) .mem-toggle{padding:2px 0 6px;}
@@ -2462,7 +2478,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm" data-desc="1">'+it.name+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
 
     function render(){
-      root.innerHTML='<div class="ordwrap"><div class="ordbar"><span>'+t('oldest')+'</span></div><div class="ordlist"></div><div class="ordbar ordbot"><span>'+t('newest')+'</span></div><div class="ordfoot"><button class="cta" id="ordsubmit">'+t('ord_submit')+'</button></div></div>';
+      root.innerHTML='<div class="ordwrap"><div class="ordbar"><span>'+t('oldest')+'</span></div><div class="ordlist"></div><div class="ordbar ordbot"><span>'+t('newest')+'</span></div><div class="ordfoot"><button class="cta" id="ordsubmit">'+t('ord_submit')+'</button>'+ordFantasma()+'</div></div>';
       const list=root.querySelector('.ordlist');
       list.innerHTML=order.map(rowHTML).join('');
       list.querySelectorAll('.orditem').forEach(el=>{ el.addEventListener('pointerdown',function(e){ startDrag(e,el); }); });
@@ -2543,8 +2559,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days});
       writeLS(DAILY_KEY,{date:todayStr(),correct:res.allCorrect,order:order.map(x=>x.key)});
       esborraProg(PROG_KEY);
-      // .resolved compacta les files (60 -> 41px). Abans només la posava el camí de «ja jugat avui»
-      // i just després d'enviar el resultat feia scroll (52px a 1366×657) fins que recarregaves.
+      // .resolved ja NO canvia la mida de les files (01/12/2026): només amaga la nansa. El lloc del resultat
+      // estava reservat des del principi (ordFantasma), així que no es mou res.
       const rw=root.querySelector('.ordwrap'); if(rw) rw.classList.add('resolved');
       showBanner(res.allCorrect, res.wrong, res.marks);
     }
@@ -2553,21 +2569,25 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function bumpStreak(){ return tocaRatxa(STREAK_KEY); }
 
     function startCd(){ ocdTimer=tictac('ocd',ocdTimer); }
+    // El resultat (títol + marcador + compte enrere + botons), en HTML. El fa servir showBanner i, amb valors de
+    // mostra i invisible, el fantasma que reserva el lloc mentre jugues (mateixes peces = mateixa alçada).
+    function bannerHTML(correct, nivell, be, days, cdId){
+      return '<div class="ordbanner '+(correct?'ok':'no')+'">'+resTitol(nivell)
+        +resMarcador(be+'/5', t('res_k_placed'), days)
+        +'<div class="cdn">'+compteHTML(cdId)+'</div>'
+        +'<div class="ordbtns">'+endBtnsHTML('ordena','data-x="oshare"',true)+'</div></div>';
+    }
+    function ordFantasma(){ return '<div class="ordfantasma" aria-hidden="true" inert>'+bannerHTML(true,1,5,13,'ocd_f')+'</div>'; }
     function showBanner(correct, wrong, marks){
       const foot=root.querySelector('.ordfoot'); if(!foot) return;
       const st=readLS(STREAK_KEY); const days=st?(st.days||0):0;
       // Nivell del títol: 5 / 3 / 2 / 0-1 posats bé (4 no pot ser: si en falla un, en falla un altre).
       const be=(marks||[]).filter(Boolean).length;
       const nivell = be>=5?1:(be>=3?2:(be===2?3:4));
-      foot.innerHTML = '<div class="ordbanner '+(correct?'ok':'no')+'">'+resTitol(nivell)
-        +resMarcador(be+'/5', t('res_k_placed'), days)
-        +'<div class="cdn">'+compteHTML('ocd')+'</div></div>';
+      foot.innerHTML = bannerHTML(correct, nivell, be, days, 'ocd');   // al cronograma s'hi va tocant les cartes
       startCd();
-      const bn=foot.querySelector('.ordbanner');
-      if(bn){
-        const br=document.createElement('div');
-        br.innerHTML=endBtnsHTML('ordena','data-x="oshare"',true);   // al cronograma s'hi va tocant les cartes
-        bn.appendChild(br);
+      const br=foot.querySelector('.ordbtns');
+      if(br){
         const sb=br.querySelector('[data-x="oshare"]'); if(sb) sb.addEventListener('click',()=>ordDoShare(marks,days,sb));
         wireEndBtns(br);
       }
