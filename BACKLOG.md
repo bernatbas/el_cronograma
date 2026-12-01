@@ -32,11 +32,16 @@ registrar-la). Decidir **abans** 1–2 mètriques (% que juga, jocs acabats, % q
 El motor de zoom semàntic (§2–§4 de ESTRATEGIA.md) funciona per a events però no per a personatges: a zoom baix les etiquetes es trepitgen. Mesurat a «Vista global» amb la col·lecció de 18 filòsofs: 18/18 etiquetes desborden la barra (barra mitjana 29px vs noms de 100–190px), 6 col·lisions de nom sobre nom.
 
 Primer pas: estendre PEOPLE amb `sitelinks` i `imp`, baixar sitelinks de Wikidata.
+> ✅ Primer pas fet (29/11/2026): totes les persones porten `sitelinks` (el dashboard i `bd.py` l'omplen) i `imp`
+> opcional; de moment els fa servir «Mostra context». Queda obert el que dona nom a l'ítem: que a zoom baix les
+> etiquetes dels personatges no es trepitgin.
 ⚠️ No és copiar el motor dels events: un event degrada a mode punt; una persona és un rang (la barra = la durada de la vida). El que sobra a zoom baix és l'etiqueta, no la barra.
 
 Segon pas: toggle «mostra-ho tot / filtra per importància» — Fase 3 del full de ruta.
 
-## Activar es/en (selector d’idioma + traduccions)
+## [TANCAT] Activar es/en (selector d’idioma + traduccions)
+> ✅ Tancat (01/12/2026): ca/es/en actius; guia, jocs i previsualitzacions (`es/`, `en/`, og-es, og-en) traduïts;
+> l'idioma es registra a GA (`idioma`). El que quedava de la fase 4 ja és fet.
 > ✅ Anglès actiu des del 29/11/2026 (interfície, contingut, jocs, `/en/`). **Només si es tria**: el navegador
 > en anglès segueix entrant en català (decisió d'en Bernat).
 
@@ -85,7 +90,8 @@ Pla acordat el 22/11/2026, **per fases** (cadascuna validada abans de la següen
 > ✅ **Primera versió feta (29/11/2026)**: camp `regio` (cat/es, multiselecció, coincidència exacta, el
 > marca en Bernat), plaça local a «Mostra context», esdeveniments locals i fora dels jocs. Regió de
 > l'usuari per l'idioma. Detall a `ESTRATEGIA.md` §6.1–6.2. El que hi ha a sota era la proposta inicial;
-> el que queda obert: «la teva terra» triada per l'usuari, Amèrica Llatina, i la decisió dels jocs.
+> el que queda obert: «la teva terra» triada per l'usuari i Amèrica Llatina. La decisió dels jocs ja és presa
+> (29/11/2026): els locals hi entren per a la seva regió (el «No als reptes competitius» de sota ja no val).
 Fase 5 de l’i18n, pensada el 23/11/2026 i **aparcada**: el primer llançament és per a Catalunya i ja va bé
 així. Es revisa quan toqui escalar a Espanya.
 
@@ -127,7 +133,9 @@ Podar les entrades de persones per edat i ús via segell `_ts`, o límit dur (~5
 ## Opcional: encastar Oswald en base64
 Eliminar el FOUT (flash de tipografia de marca) a la primera visita. La solució actual (càrrega no bloquejant + fallback condensat) ja és prou bona; seria perfeccionisme.
 
-## Guia de benvinguda: falta el mòbil
+## [TANCAT] Guia de benvinguda: falta el mòbil
+> ✅ Tancat (01/12/2026): la tira del mòbil està feta i al CI (`tests/guia-geo.js`, tres dispositius). Des del
+> 01/12/2026 la benvinguda porta també un desplegable d'idioma.
 Un tooltip o overlay que expliqui els gestos bàsics (zoom, cerca, col·leccions) a la primera visita.
 > Nota (2026-11-17): Feta per a escriptori (sis passos, Shakespeare + La Il·lustració; detall a CLAUDE.md). Falta adaptar-la al mòbil: les col·leccions viuen al popup de configuració, el canvas en horitzontal és baix, i en vertical ja surt l'avís de girar.
 > Nota (2026-11-18): Disseny decidit (encara no fet). En comptes de globus, una TIRA: targeta baixa (~60px) i ampla, enganxada a dalt o a baix segons on hi hagi lloc, i un halo sobre el que s'ha de tocar. Mesurat a 740×360: canvas de 300px, la fitxa puja des de baix i en fa 190, el popup de configuració ocupa el centre (420×330) i als costats només queden 160px.
@@ -177,7 +185,10 @@ Ara la barra lateral llista TOTES les col·leccions que existeixen, i això no e
 ## [TANCAT] Posar un nom comercial al projecte, comprar el domini i publicar
 > Nota (2026-11-17): Fet el 17/11/2026: «Babilinia», domini www.babilinia.com (Cloudflare → GitHub Pages, HTTPS), logo amb la I-zigurat, icona, og.png i metadades a totes les pàgines.
 
-## Reportar error: decidir qui rep el report
+## [TANCAT] Reportar error: decidir qui rep el report
+> ✅ Tancat (29/11/2026): sense servei de tercers. El ⚠ (fitxa i «A la vista») obre un desplegable amb el camp
+> que falla i envia un event anònim a Google Analytics (`report_error`: `qid` + `camp`, tots dos registrats);
+> el dashboard en fa la llista. Sense text lliure ni res que identifiqui qui ho envia.
 El ⚠ de cada persona a «A la vista» i l'entrada del menú ⋮ criden WIP() i només treuen un toast de «En construcció». És l'últim placeholder que queda a la interfície. El que es vol és sense fricció: popup, descrius l'error, s'envia. Això no es pot fer només amb el navegador — hi ha d'haver algú escoltant a l'altra banda. mailto: envia des del correu de l'usuari i la meitat de la gent no té client configurat al mòbil; una incidència de GitHub prellenada demana compte de GitHub. Queda un servei de formularis: sense servidor propi i sense fricció. Cal decidir QUIN servei i QUÈ s'hi envia (el mínim: QID, camp que falla i text; mai res que identifiqui qui ho envia), i dir-ho a la pàgina, perquè són dades que van a un tercer.
 
 ## Col·leccions com a playlists: catàleg, «Les meves» i compartir
@@ -203,8 +214,11 @@ Per decidir:
 Les persones tenen el camp `approx` (aprox / disputada) i els jocs no emparellen dues dates incertes a menys de 60 anys (`APX_GAP`). Els esdeveniments no en tenen: la Gran Piràmide o el Codi d'Hammurabi tenen data aproximada i un joc els podria comparar amb un altre esdeveniment a pocs anys. Cal: el camp a `EVENTS` (mateixos tres codis), que la fitxa de l'event ho mostri amb `~`, i que el guard dels jocs també el miri per als events.
 
 ## Afegir esdeveniments des del dashboard
+> Nota (01/12/2026): en part, fet per una altra via: `_tools/bd.py afegeix-events` (el fa servir la skill `/omplir-bd`
+> des d'una conversa) escriu esdeveniments amb els tres idiomes, `sitelinks` i `alta`. Al dashboard encara no hi ha formulari.
 Ara el dashboard només afegeix persones; els esdeveniments s'escriuen a mà a `db.js`. Un formulari que, a partir d'un QID de Wikidata, en tregui nom, any, article de la Viquipèdia, descripció i `sitelinks` (el motor de zoom els necessita), i deixi posar `imp` a mà. Compte amb les dates aC (veure CLAUDE.md, «Dates aC de Wikidata»).
 
 ## Botó «?» per tornar a veure la guia de benvinguda
+> Nota (01/12/2026): previst dins del Babilín (branca `mascota`): el seu menú tindrà «Torna a veure la guia».
 Ara la guia només surt sola a la primera visita, i per tornar-la a veure cal afegir `?guia` a l'adreça. Un botó «?» que la reobri. Si va a la topbar és bloc compartit amb el joc.html i s'ha d'encaixar a l'escala de compressió (CLAUDE.md, «El commutador de secció»).
 
