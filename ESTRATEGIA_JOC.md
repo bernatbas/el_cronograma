@@ -63,6 +63,10 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   (`resum.js`, les mateixes regles que la fitxa del cronograma), amb anys i segles tapats a la carta de la pregunta
   (`tapaAnys`) i «Viquipèdia» al peu, sense enllaç (l'article donaria la resposta). Sense resum o si triga més de
   900 ms, la descripció curta. Els esdeveniments es queden amb la seva, escrita a mà.
+- **Cartes (01/12/2026)**: a l'«Abans o després?» la carta de la PREGUNTA porta la vora terracota (aixecada) i la de
+  referència, gris fosc; en obrir el joc la primera surt del revés (dors amb trama i el zigurat) i es gira als 0,8 s;
+  en respondre, la carta puja al lloc de la de dalt (`renderPuja`, FLIP) i la nova entra per sota. Al «Contemporanis?»
+  les dues cartes porten l'estil de la pregunta i, en obrir el joc, es giren totes dues alhora.
 - **Estirar per refrescar (01/12/2026, només jocs i tàctil)**: la pàgina no fa scroll (body 100dvh) i el gest natiu no
   funciona; un de propi: a dalt de tot, estirar cap avall més de 80 px i deixar anar recarrega (la partida a mig fer
   ja es desa). No compta si comença en una fila de l'Ordena, la carta de l'Abans o després, un globus o una finestra,

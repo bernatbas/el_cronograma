@@ -263,7 +263,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .itemcard.dors > *{visibility:hidden;}
   .itemcard.dors::before{content:'';position:absolute;inset:7px;border:1.5px solid rgba(255,236,220,.8);border-radius:5px;box-shadow:inset 0 0 0 3px var(--topbar-bg),inset 0 0 0 4px rgba(255,236,220,.4);pointer-events:none;}
   .itemcard.dors::after{content:'';position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#F6E7DA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='2 0 16 32'%3E%3Cpath fill='%23B8503C' d='M7 9h6v18.5h2.5V30H18v2H2v-2h2.5v-2.5H7z M5.5 9h9v2.5h-9z M8.25 3.2h3.5v3.5h-3.5z'/%3E%3C/svg%3E") center/22px 40px no-repeat;box-shadow:0 0 0 3px var(--topbar-bg),0 0 0 4.5px rgba(255,236,220,.85),0 4px 10px rgba(0,0,0,.25);}
-  #candslot .itemcard.gira{transform:scaleX(0)!important;transition:transform .17s ease-in!important;}
+  .itemcard.gira{transform:scaleX(0)!important;transition:transform .17s ease-in!important;}
   .itemcard .meta{font-size:12px;color:var(--text2);font-weight:600;letter-spacing:.02em;margin-bottom:4px;min-height:16px;}
   .itemcard .meta.ev{font-size:16px;opacity:.75;}
   .itemcard .nm{font-size:19px;font-weight:600;line-height:1.25;margin-top:4px;}
@@ -390,6 +390,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .condot.ok{background:#2E9B5B;opacity:1;}
   .condot.no{background:#C43A2C;opacity:1;}
   .concards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0 20px;align-items:stretch;}
+  /* Contemporanis (01/12/2026): les dues cartes són «la pregunta», i porten l'estil de la carta de la pregunta de
+     l'«Abans o després?» (vora terracota de 3px i aixecades). En obrir el joc, totes dues es giren alhora. */
+  .concards .itemcard.con{border:3px solid var(--topbar-bg);box-shadow:0 10px 24px rgba(184,80,60,.22);transition:transform .2s ease-out;}
   .concards .itemcard.con{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:center;padding:28px 20px;min-height:150px;}
   .concards .itemcard.con .nm{font-size:21px;margin-top:0;flex:1 1 auto;display:flex;align-items:center;justify-content:center;}
   .concards .itemcard.con .yr{margin-top:12px;flex:0 0 auto;}
@@ -1950,7 +1953,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       current=candidate;
       if(answered>=ROUND_N){ candidate=null; desaProg(); timer=setTimeout(()=>finish(true),delay); return; }
       const nxt=nextCandidate();
-      if(nxt){ candidate=nxt; desaProg(); timer=setTimeout(()=>{ locked=false; render(); },delay); }
+      if(nxt){ candidate=nxt; desaProg(); timer=setTimeout(()=>{ locked=false; renderPuja(); },delay); }
       else { candidate=null; desaProg(); timer=setTimeout(()=>finish(true),delay); }   // baralla esgotada
     }
     // On és la partida, per reprendre-la (llegeixProg). La baralla del dia es refà igual en tornar, així
@@ -1961,6 +1964,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         fails:failPairs.map(function(pr){ return [pr[0].key,pr[1].key]; }), seq:adSeq});
     }
 
+    // Pregunta següent amb moviment (01/12/2026): la carta que acabes de respondre PUJA al lloc de la de dalt
+    // (passa a ser la referència) i la nova entra per sota, una mica després. Tècnica FLIP: es mesura on era,
+    // es pinta la pantalla nova i la carta de dalt surt desplaçada fins on era abans i torna al seu lloc.
+    function renderPuja(){
+      const vella=root&&root.querySelector('#candslot .itemcard'), r0=vella?vella.getBoundingClientRect():null;
+      render();
+      if(!r0||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const ref=root.querySelector('.itemcard.ref'), nova=root.querySelector('#candslot .itemcard');
+      if(!ref) return;
+      const r1=ref.getBoundingClientRect(), dx=r0.left-r1.left, dy=r0.top-r1.top;
+      if(Math.abs(dx)<1&&Math.abs(dy)<1) return;
+      ref.style.transition='none'; ref.style.transform='translate('+dx+'px,'+dy+'px)'; ref.style.zIndex='2';
+      ref.getBoundingClientRect();   // força el pintat a la posició vella abans de començar la transició
+      ref.style.transition='transform .34s cubic-bezier(.2,.8,.2,1)'; ref.style.transform='';
+      const neteja=function(){ ref.style.transition=''; ref.style.zIndex=''; ref.removeEventListener('transitionend',neteja); };
+      ref.addEventListener('transitionend',neteja);
+      if(nova){ nova.style.animationDelay='.16s'; nova.style.animationFillMode='both'; }   // la nova, quan la de dalt ja és lloc
+    }
     function render(){
       root.innerHTML = `
         <div class="game ad">
@@ -3086,6 +3107,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // (El nombre d’anys absolut NO serveix: la mateixa distància es percep molt diferent segons l’època.)
     const CON_HARD_MAX=0.55, CON_EASY_MIN=1.20;
     let root=null, round=[], marks=[], idx=0, score=0, locked=false, gaStarted=false, cdTimer=null, ansTimer=null;
+    let conGir=false;   // en obrir el joc, les dues cartes es giren alhora (veure render)
 
     function nowYear(){ return new Date().getFullYear(); }   // "viu" => any actual (en viu)
 
@@ -3247,9 +3269,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const n=Math.max(yearsLabel(pair.a).length, yearsLabel(pair.b).length);
       return n>=17?' yr-xxs':(n>=15?' yr-xs':(n>=13?' yr-sm':''));
     }
-    function card(b, reveal, flash, ysz){
+    function card(b, reveal, flash, ysz, dors){
       const yr=reveal?yearsLabel(b):'<span class="q">?</span>';
-      const cls='itemcard con'+(flash?(' '+flash):'');
+      const cls='itemcard con'+(flash?(' '+flash):'')+(dors?' dors':'');
       return '<div class="'+cls+'"><div class="nm" data-desc="1" role="button" tabindex="0" data-u="'+b.uid+'">'+b.name+'</div><div class="yr'+(reveal?' reveal':'')+(ysz||'')+'">'+yr+'</div></div>';
     }
     // Pista (01/12/2026): tocar el nom obre el globus comú (obreDesc), com a l'«Abans o després?» i l'«Ordena»:
@@ -3277,12 +3299,18 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const pair=round[idx];
       root.innerHTML='<div class="game con">'
 
-        +'<div class="concards">'+barra(idx)+card(pair.a,false,null,pairYrClass(pair))+card(pair.b,false,null,pairYrClass(pair))+'</div>'
+        +'<div class="concards">'+barra(idx)+card(pair.a,false,null,pairYrClass(pair),conGir)+card(pair.b,false,null,pairYrClass(pair),conGir)+'</div>'
         +'<div class="conq">'+q(pair)+'</div>'
         +'<div class="conchoices"><button class="choice conyes" data-a="yes"><span class="big">✓</span>'+t('con_yes')+'</button><button class="choice conno" data-a="no"><span class="big">✗</span>'+t('con_no')+'</button></div>'
         +'</div>';
       root.querySelectorAll('.conchoices .choice').forEach(function(b){ b.addEventListener('click',function(){ answer(b.getAttribute('data-a')); }); });
       tancaDesc(); wireConDesc(pair);
+      if(conGir){   // en obrir el joc: les dues cartes del revés, i es giren ALHORA (els dos piles en paral·lel)
+        conGir=false;
+        const cs=[].slice.call(root.querySelectorAll('.concards .itemcard.dors'));
+        if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) cs.forEach(function(c){ c.classList.remove('dors'); });
+        else setTimeout(function(){ cs.forEach(function(c){ if(c.isConnected) c.classList.add('gira'); }); setTimeout(function(){ cs.forEach(function(c){ c.classList.remove('dors','gira'); }); },170); },800);
+      }
       setNavStat('<div class="conprog">'+dots()+'</div>');
     }
 
@@ -3374,7 +3402,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         score=(daily.score!=null)?daily.score:marks.filter(Boolean).length;
         showResult(); return;
       }
-      idx=0; score=0; marks=[]; locked=false;
+      idx=0; score=0; marks=[]; locked=false; conGir=true;
       const pr=llegeixProg(PROG_KEY);
       if(pr && pr.v===DAILY_V && Array.isArray(pr.marks) && pr.marks.length<=5){
         marks=pr.marks.slice(); idx=marks.length; score=marks.filter(Boolean).length; gaStarted=marks.length>0;
