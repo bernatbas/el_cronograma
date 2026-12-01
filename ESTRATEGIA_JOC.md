@@ -44,7 +44,18 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   «Ordena» (el primer): files sempre compactes (en resoldre només es fa invisible la nansa); en vertical, sota la llista
   hi ha una còpia invisible del resultat (`ordFantasma`) amb el botó a sobre, i el resultat de veritat ocupa just aquell
   lloc; a l'escriptori i en horitzontal, el resultat va en una columna a la dreta. Mesurat: cap fila es mou a
-  390×664, 320×460, 568×320, 740×360 i 1366×657, i cap scroll. Pendent: el mateix a «Abans o després?» i «Contemporanis?».
+  390×664, 320×460, 568×320, 740×360 i 1366×657, i cap scroll. Fet també (01/12/2026) a la resta:
+  - **Barra de dalt fixa**: en acabar, el marcador (cors, punts, errors) es queda INVISIBLE però al seu lloc
+    (`setNavStat(html,true)`), i si el resultat és més ample que el joc (dues columnes en horitzontal i a
+    l'ordinador baix) la barra manté l'amplada que tenia (`gnavEl.dataset.fixa`; es torna a mesurar si canvia
+    l'amplada de la finestra). `ajustaNav` mesura `.game` i `.gameover` per tota la caixa.
+  - **«Abans o després?» i «Contemporanis?»** (jocs de seqüència: el resultat substitueix les cartes): sense caixa
+    (`.gameover` sense vora ni fons), el mateix marge de dalt que jugant, i en horitzontal el resultat a DALT
+    (abans centrat, 40 px més avall que les cartes).
+  - **Memory**: el comptador d'errors es queda a la barra (abans baixava al cos i empenyia el tauler); espai del
+    resultat reservat (`.mfantasma`); la mateixa graella de dues columnes jugant i acabat (abans el tauler saltava
+    a l'esquerra); mateix marge i mateixa mida mínima del tauler.
+  Mesurat jugant fins al final: res es mou a 390×664, 320×460, 740×360 i 1366×657, i cap scroll.
 - **Pista de l'«Ordena» (01/12/2026)**: tocar el NOM d'una fila sense moure el dit (< 6 px) obre el mateix globus
   (comú: `obreDesc`, abans de `buildPool`), amb anys i segles tapats; arrossegar segueix movent la fila. Un cop
   resolt, la fila porta al cronograma com abans (sense pista).

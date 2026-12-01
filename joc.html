@@ -298,7 +298,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @media (max-height:660px),(max-width:400px){ .cdchip{padding:1px 9px;font-size:11.5px;} .cdchip b{font-size:12.5px;} .cdn{margin:0 0 6px;} }
   .ico-flama{width:.8em;height:.8em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;vertical-align:-.05em;margin-right:.12em;}
   .tagd .ico-flama{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:.2em;}
-  .gameover{background:var(--canvas);border:1px solid var(--border);border-radius:var(--r-card);padding:32px 24px;text-align:center;max-width:560px;margin:0 auto;}
+  .gameover{padding:16px 4px;text-align:center;max-width:560px;margin:0 auto;}   /* sense caixa (01/12/2026): com el joc, que tampoc en porta */
   .gameover h2{font-family:'Oswald',Arial,sans-serif;font-weight:600;margin:0 0 8px;font-size:24px;letter-spacing:.03em;}
   .gameover .stats{display:flex;justify-content:center;gap:34px;margin:16px 0 20px;}
   .gameover .stat .v{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-size:42px;font-weight:600;color:var(--topbar-bg);line-height:1;}
@@ -431,6 +431,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .con .conchoices .choice .big{font-size:18px;}
     .confailwrap{margin:2px 0 8px;gap:4px;}
     .concrono{padding:6px 12px;font-size:12px;}
+    .gameover.con{max-width:680px;}   /* la mateixa amplada que les cartes: si no, la barra de dalt s'eixamplava en acabar */
   }
 
   /* ===== Responsive (mateixos punts de tall que la topbar d'index) ===== */
@@ -496,7 +497,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     /* --- Pantalla de RESULTAT compacta i centrada (abans demanava scroll en horitzontal) --- */
     /* Centrat vertical nomes a la pantalla de resultat: main:has(.gameover). Si el navegador no
        suporta :has(), la regla s'ignora i la targeta queda a dalt (pero ja compacta, sense scroll). */
-    main:has(.gameover){display:flex;flex-direction:column;justify-content:center;align-items:center;}
+    main:has(.gameover){display:flex;flex-direction:column;justify-content:flex-start;align-items:center;}   /* a DALT, com el joc (01/12/2026): centrat, el resultat apareixia 40px més avall que les cartes */
     .gameover{width:100%;max-width:520px;padding:14px 24px;margin:0;}
     /* Capcalera compacta: mantenim el titol ⚖️ + la DATA del repte (info util), pero reduida. */
     .gameover .rtitle{font-size:18px;margin:2px 0 4px;}
@@ -618,7 +619,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Contemporanis en vertical molt baix (320x460): ja feia 15px de scroll, i la barra de progres en
      va afegir 18. Aires mes curts, res amagat. */
   @media (orientation:portrait) and (max-height:520px){
-    main:has(.game.con){padding-top:12px;padding-bottom:12px;}
     .con .concards{margin:6px 0 12px;}
     .con .concards .itemcard.con{padding:16px 8px;}
   }
@@ -633,7 +633,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .game.ad .choices{margin-top:8px;}
     .game.ad .choice{padding:8px 12px;}
     .game.ad .choice .big{font-size:20px;margin-bottom:2px;}
-    main:has(.gameover.ad){padding-top:6px;padding-bottom:6px;}
+    main:has(.gameover.ad){padding-top:4px;padding-bottom:4px;}   /* el mateix marge que jugant (01/12/2026): el resultat comença on començaven les cartes */
     .gameover.ad{padding:12px 14px;}
     .gameover.ad .rtitle{font-size:19px;}
     .gameover.ad .stats{margin:6px 0 4px;}
@@ -650,7 +650,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      util de debo: el resultat de Contemporanis en feia 112px a 375x553 i 310 a 320x460; el Personatge
      del dia, 14 i 80. Es retallen aires i lletra; no s'amaga res. */
   @media (orientation:portrait) and (max-height:770px){
-    main:has(.gameover.con),main:has(.pwrap){padding-top:10px;padding-bottom:10px;}
+    main:has(.gameover.con),main:has(.game.con),main:has(.pwrap){padding-top:10px;padding-bottom:10px;}   /* jugant i resultat, el mateix marge */
     .gameover.con{padding:14px 14px;}
     .gameover.con .rtitle{font-size:21px;margin:2px 0 0;}
     .gameover.con .stats{gap:26px;margin:6px 0 6px;}
@@ -661,7 +661,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gameover.con .concrono{padding:5px 10px;font-size:12px;line-height:1.3;}
   }
   @media (orientation:portrait) and (max-height:520px){
-    main:has(.gameover.con),main:has(.pwrap){padding-top:6px;padding-bottom:6px;}
+    main:has(.gameover.con),main:has(.game.con),main:has(.pwrap){padding-top:6px;padding-bottom:6px;}
     .gameover.con{padding:10px 12px;}
     .gameover.con .rtitle{font-size:16px;}
     .gameover.con .stats{margin:2px 0 2px;}
@@ -728,9 +728,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ordbanner .stat .v{font-size:25px;}
     .ordbanner .stats{margin:2px 0 4px;}
     /* Memory acabat a 320×460: el mateix criteri (tot una mica més petit, res amagat). */
-    main#app:has(> .mem-grid-done){padding-top:10px;padding-bottom:8px;}
-    main#app:has(> .mem-grid-done) .mem-toggle{padding:2px 0 6px;}
-    main#app:has(> .mem-grid-done) .mbanner{margin-top:6px;}
+    main#app:has(> .mem-grid){padding-top:10px;padding-bottom:8px;}   /* igual jugant i acabat */
+    main#app:has(> .mem-grid) .mem-toggle{padding:2px 0 6px;}
+    main#app:has(> .mem-grid) .mbanner{margin-top:6px;}
     main#app .mbanner .rtitle{font-size:16px;}
     main#app .mbanner .stat .v{font-size:25px;}
     main#app .mbanner .stats{margin:2px 0 4px;}
@@ -773,14 +773,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .mem-grid-done .mem-card{cursor:pointer;}
   /* Resultat sense caixa (21/11/2026), com el de l'Ordena: la caixa menjava 40px i el resultat ja es llegeix sol. */
   .mbanner{max-width:440px;margin:10px auto 0;text-align:center;}
-  .mem-grid-done{padding-bottom:4px;}
+  .mfantasma{visibility:hidden;pointer-events:none;}   /* reserva el lloc del resultat mentre jugues */
+  .mem-grid,.mem-grid-done{padding-bottom:4px;}   /* el mateix marge jugant i acabat (01/12/2026): abans 20px jugant i 4 acabat, i el tauler canviava de mida */
   /* Horitzontal i escriptori baix: el resultat AL COSTAT de la graella, com al Contemporanis i l'Abans o després. */
   @media (orientation:landscape) and (pointer:coarse) and (max-height:600px), (min-width:861px) and (max-height:820px){
-    #app:has(> .mem-grid-done){display:grid;grid-template-columns:minmax(0,560px) minmax(220px,300px);grid-template-areas:"head head" "tog ban" "err ban" "grid ban";justify-content:center;column-gap:28px;align-content:start;}
-    #app:has(> .mem-grid-done) > .mem-toggle{grid-area:tog;}
-    #app:has(> .mem-grid-done) > .mem-errors{grid-area:err;}
-    #app:has(> .mem-grid-done) > .mem-grid-done{grid-area:grid;width:100%;}
-    #app:has(> .mem-grid-done) > .mbanner{grid-area:ban;align-self:center;margin:0;}
+    /* La MATEIXA graella jugant i acabat (01/12/2026): abans només l'acabat tenia la columna de la dreta, i en
+       acabar tot el tauler saltava a l'esquerra. Jugant, la columna la guarda el fantasma (invisible). */
+    #app:has(> .mem-grid){display:grid;grid-template-columns:minmax(0,560px) minmax(220px,300px);grid-template-areas:"head head" "tog ban" "grid ban";justify-content:center;column-gap:28px;align-content:start;}
+    #app:has(> .mem-grid) > .mem-toggle{grid-area:tog;}
+    #app:has(> .mem-grid) > .mem-grid{grid-area:grid;width:100%;}
+    #app:has(> .mem-grid) > .mbanner,#app:has(> .mem-grid) > .mfantasma{grid-area:ban;align-self:center;margin:0;}
+    #app:has(> .mem-grid) > .mfantasma .mbanner{margin:0;}
   }
   .mbanner .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:22px;font-weight:600;margin:2px 0;}
   .mbanner .rtitle.perfect{color:#2E8B57;}
@@ -1720,20 +1723,27 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       +'</div>';
   }
   const gnavEl=document.getElementById('gamenav');
-  function muntaNav(id){ gnavEl.innerHTML=navJocHTML(id); gnavEl.style.maxWidth=''; gnavEl.hidden=false; document.body.classList.add('enjoc'); wireEndBtns(gnavEl); }
+  function muntaNav(id){ gnavEl.innerHTML=navJocHTML(id); gnavEl.style.maxWidth=''; delete gnavEl.dataset.fixa; gnavEl.hidden=false; document.body.classList.add('enjoc'); wireEndBtns(gnavEl); }
   function treuNav(){ gnavEl.hidden=true; gnavEl.innerHTML=''; document.body.classList.remove('enjoc'); }
-  function setNavStat(html){ const s=document.getElementById('gnstat'); if(s){ s.innerHTML=html||''; s.hidden=!html; } ajustaNav(); }
+  // amagat=true (01/12/2026): el marcador hi és però INVISIBLE. En acabar una partida el resultat ja diu els números,
+  // i si el marcador desaparegués la barra canviaria d'amplada (i el «Següent joc» de forma): així no es mou res.
+  // A més, en acabar la partida que s'estava jugant, la barra es queda amb l'amplada que tenia (dataset.fixa): alguns
+  // resultats (dues columnes, en horitzontal i a l'ordinador) són més amples que el joc, i la barra s'eixamplava.
+  // Si s'arriba directament al resultat (ja jugat avui), no hi ha res a mantenir i es mesura com sempre.
+  function setNavStat(html,amagat){ const s=document.getElementById('gnstat'); if(s){ s.innerHTML=html||''; s.hidden=!html; s.style.visibility=amagat?'hidden':''; } if(amagat&&gnavEl.style.maxWidth) gnavEl.dataset.fixa='1'; ajustaNav(); }
   // La barra fa la MATEIXA amplada que el joc que té a sota (sense marc que els lligui, 29/11/2026):
   // es mesura el que hi ha pintat a main#app (cada joc i cada pantalla tenen la seva amplada màxima).
   function ajustaNav(){
     if(gnavEl.hidden) return;
+    if(gnavEl.dataset.fixa==='1'){ const n0=gnavEl.querySelector('.gnav'); if(n0) encaixaNav(n0); return; }   // partida acabada: la barra no es mou
     // Un bloc que ocupa tota la línia però té el contingut centrat (la fila Fàcil/Difícil del Memory)
     // no compta per la seva caixa sinó pel que hi ha a dins.
     const ple=app.clientWidth-parseFloat(getComputedStyle(app).paddingLeft)-parseFloat(getComputedStyle(app).paddingRight)-1;
     let w=0; Array.prototype.forEach.call(app.children,function(k){
       const r=k.getBoundingClientRect(); if(!r.height) return;
       let ample=r.width;
-      if(ample>=ple && k.children.length){ let l=Infinity,d=-Infinity; Array.prototype.forEach.call(k.children,function(c){ const q=c.getBoundingClientRect(); if(q.width){ l=Math.min(l,q.left); d=Math.max(d,q.right); } }); if(d>l) ample=d-l; }
+      // .game (el joc) i .gameover (el resultat) compten per tota la seva caixa, la mateixa: si no, la barra canviava d'amplada en acabar.
+      if(ample>=ple && k.children.length && !k.classList.contains('gameover') && !k.classList.contains('game')){ let l=Infinity,d=-Infinity; Array.prototype.forEach.call(k.children,function(c){ const q=c.getBoundingClientRect(); if(q.width){ l=Math.min(l,q.left); d=Math.max(d,q.right); } }); if(d>l) ample=d-l; }
       w=Math.max(w,ample);
     });
     if(w>0){ const cs=getComputedStyle(gnavEl); gnavEl.style.maxWidth=(w+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight))+'px'; }
@@ -1741,7 +1751,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   let ajRaf=0; const ajustaNavAviat=function(){ cancelAnimationFrame(ajRaf); ajRaf=requestAnimationFrame(ajustaNav); };
   if(window.MutationObserver) new MutationObserver(ajustaNavAviat).observe(app,{childList:true});
-  window.addEventListener('resize',ajustaNavAviat);
+  let navAmpleVist=innerWidth;
+  window.addEventListener('resize',function(){ if(innerWidth!==navAmpleVist){ navAmpleVist=innerWidth; delete gnavEl.dataset.fixa; } ajustaNavAviat(); });   // si canvia l'amplada (girar el mòbil), la barra es torna a mesurar
   // Si el nom no hi cap: 1) «Següent joc» passa a «»», 2) fora l'emoji. El nom es talla amb «…» al final.
   function encaixaNav(r){
     r.classList.remove('estret','estret2');
@@ -1946,7 +1957,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         b.addEventListener('click',()=>guess(b.getAttribute('data-a')));
       });
       const sk=root.querySelector('[data-x="skip"]'); if(sk) sk.addEventListener('click',skip);
-      setNavStat(`<div class="gscore">${livesHtml()}<div class="n" id="scoren"><span class="ic">${ICO_DIANA}</span><span class="v">${score}</span></div></div>`);
+      setNavStat(adStat());
       tancaDesc();
       wireSwipe();
       wireDesc();
@@ -2061,6 +2072,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       showResult(score,!!perfect);
     }
 
+    function adStat(){ return `<div class="gscore">${livesHtml()}<div class="n" id="scoren"><span class="ic">${ICO_DIANA}</span><span class="v">${score}</span></div></div>`; }
     // Nivell del títol: 20 encerts / 15 o més / 7-14 / 0-6. Amb el comodí no s'arriba a 20 (no suma).
     function adNivell(sc){ return sc>=20?1:(sc>=15?2:(sc>=7?3:4)); }
     function showResult(sc,perfect){
@@ -2068,7 +2080,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const st=readLS(STREAK_KEY); const days=st?(st.days||0):0;
       // Les cartes per repassar: la del comodí en groc i les fallades en vermell. Cada una porta al
       // cronograma (substitueix el botó «A veure, ensenyam-ho»).
-      setNavStat('');
+      setNavStat(adStat(),true);   // invisible però al seu lloc: la barra no canvia
       const files=[];
       if(comodiItem) files.push({it:comodiItem,cls:'joker'});
       failItems.forEach(function(it){ files.push({it:it,cls:'fail'}); });
@@ -2928,15 +2940,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const st=readLS(STREAK_KEY)||{days:1};
         const days=st.days||1;
         const cdId='mcd'+Date.now(); const shareId='msh'+Date.now();
-        setNavStat('');
-        root.innerHTML=head+renderToggle()+errorsHTML(ms.errors)
+        // El comptador d'errors es queda a la barra de dalt (01/12/2026): abans baixava al cos i empenyia el tauler.
+        setNavStat(errorsHTML(ms.errors));
+        root.innerHTML=head+renderToggle()
           +'<div class="mem-grid mem-grid-done">'+renderGrid(ms)+'</div>'
-          +'<div class="mbanner">'
-          +resTitol(memNivell(ms.errors))
-          +resMarcador(ms.errors, t('res_k_errors'), days)
-          +'<div class="cdn">'+compteHTML(cdId)+'</div>'
-          +'<div class="memshare">'+endBtnsHTML('memory','id="'+shareId+'"',true)+'</div>'
-          +'</div>';
+          +memBannerHTML(ms.errors,days,cdId,'id="'+shareId+'"');
         cdTimer=tictac(cdId,cdTimer);
         var shareBtn=document.getElementById(shareId);
         if(shareBtn){ shareBtn.addEventListener('click',function(){
@@ -2950,8 +2958,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         });
       } else {
         // El comptador d'errors, a la barra de dalt (com el marcador dels altres jocs): estalvia una fila.
+        // Espai del resultat reservat (01/12/2026): una còpia invisible del resultat sota el tauler (o a la columna
+        // de la dreta, a l'ordinador i en horitzontal). En acabar, el de veritat ocupa just aquell lloc.
         root.innerHTML=head+renderToggle()
-          +'<div class="mem-grid">'+renderGrid(ms)+'</div>';
+          +'<div class="mem-grid">'+renderGrid(ms)+'</div>'
+          +'<div class="mfantasma" aria-hidden="true" inert>'+memBannerHTML(0,13,'mcd_f','data-x="fshare"')+'</div>';   // amb el botó de compartir: sense atribut, endBtnsHTML no el posa
         setNavStat(errorsHTML(ms.errors));
         bindCards();
       }
@@ -2964,7 +2975,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // passades n'hi ha prou (el farciment no escala). Sense números per mida: val per a qualsevol pantalla.
     // Hi ha un mínim, i per sota val més una mica de scroll (decisió d'en Bernat: és residual, mòbils vells
     // o petits). Jugant, el mínim és més gran: les cartes s'han de poder tocar; acabat només es miren.
-    const GRAELLA_MIN_JOC=300, GRAELLA_MIN_RES=220;
+    const GRAELLA_MIN_JOC=220, GRAELLA_MIN_RES=220;   // iguals (01/12/2026): el tauler no canvia de mida en acabar
+    // El resultat del Memory, en HTML: el fa servir la pantalla acabada i, amb valors de mostra, el fantasma.
+    function memBannerHTML(errors,days,cdId,shareAttr){
+      return '<div class="mbanner">'+resTitol(memNivell(errors))+resMarcador(errors, t('res_k_errors'), days)
+        +'<div class="cdn">'+compteHTML(cdId)+'</div>'
+        +'<div class="memshare">'+endBtnsHTML('memory',shareAttr,true)+'</div></div>';
+    }
     function encaixaGraella(){
       const g=root&&root.querySelector('.mem-grid'); if(!g) return;
       const GRAELLA_MIN=g.classList.contains('mem-grid-done')?GRAELLA_MIN_RES:GRAELLA_MIN_JOC;
@@ -3296,7 +3313,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         }
         failHTML='<div class="confailwrap"><div class="confailt">'+t('con_pairs')+'</div>'+rows+'</div>';
       }
-      setNavStat('');
+      setNavStat('<div class="conprog">'+dots()+'</div>',true);   // invisible però al seu lloc
       root.innerHTML='<div class="gameover con">'
         +resTitol(nivell,'h2')
         +resMarcador(score+'/5', t('con_hits'), days)
