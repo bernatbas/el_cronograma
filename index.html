@@ -2520,6 +2520,7 @@ function netejaResum(t,frases,maxc){
   t=seglesMaj(t);
   // Restes que deixa treure els parèntesis (revisats 70 resums, 01/12/2026):
   t=t.replace(/,\s*(?:en\s+)?[a-zà-ÿ]+:\s+[^,]*?\s+(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,' ');   // «Semmelweis, hongarès: Ignác Fülöp Semmelweis fou» → «Semmelweis fou»
+  t=t.replace(/^([^;,.]{2,80});[^.]*?;\s*(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,'$1 ');   // «René Descartes; latinización: …; fue» → «René Descartes fue»
   t=t.replace(/^([^,]{2,80}),\s+(?=(?:va ser|fou|és|era|fue|es|was|is)\b)/,'$1 ');                  // «Johannes Kepler, va ser» → sense coma
   t=t.replace(/\s+(?:amb|de|del|dels|en|a|al|per|com|i|o|y|con|el|la|and|of|with|by|the)\.(?=\s|$)/g,'.');   // «la petita noblesa amb.» → «la petita noblesa.»
   const parts=[];let ini=0;const re=/[.!?]\s+(?=[A-ZÀ-ÖØ-Þ«"“])/g;let m;
