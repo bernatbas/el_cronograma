@@ -364,6 +364,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .jhowl li{margin:0 0 6px;}
   .jres .gameover{padding:0;}
   .jres .stats{margin:10px 0 14px;}
+  .jressub{font-size:14px;color:var(--text2);margin:-2px 0 0;}
   .jres .cdn{margin:0 0 12px;}
   /* Pantalles baixes (mòbil en horitzontal) i tàctils: la barra s'aprima, que l'alçada és la que és. */
   @media (max-height:560px),(pointer:coarse){
@@ -1278,6 +1279,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       bin_err:"Avui no hem pogut muntar el bingo. Torna demà 🛠️",
       bin_test:'Mode prova',
       bin_restart:'Torna a començar',
+      bin_win:'Bingo!',
+      bin_win_sub: v => 'amb '+v.n+' personatges',
+      bin_lose:'Sense bingo',
+      bin_lose_sub: v => v.n===1?'Per una casella!':'Et falten '+v.n+' caselles',
       bin_k_ambit:'Àmbit',
       bin_k_naix:'Va néixer',
       bin_k_mort:'Va morir',
@@ -1456,6 +1461,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       bin_err:'Hoy no hemos podido montar el bingo. Vuelve mañana 🛠️',
       bin_test:'Modo prueba',
       bin_restart:'Empezar de nuevo',
+      bin_win:'¡Bingo!',
+      bin_win_sub: v => 'con '+v.n+' personajes',
+      bin_lose:'Sin bingo',
+      bin_lose_sub: v => v.n===1?'¡Por una casilla!':'Te faltan '+v.n+' casillas',
       bin_k_ambit:'Ámbito',
       bin_k_naix:'Nació',
       bin_k_mort:'Murió',
@@ -1632,6 +1641,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       bin_err:'We couldn’t build today’s bingo. Come back tomorrow 🛠️',
       bin_test:'Test mode',
       bin_restart:'Start again',
+      bin_win:'Bingo!',
+      bin_win_sub: v => 'with '+v.n+' people',
+      bin_lose:'No bingo',
+      bin_lose_sub: v => v.n===1?'Just one square short!':v.n+' squares short',
       bin_k_ambit:'Field',
       bin_k_naix:'Born',
       bin_k_mort:'Died',
@@ -4345,7 +4358,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(fiTimer){ clearTimeout(fiTimer); fiTimer=null; }
       const st=readLS(STREAK_KEY); const days=prova?0:(st?(st.days||0):0);
       const n=plens();
-      const nivell=n>=N?1:(n>=N*.75?2:(n>=N*.5?3:4));
       navStat();
       // Si venim de jugar, la franja fa exactament el que feia (un nom de dues línies la fa més alta).
       sugg=suggeriments();
@@ -4353,27 +4365,31 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const hAlt=(hj&&getComputedStyle(hj).flexDirection==='row')?hj.getBoundingClientRect().height:0;
       root.innerHTML='<div class="game bin fi m'+M+'" style="--m:'+M+'">'
         +'<div class="binbloc"><div class="binhead">'
-          +'<div class="binwho"><div class="nm">'+t('res_lvl'+nivell)+'</div>'
-            +(prova?'<button class="binhelp binrestart" type="button">'+t('bin_restart')+'</button>'
-                   :'<div class="binleft">'+t('new_challenge_in')+' <b id="bcd">--:--:--</b></div>')+'</div>'
+          +'<div class="binwho"><div class="nm">'+resText().tit+'</div><div class="binleft">'+resText().sub+'</div></div>'
           +'<div class="binskipw"><div class="binpunts">'+n+'/'+N+'</div>'
-            +'<div class="binleft">'+t('bin_cells')+' · '+ICO_FLAMA+days+'</div></div>'
+            +(prova?'<button class="binhelp binrestart" type="button">'+t('bin_restart')+'</button>'
+                   :'<div class="binleft">'+t('bin_cells')+' · '+ICO_FLAMA+days+'</div>')+'</div>'
         +'</div>'
         +'<div class="binboard">'+G.cells.map(function(_,ci){ return cellHTML(ci,true); }).join('')+'</div></div>'
         +'</div>'+provaHTML();
       if(hAlt) root.querySelector('.binhead').style.height=hAlt+'px';
       const rs=root.querySelector('.binrestart'); if(rs) rs.addEventListener('click',function(){ comença(); });
       root.querySelectorAll('.bcell[data-k]').forEach(function(b){ b.addEventListener('click',function(){ goToCronograma('bingo',[G.deck[+b.dataset.k].p.crono]); }); });
-      cdTimer=tictac('bcd',cdTimer);
       setResultats(obreRes);
       if(obre) obreRes();
+    }
+    // Com el Football Bingo, el resultat és BINARI: «Bingo!» (amb quants personatges) o «Sense bingo»; quan falla,
+    // un matís segons si ha estat per una casella o per més.
+    function resText(){
+      const falten=N-plens();
+      return falten<=0?{tit:t('bin_win'),sub:t('bin_win_sub',{n:pos})}:{tit:t('bin_lose'),sub:t('bin_lose_sub',{n:falten})};
     }
     function obreRes(){
       const st=readLS(STREAK_KEY); const days=prova?0:(st?(st.days||0):0);
       const n=plens();
-      const nivell=n>=N?1:(n>=N*.75?2:(n>=N*.5?3:4));
+      const r=resText();
       const ov=obrePopup('jres','<div class="gameover">'   // .gameover: el mateix aspecte que el resultat dels altres jocs
-        +resTitol(nivell,'h2')
+        +'<h2 class="rtitle'+(n>=N?' perfect':'')+'">'+r.tit+'</h2><div class="jressub">'+r.sub+'</div>'
         +resMarcador(n+'/'+N, t('bin_cells'), days)
         +'<div class="cdn">'+compteHTML('bcdp')+'</div>'
         +endBtnsHTML('bingo','data-x="share"',true)+'</div>');
