@@ -559,6 +559,18 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      (.ordfantasma, a sota). */
   .omain{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;}
   .ometa{order:1;white-space:nowrap;}
+  /* En VERTICAL, naixement/mort SEMPRE a la segona línia, sota el nom (03/12/2026): al costat del nom saltava
+     de línia segons la llargada del nom i cada carta el tenia en un lloc diferent. En horitzontal es queda al
+     final del nom: les files són amples i baixes, el nom gairebé mai no salta i una línia més hi faria scroll. */
+  @media (orientation:portrait){
+    .omain{flex-direction:column;align-items:flex-start;}
+    main#app .orditem .ometa{line-height:1;margin-top:4px;}   /* la línia de més, ben ajustada: a 320×460 hi va de poc */
+    main#app .orditem .onm[data-desc]{text-underline-offset:2px;}   /* el subratllat de punts no ha de tocar l'etiqueta */
+  }
+  @media (orientation:portrait) and (max-height:600px){
+    main#app .orditem .ometa{margin-top:2px;}
+    main#app .orditem .onm[data-desc]{text-underline-offset:1px;}
+  }
   .oyr{line-height:1.1;}   /* l'any marcava l'alçada de la carta (1,5 de línia) */
   .orditem{padding-top:8px;padding-bottom:8px;}
   .ordwrap.resolved .ogrip{visibility:hidden;}
@@ -586,7 +598,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ordwrap{flex:1 0 auto;display:flex;flex-direction:column;width:100%;}
     .ordlist{flex:1 1 auto;}
     main#app .orditem{flex:1 1 0;min-height:auto;max-height:76px;}   /* mínim = el que ocupa el text (a 320×460, ~29px: sense scroll) */   /* main#app: més pes que les regles de pantalla baixa de més avall */
-    main#app .onm{font-size:clamp(13px,2.4vh,17px);line-height:1.2;}
+    main#app .onm{font-size:clamp(13px,2.4vh,17px);line-height:1.12;}
     main#app .ometa{font-size:clamp(10px,1.7vh,12px);}
     main#app .oyr{font-size:clamp(18px,3.6vh,27px);}
     .ordfoot{margin-top:auto;padding-top:6px;}
@@ -2621,8 +2633,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const r=row.getBoundingClientRect();
       grab=e.clientY-r.top;
       ghost=row.cloneNode(true); ghost.classList.add('ordghost');
-      ghost.style.width=r.width+'px'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
-      document.body.appendChild(ghost);
+      ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
+      // DINS del joc, no al body: les mides de la carta (lletra i alçada en vertical) penjen de main#app,
+      // i al body el fantasma les perdia i es feia petit en arrossegar (03/12/2026).
+      (row.closest('main')||document.body).appendChild(ghost);
       row.classList.add('dragging');
       window.addEventListener('pointermove',onMove);
       window.addEventListener('pointerup',onUp,{once:true});
