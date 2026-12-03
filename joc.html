@@ -4380,9 +4380,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
     // Com el Football Bingo, el resultat és BINARI: «Bingo!» (amb quants personatges) o «Sense bingo»; quan falla,
     // un matís segons si ha estat per una casella o per més.
+    // El subtítol porta l'emoji del nivell equivalent dels altres jocs (el treu de res_lvlN, així no divergeixen):
+    // 1 bingo · 2 per una casella · 3 mig cartró o més · 4 menys de mig.
     function resText(){
       const falten=N-plens();
-      return falten<=0?{tit:t('bin_win'),sub:t('bin_win_sub',{n:pos})}:{tit:t('bin_lose'),sub:t('bin_lose_sub',{n:falten})};
+      const nivell=falten<=0?1:(falten===1?2:(plens()>=N/2?3:4));
+      const emo=(t('res_lvl'+nivell).match(/\S+$/)||[''])[0];
+      const r=falten<=0?{tit:t('bin_win'),sub:t('bin_win_sub',{n:pos})}:{tit:t('bin_lose'),sub:t('bin_lose_sub',{n:falten})};
+      r.sub+=' '+emo;
+      return r;
     }
     function obreRes(){
       const st=readLS(STREAK_KEY); const days=prova?0:(st?(st.days||0):0);
