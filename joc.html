@@ -946,7 +946,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      Columna estreta (fins a 460px) a totes les mides; l'amplada surt de l'alçada que queda (unitats cq de main),
      així no fa scroll. Només al mòbil girat (poca alçada) la franja passa a l'esquerra i el cartró a la dreta. */
   main#app:has(> .game.bin),main#app:has(> .gameover.bin){container-type:size;}
-  .game.bin{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:none;--bw:min(460px,100cqw,calc((100cqh - 150px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 150px));width:var(--bw);margin:0 auto;}   /* caselles gairebé quadrades; si falta alçada, s'aplanen fins a 0,8 */   /* la barra de dalt fa l'amplada del joc */
+  .game.bin{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:none;--bw:min(460px,100cqw,calc((100cqh - 125px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 125px));width:var(--bw);margin:0 auto;}   /* caselles gairebé quadrades; si falta alçada, s'aplanen fins a 0,8 */   /* la barra de dalt fa l'amplada del joc */
   .binbloc{width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);box-shadow:0 8px 22px rgba(0,0,0,.08);background:var(--canvas);}
   .binhead{display:flex;align-items:center;gap:10px;background:var(--topbar-bg);color:#fff;padding:10px 12px 10px 14px;min-height:76px;box-sizing:border-box;}
   .binwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
@@ -979,14 +979,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .bcell:disabled{cursor:default;}
   @keyframes binok{0%{box-shadow:inset 0 0 0 3px #2E9B5B;}100%{box-shadow:inset 0 0 0 0 #2E9B5B;}}
   @keyframes binshake{0%,100%{transform:none;}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}}
-  .binfb{width:100%;text-align:center;font-size:12.5px;line-height:1.35;color:var(--text2);min-height:17px;}
-  .binfb.ok{color:#238049;} .binfb.no{color:#B4321F;}
+  .binskipw{position:relative;}
+  .binmenys{position:absolute;right:0;bottom:-2px;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:700;font-size:20px;line-height:1;color:#fff;background:#C43A2C;border-radius:var(--r-pill);padding:2px 8px;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none;opacity:0;animation:binmenys 1.1s ease-out;}
+  @keyframes binmenys{0%{opacity:0;transform:translate(0,4px) scale(.7);}18%{opacity:1;transform:translate(0,0) scale(1.1);}70%{opacity:1;transform:translate(-6px,-14px) scale(1);}100%{opacity:0;transform:translate(-10px,-22px) scale(.95);}}
   .binfoot{display:flex;justify-content:center;align-items:center;gap:10px;}
   .binhelp{background:none;border:none;font:inherit;font-size:12.5px;color:var(--text2);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:2px 8px;}
   .binprova{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A6A1E;background:#FBEFCF;border-radius:var(--r-pill);padding:2px 9px;}
   .binrules{text-align:left;margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45;color:var(--text);}
   .binrules li{margin:0 0 6px;}
-  @media (prefers-reduced-motion:reduce){ .bcell.nou,.bcell.flash-no{animation:none!important;} }
+  @media (prefers-reduced-motion:reduce){ .bcell.nou,.bcell.flash-no{animation:none!important;} .binmenys{animation-duration:1.6s;animation-timing-function:steps(1,end);} }
   /* Pantalles baixes: franja i lletra més justes. */
   @media (max-height:700px){
     .binhead{min-height:66px;padding:8px 10px 8px 12px;}
@@ -1000,7 +1001,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .bcell{padding:4px 2px;}
   }
   @media (orientation:portrait) and (max-height:500px){
-    .game.bin{--bw:min(460px,100cqw,calc((100cqh - 118px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 118px));gap:5px;}
+    .game.bin{--bw:min(460px,100cqw,calc((100cqh - 98px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 98px));gap:5px;}
     .binhead{min-height:52px;padding:6px 8px 6px 10px;}
     .binwho{gap:3px;}
     .binhead .nm{font-size:16px;-webkit-line-clamp:1;}
@@ -1010,7 +1011,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .bcell .br{display:none;}
     .bcell .bv,.bcell .bnm{font-size:12px;}
     .bcell .bk{font-size:7.5px;}
-    .binfb{font-size:11px;min-height:15px;}
   }
   /* Resultat: el mateix cartró (sense franja), de l'amplada que hi càpiga. */
   .gameover.bin{max-width:none;display:flex;flex-direction:column;align-items:center;padding:4px 0;}
@@ -1033,7 +1033,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   /* Mòbil girat (poca alçada): franja a l'esquerra, cartró a la dreta, ocupant tota l'alçada. */
   @media (orientation:landscape) and (max-height:600px){
-    .game.bin{width:100%;display:grid;height:100%;grid-template-columns:minmax(150px,210px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"head board" "fb board" "foot board";column-gap:12px;row-gap:6px;align-items:stretch;}
+    .game.bin{width:100%;display:grid;height:100%;grid-template-columns:minmax(150px,210px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"head board" "foot board";column-gap:12px;row-gap:6px;align-items:stretch;}
     .binbloc{display:contents;}
     .binhead{grid-area:head;flex-direction:column;align-items:stretch;justify-content:center;border-radius:10px;gap:12px;}
     .binwho{align-items:flex-start;}
@@ -1041,7 +1041,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .binskip{padding-left:0;}
     .game.bin .binboard{grid-area:board;height:auto;grid-template-rows:repeat(4,minmax(0,1fr));border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);min-height:0;}
     .game.bin .bcell{padding:3px;gap:1px;}
-    .binfb{grid-area:fb;width:auto;font-size:11.5px;text-align:left;}
     .binfoot{grid-area:foot;justify-content:flex-start;}
     .bcell .bv,.bcell .bnm{font-size:12.5px;}
     .bcell .bk{font-size:8px;}
@@ -1106,10 +1105,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .mem-card.no-match .mem-front{background:rgba(196,58,44,.22);}
     .bcell.on{background:rgba(46,155,91,.18);}
     .bcell.on.alt{background:rgba(46,155,91,.24);}
-    .bcell .bsum,.binfb.ok{color:#7FD8A4;}
+    .bcell .bsum{color:#7FD8A4;}
     .bcell.buit .bsum{color:var(--text2);}
     .bcell.flash-no{background:rgba(196,58,44,.2);}
-    .binfb.no{color:#F08A7E;}
     .binprova{background:rgba(199,154,58,.16);color:#E8C373;}
   }
 </style>
@@ -1229,11 +1227,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       bin_skip:'Passa',
       bin_wild:'Comodí',
       bin_wild_t:'Comodí: posa aquest personatge a totes les caselles on encaixa (un cop per partida)',
-      bin_wild_ok: v => v.n+' caselles',
-      bin_wild_none:'no encaixava enlloc',
-      bin_no:'No hi encaixa',
-      bin_perd: v => 'Perds el següent: '+v.nm,
-      bin_tap:'Toca la casella on encaixa',
       bin_left_aria:'Personatges que queden',
       bin_left: v => v.n===1?'en queda 1':'en queden '+v.n,
       bin_help:'Com es juga',
@@ -1409,11 +1402,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       bin_skip:'Pasa',
       bin_wild:'Comodín',
       bin_wild_t:'Comodín: pone este personaje en todas las casillas donde encaja (una vez por partida)',
-      bin_wild_ok: v => v.n+' casillas',
-      bin_wild_none:'no encajaba en ninguna',
-      bin_no:'No encaja',
-      bin_perd: v => 'Pierdes el siguiente: '+v.nm,
-      bin_tap:'Toca la casilla donde encaja',
       bin_left_aria:'Personajes que quedan',
       bin_left: v => v.n===1?'queda 1':'quedan '+v.n,
       bin_help:'Cómo se juega',
@@ -1587,11 +1575,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       bin_skip:'Skip',
       bin_wild:'Wildcard',
       bin_wild_t:'Wildcard: puts this person in every square they fit (once per game)',
-      bin_wild_ok: v => v.n+' squares',
-      bin_wild_none:'didn’t fit anywhere',
-      bin_no:'Doesn’t fit',
-      bin_perd: v => 'You lose the next one: '+v.nm,
-      bin_tap:'Tap the square where they fit',
       bin_left_aria:'People left',
       bin_left: v => v.n+' left',
       bin_help:'How to play',
@@ -3881,7 +3864,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       dificil:{deck:22,traps:4,minCell:2,fame:0}
     };
     let root=null, G=null, placed=[], pos=0, wild=true, locked=false, gaStarted=false, cdTimer=null, fiTimer=null, prova=false, dia='';
-    let fb={cls:'',txt:''};
 
     // ---- Configuració (amb el mode prova) ----
     function llegeixCfg(){
@@ -4128,8 +4110,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
     // Com el Football Bingo (4/12/2026): una franja amb el personatge (nom, comodí; a la dreta «Passa» i quants en
     // queden) enganxada a sobre del cartró, i el cartró és un sol bloc de caselles sense separació, en escaquer.
-    // El que acaba de passar (encert, error, passa) va en una línia SOTA el cartró, no a la franja: allà semblava
-    // que parlés del personatge nou.
+    // Sense missatges de text, com la referència: l'encert es veu a la casella (verd), l'error amb la casella
+    // vermella i un «−1» que surt del comptador (has perdut el següent).
     const ICO_SALTA='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 2.5v11l8-5.5z" fill="currentColor"/><rect x="12" y="2.5" width="2" height="11" rx=".6" fill="currentColor"/></svg>';
     function headHTML(cur){
       return '<div class="binhead">'
@@ -4144,7 +4126,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       root.innerHTML='<div class="game bin">'
         +'<div class="binbloc">'+headHTML(cur)
         +'<div class="binboard">'+G.cells.map(function(_,ci){ return cellHTML(ci,false); }).join('')+'</div></div>'
-        +'<div class="binfb'+(fb.cls?' '+fb.cls:'')+'">'+(fb.txt||t('bin_tap'))+'</div>'
         +'<div class="binfoot">'+(prova?'<span class="binprova">'+t('bin_test')+'</span>':'')+'<button class="binhelp" type="button">'+t('bin_help')+'</button></div>'
         +'</div>';
       tancaDesc();
@@ -4166,22 +4147,19 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(locked||!G||pos>=G.deck.length) return;
       if(!gaStarted){ gaStarted=true; track('joc_iniciat',{joc:'bingo',mode:prova?'prova':'default'}); }
       const cur=G.deck[pos], p=cur.p;
-      let nous=[], malament=-1;
-      if(acc.tipus==='passa'){ fb={cls:'',txt:'↷ '+esc(p.name)+' · '+anys(p)}; pos++; }
+      let nous=[], malament=-1, perd=false;
+      if(acc.tipus==='passa'){ pos++; }
       else if(acc.tipus==='comodi'){
         if(!wild) return;
         wild=false;
         nous=cur.fits.filter(function(ci){ return placed[ci]<0; });
         nous.forEach(function(ci){ placed[ci]=pos; });
-        fb=nous.length?{cls:'ok',txt:'🃏 '+esc(p.name)+' · '+t('bin_wild_ok',{n:nous.length})}:{cls:'no',txt:'🃏 '+esc(p.name)+' · '+t('bin_wild_none')};
         pos++;
       } else {
         const ci=acc.ci; if(placed[ci]>=0) return;
-        if(cur.fits.indexOf(ci)>=0){ placed[ci]=pos; nous=[ci]; fb={cls:'ok',txt:'✓ '+esc(p.name)+' · '+anys(p)}; pos++; }
+        if(cur.fits.indexOf(ci)>=0){ placed[ci]=pos; nous=[ci]; pos++; }
         else {
-          malament=ci;
-          const seg=G.deck[pos+1];
-          fb={cls:'no',txt:'✗ '+esc(p.name)+' · '+anys(p)+' · '+t('bin_no')+(seg?'. '+t('bin_perd',{nm:esc(seg.p.name)}):'')};
+          malament=ci; perd=pos+1<G.deck.length;
           pos+=2;
         }
       }
@@ -4190,21 +4168,27 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const acaba=(plens()===N||pos>=G.deck.length);
       if(acaba){
         // Última jugada: es veu al cartró un moment abans del resultat.
-        locked=true; pintaUltima(nous,malament);
+        locked=true; pintaUltima(nous,malament,perd);
         fiTimer=setTimeout(function(){ locked=false; finish(); }, 1300);
         return;
       }
       render();
       nous.forEach(function(ci){ const b=root.querySelector('.bcell[data-c="'+ci+'"]'); if(b) b.classList.add('nou'); });
       if(malament>=0){ const b=root.querySelector('.bcell[data-c="'+malament+'"]'); if(b) b.classList.add('flash-no'); }
+      if(perd) menysU();
       // Breu bloqueig: un doble toc no ha de col·locar també la carta següent.
       locked=true; setTimeout(function(){ locked=false; },280);
     }
-    function pintaUltima(nous,malament){
+    function menysU(){
+      const w=root.querySelector('.binskipw'); if(!w) return;
+      const m=document.createElement('span'); m.className='binmenys'; m.setAttribute('aria-hidden','true'); m.textContent='−1';
+      w.appendChild(m);
+    }
+    function pintaUltima(nous,malament,perd){
       const bd=root.querySelector('.binboard'); if(bd) bd.innerHTML=G.cells.map(function(_,ci){ return cellHTML(ci,false); }).join('');
       nous.forEach(function(ci){ const b=root.querySelector('.bcell[data-c="'+ci+'"]'); if(b) b.classList.add('nou'); });
       if(malament>=0){ const b=root.querySelector('.bcell[data-c="'+malament+'"]'); if(b) b.classList.add('flash-no'); }
-      const f=root.querySelector('.binfb'); if(f){ f.innerHTML=fb.txt; f.className='binfb'+(fb.cls?' '+fb.cls:''); }
+      if(perd) menysU();
       root.querySelectorAll('.binhead button,.binboard .bcell').forEach(function(b){ b.disabled=true; });
       const l=root.querySelector('.binleft'); if(l) l.textContent=t('bin_left',{n:queden()});
       navStat();
@@ -4254,7 +4238,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       cdTimer=tictac('bcd',cdTimer);
     }
     function comença(){
-      placed=new Array(N).fill(-1); pos=0; wild=true; locked=false; fb={cls:'',txt:''};
+      placed=new Array(N).fill(-1); pos=0; wild=true; locked=false;
       render();
     }
     function start(){
@@ -4271,7 +4255,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         }
         const pr=llegeixProg(PROG_KEY);
         if(pr&&pr.v===DAILY_V&&Array.isArray(pr.placed)&&pr.placed.length===N){
-          placed=pr.placed.slice(); pos=pr.pos||0; wild=pr.wild!==false; locked=false; fb={cls:'',txt:''}; gaStarted=pos>0;
+          placed=pr.placed.slice(); pos=pr.pos||0; wild=pr.wild!==false; locked=false; gaStarted=pos>0;
           if(plens()===N||pos>=G.deck.length){ finish(); return; }
           render(); return;
         }
