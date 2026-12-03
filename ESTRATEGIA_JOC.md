@@ -22,6 +22,17 @@ l'app principal: **un sol HTML, offline-friendly, sense build**.
 
 El registre de sota és **cronològic** i hi ha decisions que en substitueixen d'altres. El que val avui:
 
+- **Marc nou dels jocs (3/12/2026, branca `jocs-nous`, de moment només al Bingo; camp `nou` de `GAMES`)**.
+  Decisió d'en Bernat; quan estigui polit s'estendrà a tots els jocs i substituirà la barra comuna de sota:
+  - **Scroll permès a la pàgina; el JOC ha de cabre sencer** a la pantalla (es mesura amb `100cqh` de
+    `main#app.nou`). Menú, ajuda, etc. poden quedar a sota.
+  - A dalt, **només el nom del joc** i **«Com s'hi juga»** (popup amb els punts de `how` del joc a `GAMES`).
+  - A sota del joc, **menú estàndard**: anterior · inici · (resultats) · següent (`pintaMenuJoc`, `#gmenu`).
+    Anterior/següent = els veïns de la llista, **jugats o no**, fent la volta. Si no hi cap, només fletxes.
+  - **Resultats en un popup** (`obrePopup`/`setResultats`): s'obre sol només en **acabar** la partida. Si
+    tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha d'anar
+    tancant popups); el botó «Resultats» del menú el torna a obrir.
+
 - **Barra de joc comuna (29/11/2026)**: `🏠 · icona i nom del joc · marcador · Següent joc »`, **sempre**
   visible, a mig joc i al resultat, igual als 5 jocs. La pinta el **router** (`muntaNav`, `#gamenav`)
   fora de `main#app`, així el CSS de cada joc no se n'assabenta; cada joc hi posa el seu marcador amb
