@@ -1,5 +1,29 @@
 # Bingo de la història — catàleg de categories (esborrany)
 
+## Implementació (3/12/2026) — com provar-ho
+
+Mòdul `Bingo` a `joc.html` (`#/bingo`). **Textos provisionals** (claus `bin_*`, `t_bingo`), a revisar abans de main.
+
+- Local: `http://127.0.0.1:7654/.claude/worktrees/jocs-nous/joc.html#/bingo` (en català: el castellà i l'anglès
+  reescriuen l'adreça a `/es/`, `/en/`, que localment no existeixen en recarregar).
+- **Mode prova** (no desa res, botó «Torna a començar» al final): `?bingo=facil` · `?bingo=dificil` ·
+  claus soltes `?bingo=deck:30,traps:1,minCell:4,fame:90` · un altre dia `?bingo_dia=2026-12-25`.
+- Consola: `__BINGO.sim(365)`, `__BINGO.sim(365,'dificil')`, `__BINGO.gen('2026-12-25')`.
+- Paràmetres a `BINGO_CFG`: `deck` (cartes), `traps` (no encaixen enlloc), `minCell` (cartes mínimes per casella),
+  `minYes`/`maxYes` (quines categories poden sortir), `fame` (sitelinks mínims), `overlap`, `maxFam`, `pes`.
+
+Simulació de 365 dies (jugador que ho sap tot; «ingenu» posa cada carta a qualsevol casella bona, «espavilat» a la
+que menys cartes futures poden omplir). **Cap dia sense bingo** als tres nivells:
+
+| | baralla | acaba (ingenu) | acaba (espavilat) |
+|---|--:|--:|--:|
+| fàcil | 32 | 100% | 100% |
+| normal | 26 | 93% | 100% |
+| difícil | 22 | 61% | 95% |
+
+Diferències amb l'esborrany de sota: «Era viu» ara és un **període** («Va viure la Segona Guerra Mundial, 1939–1945»:
+viu en algun moment); s'hi han afegit les categories de `tags` (Nobel, monarca, continent de naixement, mort violenta).
+
 Branca `jocs-nous`. Pas 1: quines caselles es poden fer amb les dades que ja tenim, i quanta gent hi encaixa.
 **Els textos de les caselles són provisionals**: els decideix en Bernat.
 

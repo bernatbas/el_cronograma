@@ -940,6 +940,133 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   .mbanner .memshare{margin-top:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}   /* l'aire ja el posa el compte enrere */
 
+  /* ===== Joc: «Bingo de la història» (branca jocs-nous, 3/12/2026) =====
+     Carta del personatge + botons (Passa / Comodí) i el cartró 4×4. En vertical, carta a dalt i cartró a sota
+     omplint l'alçada; en horitzontal (també a l'ordinador), carta a l'esquerra i cartró a la dreta. Tot sense scroll. */
+  .game.bin{max-width:860px;display:flex;flex-direction:column;gap:10px;}
+  .bintop{display:flex;gap:10px;align-items:stretch;}
+  .bincard{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:10px 14px;}
+  .itemcard.bincard{border:3px solid var(--topbar-bg);box-shadow:0 6px 16px rgba(184,80,60,.18);}
+  .bincard .nm{font-size:19px;margin:0;line-height:1.2;}
+  .binfb{font-size:12px;color:var(--text2);margin-top:5px;line-height:1.35;min-height:16px;}
+  .binfb.ok{color:#238049;} .binfb.no{color:#B4321F;}
+  .binbtns{flex:0 0 112px;display:flex;flex-direction:column;gap:8px;}
+  .binbtns .choice{flex:1 1 0;padding:6px 10px;font-size:14px;box-shadow:0 2px 0 #E7C3B8;}
+  .binbtns .pass{flex:1 1 0;flex-direction:row;gap:6px;padding:6px 10px;}
+  .binbtns .pass .jk{font-size:18px;}
+  .binboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(58px,1fr);gap:6px;}
+  .bcell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 4px;min-width:0;min-height:0;border:1.5px solid var(--border-strong);border-radius:var(--r-card);background:var(--canvas);color:var(--text);font:inherit;text-align:center;cursor:pointer;line-height:1.15;overflow:hidden;transition:transform .1s,border-color .1s,background .15s;}
+  @media (hover:hover){ button.bcell:not(.on):not(:disabled):hover{border-color:var(--topbar-bg);transform:translateY(-1px);} }
+  button.bcell:not(.on):active{transform:translateY(1px);}
+  .bcell .bk{font-size:9.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;}
+  .bcell .bv{font-size:12.5px;font-weight:600;overflow-wrap:break-word;hyphens:auto;max-width:100%;}
+  .bcell .br{font-size:10.5px;color:var(--text2);}
+  .bcell.on{background:#E9F7EE;border-color:#2E9B5B;cursor:default;}
+  .bcell .bsum{font-size:9px;font-weight:600;line-height:1.2;color:#238049;text-transform:uppercase;letter-spacing:.02em;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .bcell.buit .bsum{color:var(--text2);}
+  .bcell .bnm{font-size:12.5px;font-weight:700;color:var(--text);margin-top:2px;overflow-wrap:break-word;max-width:100%;}
+  .bcell.buit{background:var(--soft);border-style:dashed;cursor:default;}
+  .bcell.buit .bnm{font-weight:500;font-style:italic;color:var(--text2);font-size:11px;}
+  .bcell.nou{animation:okpulse .5s;}
+  .bcell.flash-no{background:#FBEAE7;border-color:#C43A2C;animation:binshake .35s;}
+  .bcell:disabled{cursor:default;}
+  @keyframes binshake{0%,100%{transform:none;}25%{transform:translateX(-3px);}75%{transform:translateX(3px);}}
+  .binfoot{display:flex;justify-content:center;align-items:center;gap:10px;}
+  .binhelp{background:none;border:none;font:inherit;font-size:12.5px;color:var(--text2);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:2px 8px;}
+  .binprova{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A6A1E;background:#FBEFCF;border-radius:var(--r-pill);padding:2px 9px;}
+  .binrules{text-align:left;margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45;color:var(--text);}
+  .binrules li{margin:0 0 6px;}
+  .gameover.bin{max-width:620px;}
+  .gameover.bin .binboard.fi{grid-auto-rows:minmax(50px,auto);margin:4px 0 12px;}
+  .gameover.bin .bincrono{width:100%;margin:0 0 10px;}
+  .bcell .bnm{hyphens:auto;-webkit-hyphens:auto;}
+  /* Resultat en vertical: tot més just perquè el cartró sencer hi càpiga sense scroll. */
+  @media (orientation:portrait){
+    .gameover.bin{padding:4px 0;}
+    .gameover.bin .rtitle{margin:0 0 2px;}
+    .gameover.bin .stats{gap:26px;margin:4px 0 8px;}
+    .gameover.bin .stat .v{font-size:30px;}
+    .gameover.bin .stat .k{margin-top:2px;}
+    .gameover.bin .binboard.fi{grid-auto-rows:minmax(44px,auto);gap:5px;margin:0 0 8px;}
+    .gameover.bin .bcell{padding:3px 3px;}
+    .gameover.bin .bcell .bnm{font-size:12px;line-height:1.12;}
+    .gameover.bin .bincrono{padding:7px 12px;font-size:12.5px;margin-bottom:6px;}
+    .gameover.bin .cdn{margin:0 0 6px;}
+  }
+  @media (orientation:portrait) and (max-height:620px){
+    .gameover.bin .rtitle{font-size:18px;}
+    .gameover.bin .stats{margin:0 0 4px;}
+    .gameover.bin .stat .v{font-size:24px;}
+    .gameover.bin .stat .k{font-size:10px;}
+    .gameover.bin .binboard.fi{grid-auto-rows:minmax(40px,auto);gap:4px;margin-bottom:6px;}
+    .gameover.bin .bcell .bsum{-webkit-line-clamp:1;font-size:8px;}
+    .gameover.bin .bcell .bnm{font-size:11px;}
+    .gameover.bin .bincrono{padding:5px 10px;font-size:12px;margin-bottom:4px;}
+    .gameover.bin .cdn{margin:0 0 4px;}
+  }
+  /* Resultat en horitzontal: el resum a l'esquerra i el cartró a la dreta (sense scroll). */
+  @media (orientation:landscape){
+    main#app:has(> .gameover.bin){display:flex;flex-direction:column;}
+    .gameover.bin{flex:1 1 auto;min-height:0;max-height:620px;max-width:860px;width:100%;margin:0 auto;padding:4px 0;display:grid;grid-template-columns:minmax(200px,270px) minmax(0,1fr);grid-auto-rows:auto;align-content:center;column-gap:16px;}
+    .gameover.bin > *{grid-column:1;}
+    .gameover.bin .binboard.fi{grid-column:2;grid-row:1 / span 7;align-self:stretch;margin:0;grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:auto;}
+    .gameover.bin .stats{margin:6px 0 10px;}
+  }
+  @media (orientation:landscape) and (max-height:600px){
+    .gameover.bin .rtitle{font-size:17px;}
+    .gameover.bin .stats{gap:22px;margin:2px 0 6px;}
+    .gameover.bin .stat .v{font-size:26px;}
+    .gameover.bin .bincrono{padding:6px 10px;font-size:12px;margin-bottom:6px;}
+    .gameover.bin .binboard.fi{gap:4px;}
+    .gameover.bin .bcell{padding:2px 3px;}
+    .gameover.bin .bcell .bnm{font-size:11px;}
+    .gameover.bin .bcell .bsum{font-size:8px;-webkit-line-clamp:1;}
+    .gameover.bin{padding:0;}
+    .gameover.bin .rtitle{margin:0 0 2px;}
+    .gameover.bin .cdn{margin:0 0 4px;}
+    .gameover.bin .binfoot{margin-bottom:2px;}
+  }
+  @media (prefers-reduced-motion:reduce){ .bcell.nou,.bcell.flash-no{animation:none!important;} }
+  /* Vertical: carta a dalt, el cartró omple el que queda (fins a un màxim) i la lletra creix amb l'alçada. */
+  @media (orientation:portrait){
+    main#app:has(> .game.bin){display:flex;flex-direction:column;}
+    main#app .game.bin{flex:1 0 auto;width:100%;}
+    main#app .game.bin .binboard{flex:1 1 auto;max-height:640px;grid-template-rows:repeat(4,minmax(0,1fr));}
+    main#app .game.bin .bincard .nm{font-size:clamp(16px,2.6vh,22px);}
+    main#app .game.bin .bcell .bv{font-size:clamp(11.5px,1.75vh,15px);}
+    main#app .game.bin .bcell .bk{font-size:clamp(9px,1.25vh,11px);}
+    main#app .game.bin .bcell .br{font-size:clamp(9.5px,1.35vh,12px);}
+    main#app .game.bin .bcell .bnm{font-size:clamp(11.5px,1.75vh,15px);}
+  }
+  @media (orientation:portrait) and (max-width:400px){
+    .binbtns{flex-basis:96px;}
+    .binbtns .choice{font-size:13px;padding:6px;}
+    .binbtns .pass{padding:6px;}
+    .binboard{gap:5px;}
+    .bcell{padding:4px 2px;}
+  }
+  /* Horitzontal (mòbil girat i ordinador): carta i botons a l'esquerra, cartró a la dreta. */
+  @media (orientation:landscape){
+    main#app:has(> .game.bin){display:flex;flex-direction:column;}
+    main#app .game.bin{flex:1 1 auto;min-height:0;max-height:620px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(170px,250px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"top board" "foot board";column-gap:14px;row-gap:6px;}
+    .game.bin .bintop{grid-area:top;flex-direction:column;justify-content:center;min-height:0;}
+    .game.bin .bincard{flex:0 1 auto;min-height:min(100%,clamp(96px,30vh,210px));}
+    .game.bin .binbtns{flex:0 0 auto;flex-direction:row;}
+    .game.bin .binbtns > *{flex:1 1 0;padding-top:10px;padding-bottom:10px;}
+    .game.bin .binboard{grid-area:board;grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-rows:auto;min-height:0;}
+    .game.bin .binfoot{grid-area:foot;}
+  }
+  @media (orientation:landscape) and (max-height:600px){
+    main#app .game.bin{grid-template-columns:minmax(150px,210px) minmax(0,1fr);column-gap:10px;}
+    .game.bin .binboard{gap:5px;}
+    .game.bin .bcell{padding:3px 3px;gap:0;}
+    .game.bin .bcell .bk{font-size:8.5px;}
+    .game.bin .bcell .bv,.game.bin .bcell .bnm{font-size:11.5px;}
+    .game.bin .bcell .br{font-size:9.5px;}
+    .game.bin .bincard{padding:8px 10px;}
+    .game.bin .bincard .nm{font-size:17px;}
+    .game.bin .binbtns > *{padding-top:7px;padding-bottom:7px;}
+  }
   /* ===== MODE FOSC: el que no surt dels tokens =====
      Rosats, verds i daurats pensats per a fons blanc. Els tints passen a translucids sobre el fosc i el
      text s'aclareix. El text blanc sobre terracota es queda igual. */
@@ -986,6 +1113,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .mem-back{background:#4A2E27;}
     .mem-card.matched .mem-front{background:rgba(46,155,91,.2);}
     .mem-card.no-match .mem-front{background:rgba(196,58,44,.22);}
+    .bcell.on{background:rgba(46,155,91,.18);}
+    .bcell.on .bv,.binfb.ok{color:#7FD8A4;}
+    .bcell.flash-no{background:rgba(196,58,44,.2);}
+    .binfb.no{color:#F08A7E;}
+    .binprova{background:rgba(199,154,58,.16);color:#E8C373;}
   }
 </style>
 </head>
@@ -1098,6 +1230,73 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       d_personatge:'Pistes progressives (era, categoria, descripció) fins encertar-ho.',
       t_contemporanis:'Contemporanis?',
       d_contemporanis:'Van coincidir en vida aquestes dues persones? Sí o no.',
+      // -- Bingo de la història (PROVISIONAL, branca jocs-nous) --
+      t_bingo:'Bingo de la història',
+      d_bingo:'Omple el cartró: posa cada personatge a la casella on encaixa.',
+      bin_skip:'Passa',
+      bin_wild:'Comodí',
+      bin_wild_t:'Comodí: posa aquest personatge a totes les caselles on encaixa (un cop per partida)',
+      bin_wild_ok: v => v.n+' caselles',
+      bin_wild_none:'no encaixava enlloc',
+      bin_no:'No hi encaixa',
+      bin_perd: v => 'perds el següent: '+v.nm,
+      bin_tap:'Toca la casella on encaixa',
+      bin_left_aria:'Personatges que queden',
+      bin_help:'Com es juga',
+      bin_r1:'Toca la casella on encaixa el personatge. Cada un va a una sola casella.',
+      bin_r2:'Si no encaixa enlloc, o no ho saps, passa’l.',
+      bin_r3:'Si t’equivoques, perds també el personatge següent.',
+      bin_r4:'Comodí (un cop per partida): el posa a totes les caselles on encaixa.',
+      bin_r5:'Toca el nom per saber qui és.',
+      bin_r6:'«Va viure…» vol dir que era viu en algun moment d’aquell període. Les dates són les de Wikidata.',
+      bin_cells:'caselles',
+      bin_could:'Podia ser',
+      bin_err:"Avui no hem pogut muntar el bingo. Torna demà 🛠️",
+      bin_test:'Mode prova',
+      bin_restart:'Torna a començar',
+      bin_k_ambit:'Àmbit',
+      bin_k_naix:'Va néixer',
+      bin_k_mort:'Va morir',
+      bin_k_viure:'Va viure',
+      bin_k_amb:'Coincideix en vida amb',
+      bin_k_lloc:'Va néixer a',
+      bin_era_ant:'Antiguitat',
+      bin_era_mit:'Edat Mitjana',
+      bin_era_mod:'Edat Moderna',
+      bin_era_con:'Edat Contemporània',
+      bin_segle: v => 'Segle '+v.rom,
+      bin_ac:'abans de Crist',
+      bin_r_abans: v => 'abans del '+v.y,
+      bin_r_des: v => 'des del '+v.y,
+      bin_abans_anys: v => 'abans dels '+v.n+' anys',
+      bin_mes_anys: v => 'més de '+v.n+' anys',
+      bin_fet_revfr:'la Revolució Francesa',
+      bin_fet_ww1:'la Primera Guerra Mundial',
+      bin_fet_ww2:'la Segona Guerra Mundial',
+      bin_fet_lluna:'l’arribada a la Lluna',
+      bin_fet_2000:'l’any 2000',
+      bin_fet_colom:'l’arribada de Colom a Amèrica',
+      bin_fet_const:'la caiguda de Constantinoble',
+      bin_dona:'Dona',
+      bin_viu:'Encara viu',
+      bin_nobel:'Premi Nobel',
+      bin_monarca:'Rei, reina o emperador',
+      bin_cont_europa:'Europa',
+      bin_cont_asia:'Àsia',
+      bin_cont_africa:'Àfrica',
+      bin_cont_america:'Amèrica',
+      bin_cont_oceania:'Oceania',
+      bin_violenta:'assassinat o executat',
+      bin_cat_philosophy:'Filosofia',
+      bin_cat_music:'Música',
+      bin_cat_literature:'Literatura',
+      bin_cat_science:'Ciència',
+      bin_cat_politics:'Política',
+      bin_cat_painting:'Pintura',
+      bin_cat_religion:'Religió',
+      bin_cat_sport:'Esport',
+      bin_cat_cinema:'Cinema',
+      bin_cat_art:'Art',
       // -- Contemporanis? --
       con_q:'Van coincidir?',
       con_pairs:'Les parelles',
@@ -1210,6 +1409,73 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       d_personatge:'Pistas progresivas (época, categoría, descripción) hasta acertarlo.',
       t_contemporanis:'¿Contemporáneos?',
       d_contemporanis:'¿Coincidieron en vida estas dos personas? Sí o no.',
+      // -- Bingo de la historia (PROVISIONAL, rama jocs-nous) --
+      t_bingo:'Bingo de la historia',
+      d_bingo:'Completa el cartón: pon cada personaje en la casilla donde encaja.',
+      bin_skip:'Pasa',
+      bin_wild:'Comodín',
+      bin_wild_t:'Comodín: pone este personaje en todas las casillas donde encaja (una vez por partida)',
+      bin_wild_ok: v => v.n+' casillas',
+      bin_wild_none:'no encajaba en ninguna',
+      bin_no:'No encaja',
+      bin_perd: v => 'pierdes el siguiente: '+v.nm,
+      bin_tap:'Toca la casilla donde encaja',
+      bin_left_aria:'Personajes que quedan',
+      bin_help:'Cómo se juega',
+      bin_r1:'Toca la casilla donde encaja el personaje. Cada uno va a una sola casilla.',
+      bin_r2:'Si no encaja en ninguna, o no lo sabes, pásalo.',
+      bin_r3:'Si te equivocas, pierdes también el personaje siguiente.',
+      bin_r4:'Comodín (una vez por partida): lo pone en todas las casillas donde encaja.',
+      bin_r5:'Toca el nombre para saber quién es.',
+      bin_r6:'«Vivió…» quiere decir que estaba vivo en algún momento de ese periodo. Las fechas son las de Wikidata.',
+      bin_cells:'casillas',
+      bin_could:'Podía ser',
+      bin_err:'Hoy no hemos podido montar el bingo. Vuelve mañana 🛠️',
+      bin_test:'Modo prueba',
+      bin_restart:'Empezar de nuevo',
+      bin_k_ambit:'Ámbito',
+      bin_k_naix:'Nació',
+      bin_k_mort:'Murió',
+      bin_k_viure:'Vivió',
+      bin_k_amb:'Coincidió en vida con',
+      bin_k_lloc:'Nació en',
+      bin_era_ant:'Antigüedad',
+      bin_era_mit:'Edad Media',
+      bin_era_mod:'Edad Moderna',
+      bin_era_con:'Edad Contemporánea',
+      bin_segle: v => 'Siglo '+v.rom,
+      bin_ac:'antes de Cristo',
+      bin_r_abans: v => 'antes del '+v.y,
+      bin_r_des: v => 'desde '+v.y,
+      bin_abans_anys: v => 'antes de los '+v.n+' años',
+      bin_mes_anys: v => 'más de '+v.n+' años',
+      bin_fet_revfr:'la Revolución Francesa',
+      bin_fet_ww1:'la Primera Guerra Mundial',
+      bin_fet_ww2:'la Segunda Guerra Mundial',
+      bin_fet_lluna:'la llegada a la Luna',
+      bin_fet_2000:'el año 2000',
+      bin_fet_colom:'la llegada de Colón a América',
+      bin_fet_const:'la caída de Constantinopla',
+      bin_dona:'Mujer',
+      bin_viu:'Sigue vivo',
+      bin_nobel:'Premio Nobel',
+      bin_monarca:'Rey, reina o emperador',
+      bin_cont_europa:'Europa',
+      bin_cont_asia:'Asia',
+      bin_cont_africa:'África',
+      bin_cont_america:'América',
+      bin_cont_oceania:'Oceanía',
+      bin_violenta:'asesinado o ejecutado',
+      bin_cat_philosophy:'Filosofía',
+      bin_cat_music:'Música',
+      bin_cat_literature:'Literatura',
+      bin_cat_science:'Ciencia',
+      bin_cat_politics:'Política',
+      bin_cat_painting:'Pintura',
+      bin_cat_religion:'Religión',
+      bin_cat_sport:'Deporte',
+      bin_cat_cinema:'Cine',
+      bin_cat_art:'Arte',
       // -- Contemporanis? --
       con_q:'¿Coincidieron?',
       con_pairs:'Las parejas',
@@ -1320,6 +1586,73 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       d_personatge:'Progressive clues (era, category, description) until you get it right.',
       t_contemporanis:'Contemporaries?',
       d_contemporanis:'Were these two people alive at the same time? Yes or no.',
+      // -- History Bingo (PROVISIONAL, branch jocs-nous) --
+      t_bingo:'History Bingo',
+      d_bingo:'Fill the card: put each person in the square where they fit.',
+      bin_skip:'Skip',
+      bin_wild:'Wildcard',
+      bin_wild_t:'Wildcard: puts this person in every square they fit (once per game)',
+      bin_wild_ok: v => v.n+' squares',
+      bin_wild_none:'didn’t fit anywhere',
+      bin_no:'Doesn’t fit',
+      bin_perd: v => 'you lose the next one: '+v.nm,
+      bin_tap:'Tap the square where they fit',
+      bin_left_aria:'People left',
+      bin_help:'How to play',
+      bin_r1:'Tap the square where the person fits. Each one goes in just one square.',
+      bin_r2:'If they don’t fit anywhere, or you don’t know, skip them.',
+      bin_r3:'If you get it wrong, you also lose the next person.',
+      bin_r4:'Wildcard (once per game): puts them in every square they fit.',
+      bin_r5:'Tap the name to find out who they are.',
+      bin_r6:'«Lived through…» means they were alive at some point in that period. Dates come from Wikidata.',
+      bin_cells:'squares',
+      bin_could:'Could have been',
+      bin_err:'We couldn’t build today’s bingo. Come back tomorrow 🛠️',
+      bin_test:'Test mode',
+      bin_restart:'Start again',
+      bin_k_ambit:'Field',
+      bin_k_naix:'Born',
+      bin_k_mort:'Died',
+      bin_k_viure:'Lived',
+      bin_k_amb:'Alive at the same time as',
+      bin_k_lloc:'Born in',
+      bin_era_ant:'Antiquity',
+      bin_era_mit:'Middle Ages',
+      bin_era_mod:'Early Modern period',
+      bin_era_con:'Modern era',
+      bin_segle: v => { const n=v.n, s=(n%10===1&&n%100!==11)?'st':((n%10===2&&n%100!==12)?'nd':((n%10===3&&n%100!==13)?'rd':'th')); return n+s+' century'; },
+      bin_ac:'BC',
+      bin_r_abans: v => 'before '+v.y,
+      bin_r_des: v => 'from '+v.y,
+      bin_abans_anys: v => 'before age '+v.n,
+      bin_mes_anys: v => 'more than '+v.n+' years',
+      bin_fet_revfr:'through the French Revolution',
+      bin_fet_ww1:'through World War I',
+      bin_fet_ww2:'through World War II',
+      bin_fet_lluna:'to see the Moon landing',
+      bin_fet_2000:'to see the year 2000',
+      bin_fet_colom:'to see Columbus reach America',
+      bin_fet_const:'to see the fall of Constantinople',
+      bin_dona:'Woman',
+      bin_viu:'Still alive',
+      bin_nobel:'Nobel Prize',
+      bin_monarca:'King, queen or emperor',
+      bin_cont_europa:'Europe',
+      bin_cont_asia:'Asia',
+      bin_cont_africa:'Africa',
+      bin_cont_america:'the Americas',
+      bin_cont_oceania:'Oceania',
+      bin_violenta:'murdered or executed',
+      bin_cat_philosophy:'Philosophy',
+      bin_cat_music:'Music',
+      bin_cat_literature:'Literature',
+      bin_cat_science:'Science',
+      bin_cat_politics:'Politics',
+      bin_cat_painting:'Painting',
+      bin_cat_religion:'Religion',
+      bin_cat_sport:'Sport',
+      bin_cat_cinema:'Cinema',
+      bin_cat_art:'Art',
       // -- Contemporanis? --
       con_q:'Did they overlap?',
       con_pairs:'The pairs',
@@ -1516,6 +1849,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     {id:'abansdespres', ic:'⚖️', titleKey:'t_abansdespres',  descKey:'d_abansdespres'},
     {id:'memory',       ic:'🃏', titleKey:'t_memory',        descKey:'d_memory'},
     {id:'contemporanis',ic:'🤝', titleKey:'t_contemporanis', descKey:'d_contemporanis'},
+    {id:'bingo',        ic:'🎱', titleKey:'t_bingo',         descKey:'d_bingo'},   // branca jocs-nous (3/12/2026)
     {id:'personatgedia',ic:'🎭', titleKey:'t_personatgedia', descKey:'d_personatgedia', discover:true}   // a l'última des del 21/11/2026 (menú i «Següent joc»)
   ];
   const app=document.getElementById('app');
@@ -1538,7 +1872,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // LOCALS_DES: el dia que es va activar. Abans, el pool era només global, i així el push no va canviar el
   // repte del dia a qui encara no l'havia jugat.
   var LOCALS_DES='2026-11-30';
-  var CLAUS_JOC={hb_ad_prog:'ad',hb_ad_daily:'ad',hb_ord_prog:'ord',hb_ord_daily:'ord',hb_con_prog:'con',hb_con_daily:'con'};
+  var CLAUS_JOC={hb_ad_prog:'ad',hb_ad_daily:'ad',hb_ord_prog:'ord',hb_ord_daily:'ord',hb_con_prog:'con',hb_con_daily:'con',hb_bin_prog:'bin',hb_bin_daily:'bin'};
   function regioAra(){ return todayStr()<LOCALS_DES ? '' : (LANG==='ca'?'cat':(LANG==='es'?'es':'')); }
   function regioJoc(joc){
     const T=todayStr();
@@ -3518,7 +3852,440 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     };
   })();
 
-  const MODULES={ abansdespres: AbansDespres, personatgedia: PersonatgeDia, ordena: OrdenaLinia, memory: MemoryGame, contemporanis: Contemporanis };
+  // ===== Mòdul: «Bingo de la història» — REPTE DIARI (branca jocs-nous, 3/12/2026) =====
+  // Normes del Football Bingo: cartró 4×4 de categories; surten personatges d'un en un i cadascun va a UNA casella on
+  // encaixi (o es passa). Equivocar-se fa perdre també el següent. Un comodí per partida: posa el personatge a TOTES
+  // les caselles on encaixa. S'acaba quan el cartró és ple o no queden personatges.
+  // Cada persona, per a cada casella, és sí / no / dubte (veure BINGO.md). Qui és «dubte» en ALGUNA de les 16
+  // caselles del dia no entra a la baralla: així cap resposta depèn d'una data que no sabem del cert.
+  // ACABABLE: la baralla porta sempre 16 personatges que omplen les 16 caselles un a un (aparellament perfecte).
+  // DIFICULTAT: només al generador (BINGO_CFG). Per provar-ne d'altres: ?bingo=facil|dificil, o claus soltes
+  // (?bingo=deck:30,traps:1), i ?bingo_dia=AAAA-MM-DD per jugar un altre dia. Amb qualsevol d'aquests, MODE PROVA:
+  // no es desa res. A la consola, __BINGO.sim(365) mesura quants dies es poden acabar.
+  const Bingo = (function(){
+    const DAILY_KEY='hb_bin_daily';    // { date, v, placed:[16], pos, wild }
+    const PROG_KEY='hb_bin_prog';      // partida a mig fer: { date, v, placed, pos, wild }
+    const STREAK_KEY='hb_bin_streak';  // { last, days }
+    const DAILY_V=1;
+    const N=16;
+    const BINGO_CFG={
+      deck:26,          // personatges de la baralla (16 de la solució + reforços + paranys)
+      traps:3,          // personatges que no encaixen a cap casella (s'han de passar)
+      minCell:3,        // la baralla intenta portar com a mínim tants personatges que encaixin a cada casella
+      minYes:8,         // una categoria només pot sortir si hi encaixen almenys tants personatges del pool
+      maxYes:0.6,       // ... i no més d'aquesta fracció del pool (massa fàcil)
+      fame:0,           // Viquipèdies mínimes (sitelinks) per entrar a la baralla: més alt = gent més coneguda
+      overlap:0.85,     // dues categories amb els «sí» gairebé iguals (contingut) no surten juntes
+      maxFam:{ambit:4,persona:1,naix:3,mort:2,edat:1,fet:2,amb:2,rol:2,lloc:2,commor:1},
+      pes:{},           // pes per família (per defecte 1): més alt = surt més sovint
+      tries:80
+    };
+    const PRESETS={
+      facil:{deck:32,traps:1,minCell:4,fame:90},
+      dificil:{deck:22,traps:4,minCell:2,fame:0}
+    };
+    let root=null, G=null, placed=[], pos=0, wild=true, locked=false, gaStarted=false, cdTimer=null, fiTimer=null, prova=false, dia='';
+    let fb={cls:'',txt:''};
+
+    // ---- Configuració (amb el mode prova) ----
+    function llegeixCfg(){
+      const cfg=JSON.parse(JSON.stringify(BINGO_CFG));
+      let q=null, d=null;
+      try{ const sp=new URLSearchParams(location.search); q=sp.get('bingo'); d=sp.get('bingo_dia'); }catch(_){}
+      if(q){
+        q.split(',').forEach(function(tros){
+          if(PRESETS[tros]) Object.assign(cfg,PRESETS[tros]);
+          const m=tros.match(/^(\w+):([\d.]+)$/); if(m&&typeof cfg[m[1]]==='number') cfg[m[1]]=parseFloat(m[2]);
+        });
+      }
+      return {cfg:cfg, prova:!!(q||d), dia:(d&&/^\d{4}-\d{2}-\d{2}$/.test(d))?d:todayStr()};
+    }
+
+    // ---- Persones i categories ----
+    function nowYear(){ return new Date().getFullYear(); }
+    function persones(){
+      const NOW=nowYear(), out=[];
+      (HB_DATA.PEOPLE||[]).forEach(function(p){
+        if(typeof p.birth!=='number') return;
+        const alive=(typeof p.death!=='number');
+        out.push({id:p.id, raw:p, name:p.name, desc:p.desc, wiki:p.wiki, wd:p.wd, kind:'person',
+          b:p.birth, d:alive?NOW:p.death, alive:alive,
+          apN:!!p.approx&&p.approx_on!=='mort', apM:!alive&&!!p.approx&&p.approx_on!=='naix',
+          cats:p.cats||[], gender:p.gender, tags:Array.isArray(p.tags)?p.tags:null, sl:p.sitelinks||0,
+          crono:(p.wd?{qid:p.wd,name:p.name,birth:p.birth,death:alive?null:p.death,img:null,desc:p.desc||''}:null)});
+      });
+      return out;
+    }
+    // y dins de [lo,hi]: 'y' / 'n', o 'd' si la data és dubtosa i cau a menys d'APX_GAP d'una vora.
+    function dins(y,ap,lo,hi){
+      if(y>=lo&&y<=hi) return (ap&&(y-lo<APX_GAP||hi-y<APX_GAP))?'d':'y';
+      const dist=y<lo?lo-y:y-hi; return (ap&&dist<APX_GAP)?'d':'n';
+    }
+    function edat(p){ return p.d-p.b-((p.b<0&&p.d>0)?1:0); }   // no hi ha any 0
+    function morAbans(p,n){
+      if(p.alive) return 'n';
+      if(p.apN||p.apM) return 'd';
+      const a=edat(p); if(Math.abs(a-n)<=1) return 'd';   // no sabem el mes
+      return a<n?'y':'n';
+    }
+    function mesDe(p,n){
+      if(p.apN||p.apM) return 'd';
+      const a=edat(p);
+      if(p.alive) return a>n+1?'y':'d';   // viu i encara no hi arriba: no ho sabem
+      if(Math.abs(a-n)<=1) return 'd';
+      return a>n?'y':'n';
+    }
+    // Viu en algun moment de [a,b]. Néixer l'últim any o morir el primer és dubte (no sabem el mes).
+    function viuDurant(p,a,b){
+      if(p.b===b||(!p.alive&&p.d===a)) return 'd';
+      if(p.apN&&Math.abs(p.b-b)<APX_GAP) return 'd';
+      if(p.apM&&Math.abs(p.d-a)<APX_GAP) return 'd';
+      return (p.b<b&&p.d>a)?'y':'n';
+    }
+    // La mateixa regla que el «Contemporanis?» (classify + incertAmbigu).
+    function coincideix(p,R){
+      if(p.id===R.id) return 'd';
+      const ov=Math.min(p.d,R.d)-Math.max(p.b,R.b);
+      if(ov===0) return 'd';
+      const fi=(p.d<=R.d)?p:R, ini=(p.b>=R.b)?p:R;
+      if((fi.apM||ini.apN)&&Math.abs(ov)<APX_GAP) return 'd';
+      return ov>=1?'y':'n';
+    }
+    function teTag(p,tag){ return p.tags?(p.tags.indexOf(tag)>=0?'y':'n'):'d'; }
+    function delGrup(p,pref,bons){   // naix_* / mort_*: sense cap tag del grup, no ho sabem
+      const g=(p.tags||[]).filter(function(x){ return x.indexOf(pref)===0; });
+      if(!g.length) return 'd';
+      return g.some(function(x){ return bons.indexOf(x)>=0; })?'y':'n';
+    }
+    const ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'];
+    function rang(lo,hi){ return lo===-Infinity?t('bin_r_abans',{y:hi+1}):(hi===Infinity?t('bin_r_des',{y:lo}):lo+'–'+hi); }
+    const ERES=[['ant',-Infinity,475],['mit',476,1491],['mod',1492,1788],['con',1789,Infinity]];
+    const FETS=[['revfr',1789,1799],['ww1',1914,1918],['ww2',1939,1945],['lluna',1969,1969],['2000',2000,2000],['colom',1492,1492],['const',1453,1453]];
+    const REFS=['cesar','galileu','shakespeare','newton','mozart','napoleon','darwin','marx','gandhi','einstein','picasso'];
+    const AMBITS=['philosophy','music','literature','science','politics','painting','religion','sport','cinema','art'];
+    const CONTS=['europa','asia','africa','america','oceania'];
+    // Cada categoria: id estable, família (per repartir el cartró), etiqueta {k,v,r} i avaluador p → 'y'|'n'|'d'.
+    function cataleg(tots){
+      const C=[], add=function(id,fam,lab,ev){ C.push({id:id,fam:fam,lab:lab,ev:ev}); };
+      AMBITS.forEach(function(s){ add('cat:'+s,'ambit',function(){ return {k:t('bin_k_ambit'),v:t('bin_cat_'+s)}; },function(p){ return p.cats.indexOf(s)>=0?'y':'n'; }); });
+      add('dona','persona',function(){ return {v:t('bin_dona')}; },function(p){ return p.gender==='F'?'y':(p.gender==='M'?'n':'d'); });
+      add('viu','persona',function(){ return {v:t('bin_viu')}; },function(p){ return p.alive?'y':'n'; });
+      ERES.forEach(function(e){
+        add('naix:'+e[0],'naix',function(){ return {k:t('bin_k_naix'),v:t('bin_era_'+e[0]),r:rang(e[1],e[2])}; },function(p){ return dins(p.b,p.apN,e[1],e[2]); });
+        add('mort:'+e[0],'mort',function(){ return {k:t('bin_k_mort'),v:t('bin_era_'+e[0]),r:rang(e[1],e[2])}; },function(p){ return p.alive?'n':dins(p.d,p.apM,e[1],e[2]); });
+      });
+      for(let s=12;s<=21;s++){
+        const lo=(s-1)*100+1, hi=s*100;
+        add('naixs:'+s,'naix',function(){ return {k:t('bin_k_naix'),v:t('bin_segle',{rom:ROM[s],n:s}),r:lo+'–'+hi}; },function(p){ return dins(p.b,p.apN,lo,hi); });
+        add('morts:'+s,'mort',function(){ return {k:t('bin_k_mort'),v:t('bin_segle',{rom:ROM[s],n:s}),r:lo+'–'+hi}; },function(p){ return p.alive?'n':dins(p.d,p.apM,lo,hi); });
+      }
+      add('naix:ac','naix',function(){ return {k:t('bin_k_naix'),v:t('bin_ac')}; },function(p){ return dins(p.b,p.apN,-Infinity,-1); });
+      [40,50].forEach(function(n){ add('edat:<'+n,'edat',function(){ return {k:t('bin_k_mort'),v:t('bin_abans_anys',{n:n})}; },function(p){ return morAbans(p,n); }); });
+      [80].forEach(function(n){ add('edat:>'+n,'edat',function(){ return {k:t('bin_k_viure'),v:t('bin_mes_anys',{n:n})}; },function(p){ return mesDe(p,n); }); });
+      FETS.forEach(function(f){ add('fet:'+f[0],'fet',function(){ return {k:t('bin_k_viure'),v:t('bin_fet_'+f[0]),r:f[0]==='2000'?'':(f[1]===f[2]?String(f[1]):f[1]+'–'+f[2])}; },function(p){ return viuDurant(p,f[1],f[2]); }); });
+      REFS.forEach(function(id){
+        const R=tots.find(function(p){ return p.id===id; }); if(!R) return;
+        add('amb:'+id,'amb',function(){ return {k:t('bin_k_amb'),v:R.name}; },function(p){ return coincideix(p,R); });
+      });
+      add('nobel','rol',function(){ return {v:t('bin_nobel')}; },function(p){ return teTag(p,'nobel'); });
+      add('monarca','rol',function(){ return {v:t('bin_monarca')}; },function(p){ return teTag(p,'monarca'); });
+      CONTS.forEach(function(c){ add('cont:'+c,'lloc',function(){ return {k:t('bin_k_lloc'),v:t('bin_cont_'+c)}; },function(p){ return delGrup(p,'naix_',['naix_'+c]); }); });
+      add('violenta','commor',function(){ return {k:t('bin_k_mort'),v:t('bin_violenta')}; },function(p){ return p.alive?'n':delGrup(p,'mort_',['mort_assassinat','mort_executat']); });
+      return C;
+    }
+    function massaSemblants(a,b,lim){
+      let comu=0; a.yes.forEach(function(i){ if(b.yes.has(i)) comu++; });
+      return comu/Math.min(a.yes.size,b.yes.size)>lim;
+    }
+    // Aparellament perfecte casella ↔ personatge (Kuhn), amb l'ordre barrejat: així la solució canvia cada dia.
+    function aparella(perCasella,rng){
+      const amo=new Map(), sol=new Array(perCasella.length).fill(-1);
+      const llistes=perCasella.map(function(l){ return seededShuffle(l,rng); });
+      function prova_(c,vist){
+        const l=llistes[c];
+        for(let k=0;k<l.length;k++){ const e=l[k]; if(vist.has(e)) continue; vist.add(e);
+          if(!amo.has(e)||prova_(amo.get(e),vist)){ amo.set(e,c); sol[c]=e; return true; } }
+        return false;
+      }
+      const ordre=seededShuffle(perCasella.map(function(_,i){ return i; }),rng);
+      for(let k=0;k<ordre.length;k++) if(!prova_(ordre[k],new Set())) return null;
+      return sol;
+    }
+
+    // ---- El generador ----
+    // Torna {cells:[16 categories], deck:[{p,fits:[caselles]}], sol:[per casella, índex de la baralla]} o null.
+    function genera(ds,cfg){
+      const rng=mulberry32(seedFromStr('bingo:'+ds));
+      const reg=regioJoc('bin');
+      const tots=persones();
+      const pool=tots.filter(function(p){ return esDeRegio(p.raw,reg)&&p.sl>=cfg.fame; });
+      if(pool.length<cfg.deck) return null;
+      const cats=cataleg(tots);
+      cats.forEach(function(c){
+        c.r=pool.map(function(p){ return c.ev(p); });
+        c.yes=new Set(); c.r.forEach(function(v,i){ if(v==='y') c.yes.add(i); });
+      });
+      const cands=cats.filter(function(c){ return c.yes.size>=cfg.minYes && c.yes.size<=pool.length*cfg.maxYes; });
+      for(let tr=0;tr<cfg.tries;tr++){
+        // Tria ponderada (Efraimidis–Spirakis) respectant el màxim per família i sense parelles quasi iguals.
+        const ord=cands.map(function(c){ return {c:c,k:Math.pow(rng(),1/((cfg.pes&&cfg.pes[c.fam])||1))}; })
+          .sort(function(a,b){ return b.k-a.k; }).map(function(o){ return o.c; });
+        const tria=[], nf={};
+        for(let k=0;k<ord.length&&tria.length<N;k++){
+          const c=ord[k];
+          if((nf[c.fam]||0)>=(cfg.maxFam[c.fam]!=null?cfg.maxFam[c.fam]:2)) continue;
+          if(tria.some(function(o){ return massaSemblants(o,c,cfg.overlap); })) continue;
+          tria.push(c); nf[c.fam]=(nf[c.fam]||0)+1;
+        }
+        if(tria.length<N) continue;
+        const cells=seededShuffle(tria,rng);
+        // Elegibles: cap dubte en cap de les 16 caselles.
+        const E=[];
+        pool.forEach(function(p,i){
+          if(cells.some(function(c){ return c.r[i]==='d'; })) return;
+          const fits=[]; cells.forEach(function(c,ci){ if(c.r[i]==='y') fits.push(ci); });
+          E.push({p:p,fits:fits});
+        });
+        const perCasella=cells.map(function(){ return []; });
+        E.forEach(function(e,ei){ e.fits.forEach(function(ci){ perCasella[ci].push(ei); }); });
+        if(perCasella.some(function(l){ return l.length<Math.max(1,cfg.minCell); })) continue;
+        const sol=aparella(perCasella,rng); if(!sol) continue;
+        // Baralla: la solució + reforços (primer els que cobreixen caselles curtes) + paranys.
+        const enSol=new Set(sol), cover=new Array(N).fill(0);
+        sol.forEach(function(ei){ E[ei].fits.forEach(function(ci){ cover[ci]++; }); });
+        const resta=seededShuffle(E.map(function(_,ei){ return ei; }).filter(function(ei){ return !enSol.has(ei); }),rng);
+        const paranys=resta.filter(function(ei){ return !E[ei].fits.length; }).slice(0,cfg.traps);
+        const altres=resta.filter(function(ei){ return E[ei].fits.length>0; });
+        const nExtra=Math.max(0,cfg.deck-N-paranys.length), extra=[];
+        while(extra.length<nExtra&&altres.length){
+          let best=0, bs=-1;
+          for(let k=0;k<altres.length;k++){
+            const s=E[altres[k]].fits.reduce(function(a,ci){ return a+(cover[ci]<cfg.minCell?1:0); },0);
+            if(s>bs){ bs=s; best=k; }
+          }
+          const ei=altres.splice(best,1)[0]; extra.push(ei); E[ei].fits.forEach(function(ci){ cover[ci]++; });
+        }
+        const ordreBaralla=seededShuffle(sol.concat(extra,paranys),rng);
+        const deck=ordreBaralla.map(function(ei){ return E[ei]; });
+        return {cells:cells, deck:deck, sol:sol.map(function(ei){ return ordreBaralla.indexOf(ei); }), intents:tr+1};
+      }
+      return null;
+    }
+
+    // ---- Simulació (consola: __BINGO.sim(365) / __BINGO.sim(365,'dificil')) ----
+    // Dos jugadors que ho saben TOT (no s'equivoquen mai): l'ingenu posa cada carta a una casella qualsevol de les
+    // que li van bé; l'espavilat, a la que menys cartes de la resta de la baralla podrien omplir. Tots dos fan
+    // servir el comodí amb la primera carta que en tapi 3 o més. Mesura com de generosa és la baralla.
+    function juga(g,llest,rng){
+      const obert=new Array(N).fill(true); let ple=0, comodi=true;
+      for(let i=0;i<g.deck.length&&ple<N;i++){
+        const f=g.deck[i].fits.filter(function(ci){ return obert[ci]; });
+        if(!f.length) continue;
+        if(comodi&&f.length>=3){ f.forEach(function(ci){ obert[ci]=false; ple++; }); comodi=false; continue; }
+        let ci;
+        if(llest){
+          let millor=Infinity;
+          f.forEach(function(c){ let n=0; for(let j=i+1;j<g.deck.length;j++) if(g.deck[j].fits.indexOf(c)>=0) n++; if(n<millor){ millor=n; ci=c; } });
+        } else ci=f[Math.floor(rng()*f.length)];
+        obert[ci]=false; ple++;
+      }
+      return ple;
+    }
+    function sim(n,preset){
+      const cfg=JSON.parse(JSON.stringify(BINGO_CFG));
+      if(typeof preset==='string'&&PRESETS[preset]) Object.assign(cfg,PRESETS[preset]);
+      else if(preset&&typeof preset==='object') Object.assign(cfg,preset);
+      n=n||365; const rng=mulberry32(7);
+      let fallits=0, ing=0, lle=0, sumIng=0, sumLle=0, sumDeck=0, sumFits=0, sumIntents=0;
+      const usades={};
+      for(let k=0;k<n;k++){
+        const d=new Date(); d.setDate(d.getDate()+k); const ds=todayStr(d);
+        const g=genera(ds,cfg); if(!g){ fallits++; continue; }
+        sumIntents+=g.intents; sumDeck+=g.deck.length;
+        g.deck.forEach(function(c){ sumFits+=c.fits.length; });
+        g.cells.forEach(function(c){ usades[c.id]=(usades[c.id]||0)+1; });
+        const a=juga(g,false,rng), b=juga(g,true,rng);
+        sumIng+=a; sumLle+=b; if(a===N) ing++; if(b===N) lle++;
+      }
+      const ok=n-fallits, pc=function(x){ return ok?Math.round(x/ok*100)+'%':'-'; }, mj=function(x){ return ok?Math.round(x/ok*10)/10:'-'; };
+      return {dies:n, sense_bingo:fallits, acaba_ingenu:pc(ing), acaba_espavilat:pc(lle), caselles_ingenu:mj(sumIng), caselles_espavilat:mj(sumLle),
+        baralla:mj(sumDeck), caselles_per_carta:ok?Math.round(sumFits/sumDeck*100)/100:'-', intents:mj(sumIntents),
+        categories:Object.keys(usades).sort(function(a,b){ return usades[b]-usades[a]; }).map(function(k){ return k+' '+usades[k]; }).join(' · ')};
+    }
+
+    // ---- Pantalla ----
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function anys(p){ return fmtYear(p.b)+'–'+(p.alive?t('con_alive'):fmtYear(p.d)); }
+    function plens(){ return placed.filter(function(x){ return x>=0; }).length; }
+    function queden(){ return Math.max(0,G.deck.length-pos); }
+    const ICO_CARTA='<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3.2" y="1.8" width="9.6" height="12.4" rx="1.6"/></svg>';
+    function navStat(amagat){ setNavStat('<div class="gscore"><span class="n" aria-label="'+t('bin_left_aria')+'">'+ICO_CARTA+queden()+'</span></div>',amagat); }
+    function cellHTML(ci,final){
+      const c=G.cells[ci], L=c.lab(), pl=placed[ci];
+      let nm='';
+      if(pl>=0) nm='<span class="bnm">'+esc(G.deck[pl].p.name)+'</span>';
+      else if(final) nm='<span class="bnm">'+t('bin_could')+': '+esc(G.deck[G.sol[ci]].p.name)+'</span>';
+      return '<'+(final?'div':'button type="button"')+' class="bcell'+(pl>=0?' on':(final?' buit':''))+'" data-c="'+ci+'">'
+        +(nm?'<span class="bsum">'+esc((L.k?L.k+' · ':'')+L.v)+'</span>'
+            :(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':''))
+        +nm+'</'+(final?'div':'button')+'>';
+    }
+    function render(){
+      const cur=G.deck[pos];
+      root.innerHTML='<div class="game bin">'
+        +'<div class="bintop">'
+          +'<div class="itemcard bincard enter"><div class="nm" data-desc="1" role="button" tabindex="0">'+esc(cur.p.name)+'</div>'
+          +'<div class="binfb'+(fb.cls?' '+fb.cls:'')+'">'+(fb.txt||t('bin_tap'))+'</div></div>'
+          +'<div class="binbtns">'
+            +'<button class="choice binskip" type="button">'+t('bin_skip')+'</button>'
+            +'<button class="pass binwild" type="button" title="'+t('bin_wild_t')+'"'+(wild?'':' disabled')+'><span class="jk">🃏</span><span class="jt">'+t('bin_wild')+'</span></button>'
+          +'</div>'
+        +'</div>'
+        +'<div class="binboard">'+G.cells.map(function(_,ci){ return cellHTML(ci,false); }).join('')+'</div>'
+        +'<div class="binfoot">'+(prova?'<span class="binprova">'+t('bin_test')+'</span>':'')+'<button class="binhelp" type="button">'+t('bin_help')+'</button></div>'
+        +'</div>';
+      tancaDesc();
+      const nm=root.querySelector('.bincard .nm');
+      const obre=function(){ obreDesc(nm,cur.p,true); };
+      nm.addEventListener('click',obre);
+      nm.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); obre(); } });
+      root.querySelector('.binskip').addEventListener('click',function(){ juga_({tipus:'passa'}); });
+      root.querySelector('.binwild').addEventListener('click',function(){ juga_({tipus:'comodi'}); });
+      root.querySelectorAll('.binboard .bcell').forEach(function(b){ b.addEventListener('click',function(){ juga_({tipus:'casella',ci:+b.dataset.c}); }); });
+      root.querySelector('.binhelp').addEventListener('click',obreNormes);
+      navStat();
+    }
+    function desa(){
+      if(prova) return;
+      writeLS(PROG_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild});
+    }
+    function juga_(acc){
+      if(locked||!G||pos>=G.deck.length) return;
+      if(!gaStarted){ gaStarted=true; track('joc_iniciat',{joc:'bingo',mode:prova?'prova':'default'}); }
+      const cur=G.deck[pos], p=cur.p;
+      let nous=[], malament=-1;
+      if(acc.tipus==='passa'){ fb={cls:'',txt:'↷ '+esc(p.name)+' · '+anys(p)}; pos++; }
+      else if(acc.tipus==='comodi'){
+        if(!wild) return;
+        wild=false;
+        nous=cur.fits.filter(function(ci){ return placed[ci]<0; });
+        nous.forEach(function(ci){ placed[ci]=pos; });
+        fb=nous.length?{cls:'ok',txt:'🃏 '+esc(p.name)+' · '+t('bin_wild_ok',{n:nous.length})}:{cls:'no',txt:'🃏 '+esc(p.name)+' · '+t('bin_wild_none')};
+        pos++;
+      } else {
+        const ci=acc.ci; if(placed[ci]>=0) return;
+        if(cur.fits.indexOf(ci)>=0){ placed[ci]=pos; nous=[ci]; fb={cls:'ok',txt:'✓ '+esc(p.name)+' · '+anys(p)}; pos++; }
+        else {
+          malament=ci;
+          const seg=G.deck[pos+1];
+          fb={cls:'no',txt:'✗ '+esc(p.name)+' · '+anys(p)+'<br>'+t('bin_no')+(seg?' · '+t('bin_perd',{nm:esc(seg.p.name)}):'')};
+          pos+=2;
+        }
+      }
+      if(pos>G.deck.length) pos=G.deck.length;
+      desa();
+      const acaba=(plens()===N||pos>=G.deck.length);
+      if(acaba){
+        // Última jugada: es veu al cartró un moment abans del resultat.
+        locked=true; pintaUltima(nous,malament);
+        fiTimer=setTimeout(function(){ locked=false; finish(); }, 1300);
+        return;
+      }
+      render();
+      nous.forEach(function(ci){ const b=root.querySelector('.bcell[data-c="'+ci+'"]'); if(b) b.classList.add('nou'); });
+      if(malament>=0){ const b=root.querySelector('.bcell[data-c="'+malament+'"]'); if(b) b.classList.add('flash-no'); }
+      // Breu bloqueig: un doble toc no ha de col·locar també la carta següent.
+      locked=true; setTimeout(function(){ locked=false; },280);
+    }
+    function pintaUltima(nous,malament){
+      const bd=root.querySelector('.binboard'); if(bd) bd.innerHTML=G.cells.map(function(_,ci){ return cellHTML(ci,false); }).join('');
+      nous.forEach(function(ci){ const b=root.querySelector('.bcell[data-c="'+ci+'"]'); if(b) b.classList.add('nou'); });
+      if(malament>=0){ const b=root.querySelector('.bcell[data-c="'+malament+'"]'); if(b) b.classList.add('flash-no'); }
+      const f=root.querySelector('.binfb'); if(f){ f.innerHTML=fb.txt; f.className='binfb'+(fb.cls?' '+fb.cls:''); }
+      root.querySelectorAll('.binbtns button,.binboard .bcell').forEach(function(b){ b.disabled=true; });
+      navStat();
+    }
+    function obreNormes(){
+      tancaNormes();
+      const ov=document.createElement('div'); ov.className='pinvov binnormes';
+      ov.innerHTML='<div class="pinvmodal" role="dialog"><button class="pinvx" type="button" aria-label="'+t('close')+'">✕</button>'
+        +'<div class="pinvtitle">'+t('bin_help')+'</div><ul class="binrules">'
+        +['bin_r1','bin_r2','bin_r3','bin_r4','bin_r5','bin_r6'].map(function(k){ return '<li>'+t(k)+'</li>'; }).join('')
+        +'</ul></div>';
+      document.body.appendChild(ov);
+      requestAnimationFrame(function(){ ov.classList.add('show'); });
+      ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.pinvx')) tancaNormes(); });
+    }
+    function tancaNormes(){ document.querySelectorAll('.binnormes').forEach(function(x){ x.remove(); }); }
+
+    function finish(){
+      const days=prova?0:tocaRatxa(STREAK_KEY);
+      track('joc_completat',{joc:'bingo',mode:prova?'prova':'default',caselles:plens(),usades:pos,ratxa:days});
+      if(!prova){ writeLS(DAILY_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild}); esborraProg(PROG_KEY); }
+      showResult();
+    }
+    function quadrets(){
+      let s=''; for(let r=0;r<4;r++){ for(let c=0;c<4;c++) s+=placed[r*4+c]>=0?'🟩':'⬜'; if(r<3) s+='\n'; } return s;
+    }
+    function showResult(){
+      if(fiTimer){ clearTimeout(fiTimer); fiTimer=null; }
+      const st=readLS(STREAK_KEY); const days=prova?0:(st?(st.days||0):0);
+      const n=plens();
+      const nivell=n>=N?1:(n>=12?2:(n>=8?3:4));
+      navStat(true);
+      const gent=[]; G.cells.forEach(function(_,ci){ const k=placed[ci]>=0?placed[ci]:G.sol[ci]; const c=G.deck[k].p.crono; if(c&&!gent.some(function(x){ return x.qid===c.qid; })) gent.push(c); });
+      root.innerHTML='<div class="gameover bin">'
+        +resTitol(nivell,'h2')
+        +resMarcador(n+'/'+N, t('bin_cells'), days)
+        +'<div class="binboard fi">'+G.cells.map(function(_,ci){ return cellHTML(ci,true); }).join('')+'</div>'
+        +(gent.length?'<button class="concrono okrow bincrono" type="button">'+t('see_crono_lbl')+'</button>':'')
+        +'<div class="cdn">'+compteHTML('bcd')+'</div>'
+        +(prova?'<div class="binfoot"><span class="binprova">'+t('bin_test')+'</span><button class="binhelp binrestart" type="button">'+t('bin_restart')+'</button></div>':'')
+        +endBtnsHTML('bingo','data-x="share"',true)
+        +'</div>';
+      const sh=root.querySelector('[data-x="share"]'); if(sh) sh.addEventListener('click',function(){ comparteix(shareCard('bingo','',dia,n+'/'+N,t('bin_cells'),days,quadrets()),sh); });
+      const cr=root.querySelector('.bincrono'); if(cr) cr.addEventListener('click',function(){ goToCronograma('bingo',gent); });
+      const rs=root.querySelector('.binrestart'); if(rs) rs.addEventListener('click',function(){ comença(); });
+      wireEndBtns(root);
+      cdTimer=tictac('bcd',cdTimer);
+    }
+    function comença(){
+      placed=new Array(N).fill(-1); pos=0; wild=true; locked=false; fb={cls:'',txt:''};
+      render();
+    }
+    function start(){
+      if(fiTimer){ clearTimeout(fiTimer); fiTimer=null; }
+      if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
+      if(!dataOk()){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
+      const c=llegeixCfg(); prova=c.prova; dia=c.dia;
+      G=genera(dia,c.cfg);
+      if(!G){ root.innerHTML='<div class="err">'+t('bin_err')+'</div>'; return; }
+      if(!prova){
+        const daily=readLS(DAILY_KEY);
+        if(daily&&daily.date===dia&&daily.v===DAILY_V&&Array.isArray(daily.placed)&&daily.placed.length===N){
+          placed=daily.placed.slice(); pos=daily.pos||0; wild=!!daily.wild; showResult(); return;
+        }
+        const pr=llegeixProg(PROG_KEY);
+        if(pr&&pr.v===DAILY_V&&Array.isArray(pr.placed)&&pr.placed.length===N){
+          placed=pr.placed.slice(); pos=pr.pos||0; wild=pr.wild!==false; locked=false; fb={cls:'',txt:''}; gaStarted=pos>0;
+          if(plens()===N||pos>=G.deck.length){ finish(); return; }
+          render(); return;
+        }
+      }
+      comença();
+    }
+    function binEsc(e){ if(e.key==='Escape'){ tancaDesc(); tancaNormes(); } }
+
+    // Hook de proves i d'ajust (no afecta el joc).
+    try{ window.__BINGO={ gen:function(ds,preset){ const cfg=JSON.parse(JSON.stringify(BINGO_CFG)); if(typeof preset==='string'&&PRESETS[preset]) Object.assign(cfg,PRESETS[preset]); else if(preset&&typeof preset==='object') Object.assign(cfg,preset); return genera(ds||todayStr(),cfg); }, sim:sim, cfg:BINGO_CFG, presets:PRESETS }; }catch(_){}
+
+    return {
+      mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'bingo'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',binEsc); start(); },
+      unmount(){ document.removeEventListener('pointerdown',foraDesc,true); document.removeEventListener('keydown',binEsc); tancaDesc(); tancaNormes(); if(fiTimer){ clearTimeout(fiTimer); fiTimer=null; } if(cdTimer){ clearInterval(cdTimer); cdTimer=null; } root=null; }
+    };
+  })();
+
+  const MODULES={ abansdespres: AbansDespres, personatgedia: PersonatgeDia, ordena: OrdenaLinia, memory: MemoryGame, contemporanis: Contemporanis, bingo: Bingo };
 
   // Estat del dia per targeta: ✓ fet avui, 🔥 ratxa, o el badge per defecte. Només llegeix localStorage (cap canvi de dades).
   function aliveDays(key){ const s=readLS(key); if(!s||!s.days) return 0; return (s.last===todayStr()||s.last===yesterdayStr())?s.days:0; }
@@ -3532,9 +4299,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     if(id==='ordena'){ const d=readLS('hb_ord_daily'); return !!(d&&d.date===T); }
     if(id==='memory'){ const ms=readLS('hb_memory_state'); return !!(ms&&ms.date===T&&((ms.easy&&ms.easy.done)||(ms.hard&&ms.hard.done))); }
     if(id==='contemporanis'){ const d=readLS('hb_con_daily'); return !!(d&&d.date===T); }
+    if(id==='bingo'){ const d=readLS('hb_bin_daily'); return !!(d&&d.date===T); }
     return false;
   }
-  const STREAK_KEYS={abansdespres:'hb_ad_streak',ordena:'hb_ord_streak',memory:'hb_memory_streak',contemporanis:'hb_con_streak'};
+  const STREAK_KEYS={abansdespres:'hb_ad_streak',ordena:'hb_ord_streak',memory:'hb_memory_streak',contemporanis:'hb_con_streak',bingo:'hb_bin_streak'};
   function gameBadge(g){
     if(!MODULES[g.id]) return '<span class="soon">'+t('badge_soon')+'</span>';
     if(g.id==='personatgedia'){
