@@ -38,7 +38,7 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **Resultats en un popup** estàndard (títol, marcador, compte enrere, Comparteix): s'obre sol només en **acabar**
     la partida. Si tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha
     d'anar tancant popups); el botó «Resultats» del menú el torna a obrir. Al joc acabat hi queda el títol del
-    nivell (Ordena: al lloc del botó; Memory: sota el tauler; Abans o després i Contemporanis: amb les cartes per
+    nivell (Ordena: cap, només la llista corregida, centrada; Memory: sota el tauler; Abans o després i Contemporanis: amb les cartes per
     repassar), i els noms porten al cronograma com abans. El Personatge del dia no té resultat.
   - **Botó estàndard**: `.endbtn` (+ `.sec` contorn, `.clar` crema, `.ico` només icona). No se'n dissenya cap altre.
 - **Barra de joc comuna (29/11/2026)** — ⚠️ en part substituïda pel marc nou de dalt (la casa i el «Següent» ara
