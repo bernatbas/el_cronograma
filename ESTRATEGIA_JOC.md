@@ -27,8 +27,12 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **Scroll permès a la pàgina; el JOC ha de cabre sencer** a la pantalla (es mesura amb `100cqh` de
     `main#app.nou`). Menú, ajuda, etc. poden quedar a sota.
   - A dalt, **només el nom del joc** i **«Com s'hi juga»** (popup amb els punts de `how` del joc a `GAMES`).
-  - A sota del joc, **menú estàndard**: anterior · inici · (resultats) · següent (`pintaMenuJoc`, `#gmenu`).
-    Anterior/següent = els veïns de la llista, **jugats o no**, fent la volta. Si no hi cap, només fletxes.
+  - **Menú estàndard enganxat a baix** (fora de `main`, al mateix lloc a tots els jocs): anterior · inici ·
+    (resultats, només icona) · següent (`pintaMenuJoc`, `#gmenu`). Anterior/següent = els veïns de la llista,
+    **jugats o no**, fent la volta; si no hi cap el text, el perden **tots dos** (mai un sol).
+  - **Un sol component**: menú, ajuda i popup viuen al router; cada joc només declara `nou`/`how` a `GAMES` i crida
+    `setResultats(fn)` en acabar (contracte al codi, sobre `obrePopup`). No es copia res a cada joc.
+  - Al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»).
   - **Resultats en un popup** (`obrePopup`/`setResultats`): s'obre sol només en **acabar** la partida. Si
     tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha d'anar
     tancant popups); el botó «Resultats» del menú el torna a obrir.

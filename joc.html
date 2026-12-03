@@ -357,10 +357,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .gnhow .lbl{text-decoration:underline dotted;text-underline-offset:3px;}
   @media (hover:hover){ .gnhow:hover{color:var(--text);background:var(--surface);} }
   .gnav.nou.estret .gnhow .lbl{display:none;}
-  .gmenu{display:flex;justify-content:center;align-items:center;gap:8px;margin:12px auto 4px;max-width:100%;}
+  .gmenu{flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px 12px;box-sizing:border-box;width:100%;}   /* fora de main: sempre a baix, al mateix lloc a tots els jocs */
+  .gmenu[hidden]{display:none;}
   .gmb{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-height:36px;padding:5px 14px;border-radius:var(--r-card);border:1.5px solid var(--topbar-bg);background:none;color:var(--topbar-bg);font:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;}
   .gmb svg{width:17px;height:17px;flex:0 0 auto;}
-  .gmb.casa{padding-left:10px;padding-right:10px;}
+  .gmb.casa,.gmb.res{padding-left:10px;padding-right:10px;}
   .gmb.res{background:var(--topbar-bg);color:#fff;}
   @media (hover:hover){ .gmb.sec:hover{background:rgba(184,80,60,.08);} .gmb.res:hover{filter:brightness(1.06);} }
   .gmenu.compacte .gmb.sec .lbl{display:none;} .gmenu.compacte .gmb.sec{padding-left:11px;padding-right:11px;}   /* si no hi cap: anterior i següent, només la fletxa */
@@ -369,7 +370,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .jres .gameover{padding:0;}
   .jres .stats{margin:10px 0 14px;}
   .jres .cdn{margin:0 0 12px;}
-  .jres .jcrono{width:100%;margin-top:12px;text-align:center;}
   /* Pantalles baixes (mòbil en horitzontal) i tàctils: la barra s'aprima, que l'alçada és la que és. */
   @media (max-height:560px),(pointer:coarse){
     .gamenav{padding:8px 12px 0;}
@@ -378,6 +378,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gnav .endbtn{min-height:30px;padding-top:3px;padding-bottom:3px;font-size:13px;}
     .gnt{font-size:17px;}
     .gmb{min-height:32px;font-size:13px;}
+    .gmenu{padding:5px 12px 7px;}
   }
 
   /* Cantonades i alçada com els botons de la topbar (8px, no píndola), una mica més fins. */
@@ -1007,6 +1008,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .binprovaw{display:flex;justify-content:center;margin-top:8px;}
   .binhelp{background:none;border:none;font:inherit;font-size:12.5px;color:var(--text2);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;padding:2px 8px;}
   .game.bin.fi .binhead .nm{text-decoration:none;cursor:default;}
+  .game.bin.fi .bcell[data-k]{cursor:pointer;}
+  .game.bin.fi .bcell[data-k] .bnm{text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;}
+  @media (hover:hover){ .game.bin.fi .bcell[data-k]:hover{box-shadow:inset 0 0 0 2px var(--topbar-bg);} }
   /* Resultat: la franja diu el resultat (títol, compte enrere; a la dreta caselles i ratxa); el cartró no es mou. */
   .game.bin.fi .binhead{height:78px;overflow:hidden;}   /* l'alçada de la franja de joc: el cartró no es mou ni un píxel */
   .game.bin.fi .binhead .nm{font-size:18px;line-height:1.05;}
@@ -1153,6 +1157,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 </header>
 <div class="gamenav" id="gamenav" hidden></div>
 <main id="app"></main>
+<nav class="gmenu" id="gmenu" hidden></nav>
 <footer class="footer">
   <span>© 2026 Babilinia · <span data-i18n="footer_by">per</span> <span data-i18n-skip>Bernat B.</span></span>
   <span><span data-i18n="footer_source">Dades de</span> <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0</a></span>
@@ -2189,6 +2194,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // · Els resultats van en un popup: s'obre sol en ACABAR la partida; si tornes a un joc ja jugat, el veus acabat i
   //   sense popup (si no, navegar endavant i enrere voldria tancar un popup a cada joc). El joc el registra amb
   //   setResultats(fn) i el menú hi posa el botó.
+  // CONTRACTE per a un joc amb el marc nou (tot el menú, l'ajuda i el popup viuen AQUÍ, cap joc en té còpia):
+  //   1. A GAMES: `nou:true` i `how:[claus i18n]` (els punts de «Com s'hi juga»).
+  //   2. El joc es mesura amb 100cqh/100cqw de main#app (el menú és fora de main, a baix: ja està descomptat).
+  //   3. En acabar: setResultats(obre) i, si l'acaba de jugar ara, obre(). Per pintar el popup: obrePopup(cls, html).
+  //   4. Si torna a començar (mode prova): setResultats(null). La resta (anterior/següent, inici, tancar popups en
+  //      canviar de joc) la fa el router.
   const ICO_AJUDA='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M7 7.1a2.1 2.1 0 1 1 2.8 2c-.5.2-.8.6-.8 1.1v.4"/><circle cx="9" cy="13.1" r=".4" fill="currentColor"/></svg>';
   const ICO_RES='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 14.5V9.5M9 14.5V4M14 14.5V7"/></svg>';
   const ICO_ANT='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 3.8 6 9l5.2 5.2"/></svg>';
@@ -2209,6 +2220,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     obrePopup('jhow','<div class="pinvtitle">'+t('how_lbl')+'</div><ul class="jhowl">'+g.how.map(function(k){ return '<li>'+t(k)+'</li>'; }).join('')+'</ul>');
   }
   let resFn=null, menuDe=null;
+  const gmenuEl=document.getElementById('gmenu');
   function setResultats(fn){ resFn=fn||null; if(menuDe) pintaMenuJoc(menuDe); }
   function jocVei(actual,dir){
     const ids=GAMES.filter(function(g){ return MODULES[g.id]; }).map(function(g){ return g.id; });
@@ -2220,7 +2232,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const ant=jocVei(id,-1), seg=jocVei(id,1);
     el.innerHTML='<button class="gmb sec" type="button" data-go="'+ant+'" data-dir="ant" aria-label="'+t('prev_game')+'">'+ICO_ANT+'<span class="lbl">'+t('prev_game')+'</span></button>'
       +'<button class="gmb sec casa" type="button" data-x="hub" aria-label="'+t('back_all')+'">'+ICO_CASA+'</button>'
-      +(resFn?'<button class="gmb res" type="button" data-x="res">'+ICO_RES+'<span class="lbl">'+t('results_lbl')+'</span></button>':'')
+      +(resFn?'<button class="gmb res" type="button" data-x="res" aria-label="'+t('results_lbl')+'" title="'+t('results_lbl')+'">'+ICO_RES+'</button>':'')
       +'<button class="gmb sec" type="button" data-go="'+seg+'" data-dir="seg" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_game')+'</span>'+ICO_DESP+'</button>';
     wireHubBtn(el);
     el.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ track(b.dataset.dir==='ant'?'joc_anterior':'joc_seguent',{joc:b.dataset.go,des_de:'menu'}); location.hash='#/'+b.dataset.go; }); });
@@ -4175,25 +4187,39 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function navStat(){ setNavStat(''); }   // quants en queden ja ho diu la franja
     // Casella buida al final: el primer de la baralla que hi encaixava i no s'ha fet servir enlloc; si
     // tots s'han fet servir, el primer i prou.
-    function suggereix(ci){
-      let primer=-1;
-      for(let k=0;k<G.deck.length;k++){
-        if(G.deck[k].fits.indexOf(ci)<0) continue;
-        if(primer<0) primer=k;
-        if(placed.indexOf(k)<0) return k;
+    // Caselles buides al final: per a cada una, algú de la baralla que hi encaixava i NO s'ha col·locat enlloc, sense
+    // repetir-ne cap entre caselles (aparellament amb camins augmentants, com el del generador; en cas d'empat, el
+    // que surt abans a la baralla). Si per a una casella no queda ningú així, un dels col·locats que no s'hagi
+    // suggerit ja; i si tampoc, el primer que hi encaixava.
+    let sugg=null;
+    function suggeriments(){
+      const buides=[]; for(let ci=0;ci<N;ci++) if(placed[ci]<0) buides.push(ci);
+      const tots=function(ci){ const r=[]; for(let k=0;k<G.deck.length;k++) if(G.deck[k].fits.indexOf(ci)>=0) r.push(k); return r; };
+      const lliures=function(ci){ return tots(ci).filter(function(k){ return placed.indexOf(k)<0; }); };
+      const mt={}, out={};
+      function prova(ci,llista,vist){
+        const c=llista(ci);
+        for(let i=0;i<c.length;i++){ const k=c[i]; if(vist[k]) continue; vist[k]=1;
+          if(mt[k]==null||prova(mt[k],lliures,vist)){ mt[k]=ci; out[ci]=k; return true; } }
+        return false;
       }
-      return primer>=0?primer:G.sol[ci];
+      buides.forEach(function(ci){ prova(ci,lliures,{}); });
+      buides.forEach(function(ci){ if(out[ci]==null) prova(ci,tots,{}); });
+      buides.forEach(function(ci){ if(out[ci]==null){ const c=tots(ci); out[ci]=c.length?c[0]:G.sol[ci]; } });
+      return out;
     }
     function cellHTML(ci,final){
       const c=G.cells[ci], L=c.lab(), pl=placed[ci];
       let nm='';
-      if(pl>=0) nm='<span class="bnm">'+esc(G.deck[pl].p.name)+'</span>';
-      else if(final) nm='<span class="bnm">'+esc(G.deck[suggereix(ci)].p.name)+'</span>';
+      const kq=pl>=0?pl:(final?sugg[ci]:-1);
+      if(kq>=0) nm='<span class="bnm">'+esc(G.deck[kq].p.name)+'</span>';
       const alt=((ci>>2)+(ci&3))%2?' alt':'';   // escaquer
-      return '<'+(final?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on':(final?' buit':''))+'" data-c="'+ci+'">'
+      // Al final, cada nom porta al cronograma d'aquella persona (si en té fitxa).
+      const viaCrono=final&&kq>=0&&G.deck[kq].p.crono;
+      return '<'+(final&&!viaCrono?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on':(final?' buit':''))+'" data-c="'+ci+'"'+(viaCrono?' data-k="'+kq+'"':'')+'>'
         +(nm?'<span class="bsum">'+esc((L.k?L.k+' · ':'')+L.v)+'</span>'
             :(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':''))
-        +nm+'</'+(final?'div':'button')+'>';
+        +nm+'</'+(final&&!viaCrono?'div':'button')+'>';
     }
     // Com el Football Bingo (4/12/2026): una franja amb el personatge (nom, comodí; a la dreta «Passa» i quants en
     // queden) enganxada a sobre del cartró, i el cartró és un sol bloc de caselles sense separació, en escaquer.
@@ -4298,6 +4324,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const nivell=n>=N?1:(n>=12?2:(n>=8?3:4));
       navStat();
       // Si venim de jugar, la franja fa exactament el que feia (un nom de dues línies la fa més alta).
+      sugg=suggeriments();
       const hj=root.querySelector('.game.bin:not(.fi) .binhead');
       const hAlt=(hj&&getComputedStyle(hj).flexDirection==='row')?hj.getBoundingClientRect().height:0;
       root.innerHTML='<div class="game bin fi">'
@@ -4312,6 +4339,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         +'</div>'+provaHTML();
       if(hAlt) root.querySelector('.binhead').style.height=hAlt+'px';
       const rs=root.querySelector('.binrestart'); if(rs) rs.addEventListener('click',function(){ comença(); });
+      root.querySelectorAll('.bcell[data-k]').forEach(function(b){ b.addEventListener('click',function(){ goToCronograma('bingo',[G.deck[+b.dataset.k].p.crono]); }); });
       cdTimer=tictac('bcd',cdTimer);
       setResultats(obreRes);
       if(obre) obreRes();
@@ -4320,15 +4348,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const st=readLS(STREAK_KEY); const days=prova?0:(st?(st.days||0):0);
       const n=plens();
       const nivell=n>=N?1:(n>=12?2:(n>=8?3:4));
-      const gent=[]; G.cells.forEach(function(_,ci){ const k=placed[ci]>=0?placed[ci]:G.sol[ci]; const c=G.deck[k].p.crono; if(c&&!gent.some(function(x){ return x.qid===c.qid; })) gent.push(c); });
       const ov=obrePopup('jres','<div class="gameover">'   // .gameover: el mateix aspecte que el resultat dels altres jocs
         +resTitol(nivell,'h2')
         +resMarcador(n+'/'+N, t('bin_cells'), days)
         +'<div class="cdn">'+compteHTML('bcdp')+'</div>'
-        +endBtnsHTML('bingo','data-x="share"',true)
-        +(gent.length?'<button class="concrono okrow jcrono" type="button">'+t('see_crono_lbl')+'</button>':'')+'</div>');
+        +endBtnsHTML('bingo','data-x="share"',true)+'</div>');
       const sh=ov.querySelector('[data-x="share"]'); if(sh) sh.addEventListener('click',function(){ comparteix(shareCard('bingo','',dia,n+'/'+N,t('bin_cells'),days,quadrets()),sh); });
-      const cr=ov.querySelector('.jcrono'); if(cr) cr.addEventListener('click',function(){ tancaPopup(); goToCronograma('bingo',gent); });
       wireEndBtns(ov);
       cdTimer2=tictac('bcdp',cdTimer2);
     }
@@ -4426,7 +4451,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
   function router(){
     stopHubCd();
-    tancaPopup(); resFn=null; menuDe=null; app.classList.remove('nou');
+    tancaPopup(); resFn=null; menuDe=null; app.classList.remove('nou'); gmenuEl.hidden=true; gmenuEl.innerHTML='';
     if(activeModule && activeModule.unmount){ try{activeModule.unmount();}catch(_){} activeModule=null; }
     const m=(location.hash||'').match(/^#\/(.+)$/);
     if(m){
@@ -4435,12 +4460,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const mod=MODULES[g.id];
         if(mod){
           app.innerHTML=''; activeModule=mod; muntaNav(g.id);
-          if(g.nou){
-            app.classList.add('nou');
-            app.innerHTML='<div class="jocarea" id="jocarea"></div><nav class="gmenu" id="gmenu"></nav>';
-            pintaMenuJoc(g.id);
-            mod.mount(document.getElementById('jocarea'));
-          } else { app.classList.remove('nou'); mod.mount(app); }
+          if(g.nou){ app.classList.add('nou'); gmenuEl.hidden=false; pintaMenuJoc(g.id); }
+          mod.mount(app);
           return;
         }
       }
