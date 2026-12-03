@@ -32,4 +32,5 @@ Respon **en català i curt** (taules numerades, poques línies).
 3. En Bernat tria per número. Fes només això.
 4. `resol`, revisa (segons el `DASHBOARD.md`), digues en una línia què hi corregeixes, i `afegeix` en **un
    sol commit local**. **Mai `git push`** si no ho diu explícitament.
+   El camp `tags` (Nobel, monarca, manera de morir, continent) el posa `bd.py` sol de Wikidata: no el toquis.
 5. Torna a començar quan vulgui.
