@@ -22,22 +22,29 @@ l'app principal: **un sol HTML, offline-friendly, sense build**.
 
 El registre de sota és **cronològic** i hi ha decisions que en substitueixen d'altres. El que val avui:
 
-- **Marc nou dels jocs (3/12/2026, branca `jocs-nous`, de moment només al Bingo; camp `nou` de `GAMES`)**.
-  Decisió d'en Bernat; quan estigui polit s'estendrà a tots els jocs i substituirà la barra comuna de sota:
-  - **Scroll permès a la pàgina; el JOC ha de cabre sencer** a la pantalla (es mesura amb `100cqh` de
-    `main#app.nou`). Menú, ajuda, etc. poden quedar a sota.
-  - A dalt, **només el nom del joc** i **«Com s'hi juga»** (popup amb els punts de `how` del joc a `GAMES`).
+- **Marc nou dels jocs (3/12/2026, a TOTS els jocs; camp `nou` de `GAMES`)**. Decisió d'en Bernat; nascut al
+  Bingo (branca `jocs-nous`) i estès a tots. **Substitueix** la barra comuna i el resultat a la pantalla de sota:
+  - **Scroll permès a la pàgina; el JOC ha de cabre sencer** a la pantalla. Menú, ajuda, etc. poden quedar a sota.
+  - A dalt, **només el nom del joc** (+ el marcador). **«Com s'hi juga»** (popup amb els punts de `how` del joc a
+    `GAMES`; textos provisionals, pendents de revisar) va **just a sobre del menú de baix, centrat** (3/12/2026: a
+    dalt a la dreta quedava desubicat a l'ordinador i s'apretava amb el marcador al mòbil). En horitzontal baix,
+    a la mateixa línia que els botons (no hi ha alçada).
+  - Els botons estàndard (`.endbtn`) **s'encongeixen en prémer-los** (`:active`), perquè es noti el toc.
   - **Menú estàndard enganxat a baix** (fora de `main`, al mateix lloc a tots els jocs): anterior · inici ·
     (resultats, només icona) · següent (`pintaMenuJoc`, `#gmenu`). Anterior/següent = els veïns de la llista,
     **jugats o no**, fent la volta; si no hi cap el text, el perden **tots dos** (mai un sol).
-  - **Un sol component**: menú, ajuda i popup viuen al router; cada joc només declara `nou`/`how` a `GAMES` i crida
-    `setResultats(fn)` en acabar (contracte al codi, sobre `obrePopup`). No es copia res a cada joc.
-  - Al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»).
-  - **Resultats en un popup** (`obrePopup`/`setResultats`): s'obre sol només en **acabar** la partida. Si
-    tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha d'anar
-    tancant popups); el botó «Resultats» del menú el torna a obrir.
-
-- **Barra de joc comuna (29/11/2026)**: `🏠 · icona i nom del joc · marcador · Següent joc »`, **sempre**
+  - **Un sol component**: menú, ajuda i popups viuen al router; cada joc només declara `nou`/`how` a `GAMES` i, en
+    acabar, crida `setResultats(fn)` amb una funció que obre `obreResultat(joc, cap, share)` (contracte al codi).
+  - **Bingo**: al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»).
+  - **Resultats en un popup** estàndard (títol, marcador, compte enrere, Comparteix): s'obre sol només en **acabar**
+    la partida. Si tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha
+    d'anar tancant popups); el botó «Resultats» del menú el torna a obrir. Al joc acabat hi queda el títol del
+    nivell (Ordena: al mòbil, al lloc del botó; Memory: al mòbil, sota el tauler; Abans o després i Contemporanis: amb les cartes per
+    repassar). **A l'ordinador, el títol va centrat A DALT a tots els jocs** (3/12/2026; l'Ordena acabat hi deixa la
+    llista sola i centrada). Els noms porten al cronograma com abans. El Personatge del dia no té resultat.
+  - **Botó estàndard**: `.endbtn` (+ `.sec` contorn, `.clar` crema, `.ico` només icona). No se'n dissenya cap altre.
+- **Barra de joc comuna (29/11/2026)** — ⚠️ en part substituïda pel marc nou de dalt (la casa i el «Següent» ara
+  són al menú de baix; el nom i el marcador segueixen igual): `🏠 · icona i nom del joc · marcador · Següent joc »`, **sempre**
   visible, a mig joc i al resultat, igual als 5 jocs. La pinta el **router** (`muntaNav`, `#gamenav`)
   fora de `main#app`, així el CSS de cada joc no se n'assabenta; cada joc hi posa el seu marcador amb
   `setNavStat()` (cors i punts a l'Abans o després, puntets al Contemporanis, errors al Memory). Fa

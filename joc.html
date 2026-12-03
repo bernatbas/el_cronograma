@@ -169,7 +169,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .pretry{margin-top:14px;font:inherit;font-weight:600;cursor:pointer;padding:9px 18px;border-radius:var(--r-card);border:1px solid var(--border-strong);background:var(--canvas);color:var(--text);}
   /* Personatge del dia: MOBIL VERTICAL, tot ha de cabre sense scroll */
   @media (max-width:600px){
-    .pimg{height:clamp(150px,32vh,250px);}
+    .pimg{height:clamp(150px,32svh,250px);}
     .pbody{padding:14px 16px 0;}
     .pname{font-size:21px;margin-bottom:3px;}
     .pdesc{font-size:13.5px;line-height:1.45;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
@@ -180,7 +180,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .pfi{margin-top:8px;}
   }
   /* Mòbil vertical baixet (iPhone SE 1a gen): la foto cedeix el lloc dels botons del final. */
-  @media (max-width:600px) and (max-height:600px){ .pimg{height:clamp(130px,25vh,250px);} }
+  @media (max-width:600px) and (max-height:600px){ .pimg{height:clamp(130px,25svh,250px);} }
   /* Personatge del dia: HORITZONTAL TACTIL (des del cronograma) = foto esq | info centre | botons dreta, sense scroll */
   /* Enfocament robust: body en columna flexible (barra a dalt auto + main omple la resta), i la */
   /* targeta ocupa el 100% d'aquest espai, sense endevinar l'alcada de la topbar. Aixi no es talla. */
@@ -357,7 +357,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .gnhow .lbl{text-decoration:underline dotted;text-underline-offset:3px;}
   @media (hover:hover){ .gnhow:hover{color:var(--text);background:var(--surface);} }
   .gnav.nou.estret .gnhow .lbl{display:none;}
-  .gmenu{flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px 12px;box-sizing:border-box;width:100%;}   /* fora de main: sempre a baix, al mateix lloc a tots els jocs */
+  .gmenu{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 12px 12px;box-sizing:border-box;width:100%;}
+  .gmrow{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;}
+  .gmenu .gnhow{padding:1px 6px;font-size:12.5px;}   /* «Com s'hi juga», a sobre dels botons: prim, que l'alçada és del joc */
+  .gmenu .gnhow svg{width:15px;height:15px;}   /* fora de main: sempre a baix, al mateix lloc a tots els jocs */
   .gmenu[hidden]{display:none;}
   .gmenu.compacte .gmb .lbl{display:none;} .gmenu.compacte .gmb{padding-left:10px;padding-right:10px;}   /* si no hi cap: anterior i següent, només la fletxa (tots dos) */
   .jhowl{text-align:left;margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45;color:var(--text);}
@@ -366,6 +369,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .jres .stats{margin:10px 0 14px;}
   .jressub{font-size:14px;color:var(--text2);margin:-2px 0 0;}
   .jres .cdn{margin:0 0 12px;}
+  main#app.nou{container-type:size;}   /* marc nou: el joc es mesura amb l'alçada visible de main (100cqh) */
   /* Pantalles baixes (mòbil en horitzontal) i tàctils: la barra s'aprima, que l'alçada és la que és. */
   @media (max-height:560px),(pointer:coarse){
     .gamenav{padding:8px 12px 0;}
@@ -374,7 +378,22 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gnav .endbtn{min-height:30px;padding-top:3px;padding-bottom:3px;font-size:13px;}
     .gnt{font-size:17px;}
     .gmenu .endbtn{min-height:32px;font-size:13px;}
-    .gmenu{padding:5px 12px 7px;}
+    .gmenu{padding:2px 12px 7px;gap:6px;}
+  }
+  /* Mòbil en horitzontal: el menú encara més prim (l'alçada és el que falta: a 568×320 el joc en té ~200px). */
+  @media (orientation:landscape) and (max-height:420px){
+    .gmenu{padding:3px 12px 4px;flex-direction:row;justify-content:center;gap:10px;}   /* hi ha amplada i no alçada: «Com s'hi juga» a la mateixa línia */
+    .gmenu .gmrow{width:auto;}
+    .gmenu .endbtn{min-height:28px;padding-top:2px;padding-bottom:2px;}
+    body.enjoc main{padding-top:4px;padding-bottom:4px;}   /* el menú ja fa d'aire a sota */
+    .gameover.con .concrono,.gameover.ad .adrow{padding-top:3px;padding-bottom:3px;line-height:1.2;}
+    .gameover.con,.gameover.ad{padding-top:4px;padding-bottom:4px;}
+    .gameover.con .confailwrap,.gameover.ad .adrows{margin:2px 0 0;}
+    .gamenav{padding-top:5px;}
+    /* Ordena: 568×320 hi anava 27px llarg amb el menú (3/12/2026) */
+    .ordwrap{row-gap:2px;}
+    main#app .ordlist{gap:3px;}
+    main#app .orditem{padding-top:2px;padding-bottom:2px;}
   }
 
   /* Cantonades i alçada com els botons de la topbar (8px, no píndola), una mica més fins. */
@@ -386,6 +405,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      Mateixa forma i mida a tot arreu: radi 8px, 34px d'alt, lletra 14px/600. */
   .endbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:34px;background:var(--topbar-bg);color:#fff;border:none;border-radius:var(--r-card);padding:5px 14px;font:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;}
   .endbtn:hover:not(:disabled){filter:brightness(1.06);}
+  .endbtn{transition:transform .08s ease;}
+  .endbtn:active:not(:disabled){transform:scale(.95);filter:brightness(.9);}   /* es nota el toc (3/12/2026) */
+  .endbtn.sec:active:not(:disabled){filter:none;background:rgba(184,80,60,.18);}
   .endbtn:disabled{opacity:.45;cursor:default;}
   .endbtn.sec{background:transparent;color:var(--topbar-bg);box-shadow:inset 0 0 0 1.5px var(--topbar-bg);}
   .endbtn.sec:hover:not(:disabled){filter:none;background:rgba(184,80,60,.08);}
@@ -422,15 +444,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      l'«Abans o després?» (vora terracota de 3px i aixecades). En obrir el joc, totes dues es giren alhora. */
   .concards .itemcard.con{border:3px solid var(--topbar-bg);box-shadow:0 10px 24px rgba(184,80,60,.22);transition:transform .2s ease-out;}
   /* Els ANYS de les dues cartes SEMPRE a la mateixa altura (03/12/2026), faci el nom les línies que faci.
-     Les dues cartes COMPARTEIXEN les franges de .concards (subgrid): fila 1 la barra de progrés, fila 2 el nom
-     (s'hi assenta a BAIX, tocant l'any), fila 3 l'any. La franja del nom és la mateixa a les dues cartes (la del
+     Les dues cartes COMPARTEIXEN les franges de .concards (subgrid): fila 1 la barra de progrés, fila 2 l'aire de
+     dalt, fila 3 el nom (centrat dins la franja, 3/12/2026), fila 4 l'any. La franja del nom és la mateixa a les dues cartes (la del
      nom més llarg), així que l'any no es pot desalinear mai. En vertical hi ha una 4a franja de marge (veure el
      bloc «omplen l'alçada»). Abans era una columna flex centrada i el bloc nom+any es movia segons el nom.
      Navegadors sense subgrid: cada carta fa la seva graella (1fr auto), i amb noms de llargada normal també queda. */
-  .concards{grid-template-rows:auto 1fr auto;min-height:calc(150px + 18px);}   /* el mínim de les cartes (150) passa aquí: amb subgrid, el de la carta no fa créixer les franges */
-  .concards .itemcard.con{display:grid;grid-row:2 / span 2;grid-template-rows:1fr auto;grid-template-rows:subgrid;row-gap:0;justify-items:center;text-align:center;padding:28px 20px;min-height:150px;}
-  .concards .itemcard.con .nm{font-size:21px;margin-top:0;align-self:end;}
-  .concards .itemcard.con .yr{margin-top:12px;align-self:start;}
+  .concards{grid-template-rows:auto 1fr auto auto;min-height:calc(150px + 18px);}   /* el mínim de les cartes (150) passa aquí: amb subgrid, el de la carta no fa créixer les franges */
+  .concards .itemcard.con{display:grid;grid-row:2 / span 3;grid-template-rows:1fr auto auto;grid-template-rows:subgrid;row-gap:0;justify-items:center;text-align:center;padding:28px 20px;min-height:150px;}
+  .concards .itemcard.con .nm{font-size:21px;margin-top:0;grid-row:2;align-self:center;}   /* franja pròpia (la del nom més llarg) i centrat: un nom de 2 línies al costat d'un de 4 ocupa les 2 del mig (3/12/2026) */
+  .concards .itemcard.con .yr{margin-top:12px;align-self:start;grid-row:3;}
   .concards .itemcard.con .yr .q{font-size:26px;opacity:.35;}
   .conq{text-align:center;font-size:19px;font-weight:600;color:var(--text);margin:2px 0 16px;min-height:24px;}
   .conq.ok{color:#238049;}
@@ -590,8 +612,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* EL JOC NO CANVIA DE FORMA EN ACABAR (01/12/2026, decisió d'en Bernat). Abans, en resoldre, les files es
      compactaven (57 → 41 px a l'ordinador, 45 → 35 al mòbil) i el «mort/naixement» saltava al costat del nom:
      tot es movia. Ara la fila és sempre la compacta, jugant i resolta; en resoldre només es fa invisible la
-     nansa (visibility, no display: el nom no es mou). L'espai del resultat es reserva des del principi
-     (.ordfantasma, a sota). */
+     nansa (visibility, no display: el nom no es mou). El resultat va al popup (marc nou, 3/12/2026). */
   .omain{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;}
   .ometa{order:1;white-space:nowrap;}
   /* En VERTICAL, naixement/mort SEMPRE a la segona línia, sota el nom (03/12/2026): al costat del nom saltava
@@ -609,7 +630,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .oyr{line-height:1.1;}   /* l'any marcava l'alçada de la carta (1,5 de línia) */
   .orditem{padding-top:8px;padding-bottom:8px;}
   .ordwrap.resolved .ogrip{visibility:hidden;}
-  .ordfoot .ordbanner .stats{margin:4px 0 6px;}
   .orditem.crono:hover{filter:brightness(.97);}
   .orditem.ok .oyr{color:#238049;} .orditem.no .oyr{color:#B4321F;}
   .ordfoot{margin-top:10px;text-align:center;display:grid;justify-items:center;}
@@ -617,12 +637,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      peces i mides). En acabar, el resultat de veritat ocupa exactament aquell lloc i no es mou res. */
   .ordfoot>*{grid-area:1/1;}
   .ordfoot>.cta{align-self:start;}
-  .ordfoot>.ordbanner{width:100%;}
-  .ordfantasma{visibility:hidden;pointer-events:none;width:100%;}
-  .ordbanner{margin-top:4px;}
-  .ordbanner .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:22px;font-weight:600;margin:2px 0;}
-  .ordbanner .rtitle.perfect{color:#2E8B57;}
-  .ordbanner .streak{font-size:14px;font-weight:600;margin:6px 0 2px;}
+  .ordfi{align-self:center;}   /* acabat: el títol del nivell al lloc del botó (invisible, guarda l'espai) */
+  .ordfi .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:20px;font-weight:600;margin:0;}
+  .ordfi .rtitle.perfect{color:#2E8B57;}
   /* «Ordena la línia»: DESKTOP/TABLET amb finestra baixa (barra de pestanyes+marcadors menja alcada) => compactem perque no aparegui mai la barra de scroll */
   /* «Ordena la línia»: VERTICAL, el joc omple l'alçada (01/12/2026, decisió d'en Bernat). El resultat (o la seva còpia
      invisible) queda enganxat A BAIX i la llista creix fins a omplir el que queda: les files es fan més altes (fins a
@@ -630,13 +647,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      es queden a la mínima i fa scroll. Igual jugant i resolt: el lloc del resultat sempre hi és. */
   @media (orientation:portrait){
     main#app:has(> .ordwrap){display:flex;flex-direction:column;}
-    .ordwrap{flex:1 0 auto;display:flex;flex-direction:column;width:100%;}
-    .ordlist{flex:1 1 auto;}
+    .ordwrap{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
+    .ordlist{flex:1 1 auto;max-height:calc(5 * 76px + 4 * 8px);}   /* marc nou (3/12/2026): sense el resultat reservat a sota, «més nou» i el
+       botó es quedaven enganxats a baix i lluny de la llista. Ara la llista creix fins al seu màxim i el bloc queda centrat. */
     main#app .orditem{flex:1 1 0;min-height:auto;max-height:76px;}   /* mínim = el que ocupa el text (a 320×460, ~29px: sense scroll) */   /* main#app: més pes que les regles de pantalla baixa de més avall */
-    main#app .onm{font-size:clamp(13px,2.4vh,17px);line-height:1.12;}
-    main#app .ometa{font-size:clamp(10px,1.7vh,12px);}
-    main#app .oyr{font-size:clamp(18px,3.6vh,27px);}
-    .ordfoot{margin-top:auto;padding-top:6px;}
+    main#app .onm{font-size:clamp(13px,2.4svh,17px);line-height:1.12;}
+    main#app .ometa{font-size:clamp(10px,1.7svh,12px);}
+    main#app .oyr{font-size:clamp(18px,3.6svh,27px);}
+    .ordfoot{margin-top:4px;padding-top:6px;}
   }
   /* ELS ALTRES JOCS EN VERTICAL TAMBÉ OMPLEN L'ALÇADA (01/12/2026, com l'«Ordena»). El joc creix fins a omplir la
      pantalla, fins a un màxim (que no quedi desproporcionat); si en sobra, queda centrat. Lletra amb vh. main#app
@@ -647,24 +665,27 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app .game.ad{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
     main#app .game.ad .cards2{flex:1 1 auto;max-height:430px;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);}   /* 430: cartes de ~175px, que els botons no quedin petits al costat */
     /* Els botons també creixen amb l'alçada (01/12/2026): amb cartes grans i botons de sempre, quedaven desproporcionats */
-    main#app .game.ad .choice{padding-top:clamp(10px,2.8vh,26px);padding-bottom:clamp(10px,2.8vh,26px);font-size:clamp(15px,2.6vh,20px);}
-    main#app .game.ad .choice .big{font-size:clamp(20px,4.4vh,36px);}
-    main#app .game.ad .pass .jk{font-size:clamp(20px,3.8vh,30px);}
-    main#app .game.ad .pass .jt{font-size:clamp(10px,1.6vh,12px);}
+    main#app .game.ad .choice{padding-top:clamp(7px,calc(4.2svh - 12px),26px);padding-bottom:clamp(7px,calc(4.2svh - 12px),26px);font-size:clamp(15px,2.6svh,20px);}
+    main#app .game.ad .choice .big{font-size:clamp(20px,4.4svh,36px);}
+    main#app .game.ad .pass .jk{font-size:clamp(20px,3.8svh,30px);}
+    main#app .game.ad .pass .jt{font-size:clamp(10px,1.6svh,12px);}
     main#app .game.ad #candslot{display:flex;flex-direction:column;}
     main#app .game.ad #candslot>.itemcard{flex:1 1 auto;}
     main#app .game.ad .itemcard{display:flex;flex-direction:column;justify-content:center;}
-    main#app .game.ad .itemcard .nm{font-size:clamp(15px,2.8vh,22px);}
-    main#app .game.ad .itemcard .yr{font-size:clamp(24px,4.8vh,40px);min-height:0;}
+    main#app .game.ad .itemcard .nm{font-size:clamp(15px,2.8svh,22px);}
+    main#app .game.ad .itemcard .yr{font-size:clamp(24px,4.8svh,40px);min-height:0;}
     /* Contemporanis?: les cartes creixen (fins a 300px) */
     main#app .game.con{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
-    main#app .game.con .concards{flex:1 1 auto;max-height:290px;grid-template-rows:auto 1fr auto .8fr;}
-    main#app .game.con .concards .itemcard.con{grid-row:2 / span 3;grid-template-rows:1fr auto .8fr;grid-template-rows:subgrid;}   /* 4a franja: el marge de sota, perquè nom+any quedin cap al mig */
+    main#app .game.con .concards{flex:1 1 auto;max-height:290px;grid-template-rows:auto 1fr auto auto .8fr;}
+    main#app .game.con .concards .itemcard.con{grid-row:2 / span 4;grid-template-rows:1fr auto auto .8fr;grid-template-rows:subgrid;}   /* 4a franja: el marge de sota, perquè nom+any quedin cap al mig */
     main#app .game.con .conchoices{width:100%;}   /* en columna flex s'encongia a l'amplada del text */
-    main#app .game.con .conchoices .choice{padding-top:clamp(10px,2.6vh,22px);padding-bottom:clamp(10px,2.6vh,22px);font-size:clamp(15px,2.6vh,20px);}   /* creixen com els de l'Abans o després */
-    main#app .game.con .conchoices .choice .big{font-size:clamp(18px,3.4vh,27px);}
+    main#app .game.con .conchoices .choice{padding-top:clamp(10px,2.6svh,22px);padding-bottom:clamp(10px,2.6svh,22px);font-size:clamp(15px,2.6svh,20px);}   /* creixen com els de l'Abans o després */
+    main#app .game.con .conchoices .choice .big{font-size:clamp(18px,3.4svh,27px);}
     main#app .game.con .concards .itemcard.con{min-height:0;}
-    main#app .game.con .concards .itemcard.con .nm{font-size:clamp(16px,3vh,24px);}
+    main#app .game.con .concards .itemcard.con .nm{font-size:clamp(16px,3svh,24px);}
+    /* Joc acabat (marc nou, 3/12/2026): les llistes per repassar, amb la lletra i l'alçada de les files de l'Ordena */
+    main#app .gameover.con .concrono,main#app .gameover.ad .adrow{font-size:clamp(13px,2.4svh,17px);line-height:1.25;padding-top:clamp(3px,calc(1.8svh - 4px),14px);padding-bottom:clamp(3px,calc(1.8svh - 4px),14px);}
+    main#app .gameover.con .confailwrap,main#app .gameover.ad .adrows{gap:clamp(4px,1svh,8px);}
     /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
     main#app > .mem-grid{margin-top:auto;margin-bottom:auto;width:100%;box-sizing:border-box;}   /* width: amb marges automàtics, en columna flex s'encongia a res */
     /* Personatge del dia: la foto creix i omple el que queda */
@@ -678,13 +699,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ordwrap{max-width:860px;display:grid;grid-template-columns:minmax(0,1fr) 280px;grid-template-areas:"head foot" "list foot" "bot foot";column-gap:36px;align-items:start;}
     .ordbar{grid-area:head;} .ordbar.ordbot{grid-area:bot;} .ordlist{grid-area:list;}
     .ordfoot{grid-area:foot;align-self:center;margin:0;}
-    .ordfoot .ordfantasma{display:none;} .ordfoot>.cta{align-self:center;}
+    .ordfoot>.cta{align-self:center;}
+    /* Acabat (3/12/2026): la columna del botó sobra; el títol va centrat A DALT i la llista queda sola i centrada */
+    .ordwrap.resolved{max-width:560px;grid-template-columns:minmax(0,1fr);grid-template-areas:"foot" "head" "list" "bot";}
+    .ordwrap.resolved .ordfoot{align-self:auto;margin:0 0 6px;}
+    .ordwrap.resolved .ordfoot>.cta{display:none;}
   }
   @media (min-width:861px) and (max-height:820px){
     main{padding-top:14px;padding-bottom:16px;}
     .ordlist{gap:6px;}
     .ordfoot{margin-top:8px;}
-    .ordbanner .streak{margin:4px 0 2px;}
   }
   /* «Ordena la línia»: HORITZONTAL TACTIL = mateixa logica que els altres jocs (pila a l'esquerra, boto/resultat a la dreta) */
   @media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
@@ -702,27 +726,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ogrip{font-size:14px;}
     .onm{font-size:12.5px;line-height:1.1;} .ometa{font-size:9px;} .oyr{font-size:17px;min-width:52px;}
     .cta{padding:9px 14px;font-size:13px;width:100%;}
-    .ordbanner{margin:0;}
-    .ordbanner .rtitle{font-size:16px;margin:0 0 2px;}
-    .ordbanner .streak{font-size:11.5px;margin:4px 0 2px;}
     /* Estat RESOLT: deixem que el scroll el faci el contenidor exterior (main), que iOS Safari gestiona sempre be, en comptes de la llista imbricada dins el grid (que iOS sovint no deixa scrollar => quedava tallat sense scroll). */
     /* Fila de la llista «auto» un cop resolt: amb minmax(0,…) la columna del resultat (que travessa les tres
        files) repartia la seva alçada entre el títol i la fila de baix, i hi deixava 80px de forat. */
     /* La mateixa graella jugant i resolt (01/12/2026): abans només la resolta era «auto» i les files pujaven 3px. */
     .ordwrap,.ordwrap.resolved{height:auto;grid-template-rows:auto auto auto;}
-    .ordfoot .ordfantasma{display:none;} .ordfoot>.cta{align-self:center;}   /* columna pròpia: no cal reservar alçada */
+    .ordfoot>.cta{align-self:center;}   /* columna pròpia: no cal reservar alçada */
     .ordlist{overflow:visible;-webkit-overflow-scrolling:auto;}
   }
   /* «Abans o després?»: VERTICAL en pantalles baixes. Amb la barra del navegador, un iPhone SE deixa
      ~553px i un iPhone 14 ~664px; el joc en demanava 609 de main i feia scroll a tots dos (abans de la
      barra de progres l'SE ja en feia: 595). Es retallen aires i lletra, no es amaga res. */
   @media (orientation:portrait) and (max-height:770px){
-    main:has(.game.ad){padding-top:12px;padding-bottom:12px;}
+    main:has(.game.ad){padding-top:8px;padding-bottom:6px;}   /* 3/12/2026: «Com s'hi juga» al menú de baix s'hi menja ~20px */
     .game.ad .cards2{gap:8px;}
     .game.ad .itemcard{padding:12px 14px 10px;}
     .game.ad .itemcard .nm{font-size:17px;}
     .game.ad .itemcard .yr{font-size:28px;min-height:32px;margin-top:4px;}
-    .game.ad .choices{margin-top:12px;}
+    .game.ad .choices{margin-top:8px;}
     .game.ad .choice{padding:12px 14px;}
     .game.ad .choice .big{font-size:24px;}
     /* Pantalla de resultat: tambe feia scroll (566px de 493 a l'SE), i ja venia d'abans. */
@@ -744,6 +765,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Segon tram: iPhone SE de 1a generacio amb la barra del navegador (320x460). Mateix criteri. */
   @media (orientation:portrait) and (max-height:520px){
     main:has(.game.ad){padding-top:4px;padding-bottom:4px;}
+    main#app .game.ad .choices{margin-top:4px;}   /* 3/12/2026: el «Com s'hi juga» del menú de baix (8px de scroll) */
+    main#app .game.ad .itemcard .yr{font-size:22px;}
     .game.ad .cards2{gap:4px;}
     .game.ad .itemcard{padding:8px 12px 6px;}
     .game.ad .itemcard .meta{min-height:14px;margin-bottom:0;}
@@ -793,15 +816,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .pchips{margin-bottom:8px;}
     .pfi{margin-top:6px;}
   }
-  /* Resultat de Contemporanis en HORITZONTAL tactil i a l'ESCRIPTORI amb finestra baixa: dues
-     columnes. A l'esquerra el resum (titol, punts, compte enrere, botons) i a la dreta les 5 parelles.
-     Apilat feia 109-162px de scroll en horitzontal i 65-108 en un portatil. */
-  @media (orientation:landscape) and (pointer:coarse) and (max-height:600px), (min-width:861px) and (max-height:820px){
-    .gameover.con,.gameover.ad:has(> .adrows){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;}
-    .gameover.con > *,.gameover.ad:has(> .adrows) > *{grid-column:1;}
-    /* La llista (parelles del Contemporanis, cartes per repassar de l'Abans o després) a la dreta. */
-    .gameover.con > .confailwrap,.gameover.ad > .adrows{grid-column:2;grid-row:1 / span 7;margin:0;align-self:center;}
-  }
+  /* (3/12/2026) Fora les dues columnes del resultat del Contemporanis i l'Abans o després en horitzontal: amb el marc
+     nou, el marcador i els botons van al popup i al joc només hi queden el títol i la llista, que van millor a sota
+     i a tota l'amplada (a la columna de la dreta les parelles es partien en dues línies). */
   /* ...en horitzontal tactil, a mes, tot compacte: l'alcada hi es molt justa. */
   @media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
     .gameover.con,.gameover.ad{column-gap:16px;max-width:760px;padding:10px 16px;}
@@ -814,7 +831,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   /* Mòbil petit en horitzontal (568x320): l'Abans o després amb llista hi anava 10px just. */
   @media (orientation:landscape) and (pointer:coarse) and (max-height:600px) and (max-width:620px){
-    .gameover.ad,.gameover.con{padding:8px 12px;}
+    .gameover.ad,.gameover.con{padding:4px 12px;}
     .gameover.ad .rtitle,.gameover.con .rtitle{font-size:15px;}
     .gameover.ad .adrow{padding:4px 8px;}
     .gameover.ad .stats,.gameover.con .stats{margin:2px 0 4px;}
@@ -834,7 +851,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      scroll (1024x700 - 1366x657). Ara s'encongeix amb l'alcada. */
   @media (min-width:861px) and (max-height:820px){
     main:has(.pwrap){padding-top:10px;padding-bottom:10px;}
-    .pimg{height:clamp(160px,34vh,320px);}
+    .pimg{height:clamp(140px,calc(34vh - 40px),320px);}   /* −40: el menú de baix del marc nou (3/12/2026) */
+  }
+  /* Marc nou (3/12/2026) a l'escriptori baix: el menú de baix es menja ~50px. El menú ja fa d'aire a sota del joc,
+     i l'«Abans o després?» s'aprima una mica (a 1366×657 hi anava 29px llarg). */
+  @media (min-width:861px) and (max-height:820px){
+    body.enjoc main{padding-bottom:4px;}
+    .gmenu{padding:2px 12px 10px;}
+    .game.ad .choices{margin-top:8px;}
+    .game.ad .itemcard{padding-top:10px;padding-bottom:8px;}   /* 3/12/2026: «Com s'hi juga» al menú de baix (7px de scroll a 1366×657) */
   }
   /* «Ordena la línia»: VERTICAL MOLT baixa (320×460, l'iPhone SE de 1a generació amb la barra del navegador).
      L'etiqueta «▼ més nou» a sota de la llista hi afegia 20px a una pantalla que ja feia scroll. Ara les
@@ -843,10 +868,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     /* 320×460: tot una mica més petit perquè hi càpiga sencer, sense amagar res. IGUAL jugant i resolt.
        (01/12/2026) El compte enrere i «Comparteix» en una sola fila, i menys aire entre files: amb l'espai del
        resultat reservat, la llista + el resultat demanaven 36px més dels que hi ha. */
-    .ordbanner{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:10px;}
-    .ordbanner > .rtitle,.ordbanner > .stats{grid-column:1 / -1;}
-    .ordbanner > .cdn{margin:0;}
-    .ordbanner .endbtns .endbtn{padding-top:6px;padding-bottom:6px;}
     main#app .ordlist{gap:3px;}
     .ordfoot{padding-top:0;}
     main:has(.ordwrap){padding-top:10px;padding-bottom:8px;}
@@ -854,16 +875,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ordbar{margin-bottom:3px;}
     .ordbar.ordbot{margin-top:3px;margin-bottom:0;}
     .orditem{padding-top:3px!important;padding-bottom:3px!important;}
-    .ordbanner .rtitle{font-size:16px;}
-    .ordbanner .stat .v{font-size:25px;}
-    .ordbanner .stats{margin:2px 0 4px;}
     /* Memory acabat a 320×460: el mateix criteri (tot una mica més petit, res amagat). */
     main#app:has(> .mem-grid){padding-top:10px;padding-bottom:8px;}   /* igual jugant i acabat */
     main#app:has(> .mem-grid) .mem-toggle{padding:2px 0 6px;}
-    main#app:has(> .mem-grid) .mbanner{margin-top:6px;}
-    main#app .mbanner .rtitle{font-size:16px;}
-    main#app .mbanner .stat .v{font-size:25px;}
-    main#app .mbanner .stats{margin:2px 0 4px;}
   }
   /* «Ordena la línia»: VERTICAL en pantalles baixes (iPhone SE i similars) => lletra i marges més petits perquè el resultat càpiga sense scroll */
   @media (orientation:portrait) and (max-height:770px){
@@ -874,25 +888,26 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .onm{font-size:13px;line-height:1.15;}
     .ometa{font-size:10px;}
     .oyr{font-size:18px;min-width:56px;}
-    .ordbanner .rtitle{font-size:17px;margin:1px 0;}
-    .ordbanner .streak{font-size:12px;margin:3px 0 1px;}
   }
 
   /* PORTADA DELS JOCS EN VERTICAL (03/12/2026, decisió d'en Bernat): com l'«Ordena», creix amb l'alçada de la
      pantalla (títol, targetes, icones, lletra i etiquetes), fins a un màxim perquè no quedi desproporcionada.
      No cal omplir-ho tot: ha de quedar aire a baix (en Bernat va triar la versió amb ~1/3 buit). Només a partir de 360px d'amplada: a 320 els títols ja salten
-     de línia i no hi ha lloc per créixer. main#app dóna més pes que les regles de mòbil de més amunt. */
+     de línia i no hi ha lloc per créixer. main#app dóna més pes que les regles de mòbil de més amunt.
+     ⚠️ svh, NO vh (3/12/2026): al Chrome de l'iPhone el vh compta com si les barres del navegador no hi fossin, tot
+     sortia més gran del que es veu, els títols saltaven de línia i la portada feia scroll. Els aires horitzontals,
+     lligats també a l'amplada (vw): amb l'etiqueta «✓ Fet avui · 🔥 17» un títol partit fa créixer totes les targetes. */
   @media (orientation:portrait) and (min-width:360px){
-    main#app:has(> .menu){padding-top:clamp(18px,3.6vh,40px);}
-    main#app > .hubhead{margin-bottom:clamp(18px,3.4vh,34px);}
-    main#app .hubh1{font-size:clamp(26px,4.4vh,38px);}
-    main#app > .menu{gap:clamp(10px,1.7vh,16px);}
-    main#app .gamecard{padding:clamp(12px,2.6vh,26px) clamp(14px,2.2vh,22px);column-gap:clamp(12px,2vh,18px);}
+    main#app:has(> .menu){padding-top:clamp(18px,3.6svh,40px);}
+    main#app > .hubhead{margin-bottom:clamp(18px,3.4svh,34px);}
+    main#app .hubh1{font-size:clamp(26px,4.4svh,38px);}
+    main#app > .menu{gap:clamp(10px,1.7svh,16px);}
+    main#app .gamecard{padding:clamp(12px,2.6svh,26px) clamp(14px,min(2.2svh,3.8vw),22px);column-gap:clamp(12px,min(2svh,3.2vw),18px);}
     /* Lletra lligada també a l'AMPLADA (vw): les cinc targetes fan l'alçada de la més alta (grid-auto-rows:1fr),
        i si un títol salta de línia («Personatge del dia» + «Descobreix» a 370px) totes creixen i surt scroll. */
-    main#app .gamecard .ic{font-size:clamp(24px,min(4.4vh,8vw),38px);}
-    main#app .gamecard .t{font-size:clamp(15px,min(2.6vh,4.4vw),21px);}
-    main#app .gamecard .tagd{font-size:clamp(11px,min(1.9vh,3.1vw),15px);padding:clamp(2px,.6vh,6px) clamp(8px,1.4vh,13px);}
+    main#app .gamecard .ic{font-size:clamp(24px,min(4.4svh,8vw),38px);}
+    main#app .gamecard .t{font-size:clamp(15px,min(2.6svh,4.2vw),21px);}
+    main#app .gamecard .tagd{font-size:clamp(11px,min(1.9svh,3.1vw),15px);padding:clamp(2px,.6svh,6px) clamp(8px,min(1.4svh,2.4vw),13px);}
   }
 
   /* ===== Memory game ===== */
@@ -918,26 +933,29 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .mem-errors .ico-flama{width:1.05em;height:1.05em;vertical-align:-.15em;margin-right:0;}
   .mem-loading{text-align:center;padding:48px 16px;color:var(--text2);font-size:15px;}
   .mem-grid-done .mem-card{cursor:pointer;}
-  /* Resultat sense caixa (21/11/2026), com el de l'Ordena: la caixa menjava 40px i el resultat ja es llegeix sol. */
-  .mbanner{max-width:440px;margin:10px auto 0;text-align:center;}
-  .mfantasma{visibility:hidden;pointer-events:none;}   /* reserva el lloc del resultat mentre jugues */
-  .mem-grid,.mem-grid-done{padding-bottom:4px;}   /* el mateix marge jugant i acabat (01/12/2026): abans 20px jugant i 4 acabat, i el tauler canviava de mida */
-  /* Horitzontal i escriptori baix: el resultat AL COSTAT de la graella, com al Contemporanis i l'Abans o després. */
-  @media (orientation:landscape) and (pointer:coarse) and (max-height:600px), (min-width:861px) and (max-height:820px){
-    /* La MATEIXA graella jugant i acabat (01/12/2026): abans només l'acabat tenia la columna de la dreta, i en
-       acabar tot el tauler saltava a l'esquerra. Jugant, la columna la guarda el fantasma (invisible). */
-    #app:has(> .mem-grid){display:grid;grid-template-columns:minmax(0,560px) minmax(220px,300px);grid-template-areas:"head head" "tog ban" "grid ban";justify-content:center;column-gap:28px;align-content:start;}
+  /* Acabat: el títol del nivell sota el tauler (marc nou, 3/12/2026; el resultat va al popup). Jugant hi és invisible. */
+  .mfi{margin:8px auto 0;text-align:center;}
+  .mfi .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:20px;font-weight:600;margin:0;}
+  .mfi .rtitle.perfect{color:#2E8B57;}
+  /* Mòbil en horitzontal: el títol AL COSTAT del tauler (a sota li treia l'alçada que no hi ha). Jugant hi és
+     igual (invisible): el tauler no es mou en acabar. */
+  @media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
+    #app:has(> .mem-grid){display:grid;grid-template-columns:minmax(0,560px) minmax(120px,200px);grid-template-areas:"tog fi" "grid fi";justify-content:center;column-gap:20px;align-content:start;}
     #app:has(> .mem-grid) > .mem-toggle{grid-area:tog;}
     #app:has(> .mem-grid) > .mem-grid{grid-area:grid;width:100%;}
-    #app:has(> .mem-grid) > .mbanner,#app:has(> .mem-grid) > .mfantasma{grid-area:ban;align-self:center;margin:0;}
-    #app:has(> .mem-grid) > .mfantasma .mbanner{margin:0;}
+    #app:has(> .mem-grid) > .mfi{grid-area:fi;align-self:center;margin:0;}
   }
-  .mbanner .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:22px;font-weight:600;margin:2px 0;}
-  .mbanner .rtitle.perfect{color:#2E8B57;}
-  /* Marcador de dues xifres també a l'Ordena i al Memory (al Contemporanis i l'Abans o després ja hi era). */
-  .ordbanner .stats,.mbanner .stats{display:flex;justify-content:center;gap:30px;margin:8px 0 10px;}
-  .ordbanner .stat .v,.mbanner .stat .v{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-size:32px;font-weight:600;color:var(--topbar-bg);line-height:1;}
-  .ordbanner .stat .k,.mbanner .stat .k{font-size:11px;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:.04em;}
+  /* Ordinador: el títol centrat A DALT, com a tots els jocs (3/12/2026). Jugant hi és invisible: el tauler no es mou. */
+  @media (min-width:861px) and (pointer:fine){
+    #app:has(> .mem-grid){display:flex;flex-direction:column;}
+    #app:has(> .mem-grid) > .mfi{order:-1;margin:0 auto 2px;}
+    #app:has(> .mem-grid) > .mem-grid{width:100%;box-sizing:border-box;}   /* amb margin auto, el flex l'encongia a res */
+  }
+  /* Ordinador: el títol del resultat, com el dels altres jocs (.gameover h2) */
+  @media (min-width:861px) and (pointer:fine){
+    .ordfi .rtitle,.mfi .rtitle{font-size:24px;letter-spacing:.03em;}
+  }
+  .mem-grid,.mem-grid-done{padding-bottom:4px;}   /* el mateix marge jugant i acabat (01/12/2026): abans 20px jugant i 4 acabat, i el tauler canviava de mida */
   /* Abans o després: cartes per repassar (comodí en groc, fallades en vermell), cap al cronograma. */
   .adrows{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px;}
   .adrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border-radius:var(--r-card);padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid;}
@@ -947,7 +965,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .adrow.joker{background:#FFF7E0;border-color:#E6D3A0;color:#8A6A1E;}
   .adrow.joker:hover{background:#FBEFCF;}
   .adrow.dis{cursor:default;}
-  .mbanner .streak{font-size:13px;color:var(--text2);margin-bottom:4px;}
   @media(max-width:560px){.mem-grid{gap:6px;padding:0 6px 12px;} .mem-name{font-size:11px;padding:4px;}}
   .mem-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;}
   .mem-panel{background:var(--canvas);border-radius:var(--r-card);padding:24px 20px 20px;max-width:300px;width:100%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.28);position:relative;max-height:100%;overflow-y:auto;overscroll-behavior:contain;}
@@ -966,14 +983,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .mem-pdesc{font-size:13px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
     .mem-pbtns{margin-top:12px;gap:8px;}
   }
-  .mbanner .memshare{margin-top:0;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}   /* l'aire ja el posa el compte enrere */
 
   /* ===== Joc: «Bingo de la història» (branca jocs-nous) =====
      Calcat del Football Bingo (4/12/2026): franja terracota amb el personatge enganxada a sobre del cartró, i el
      cartró és UN bloc de 4×4 caselles gairebé quadrades, sense separació, en escaquer, amb lletra condensada.
      Columna estreta (fins a 460px) a totes les mides; l'amplada surt de l'alçada que queda (unitats cq de main),
      així no fa scroll. Només al mòbil girat (poca alçada) la franja passa a l'esquerra i el cartró a la dreta. */
-  main#app.nou{container-type:size;}   /* marc nou: el joc es mesura amb l'alçada visible de main (100cqh) */
   .game.bin{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:none;--bw:min(460px,100cqw,calc((100cqh - 82px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 82px));width:var(--bw);margin:0 auto;}   /* caselles gairebé quadrades; si falta alçada, s'aplanen fins a 0,8 */   /* la barra de dalt fa l'amplada del joc */
   .binbloc{width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);box-shadow:0 8px 22px rgba(0,0,0,.08);background:var(--canvas);}
   .binhead{display:flex;align-items:center;gap:10px;background:var(--topbar-bg);color:#fff;padding:10px 12px 10px 14px;min-height:78px;box-sizing:border-box;}
@@ -1091,6 +1106,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      Rosats, verds i daurats pensats per a fons blanc. Els tints passen a translucids sobre el fosc i el
      text s'aclareix. El text blanc sobre terracota es queda igual. */
   @media (prefers-color-scheme:dark){
+    .endbtn.sec{color:#F0A493;box-shadow:inset 0 0 0 1.5px rgba(240,164,147,.55);}
     .secnav.navcollapsed .modeswitch{background:var(--canvas);}
     .langmenu{background:var(--canvas);}   /* selector d'idioma: igual que el menu plegat */
     .langopt.on{background:rgba(184,80,60,.22);color:#F0A493;}
@@ -1114,7 +1130,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .itemcard.flash-no{background:rgba(196,58,44,.2);}
     .itemcard.flash-ok .yr,.conq.ok{color:#7FD8A4;}
     .itemcard.flash-no .yr,.conq.no{color:#F08A7E;}
-    .gameover .perfect,.ordbanner .rtitle.perfect{color:#7FD8A4;}
+    .gameover .perfect,.ordfi .rtitle.perfect{color:#7FD8A4;}
     .conchoices .choice.sel-ok{color:#7FD8A4;box-shadow:0 3px 0 rgba(46,155,91,.4);}
     .conchoices .choice.sel-no{color:#F08A7E;box-shadow:0 3px 0 rgba(196,58,44,.4);}
     .concrono.okrow{background:rgba(46,155,91,.14);border-color:rgba(46,155,91,.4);color:#7FD8A4;}
@@ -1128,7 +1144,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .adrow.fail:hover{background:rgba(196,58,44,.24);}
     .adrow.joker{background:rgba(199,154,58,.16);border-color:rgba(199,154,58,.45);color:#E8C373;}
     .adrow.joker:hover{background:rgba(199,154,58,.26);}
-    .mbanner .rtitle.perfect{color:#7FD8A4;}
+    .mfi .rtitle.perfect{color:#7FD8A4;}
     .orditem.no .oyr{color:#F08A7E;}
     .mem-back{background:#4A2E27;}
     .mem-card.matched .mem-front{background:rgba(46,155,91,.2);}
@@ -1216,6 +1232,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       next_lbl:'Següent',
       results_lbl:'Resultats',
       how_lbl:'Com s’hi juga',
+      how_ord1:'Arrossega les files per ordenar-les: la més antiga a dalt i la més nova a baix.',
+      how_ord2:'Cada fila és un esdeveniment, o el naixement o la mort d’un personatge.',
+      how_ord3:'Quan ho tinguis, prem «Ho tinc!». Només hi ha un intent.',
+      how_ord4:'Toca un nom per saber qui és.',
+      how_ad1:'Digues si la carta de baix va abans o després que la de dalt.',
+      how_ad2:'20 preguntes i 2 vides: cada error en gasta una.',
+      how_ad3:'Comodí (un cop per partida): et dona la resposta.',
+      how_ad4:'També pots lliscar la carta (← abans, → després) o fer servir les fletxes del teclat.',
+      how_ad5:'Toca un nom per saber qui és.',
+      how_mem1:'Gira les cartes de dues en dues i troba les 5 parelles.',
+      how_mem2:'Fàcil: dues fotos iguals. Difícil: una foto amb el seu nom.',
+      how_mem3:'Com menys errors, millor.',
+      how_con1:'Digues si els dos van coincidir: dues persones que van viure alhora, o una persona que era viva quan va passar l’esdeveniment.',
+      how_con2:'5 parelles per partida.',
+      how_con3:'Toca un nom per saber qui és.',
+      how_pd1:'Cada dia, un personatge de la història per conèixer. No cal endevinar res.',
+      how_pd2:'«Veure al cronograma» t’ensenya qui vivia al seu temps.',
+      how_pd3:'Amb l’estrella el guardes als favorits.',
       copied:'Copiat! ✅',
       retry:'Torna-ho a provar',
       close:'Tanca',
@@ -1400,6 +1434,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       next_lbl:'Siguiente',
       results_lbl:'Resultados',
       how_lbl:'Cómo se juega',
+      how_ord1:'Arrastra las filas para ordenarlas: la más antigua arriba y la más reciente abajo.',
+      how_ord2:'Cada fila es un hecho, o el nacimiento o la muerte de un personaje.',
+      how_ord3:'Cuando lo tengas, pulsa «¡Lo tengo!». Solo hay un intento.',
+      how_ord4:'Toca un nombre para saber quién es.',
+      how_ad1:'Di si la carta de abajo va antes o después que la de arriba.',
+      how_ad2:'20 preguntas y 2 vidas: cada error gasta una.',
+      how_ad3:'Comodín (una vez por partida): te da la respuesta.',
+      how_ad4:'También puedes deslizar la carta (← antes, → después) o usar las flechas del teclado.',
+      how_ad5:'Toca un nombre para saber quién es.',
+      how_mem1:'Gira las cartas de dos en dos y encuentra las 5 parejas.',
+      how_mem2:'Fácil: dos fotos iguales. Difícil: una foto con su nombre.',
+      how_mem3:'Cuantos menos errores, mejor.',
+      how_con1:'Di si los dos coincidieron: dos personas que vivieron a la vez, o una persona que estaba viva cuando ocurrió el hecho.',
+      how_con2:'5 parejas por partida.',
+      how_con3:'Toca un nombre para saber quién es.',
+      how_pd1:'Cada día, un personaje de la historia para conocer. No hay que adivinar nada.',
+      how_pd2:'«Ver en el cronograma» te enseña quién vivía en su época.',
+      how_pd3:'Con la estrella lo guardas en favoritos.',
       copied:'¡Copiado! ✅',
       retry:'Vuelve a intentarlo',
       close:'Cerrar',
@@ -1580,6 +1632,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       next_lbl:'Next',
       results_lbl:'Results',
       how_lbl:'How to play',
+      how_ord1:'Drag the rows to sort them: oldest at the top, newest at the bottom.',
+      how_ord2:'Each row is an event, or a person’s birth or death.',
+      how_ord3:'When you’re ready, press “Got it!”. You only get one try.',
+      how_ord4:'Tap a name to find out who it is.',
+      how_ad1:'Say whether the bottom card comes before or after the top one.',
+      how_ad2:'20 questions and 2 lives: each mistake costs one.',
+      how_ad3:'Joker (once per game): it gives you the answer.',
+      how_ad4:'You can also swipe the card (← before, → after) or use the arrow keys.',
+      how_ad5:'Tap a name to find out who it is.',
+      how_mem1:'Flip the cards two at a time and find the 5 pairs.',
+      how_mem2:'Easy: two identical photos. Hard: a photo and its name.',
+      how_mem3:'The fewer mistakes, the better.',
+      how_con1:'Say whether the two overlapped: two people alive at the same time, or a person who was alive when the event happened.',
+      how_con2:'5 pairs per game.',
+      how_con3:'Tap a name to find out who it is.',
+      how_pd1:'Every day, a character from history to get to know. Nothing to guess.',
+      how_pd2:'“See on the timeline” shows you who lived in their time.',
+      how_pd3:'Use the star to save them to your favourites.',
       copied:'Copied! ✅',
       retry:'Try again',
       close:'Close',
@@ -1880,12 +1950,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Tret del hub el 14/11/2026: 'personatge' («Endevina el personatge»), que no té mòdul.
   // Les seves claus t_personatge/d_personatge es queden al diccionari, a punt.
   const GAMES=[
-    {id:'ordena',       ic:'🕰️', titleKey:'t_ordena',        descKey:'d_ordena'},
-    {id:'abansdespres', ic:'⚖️', titleKey:'t_abansdespres',  descKey:'d_abansdespres'},
-    {id:'memory',       ic:'🃏', titleKey:'t_memory',        descKey:'d_memory'},
-    {id:'contemporanis',ic:'🤝', titleKey:'t_contemporanis', descKey:'d_contemporanis'},
+    {id:'ordena',       ic:'🕰️', titleKey:'t_ordena',        descKey:'d_ordena', nou:true, how:['how_ord1','how_ord2','how_ord3','how_ord4']},
+    {id:'abansdespres', ic:'⚖️', titleKey:'t_abansdespres',  descKey:'d_abansdespres', nou:true, how:['how_ad1','how_ad2','how_ad3','how_ad4','how_ad5']},
+    {id:'memory',       ic:'🃏', titleKey:'t_memory',        descKey:'d_memory', nou:true, how:['how_mem1','how_mem2','how_mem3']},
+    {id:'contemporanis',ic:'🤝', titleKey:'t_contemporanis', descKey:'d_contemporanis', nou:true, how:['how_con1','how_con2','how_con3']},
     {id:'bingo',        ic:'🎱', titleKey:'t_bingo',         descKey:'d_bingo', nou:true, how:['bin_r1','bin_r2','bin_r3','bin_r4','bin_r5','bin_r6']},   // branca jocs-nous (3/12/2026)
-    {id:'personatgedia',ic:'🎭', titleKey:'t_personatgedia', descKey:'d_personatgedia', discover:true}   // a l'última des del 21/11/2026 (menú i «Següent joc»)
+    {id:'personatgedia',ic:'🎭', titleKey:'t_personatgedia', descKey:'d_personatgedia', discover:true, nou:true, how:['how_pd1','how_pd2','how_pd3']}   // a l'última des del 21/11/2026 (menú i «Següent joc»)
   ];
   const app=document.getElementById('app');
   let activeModule=null;
@@ -2206,7 +2276,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     if(g.nou) return '<div class="gnav nou">'
       +'<div class="gnt"><span class="gnic" aria-hidden="true">'+(g.ic||'')+'</span><span class="gnnm">'+t(g.titleKey||'')+'</span></div>'
       +'<div class="gnstat" id="gnstat" hidden></div>'
-      +(g.how?'<button class="gnhow" type="button" data-x="how">'+ICO_AJUDA+'<span class="lbl">'+t('how_lbl')+'</span></button>':'')
       +'</div>';
     const seg=seguentJoc(actual);
     return '<div class="gnav">'
@@ -2219,11 +2288,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   const gnavEl=document.getElementById('gamenav');
   function muntaNav(id){
     gnavEl.innerHTML=navJocHTML(id); gnavEl.style.maxWidth=''; delete gnavEl.dataset.fixa; gnavEl.hidden=false; document.body.classList.add('enjoc'); wireEndBtns(gnavEl);
-    const h=gnavEl.querySelector('[data-x="how"]'); if(h) h.addEventListener('click',function(){ obreAjuda(id); });
   }
-  // ===== Marc nou dels jocs (branca jocs-nous, 3/12/2026; de moment només el Bingo, camp `nou` de GAMES) =====
+  // ===== Marc nou dels jocs (3/12/2026, camp `nou` de GAMES; el tenen tots) =====
   // · La pàgina pot fer scroll; el JOC no: ha de cabre sencer a la pantalla (el mesura cada joc amb 100cqh de main#app).
-  // · A dalt, només el nom del joc i «Com s'hi juga» (popup amb els punts de `how`).
+  // · A dalt, només el nom del joc. «Com s'hi juga» (popup amb els punts de `how`) va al menú de baix, centrat a sobre
+  //   dels botons (3/12/2026: a dalt a la dreta, a l'ordinador quedava desubicat i al mòbil s'apretava amb el marcador).
   // · A sota del joc, el menú estàndard: anterior · inici · (resultats) · següent. Anterior i següent són els veïns
   //   de la llista, jugats o no, fent la volta.
   // · Els resultats van en un popup: s'obre sol en ACABAR la partida; si tornes a un joc ja jugat, el veus acabat i
@@ -2254,6 +2323,20 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const g=GAMES.find(function(x){ return x.id===id; }); if(!g||!g.how) return;
     obrePopup('jhow','<div class="pinvtitle">'+t('how_lbl')+'</div><ul class="jhowl">'+g.how.map(function(k){ return '<li>'+t(k)+'</li>'; }).join('')+'</ul>');
   }
+  // Popup de resultat ESTÀNDARD (tots els jocs): cap = títol (resTitol(n,'h2')) + marcador (resMarcador) i el que el joc
+  // hi vulgui afegir; a sota, el compte enrere i «Comparteix» (share(btn) fa el text de cada joc).
+  let resCd=null;
+  function obreResultat(joc, cap, share){
+    const ov=obrePopup('jres','<div class="gameover">'+cap+'<div class="cdn">'+compteHTML('jrescd')+'</div>'+endBtnsHTML(joc,'data-x="jshare"',true)+'</div>');
+    const sh=ov.querySelector('[data-x="jshare"]'); if(sh&&share) sh.addEventListener('click',function(){ share(sh); });
+    wireEndBtns(ov); resCd=tictac('jrescd',resCd);
+    return ov;
+  }
+  // Obre el resultat AL CAP D'UNA ESTONA (3/12/2026): el temps de veure com ha anat l'última jugada (els colors de
+  // l'Ordena, l'última parella del Memory). Els jocs que ja s'esperen abans d'acabar (Abans o després, Contemporanis)
+  // no ho fan servir. Si canvies de joc o obres els resultats tu mateix, no surt.
+  let resTimer=0;
+  function obreAlCap(fn,ms){ clearTimeout(resTimer); resTimer=setTimeout(fn,ms); }
   let resFn=null, menuDe=null;
   const gmenuEl=document.getElementById('gmenu');
   function setResultats(fn){ resFn=fn||null; if(menuDe) pintaMenuJoc(menuDe); }
@@ -2264,20 +2347,23 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function pintaMenuJoc(id){
     menuDe=id;
     const el=document.getElementById('gmenu'); if(!el) return;
-    const ant=jocVei(id,-1), seg=jocVei(id,1);
-    el.innerHTML='<button class="endbtn sec gmb" type="button" data-go="'+ant+'" data-dir="ant" aria-label="'+t('prev_game')+'">'+ICO_ANT+'<span class="lbl">'+t('prev_lbl')+'</span></button>'
+    const ant=jocVei(id,-1), seg=jocVei(id,1), g=GAMES.find(function(x){ return x.id===id; })||{};
+    el.innerHTML=(g.how?'<button class="gnhow" type="button" data-x="how">'+ICO_AJUDA+'<span class="lbl">'+t('how_lbl')+'</span></button>':'')
+      +'<div class="gmrow"><button class="endbtn sec gmb" type="button" data-go="'+ant+'" data-dir="ant" aria-label="'+t('prev_game')+'">'+ICO_ANT+'<span class="lbl">'+t('prev_lbl')+'</span></button>'
       +'<button class="endbtn sec ico" type="button" data-x="hub" aria-label="'+t('back_all')+'">'+ICO_CASA+'</button>'
       +(resFn?'<button class="endbtn ico" type="button" data-x="res" aria-label="'+t('results_lbl')+'" title="'+t('results_lbl')+'">'+ICO_RES+'</button>':'')
-      +'<button class="endbtn sec gmb" type="button" data-go="'+seg+'" data-dir="seg" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_lbl')+'</span>'+ICO_DESP+'</button>';
+      +'<button class="endbtn sec gmb" type="button" data-go="'+seg+'" data-dir="seg" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_lbl')+'</span>'+ICO_DESP+'</button></div>';
     wireHubBtn(el);
+    const h=el.querySelector('[data-x="how"]'); if(h) h.addEventListener('click',function(){ obreAjuda(id); });
     el.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ track(b.dataset.dir==='ant'?'joc_anterior':'joc_seguent',{joc:b.dataset.go,des_de:'menu'}); location.hash='#/'+b.dataset.go; }); });
-    const r=el.querySelector('[data-x="res"]'); if(r) r.addEventListener('click',function(){ if(resFn) resFn(); });
+    const r=el.querySelector('[data-x="res"]'); if(r) r.addEventListener('click',function(){ clearTimeout(resTimer); if(resFn) resFn(); });
     encaixaMenu();
   }
   function encaixaMenu(){
     const el=document.getElementById('gmenu'); if(!el) return;
     el.classList.remove('compacte');
-    if(el.scrollWidth>el.clientWidth+1) el.classList.add('compacte');
+    const fila=el.querySelector('.gmrow')||el;
+    if(fila.scrollWidth>fila.clientWidth+1) el.classList.add('compacte');
   }
   window.addEventListener('resize',encaixaMenu);
   function treuNav(){ gnavEl.hidden=true; gnavEl.innerHTML=''; document.body.classList.remove('enjoc'); }
@@ -2348,7 +2434,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // fet servir el comodi. El comodi tambe compta com una de les 20.
     const ROUND_N=20, VIDES=2;
     let girPendent=false;   // la primera carta de la partida es gira en obrir el joc (veure .dors)
-    let root=null, deck=[], idx=0, current=null, candidate=null, score=0, locked=false, skipUsed=false, timer=null, cdTimer=null, gaStarted=false,
+    let root=null, deck=[], idx=0, current=null, candidate=null, score=0, locked=false, skipUsed=false, timer=null, gaStarted=false,
         lives=VIDES, answered=0, failPairs=[], failItems=[], comodiItem=null,
         adSeq='';   // un quadret per pregunta: 🟩 encert, 🟥 error, 🟨 comodí (per compartir)
 
@@ -2652,13 +2738,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const failKeys=failItems.length?failItems.map(function(it){return it.key;}):null;
       writeLS(DAILY_KEY,{date:today,score:score,perfect:!!perfect,failKeys:failKeys,comodiKey:comodiItem?comodiItem.key:null,seq:adSeq});
       esborraProg(PROG_KEY);
-      showResult(score,!!perfect);
+      showResult(score,!!perfect,true);
     }
 
     function adStat(){ return `<div class="gscore">${livesHtml()}<div class="n" id="scoren"><span class="ic">${ICO_DIANA}</span><span class="v">${score}</span></div></div>`; }
     // Nivell del títol: 20 encerts / 15 o més / 7-14 / 0-6. Amb el comodí no s'arriba a 20 (no suma).
     function adNivell(sc){ return sc>=20?1:(sc>=15?2:(sc>=7?3:4)); }
-    function showResult(sc,perfect){
+    // Marc nou (3/12/2026): al joc, el títol i les cartes per repassar; el marcador, el compte enrere i «Comparteix»,
+    // al popup estàndard (obreResultat), que només s'obre sol si l'acabes de jugar (obre).
+    function showResult(sc,perfect,obre){
       if(timer){ clearTimeout(timer); timer=null; }
       const st=readLS(STREAK_KEY); const days=st?(st.days||0):0;
       // Les cartes per repassar: la del comodí en groc i les fallades en vermell. Cada una porta al
@@ -2676,20 +2764,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       root.innerHTML = `
         <div class="gameover ad">
           ${resTitol(adNivell(sc),'h2')}
-          ${resMarcador(sc, t('hits_in_row'), days)}
           ${files.length?'<div class="adrows">'+files.map(filaHtml).join('')+'</div>':''}
-          <div class="cdn">${compteHTML('cd')}</div>
-          ${endBtnsHTML('abansdespres','data-x="share"',true)}
         </div>`;
       root.querySelectorAll('.adrow').forEach(function(el){
         const f=files[[...root.querySelectorAll('.adrow')].indexOf(el)];
         el.querySelector('.adnm').textContent=f.it.name;
         if(el.tagName==='BUTTON') el.addEventListener('click',function(){ goToCronograma('abansdespres',[personFromItem(f.it)||eventFromItem(f.it)]); });
       });
-      const sh=root.querySelector('[data-x="share"]');
-      if(sh) sh.addEventListener('click',()=>doShare(sc,days,sh));
-      wireEndBtns(root);
-      startCountdown();
+      const obreRes=function(){ obreResultat('abansdespres', resTitol(adNivell(sc),'h2')+resMarcador(sc, t('hits_in_row'), days), function(btn){ doShare(sc,days,btn); }); };
+      setResultats(obreRes);
+      if(obre) obreRes();
     }
 
     function doShare(sc,days,btn){
@@ -2700,11 +2784,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       comparteix(shareCard('abansdespres','',todayStr(),sc,t(sc===1?'res_k_hit1':'hits_in_row'),days,files.join('\n')),btn);
     }
 
-    function startCountdown(){ cdTimer=tictac('cd',cdTimer); }
-
     function start(){
       if(timer){ clearTimeout(timer); timer=null; }
-      if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
       const today=todayStr();
       const daily=readLS(DAILY_KEY);
       if(daily && daily.date===today){
@@ -2714,7 +2795,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(daily.failKeys) failItems=daily.failKeys.map(function(k){return byKey[k];}).filter(Boolean);
         if(daily.comodiKey) comodiItem=byKey[daily.comodiKey]||null;
         adSeq=daily.seq||'';
-        showResult(daily.score,!!daily.perfect); return;
+        showResult(daily.score,!!daily.perfect,false); return;
       } // ja jugat avui => bloquejat
       const rng=mulberry32(seedFromStr(today));
       const pool=dailyPool(rng); // cada persona només un cop (naix O mort) segons la llavor del dia
@@ -2745,7 +2826,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     return {
       mount(container){ root=container; gaStarted=false; failPairs=[]; failItems=[]; track('joc_vist',{joc:'abansdespres'}); document.addEventListener('keydown',onKey); document.addEventListener('pointerdown',foraDesc,true); start(); },
-      unmount(){ document.removeEventListener('keydown',onKey); document.removeEventListener('pointerdown',foraDesc,true); tancaDesc(); if(timer){ clearTimeout(timer); timer=null; } if(cdTimer){ clearInterval(cdTimer); cdTimer=null; } root=null; }
+      unmount(){ document.removeEventListener('keydown',onKey); document.removeEventListener('pointerdown',foraDesc,true); tancaDesc(); if(timer){ clearTimeout(timer); timer=null; } root=null; }
     };
   })();
 
@@ -3023,7 +3104,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const STREAK_KEY='hb_ord_streak';  // { last, days } — ratxa de dies ENCERTANT (falla => 0)
     // Mateixa mètrica de dificultat que «Abans o després?»: g = |ln(edatA/edatB)|, edat des de refYear.
     const O = { refYear:2026, gHardMax:0.55, gMidMin:0.70, gMidMax:1.10, gEasyMin:1.20 };
-    let root=null, order=[], byKey={}, locked=false, ocdTimer=null;
+    let root=null, order=[], byKey={}, locked=false;
     let dragRow=null, ghost=null, grab=0, gaOrdStarted=false;
     let tocX=0, tocY=0, tocNom=null;   // pista: tocar el NOM sense moure el dit (< 6 px) obre el globus; moure'l, arrossega
     function ageOf(it){ return Math.max(1, O.refYear - it.year); }
@@ -3075,7 +3156,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm" data-desc="1">'+it.name+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
 
     function render(){
-      root.innerHTML='<div class="ordwrap"><div class="ordbar"><span>'+t('oldest')+'</span></div><div class="ordlist"></div><div class="ordbar ordbot"><span>'+t('newest')+'</span></div><div class="ordfoot"><button class="cta" id="ordsubmit">'+t('ord_submit')+'</button>'+ordFantasma()+'</div></div>';
+      root.innerHTML='<div class="ordwrap"><div class="ordbar"><span>'+t('oldest')+'</span></div><div class="ordlist"></div><div class="ordbar ordbot"><span>'+t('newest')+'</span></div><div class="ordfoot"><button class="cta" id="ordsubmit">'+t('ord_submit')+'</button></div></div>';
       const list=root.querySelector('.ordlist');
       list.innerHTML=order.map(rowHTML).join('');
       list.querySelectorAll('.orditem').forEach(el=>{ el.addEventListener('pointerdown',function(e){ startDrag(e,el); }); });
@@ -3158,38 +3239,30 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days});
       writeLS(DAILY_KEY,{date:todayStr(),correct:res.allCorrect,order:order.map(x=>x.key)});
       esborraProg(PROG_KEY);
-      // .resolved ja NO canvia la mida de les files (01/12/2026): només amaga la nansa. El lloc del resultat
-      // estava reservat des del principi (ordFantasma), així que no es mou res.
+      // .resolved ja NO canvia la mida de les files (01/12/2026): només amaga la nansa.
       const rw=root.querySelector('.ordwrap'); if(rw) rw.classList.add('resolved');
-      showBanner(res.allCorrect, res.wrong, res.marks);
+      showBanner(res.allCorrect, res.wrong, res.marks, true);
     }
 
     // Abans: dies seguits ENCERTANT, i fallar la posava a 0. Ara compta acabar, encertis o no.
     function bumpStreak(){ return tocaRatxa(STREAK_KEY); }
 
-    function startCd(){ ocdTimer=tictac('ocd',ocdTimer); }
-    // El resultat (títol + marcador + compte enrere + botons), en HTML. El fa servir showBanner i, amb valors de
-    // mostra i invisible, el fantasma que reserva el lloc mentre jugues (mateixes peces = mateixa alçada).
-    function bannerHTML(correct, nivell, be, days, cdId){
-      return '<div class="ordbanner '+(correct?'ok':'no')+'">'+resTitol(nivell)
-        +resMarcador(be+'/5', t('res_k_placed'), days)
-        +'<div class="cdn">'+compteHTML(cdId)+'</div>'
-        +'<div class="ordbtns">'+endBtnsHTML('ordena','data-x="oshare"',true)+'</div></div>';
-    }
-    function ordFantasma(){ return '<div class="ordfantasma" aria-hidden="true" inert>'+bannerHTML(true,1,5,13,'ocd_f')+'</div>'; }
-    function showBanner(correct, wrong, marks){
+    // Marc nou (3/12/2026): el resultat va al popup estàndard (obreResultat). Al joc, el títol del nivell, com a tots
+    // els jocs: al mòbil al lloc del botó «Ho tinc!» (que es queda invisible i guarda l'espai: no es mou res); a
+    // l'ordinador, centrat A DALT de la llista, que queda sola i centrada (igual que els altres jocs).
+    function showBanner(correct, wrong, marks, obre){
       const foot=root.querySelector('.ordfoot'); if(!foot) return;
       const st=readLS(STREAK_KEY); const days=st?(st.days||0):0;
       // Nivell del títol: 5 / 3 / 2 / 0-1 posats bé (4 no pot ser: si en falla un, en falla un altre).
       const be=(marks||[]).filter(Boolean).length;
       const nivell = be>=5?1:(be>=3?2:(be===2?3:4));
-      foot.innerHTML = bannerHTML(correct, nivell, be, days, 'ocd');   // al cronograma s'hi va tocant les cartes
-      startCd();
-      const br=foot.querySelector('.ordbtns');
-      if(br){
-        const sb=br.querySelector('[data-x="oshare"]'); if(sb) sb.addEventListener('click',()=>ordDoShare(marks,days,sb));
-        wireEndBtns(br);
-      }
+      const b=foot.querySelector('#ordsubmit'); if(b){ b.disabled=true; b.style.visibility='hidden'; }
+      let fi=foot.querySelector('.ordfi'); if(!fi){ fi=document.createElement('div'); fi.className='ordfi'; foot.appendChild(fi); }
+      fi.innerHTML=resTitol(nivell);
+      const obreRes=function(){ obreResultat('ordena', resTitol(nivell,'h2')+resMarcador(be+'/5', t('res_k_placed'), days), function(btn){ ordDoShare(marks,days,btn); }); };
+      setResultats(obreRes);
+      ajustaNav();   // a l'ordinador la llista passa a anar sola i centrada: la barra del títol s'hi torna a alinear
+      if(obre) obreAlCap(obreRes,1800);   // primer, que es vegi què has encertat
     }
 
     function ordShareText(marks, days){
@@ -3225,7 +3298,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       order=o; locked=true; render();
       const rw=root.querySelector('.ordwrap'); if(rw) rw.classList.add('resolved');
       const res=applyReveal(false);   // sense animació en reentrar
-      showBanner(res.allCorrect, res.wrong, res.marks);
+      showBanner(res.allCorrect, res.wrong, res.marks, false);   // ja jugat: acabat, sense popup
     }
 
     // Hook de depuració per als tests (no afecta el joc).
@@ -3233,7 +3306,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     return {
       mount(container){ root=container; locked=false; gaOrdStarted=false; track('joc_vist',{joc:'ordena'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',ordEsc); const daily=readLS(DAILY_KEY); if(daily && daily.date===todayStr()){ renderResolved(daily); } else { buildAndRender(); } },
-      unmount(){ document.removeEventListener('pointerdown',foraDesc,true); document.removeEventListener('keydown',ordEsc); tancaDesc(); if(ocdTimer){ clearInterval(ocdTimer); ocdTimer=null; } window.removeEventListener('pointermove',onMove); if(ghost){ ghost.remove(); ghost=null; } dragRow=null; root=null; }
+      unmount(){ document.removeEventListener('pointerdown',foraDesc,true); document.removeEventListener('keydown',ordEsc); tancaDesc(); window.removeEventListener('pointermove',onMove); if(ghost){ ghost.remove(); ghost=null; } dragRow=null; root=null; }
     };
   })();
 
@@ -3250,7 +3323,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const BATCH = 30;
 
     let root=null, currentPool=null, mode='easy', state=null;
-    let flipped=[], locked=false, gaStarted=false, cdTimer=null;
+    let flipped=[], locked=false, gaStarted=false;
     function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     // Nivell del títol segons els errors: fàcil 0-1 / 2-3 / 4-6 / 7+; difícil 0-2 / 3-5 / 6-9 / 10+.
     function memNivell(n){ const L=mode==='easy'?[1,3,6]:[2,5,9]; return n<=L[0]?1:(n<=L[1]?2:(n<=L[2]?3:4)); }
@@ -3477,7 +3550,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const days=tocaRatxa(STREAK_KEY);
       track('joc_completat',{joc:'memory',mode:mode,encerts:5,errors:ms.errors,ratxa:days});
       saveState();
-      render();
+      render(true);
     }
 
     function showPersonPanel(personIdx){
@@ -3519,38 +3592,35 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       document.body.appendChild(ov);
     }
 
-    function render(){
+    // Marc nou (3/12/2026): acabat, el tauler (cada cara obre el panell) i a sota el títol del nivell; el marcador,
+    // el compte enrere i «Comparteix», al popup estàndard (obreResultat), que només s'obre sol en acabar (obre).
+    // Jugant, el lloc del títol es guarda invisible: en acabar no es mou res.
+    function render(obre){
       if(!root||!currentPool) return;
       const ms=modeState();
-      const head='';   // el nom del joc és a la barra de dalt (navJocHTML, 29/11/2026)
+      setNavStat(errorsHTML(ms.errors));   // el comptador d'errors es queda a la barra de dalt (01/12/2026)
       if(ms.done){
         const st=readLS(STREAK_KEY)||{days:1};
         const days=st.days||1;
-        const cdId='mcd'+Date.now(); const shareId='msh'+Date.now();
-        // El comptador d'errors es queda a la barra de dalt (01/12/2026): abans baixava al cos i empenyia el tauler.
-        setNavStat(errorsHTML(ms.errors));
-        root.innerHTML=head+renderToggle()
+        const niv=memNivell(ms.errors);
+        root.innerHTML=renderToggle()
           +'<div class="mem-grid mem-grid-done">'+renderGrid(ms)+'</div>'
-          +memBannerHTML(ms.errors,days,cdId,'id="'+shareId+'"');
-        cdTimer=tictac(cdId,cdTimer);
-        var shareBtn=document.getElementById(shareId);
-        if(shareBtn){ shareBtn.addEventListener('click',function(){
-          comparteix(shareCard('memory',(mode==='easy'?t('easy'):t('hard')).toLowerCase(),state.date,ms.errors,t(ms.errors===1?'res_k_error1':'res_k_errors'),days,''),shareBtn);
-        }); }
-        wireEndBtns(root);
+          +'<div class="mfi">'+resTitol(niv)+'</div>';
         root.querySelectorAll('.mem-grid-done .mem-card').forEach(function(card){
           // Excepció a «tocar algú = cronograma» (21/11/2026): al taulell només hi ha CARES, sense nom.
           // El panell (foto, nom, dates, descripció) et diu qui és, i des d'allà ja es va al cronograma.
           card.addEventListener('click',function(){ showPersonPanel(parseInt(this.dataset.person)); });
         });
+        const obreRes=function(){ obreResultat('memory', resTitol(niv,'h2')+resMarcador(ms.errors, t('res_k_errors'), days), function(btn){
+          comparteix(shareCard('memory',(mode==='easy'?t('easy'):t('hard')).toLowerCase(),state.date,ms.errors,t(ms.errors===1?'res_k_error1':'res_k_errors'),days,''),btn);
+        }); };
+        setResultats(obreRes);
+        if(obre) obreAlCap(obreRes,1200);   // primer, que es vegi l'última parella
       } else {
-        // El comptador d'errors, a la barra de dalt (com el marcador dels altres jocs): estalvia una fila.
-        // Espai del resultat reservat (01/12/2026): una còpia invisible del resultat sota el tauler (o a la columna
-        // de la dreta, a l'ordinador i en horitzontal). En acabar, el de veritat ocupa just aquell lloc.
-        root.innerHTML=head+renderToggle()
+        root.innerHTML=renderToggle()
           +'<div class="mem-grid">'+renderGrid(ms)+'</div>'
-          +'<div class="mfantasma" aria-hidden="true" inert>'+memBannerHTML(0,13,'mcd_f','data-x="fshare"')+'</div>';   // amb el botó de compartir: sense atribut, endBtnsHTML no el posa
-        setNavStat(errorsHTML(ms.errors));
+          +'<div class="mfi" aria-hidden="true" style="visibility:hidden">'+resTitol(1)+'</div>';
+        setResultats(null);
         bindCards();
       }
       bindToggle();
@@ -3563,12 +3633,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // Hi ha un mínim, i per sota val més una mica de scroll (decisió d'en Bernat: és residual, mòbils vells
     // o petits). Jugant, el mínim és més gran: les cartes s'han de poder tocar; acabat només es miren.
     const GRAELLA_MIN_JOC=220, GRAELLA_MIN_RES=220;   // iguals (01/12/2026): el tauler no canvia de mida en acabar
-    // El resultat del Memory, en HTML: el fa servir la pantalla acabada i, amb valors de mostra, el fantasma.
-    function memBannerHTML(errors,days,cdId,shareAttr){
-      return '<div class="mbanner">'+resTitol(memNivell(errors))+resMarcador(errors, t('res_k_errors'), days)
-        +'<div class="cdn">'+compteHTML(cdId)+'</div>'
-        +'<div class="memshare">'+endBtnsHTML('memory',shareAttr,true)+'</div></div>';
-    }
     function encaixaGraella(){
       const g=root&&root.querySelector('.mem-grid'); if(!g) return;
       const GRAELLA_MIN=g.classList.contains('mem-grid-done')?GRAELLA_MIN_RES:GRAELLA_MIN_JOC;
@@ -3618,7 +3682,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         load();
       },
       unmount(){
-        if(cdTimer){ clearTimeout(cdTimer); cdTimer=null; }
         window.removeEventListener('resize',onResizeMem);
         if(root) root.querySelectorAll('.mem-grid').forEach(function(g){ g.style.maxWidth=''; });
         root=null;
@@ -3640,7 +3703,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // g PETIT => èpoques perceptivament properes => DIFÍCIL. g GRAN => èpoques llunyanes => FÀCIL.
     // (El nombre d’anys absolut NO serveix: la mateixa distància es percep molt diferent segons l’època.)
     const CON_HARD_MAX=0.55, CON_EASY_MIN=1.20;
-    let root=null, round=[], marks=[], idx=0, score=0, locked=false, gaStarted=false, cdTimer=null, ansTimer=null;
+    let root=null, round=[], marks=[], idx=0, score=0, locked=false, gaStarted=false, ansTimer=null;
     let conGir=false;   // en obrir el joc, les dues cartes es giren alhora (veure render)
 
     function nowYear(){ return new Date().getFullYear(); }   // "viu" => any actual (en viu)
@@ -3874,7 +3937,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       track('joc_completat',{joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days});
       writeLS(DAILY_KEY,{date:todayStr(), score:score, marks:marks.slice(), v:DAILY_V});
       esborraProg(PROG_KEY);
-      showResult();
+      showResult(true);
     }
 
     function doShare(days,btn){
@@ -3882,9 +3945,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       comparteix(shareCard('contemporanis','',todayStr(),score+'/5',t('con_hits'),days,squares),btn);
     }
 
-    function startCountdown(){ cdTimer=tictac('ccd',cdTimer); }
-
-    function showResult(){
+    // Marc nou (3/12/2026): al joc, el títol i les parelles (cap al cronograma); el marcador, el compte enrere i
+    // «Comparteix», al popup estàndard (obreResultat), que només s'obre sol si l'acabes de jugar (obre).
+    function showResult(obre){
       if(ansTimer){ clearTimeout(ansTimer); ansTimer=null; }
       const st=readLS(STREAK_KEY); const days=st?(st.days||0):0;
       const perfect=(score===5);
@@ -3910,22 +3973,18 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       setNavStat('<div class="conprog">'+dots()+'</div>',true);   // invisible però al seu lloc
       root.innerHTML='<div class="gameover con">'
         +resTitol(nivell,'h2')
-        +resMarcador(score+'/5', t('con_hits'), days)
         +failHTML
-        +'<div class="cdn">'+compteHTML('ccd')+'</div>'
-        +endBtnsHTML('contemporanis','data-x="share"',true)
         +'</div>';
-      const sh=root.querySelector('[data-x="share"]'); if(sh) sh.addEventListener('click',function(){ doShare(days,sh); });
       root.querySelectorAll('.concrono[data-fi]').forEach(function(bt){
         bt.addEventListener('click',function(){ const i=parseInt(bt.getAttribute('data-fi'),10); const pr=round[i]; goToCronograma('contemporanis',[pr.a.crono,pr.b.crono].filter(Boolean)); });
       });
-      wireEndBtns(root);
-      startCountdown();
+      const obreRes=function(){ obreResultat('contemporanis', resTitol(nivell,'h2')+resMarcador(score+'/5', t('con_hits'), days), function(btn){ doShare(days,btn); }); };
+      setResultats(obreRes);
+      if(obre) obreRes();
     }
 
     function start(){
       if(ansTimer){ clearTimeout(ansTimer); ansTimer=null; }
-      if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
       if(!dataOk()){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
       const rng=mulberry32(seedFromStr('con:'+todayStr()));
       round=buildRound(rng,todayStr());
@@ -3934,7 +3993,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(daily && daily.date===todayStr()){
         marks=(daily.marks && daily.marks.length===5)?daily.marks.slice():round.map(function(){return false;});
         score=(daily.score!=null)?daily.score:marks.filter(Boolean).length;
-        showResult(); return;
+        showResult(false); return;
       }
       idx=0; score=0; marks=[]; locked=false; conGir=true;
       const pr=llegeixProg(PROG_KEY);
@@ -3950,7 +4009,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     return {
       mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'contemporanis'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',conEsc); start(); },
-      unmount(){ document.removeEventListener('pointerdown',foraDesc,true); document.removeEventListener('keydown',conEsc); tancaDesc(); if(ansTimer){ clearTimeout(ansTimer); ansTimer=null; } if(cdTimer){ clearInterval(cdTimer); cdTimer=null; } root=null; }
+      unmount(){ document.removeEventListener('pointerdown',foraDesc,true); document.removeEventListener('keydown',conEsc); tancaDesc(); if(ansTimer){ clearTimeout(ansTimer); ansTimer=null; } root=null; }
     };
   })();
 
@@ -4498,7 +4557,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
   function router(){
     stopHubCd();
-    tancaPopup(); resFn=null; menuDe=null; app.classList.remove('nou'); gmenuEl.hidden=true; gmenuEl.innerHTML='';
+    tancaPopup(); clearTimeout(resTimer); resFn=null; menuDe=null; app.classList.remove('nou'); gmenuEl.hidden=true; gmenuEl.innerHTML='';
     if(activeModule && activeModule.unmount){ try{activeModule.unmount();}catch(_){} activeModule=null; }
     const m=(location.hash||'').match(/^#\/(.+)$/);
     if(m){
