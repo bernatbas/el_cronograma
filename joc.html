@@ -996,6 +996,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .bcell .br{font-size:10px;font-weight:600;color:var(--text2);}
   .bcell.on{background:#9FDDB4;cursor:default;}
   .bcell.on.alt{background:#8FD5A7;}
+  .bcell.on.cmd{background:#F2D88A;} .bcell.on.cmd.alt{background:#ECCF78;}   /* encertades amb el comodí: daurat, com el botó */
+  .bcell.on.cmd .bsum{color:#6E5416;}
   .bcell .bsum{font-size:8.5px;font-weight:700;line-height:1.2;color:#155F32;text-transform:uppercase;letter-spacing:.03em;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
   .bcell .bnm{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:15px;line-height:1.08;color:var(--text);overflow-wrap:break-word;hyphens:auto;max-width:100%;}
   .bcell.buit{cursor:default;}
@@ -1132,6 +1134,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .mem-card.no-match .mem-front{background:rgba(196,58,44,.22);}
     .bcell.on{background:#2C7047;}
     .bcell.on.alt{background:#286541;}
+    .bcell.on.cmd{background:#7A6224;} .bcell.on.cmd.alt{background:#705A20;}
+    .bcell.on.cmd .bsum{color:#F6E3A6;}
     .bcell .bsum{color:#BDF2CF;}
     .bcell.buit .bnm{color:#F08A7E;}
     .bcell.buit .bsum{color:var(--text2);}
@@ -3971,7 +3975,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       dificil:{deck:18,traps:7,minCell:2,fame:0},
       gran:{mida:4,deck:26,traps:3}   // el 4×4 d'abans
     };
-    let root=null, G=null, placed=[], pos=0, wild=true, locked=false, gaStarted=false, cdTimer=null, cdTimer2=null, fiTimer=null, prova=false, dia='';
+    let root=null, G=null, placed=[], pos=0, wild=true, wk=-1, locked=false, gaStarted=false, cdTimer=null, cdTimer2=null, fiTimer=null, prova=false, dia='';
 
     // ---- Configuració (amb el mode prova) ----
     function llegeixCfg(){
@@ -4236,7 +4240,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const alt=(Math.floor(ci/M)+ci%M)%2?' alt':'';   // escaquer
       // Al final, cada nom porta al cronograma d'aquella persona (si en té fitxa).
       const viaCrono=final&&kq>=0&&G.deck[kq].p.crono;
-      return '<'+(final&&!viaCrono?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on':(final?' buit':''))+'" data-c="'+ci+'"'+(viaCrono?' data-k="'+kq+'"':'')+'>'
+      return '<'+(final&&!viaCrono?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on'+(pl===wk?' cmd':''):(final?' buit':''))+'" data-c="'+ci+'"'+(viaCrono?' data-k="'+kq+'"':'')+'>'
         +(nm?'<span class="bsum">'+esc((L.k?L.k+' · ':'')+L.v)+'</span>'
             :(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':''))
         +nm+'</'+(final&&!viaCrono?'div':'button')+'>';
@@ -4272,7 +4276,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
     function desa(){
       if(prova) return;
-      writeLS(PROG_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild});
+      writeLS(PROG_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild, wk:wk});
     }
     function juga_(acc){
       if(locked||!G||pos>=G.deck.length) return;
@@ -4282,7 +4286,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(acc.tipus==='passa'){ pos++; }
       else if(acc.tipus==='comodi'){
         if(!wild) return;
-        wild=false;
+        wild=false; wk=pos;
         nous=cur.fits.filter(function(ci){ return placed[ci]<0; });
         nous.forEach(function(ci){ placed[ci]=pos; });
         pos++;
@@ -4329,11 +4333,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function finish(){
       const days=prova?0:tocaRatxa(STREAK_KEY);
       track('joc_completat',{joc:'bingo',mode:prova?'prova':'default',caselles:plens(),usades:pos,ratxa:days});
-      if(!prova){ writeLS(DAILY_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild}); esborraProg(PROG_KEY); }
+      if(!prova){ writeLS(DAILY_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild, wk:wk}); esborraProg(PROG_KEY); }
       showResult(true);
     }
     function quadrets(){
-      let s=''; for(let r=0;r<M;r++){ for(let c=0;c<M;c++) s+=placed[r*M+c]>=0?'🟩':'⬜'; if(r<M-1) s+='\n'; } return s;
+      let s=''; for(let r=0;r<M;r++){ for(let c=0;c<M;c++) s+=placed[r*M+c]<0?'⬜':(placed[r*M+c]===wk?'🟨':'🟩'); if(r<M-1) s+='\n'; } return s;
     }
     // El joc acabat: la franja diu el resultat i el cartró queda com estava (mateixa mida i lloc). Els números i
     // els botons (compartir, cronograma) són al popup, que s'obre sol només si ACABES de jugar (obre=true).
@@ -4378,7 +4382,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       cdTimer2=tictac('bcdp',cdTimer2);
     }
     function comença(){
-      placed=new Array(N).fill(-1); pos=0; wild=true; locked=false;
+      placed=new Array(N).fill(-1); pos=0; wild=true; wk=-1; locked=false;
       setResultats(null); tancaPopup();
       render();
     }
@@ -4393,11 +4397,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(!prova){
         const daily=readLS(DAILY_KEY);
         if(daily&&daily.date===dia&&daily.v===DAILY_V&&Array.isArray(daily.placed)&&daily.placed.length===N){
-          placed=daily.placed.slice(); pos=daily.pos||0; wild=!!daily.wild; showResult(false); return;
+          placed=daily.placed.slice(); pos=daily.pos||0; wild=!!daily.wild; wk=typeof daily.wk==='number'?daily.wk:-1; showResult(false); return;
         }
         const pr=llegeixProg(PROG_KEY);
         if(pr&&pr.v===DAILY_V&&Array.isArray(pr.placed)&&pr.placed.length===N){
-          placed=pr.placed.slice(); pos=pr.pos||0; wild=pr.wild!==false; locked=false; gaStarted=pos>0;
+          placed=pr.placed.slice(); pos=pr.pos||0; wild=pr.wild!==false; wk=typeof pr.wk==='number'?pr.wk:-1; locked=false; gaStarted=pos>0;
           if(plens()===N||pos>=G.deck.length){ finish(); return; }
           render(); return;
         }
