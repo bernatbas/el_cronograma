@@ -19,6 +19,9 @@ Ordres:
   python3 _tools/bd.py afegeix FITXER.json [--dry] [--missatge "text del commit"]
       Afegeix les persones d'un fitxer de `resol` (o una llista [{qid, ...correccions}]). Cada element pot
       sobreescriure camps: id, name, name_es, cats, desc, desc_es, regio ('cat', 'es', 'cat,es'), imp.
+  python3 _tools/bd.py tags [--dry]
+      Torna a calcular de Wikidata el camp `tags` de TOTA la BD (Nobel, monarca, manera de morir, continent
+      de naixement; veure _tags_of a dash.py) i el desa. Les altes noves ja el porten sol.
   python3 _tools/bd.py afegeix-events FITXER.json [--dry] [--missatge "..."]
       Afegeix esdeveniments: [{id, name, name_es, name_en, year, wiki, wiki_es, wiki_en, desc, desc_es, desc_en, qid?, sitelinks?,
       imp?, regio?}]. Si porta qid i no sitelinks, els demana a Wikidata. S'insereixen per ordre d'any.
@@ -245,6 +248,10 @@ def cmd_afegeix(a):
         if (rec.get("regio") or "").strip() and not rg:
             sys.exit("Regió no vàlida %r a %s" % (rec["regio"], rec["name"]))
         rec["regio"] = rg
+        if rec.get("tags") is None and rec.get("qid"):   # fitxers de `resol` d'abans dels tags
+            rec["tags"] = (dash._tags_of([rec["qid"]]) or {}).get(rec["qid"], [])
+            if rec.get("death") in (None, ""):
+                rec["tags"] = [t for t in rec["tags"] if not t.startswith("mort_")]
         rec["alta"] = time.strftime("%Y-%m-%d")   # als jocs, a partir de demà (veure el final de db.js)
         lit = dash.person_literal(rec)
         if rec.get("imp") is not None:
@@ -333,6 +340,42 @@ def cmd_afegeix_events(a):
     _commit(a.missatge or ("BD: esdeveniments " + ", ".join(nous)))
 
 
+def cmd_tags(a):
+    s = src()
+    m = re.search(r"const\s+PEOPLE\s*=\s*\[", s)
+    before, close = dash.count_objects(s, m.end())
+    objs = [o for o, _ in dash.iter_objects(s, "PEOPLE")]
+    qids = [dash._f(o, "wd") for o in objs]
+    tg = dash._tags_of([q for q in qids if q])
+    if tg is None:
+        sys.exit("Wikidata no respon: no toco res")
+    block = s[m.end():close]
+    canvis = 0
+    for o, q in zip(objs, qids):
+        if not q or q not in tg:
+            continue
+        nous = tg[q]
+        if dash._n(o, "death") is None:
+            nous = [t for t in nous if not t.startswith("mort_")]
+        if dash._obj_val(o, "tags") == sorted(nous):
+            continue
+        n = dash._set_field(o, "tags", nous)
+        assert block.count(o) == 1, q
+        block = block.replace(o, n)
+        canvis += 1
+        print("%-32s %s" % (dash._f(o, "name"), ", ".join(nous) or "—"))
+    new = s[:m.end()] + block + s[close:]
+    m2 = re.search(r"const\s+PEOPLE\s*=\s*\[", new)
+    after, _ = dash.count_objects(new, m2.end())
+    if after != before or "\ufffd" in new:
+        sys.exit("El recompte no quadra (%d → %d) o hi ha caràcters corromputs: no toco res" % (before, after))
+    print("\n%d persones amb tags nous o canviats" % canvis)
+    if a.dry or not canvis:
+        return
+    open(DB, "w", encoding="utf-8").write(new)
+    _commit("BD: tags automàtics de Wikidata (%d persones)" % canvis)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = p.add_subparsers(dest="cmd", required=True)
@@ -353,9 +396,10 @@ def main():
         x.add_argument("fitxer")
         x.add_argument("--dry", action="store_true")
         x.add_argument("--missatge")
+    sp.add_parser("tags").add_argument("--dry", action="store_true")
     a = p.parse_args()
     {"estat": cmd_estat, "llista": cmd_llista, "verifica": cmd_verifica, "resol": cmd_resol,
-     "afegeix": cmd_afegeix, "afegeix-events": cmd_afegeix_events}[a.cmd](a)
+     "afegeix": cmd_afegeix, "afegeix-events": cmd_afegeix_events, "tags": cmd_tags}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import traceback
 import unicodedata
 import urllib.parse
@@ -212,11 +213,11 @@ def _en_fields(ent, name_ca):
             "wiki_en": ("https://en.wikipedia.org/wiki/%s" % urllib.parse.quote(t.replace(" ", "_"))) if t else ""}
 
 
-def _wd_get(url):
+def _wd_get(url, timeout=12):
     """GET + JSON contra una API de Wikimedia. None si falla."""
     try:
         r = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(r, timeout=12) as f:
+        with urllib.request.urlopen(r, timeout=timeout) as f:
             return json.load(f)
     except Exception:
         return None
@@ -274,6 +275,102 @@ def _birthplace(ent):
         if isinstance(v, dict) and v.get("id"):
             return v["id"]
     return None
+
+
+# ===== Tags automàtics (3/12/2026) =====
+# Camp `tags` de PEOPLE: fets que surten SOLS de Wikidata, per a les caselles del Bingo de la
+# història (BINGO.md). Ningú no els escriu a mà: s'omplen en afegir una persona i la revisió amb
+# Wikidata els manté. Què vol dir NO tenir-ne un:
+#   nobel, monarca  → que no (Wikidata hi és prou complet).
+#   mort_*          → que NO HO SABEM (molta gent no té la manera de morir a Wikidata). Un mort sense
+#                     cap mort_* és «dubte» a les caselles de mort, mai «no».
+#   naix_*          → que no ho sabem (sense lloc de naixement, o país a cavall de dos continents).
+# ⚠️ Si un tag surt malament, el lloc d'arreglar-ho és Wikidata, no aquí (p. ex. a Moctezuma II li falta
+# monarca perquè «huey tlatoani» no està lligat a «monarca»).
+TAG_NOBEL = ["Q38104", "Q44585", "Q80061", "Q37922", "Q35637", "Q47170"]   # física, química, medicina, literatura, pau, economia
+TAG_MORT = {   # manera de morir (P1196)
+    "Q3739104": "mort_natural", "Q149086": "mort_assassinat", "Q8454": "mort_executat",
+    "Q2746270": "mort_executat",   # suïcidi forçat (Sòcrates, Sèneca): condemnats
+    "Q10737": "mort_suicidi", "Q171558": "mort_accident", "Q21142718": "mort_accident",
+}
+TAG_CONT = {"Q46": "europa", "Q48": "asia", "Q15": "africa", "Q49": "america", "Q18": "america",
+            "Q828": "america", "Q538": "oceania", "Q55643": "oceania", "Q3960": "oceania"}
+# Països a cavall de dos continents: decideix la longitud del lloc. Qualsevol altre país amb dos
+# continents (Geòrgia, Xipre…) queda sense tag: és dubte de debò.
+TAG_PARTITS = {
+    "Q159": lambda lon, lat: "europa" if lon < 60 else "asia",            # Rússia: els Urals
+    "Q232": lambda lon, lat: "europa" if lon < 51 else "asia",            # Kazakhstan: el riu Ural
+    "Q43": lambda lon, lat: "europa" if (lon < 29.05 and lat > 40.85) else "asia",   # Turquia: el Bòsfor
+    "Q79": lambda lon, lat: "africa" if lon < 32.4 else "asia",           # Egipte: el Sinaí
+}
+TAGS_VALORS = ({"nobel", "monarca"} | set(TAG_MORT.values())
+               | {"naix_" + c for c in set(TAG_CONT.values())})
+
+
+def _tags_of(qids):
+    """{qid: [tags ordenats]} per a una llista de Q-ids, en dues consultes per cada 100.
+    None si Wikidata no respon (qui crida no ha de tocar res)."""
+    qids = [q for q in dict.fromkeys(qids) if q and re.fullmatch(r"Q\d+", q)]
+    out = {q: set() for q in qids}
+    for k in range(0, len(qids), 100):
+        vals = " ".join("wd:" + q for q in qids[k:k + 100])
+        q1 = ("SELECT ?p ?k ?v ?c ?coord WHERE { VALUES ?p { %s } "
+              "{ ?p wdt:P166 ?v . VALUES ?v { %s } BIND('nobel' AS ?k) } "
+              "UNION { ?p wdt:P1196 ?v . BIND('mort' AS ?k) } "
+              "UNION { ?p wdt:P157 ?v . BIND('mata' AS ?k) } "
+              "UNION { ?p wdt:P19 ?pl . ?pl wdt:P17 ?c . ?c wdt:P30 ?v . "
+              "OPTIONAL { ?pl wdt:P625 ?coord } BIND('cont' AS ?k) } }"
+              % (vals, " ".join("wd:" + x for x in TAG_NOBEL)))
+        q2 = ("SELECT DISTINCT ?p WHERE { VALUES ?p { %s } "
+              "{ ?p wdt:P39 ?v } UNION { ?p wdt:P97 ?v } UNION { ?p wdt:P106 ?v } "
+              "?v (wdt:P31|wdt:P279)* wd:Q116 }" % vals)
+        d1 = d2 = None
+        for _ in range(3):   # el servei de consultes de vegades falla un cop i a la següent va bé
+            d1 = d1 or _wd_get(WDQS + urllib.parse.quote(q1), timeout=60)
+            d2 = d2 or _wd_get(WDQS + urllib.parse.quote(q2), timeout=60)
+            if d1 is not None and d2 is not None:
+                break
+            time.sleep(2)
+        if d1 is None or d2 is None:
+            return None
+        mata, morts, conts = set(), {}, {}
+        for b in (d1.get("results") or {}).get("bindings", []):
+            p = b["p"]["value"].rsplit("/", 1)[-1]
+            kind = b["k"]["value"]
+            v = b["v"]["value"].rsplit("/", 1)[-1]
+            if kind == "nobel":
+                out[p].add("nobel")
+            elif kind == "mort":
+                if v in TAG_MORT:
+                    morts.setdefault(p, set()).add(TAG_MORT[v])
+            elif kind == "mata":
+                mata.add(p)
+            elif kind == "cont" and v in TAG_CONT:
+                c = b["c"]["value"].rsplit("/", 1)[-1]
+                m = re.match(r"Point\((-?[\d.]+) (-?[\d.]+)\)", (b.get("coord") or {}).get("value", ""))
+                conts.setdefault(p, {}).setdefault(c, {"set": set(), "coord": None})
+                conts[p][c]["set"].add(TAG_CONT[v])
+                if m:
+                    conts[p][c]["coord"] = (float(m.group(1)), float(m.group(2)))
+        for b in (d2.get("results") or {}).get("bindings", []):
+            out[b["p"]["value"].rsplit("/", 1)[-1]].add("monarca")
+        for p in out:
+            ms = morts.get(p, set())
+            # «assassinat per» (P157) també compta: a Martin Luther King, Lincoln o Lennon els falta P1196
+            if p in mata and "mort_executat" not in ms:
+                ms = (ms - {"mort_natural"}) | {"mort_assassinat"}
+            out[p] |= ms
+            cs = set()
+            for c, info in (conts.get(p) or {}).items():
+                if len(info["set"]) == 1:
+                    cs |= info["set"]
+                elif c in TAG_PARTITS and info["coord"]:
+                    cs.add(TAG_PARTITS[c](*info["coord"]))
+                else:
+                    cs.add("?")
+            if len(cs) == 1 and "?" not in cs:
+                out[p].add("naix_" + cs.pop())
+    return {q: sorted(t) for q, t in out.items()}
 
 
 def _qid_from_wikipedia(url):
@@ -374,7 +471,7 @@ def existing_people():
             set(re.findall(r"wd:'(Q\d+)'", seg)))
 
 
-def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
+def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None, tags_of=None):
     """Tots els camps d'una persona a partir de la seva entitat de Wikidata, igual en AFEGIR-la
     (resolve_person) que en REVISAR la BD (db_review): una sola manera de llegir Wikidata, aixi
     la revisio proposa exactament el que hi posaria afegir-la de nou. {"human": False} si no
@@ -511,7 +608,16 @@ def _person_fields(ent, qid, title="", wiki_url="", q="", regio_of=None):
     if neix:
         warnings.append({"field": "dregio", "msg": "Nascut a %s. Si només és rellevant allà (no als jocs ni per a tothom), marca-ho a «Local de»." % REGIO_VALORS.get(neix, neix)})
 
-    return {"human": True, "name": name, "desc": desc, "birth": birth, "death": death,
+    # Tags automàtics (veure _tags_of). None = Wikidata no ha respost: la revisió no hi toca res.
+    if tags_of is None:
+        tags_of = _tags_of([qid])
+        if tags_of is None:
+            warnings.append({"field": "dtags", "msg": "No he pogut calcular els tags (Wikidata no respon): es quedarà sense"})
+    tags = None if tags_of is None else tags_of.get(qid, [])
+    if tags is not None and death is None:
+        tags = [t for t in tags if not t.startswith("mort_")]
+
+    return {"human": True, "name": name, "desc": desc, "birth": birth, "death": death, "tags": tags,
             "cats": cats, "gender": gender, "wiki": wiki_url, "approx": approx, "approx_on": approx_on if approx else "",
             "name_es": es["name_es"], "desc_es": es["desc_es"], "wiki_es": es["wiki_es"],
             "name_en": en["name_en"], "desc_en": en["desc_en"], "wiki_en": en["wiki_en"],
@@ -606,6 +712,9 @@ def person_literal(d):
         # Importància (Viquipèdies on té article) i regió: per a «Mostra context» (29/11/2026).
         ("sitelinks:%d" % int(d["sitelinks"])) if str(d.get("sitelinks") or "").isdigit() else None,
         ("regio:'%s'" % _js_str(d["regio"])) if d.get("regio") else None,
+        # Tags automàtics de Wikidata (3/12/2026, veure _tags_of)
+        ("tags:[%s]" % ",".join("'%s'" % t for t in sorted(set(d["tags"])) if t in TAGS_VALORS))
+        if [t for t in (d.get("tags") or []) if t in TAGS_VALORS] else None,
     ]
     return "  {" + ",".join(x for x in parts if x) + "},"
 
@@ -664,6 +773,12 @@ def db_add_person(d):
     d = dict(d, regio=regio)
 
     rec = dict(d)
+    # Els tags no venen del formulari: es calculen aquí, de Wikidata (veure _tags_of).
+    if qid:
+        tg = _tags_of([qid])
+        rec["tags"] = (tg or {}).get(qid, []) if tg is not None else (d.get("tags") or [])
+        if death in (None, ""):
+            rec["tags"] = [t for t in rec["tags"] if not t.startswith("mort_")]
     rec["alta"] = date.today().isoformat()   # als jocs, a partir de demà (veure el final de db.js)
     rec.update({"id": pid, "qid": qid, "cats": cats, "approx": approx,
                 "birth": birth, "death": death, "name": name})
@@ -1465,7 +1580,7 @@ MAX_AGE = 110         # longevitat per sobre de la qual val la pena mirar-s'ho
 # --------------------------------------------------------------------------
 REVISIO_IGNORA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "revisio_ignora.json")
 REVISIO_CAMPS = ["name", "name_es", "birth", "death", "cats", "gender",
-                 "wiki", "wiki_es", "desc", "desc_es", "approx", "approx_on", "sitelinks"]
+                 "wiki", "wiki_es", "desc", "desc_es", "approx", "approx_on", "sitelinks", "tags"]
 
 
 def _ignora_load():
@@ -1485,6 +1600,9 @@ def _obj_val(obj, field):
         return None if (not m or m.group(1) == "null") else int(m.group(1))
     if field == "cats":
         return _cats(obj)
+    if field == "tags":
+        m = re.search(r"\btags\s*:\s*\[([^\]]*)\]", obj)
+        return sorted(re.findall(r"'([^']*)'", m.group(1))) if m else []
     v = _f(obj, field)
     return v if v is not None else ""
 
@@ -1495,6 +1613,8 @@ def _new_val(fields, field):
         return v
     if field == "cats":
         return list(v or [])
+    if field == "tags":
+        return None if v is None else sorted(v)
     return _js_str(v or "")
 
 
@@ -1507,7 +1627,7 @@ def _url_norm(u):
 
 # Marcats d'entrada (es proposa aplicar-los): el que Wikidata sap millor que nosaltres.
 # Desmarcats: noms i categories, que solen ser decisions preses a ma.
-REVISIO_MARCATS = {"birth", "death", "gender", "wiki", "wiki_es", "desc", "desc_es", "approx", "approx_on", "sitelinks"}
+REVISIO_MARCATS = {"birth", "death", "gender", "wiki", "wiki_es", "desc", "desc_es", "approx", "approx_on", "sitelinks", "tags"}
 
 
 def db_review():
@@ -1527,13 +1647,16 @@ def db_review():
         ents.update(e["entities"])
     ign = _ignora_load()
     regio_of = {}   # la regió no es revisa: la posa en Bernat a mà (veure REGIONS)
+    tags_all = _tags_of(qids)   # una tanda per a tothom; None = Wikidata no respon i els tags no es toquen
     out, errors = [], []
     for pid, q, o in persones:
         ent = ents.get(q)
         if not ent or "missing" in ent:
             errors.append("%s (%s): Wikidata no la troba" % (pid, q))
             continue
-        fl = _person_fields(ent, q, regio_of=regio_of)
+        fl = _person_fields(ent, q, regio_of=regio_of, tags_of=tags_all if tags_all is not None else {})
+        if tags_all is None:
+            fl["tags"] = None
         if not fl.get("human"):
             errors.append("%s (%s): a Wikidata no consta com a persona" % (pid, q))
             continue
@@ -1543,6 +1666,8 @@ def db_review():
             # Wikidata no en sap res: el nostre es millor que res (no es proposa esborrar)
             # (death tambe: sense P570 a Wikidata no vol dir que sigui viu)
             if camp in ("birth", "death", "name", "name_es", "desc", "desc_es", "gender", "wiki") and new in (None, ""):
+                continue
+            if camp == "tags" and new is None:
                 continue
             # Una data amb precisio de segle o mil·lenni no es un any: Atila 406 -> 1000
             prec = fl.get(camp + "_prec")
@@ -1580,6 +1705,12 @@ def _set_field(obj, field, value):
     if field == "cats":
         lit = "cats:[%s]" % ",".join("'%s'" % _js_str(c) for c in value if re.fullmatch(r"[a-z]+", c))
         return re.sub(r"\bcats\s*:\s*\[[^\]]*\]", lit, obj, count=1)
+    if field == "tags":
+        bons = sorted(set(t for t in (value or []) if t in TAGS_VALORS))
+        obj = re.sub(r",?\btags\s*:\s*\[[^\]]*\]", "", obj, count=1)
+        if not bons:
+            return obj
+        return obj[:-1].rstrip() + ",tags:[%s]}" % ",".join("'%s'" % t for t in bons)
     pat = r",?\b" + field + r"\s*:\s*'(?:[^'\\]|\\.)*'"
     if not value and field in ("approx", "approx_on"):
         return re.sub(pat, "", obj, count=1)
