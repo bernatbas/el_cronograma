@@ -803,7 +803,8 @@ test.describe('Abans o després?', () => {
     await expect(page.locator('.gameover')).toHaveCount(0);
 
     await page.locator(`.choice[data-a="${contraria(await respostaBona(page))}"]`).click();
-    await expect(page.locator('.gameover')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('#app .gameover')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.jres')).toBeVisible();   // marc nou: el resultat surt sol en un popup en acabar
   });
 
   test('la descripció de la carta de la pregunta surt amb els anys tapats', async ({ page }) => {
