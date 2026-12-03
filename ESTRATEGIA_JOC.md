@@ -25,8 +25,11 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
 - **Marc nou dels jocs (3/12/2026, a TOTS els jocs; camp `nou` de `GAMES`)**. Decisió d'en Bernat; nascut al
   Bingo (branca `jocs-nous`) i estès a tots. **Substitueix** la barra comuna i el resultat a la pantalla de sota:
   - **Scroll permès a la pàgina; el JOC ha de cabre sencer** a la pantalla. Menú, ajuda, etc. poden quedar a sota.
-  - A dalt, **només el nom del joc** (+ el marcador) i **«Com s'hi juga»** (popup amb els punts de `how` del joc a
-    `GAMES`; textos provisionals, pendents de revisar).
+  - A dalt, **només el nom del joc** (+ el marcador). **«Com s'hi juga»** (popup amb els punts de `how` del joc a
+    `GAMES`; textos provisionals, pendents de revisar) va **just a sobre del menú de baix, centrat** (3/12/2026: a
+    dalt a la dreta quedava desubicat a l'ordinador i s'apretava amb el marcador al mòbil). En horitzontal baix,
+    a la mateixa línia que els botons (no hi ha alçada).
+  - Els botons estàndard (`.endbtn`) **s'encongeixen en prémer-los** (`:active`), perquè es noti el toc.
   - **Menú estàndard enganxat a baix** (fora de `main`, al mateix lloc a tots els jocs): anterior · inici ·
     (resultats, només icona) · següent (`pintaMenuJoc`, `#gmenu`). Anterior/següent = els veïns de la llista,
     **jugats o no**, fent la volta; si no hi cap el text, el perden **tots dos** (mai un sol).

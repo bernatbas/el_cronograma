@@ -357,7 +357,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .gnhow .lbl{text-decoration:underline dotted;text-underline-offset:3px;}
   @media (hover:hover){ .gnhow:hover{color:var(--text);background:var(--surface);} }
   .gnav.nou.estret .gnhow .lbl{display:none;}
-  .gmenu{flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px 12px;box-sizing:border-box;width:100%;}   /* fora de main: sempre a baix, al mateix lloc a tots els jocs */
+  .gmenu{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 12px 12px;box-sizing:border-box;width:100%;}
+  .gmrow{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;}
+  .gmenu .gnhow{padding:1px 6px;font-size:12.5px;}   /* «Com s'hi juga», a sobre dels botons: prim, que l'alçada és del joc */
+  .gmenu .gnhow svg{width:15px;height:15px;}   /* fora de main: sempre a baix, al mateix lloc a tots els jocs */
   .gmenu[hidden]{display:none;}
   .gmenu.compacte .gmb .lbl{display:none;} .gmenu.compacte .gmb{padding-left:10px;padding-right:10px;}   /* si no hi cap: anterior i següent, només la fletxa (tots dos) */
   .jhowl{text-align:left;margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45;color:var(--text);}
@@ -375,11 +378,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gnav .endbtn{min-height:30px;padding-top:3px;padding-bottom:3px;font-size:13px;}
     .gnt{font-size:17px;}
     .gmenu .endbtn{min-height:32px;font-size:13px;}
-    .gmenu{padding:5px 12px 7px;}
+    .gmenu{padding:2px 12px 7px;}
   }
   /* Mòbil en horitzontal: el menú encara més prim (l'alçada és el que falta: a 568×320 el joc en té ~200px). */
   @media (orientation:landscape) and (max-height:420px){
-    .gmenu{padding:3px 12px 4px;}
+    .gmenu{padding:3px 12px 4px;flex-direction:row;justify-content:center;gap:10px;}   /* hi ha amplada i no alçada: «Com s'hi juga» a la mateixa línia */
+    .gmenu .gmrow{width:auto;}
     .gmenu .endbtn{min-height:28px;padding-top:2px;padding-bottom:2px;}
     body.enjoc main{padding-top:4px;padding-bottom:4px;}   /* el menú ja fa d'aire a sota */
     .gameover.con .concrono,.gameover.ad .adrow{padding-top:3px;padding-bottom:3px;line-height:1.2;}
@@ -401,6 +405,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      Mateixa forma i mida a tot arreu: radi 8px, 34px d'alt, lletra 14px/600. */
   .endbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:34px;background:var(--topbar-bg);color:#fff;border:none;border-radius:var(--r-card);padding:5px 14px;font:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;}
   .endbtn:hover:not(:disabled){filter:brightness(1.06);}
+  .endbtn{transition:transform .08s ease;}
+  .endbtn:active:not(:disabled){transform:scale(.95);filter:brightness(.9);}   /* es nota el toc (3/12/2026) */
+  .endbtn.sec:active:not(:disabled){filter:none;background:rgba(184,80,60,.18);}
   .endbtn:disabled{opacity:.45;cursor:default;}
   .endbtn.sec{background:transparent;color:var(--topbar-bg);box-shadow:inset 0 0 0 1.5px var(--topbar-bg);}
   .endbtn.sec:hover:not(:disabled){filter:none;background:rgba(184,80,60,.08);}
@@ -658,7 +665,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app .game.ad{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
     main#app .game.ad .cards2{flex:1 1 auto;max-height:430px;grid-template-rows:auto minmax(0,1fr) auto minmax(0,1fr);}   /* 430: cartes de ~175px, que els botons no quedin petits al costat */
     /* Els botons també creixen amb l'alçada (01/12/2026): amb cartes grans i botons de sempre, quedaven desproporcionats */
-    main#app .game.ad .choice{padding-top:clamp(10px,2.8svh,26px);padding-bottom:clamp(10px,2.8svh,26px);font-size:clamp(15px,2.6svh,20px);}
+    main#app .game.ad .choice{padding-top:clamp(7px,calc(4.2svh - 12px),26px);padding-bottom:clamp(7px,calc(4.2svh - 12px),26px);font-size:clamp(15px,2.6svh,20px);}
     main#app .game.ad .choice .big{font-size:clamp(20px,4.4svh,36px);}
     main#app .game.ad .pass .jk{font-size:clamp(20px,3.8svh,30px);}
     main#app .game.ad .pass .jt{font-size:clamp(10px,1.6svh,12px);}
@@ -727,12 +734,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      ~553px i un iPhone 14 ~664px; el joc en demanava 609 de main i feia scroll a tots dos (abans de la
      barra de progres l'SE ja en feia: 595). Es retallen aires i lletra, no es amaga res. */
   @media (orientation:portrait) and (max-height:770px){
-    main:has(.game.ad){padding-top:12px;padding-bottom:12px;}
+    main:has(.game.ad){padding-top:8px;padding-bottom:6px;}   /* 3/12/2026: «Com s'hi juga» al menú de baix s'hi menja ~20px */
     .game.ad .cards2{gap:8px;}
     .game.ad .itemcard{padding:12px 14px 10px;}
     .game.ad .itemcard .nm{font-size:17px;}
     .game.ad .itemcard .yr{font-size:28px;min-height:32px;margin-top:4px;}
-    .game.ad .choices{margin-top:12px;}
+    .game.ad .choices{margin-top:8px;}
     .game.ad .choice{padding:12px 14px;}
     .game.ad .choice .big{font-size:24px;}
     /* Pantalla de resultat: tambe feia scroll (566px de 493 a l'SE), i ja venia d'abans. */
@@ -754,6 +761,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Segon tram: iPhone SE de 1a generacio amb la barra del navegador (320x460). Mateix criteri. */
   @media (orientation:portrait) and (max-height:520px){
     main:has(.game.ad){padding-top:4px;padding-bottom:4px;}
+    main#app .game.ad .choices{margin-top:4px;}   /* 3/12/2026: el «Com s'hi juga» del menú de baix (8px de scroll) */
+    main#app .game.ad .itemcard .yr{font-size:22px;}
     .game.ad .cards2{gap:4px;}
     .game.ad .itemcard{padding:8px 12px 6px;}
     .game.ad .itemcard .meta{min-height:14px;margin-bottom:0;}
@@ -844,9 +853,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      i l'«Abans o després?» s'aprima una mica (a 1366×657 hi anava 29px llarg). */
   @media (min-width:861px) and (max-height:820px){
     body.enjoc main{padding-bottom:4px;}
-    .gmenu{padding:4px 12px 10px;}
+    .gmenu{padding:2px 12px 10px;}
     .game.ad .choices{margin-top:8px;}
-    .game.ad .itemcard{padding-top:14px;padding-bottom:12px;}
+    .game.ad .itemcard{padding-top:10px;padding-bottom:8px;}   /* 3/12/2026: «Com s'hi juga» al menú de baix (7px de scroll a 1366×657) */
   }
   /* «Ordena la línia»: VERTICAL MOLT baixa (320×460, l'iPhone SE de 1a generació amb la barra del navegador).
      L'etiqueta «▼ més nou» a sota de la llista hi afegia 20px a una pantalla que ja feia scroll. Ara les
@@ -1929,7 +1938,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     if(g.nou) return '<div class="gnav nou">'
       +'<div class="gnt"><span class="gnic" aria-hidden="true">'+(g.ic||'')+'</span><span class="gnnm">'+t(g.titleKey||'')+'</span></div>'
       +'<div class="gnstat" id="gnstat" hidden></div>'
-      +(g.how?'<button class="gnhow" type="button" data-x="how">'+ICO_AJUDA+'<span class="lbl">'+t('how_lbl')+'</span></button>':'')
       +'</div>';
     const seg=seguentJoc(actual);
     return '<div class="gnav">'
@@ -1942,11 +1950,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   const gnavEl=document.getElementById('gamenav');
   function muntaNav(id){
     gnavEl.innerHTML=navJocHTML(id); gnavEl.style.maxWidth=''; delete gnavEl.dataset.fixa; gnavEl.hidden=false; document.body.classList.add('enjoc'); wireEndBtns(gnavEl);
-    const h=gnavEl.querySelector('[data-x="how"]'); if(h) h.addEventListener('click',function(){ obreAjuda(id); });
   }
   // ===== Marc nou dels jocs (3/12/2026, camp `nou` de GAMES; el tenen tots) =====
   // · La pàgina pot fer scroll; el JOC no: ha de cabre sencer a la pantalla (el mesura cada joc amb 100cqh de main#app).
-  // · A dalt, només el nom del joc i «Com s'hi juga» (popup amb els punts de `how`).
+  // · A dalt, només el nom del joc. «Com s'hi juga» (popup amb els punts de `how`) va al menú de baix, centrat a sobre
+  //   dels botons (3/12/2026: a dalt a la dreta, a l'ordinador quedava desubicat i al mòbil s'apretava amb el marcador).
   // · A sota del joc, el menú estàndard: anterior · inici · (resultats) · següent. Anterior i següent són els veïns
   //   de la llista, jugats o no, fent la volta.
   // · Els resultats van en un popup: s'obre sol en ACABAR la partida; si tornes a un joc ja jugat, el veus acabat i
@@ -2001,12 +2009,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function pintaMenuJoc(id){
     menuDe=id;
     const el=document.getElementById('gmenu'); if(!el) return;
-    const ant=jocVei(id,-1), seg=jocVei(id,1);
-    el.innerHTML='<button class="endbtn sec gmb" type="button" data-go="'+ant+'" data-dir="ant" aria-label="'+t('prev_game')+'">'+ICO_ANT+'<span class="lbl">'+t('prev_lbl')+'</span></button>'
+    const ant=jocVei(id,-1), seg=jocVei(id,1), g=GAMES.find(function(x){ return x.id===id; })||{};
+    el.innerHTML=(g.how?'<button class="gnhow" type="button" data-x="how">'+ICO_AJUDA+'<span class="lbl">'+t('how_lbl')+'</span></button>':'')
+      +'<div class="gmrow"><button class="endbtn sec gmb" type="button" data-go="'+ant+'" data-dir="ant" aria-label="'+t('prev_game')+'">'+ICO_ANT+'<span class="lbl">'+t('prev_lbl')+'</span></button>'
       +'<button class="endbtn sec ico" type="button" data-x="hub" aria-label="'+t('back_all')+'">'+ICO_CASA+'</button>'
       +(resFn?'<button class="endbtn ico" type="button" data-x="res" aria-label="'+t('results_lbl')+'" title="'+t('results_lbl')+'">'+ICO_RES+'</button>':'')
-      +'<button class="endbtn sec gmb" type="button" data-go="'+seg+'" data-dir="seg" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_lbl')+'</span>'+ICO_DESP+'</button>';
+      +'<button class="endbtn sec gmb" type="button" data-go="'+seg+'" data-dir="seg" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_lbl')+'</span>'+ICO_DESP+'</button></div>';
     wireHubBtn(el);
+    const h=el.querySelector('[data-x="how"]'); if(h) h.addEventListener('click',function(){ obreAjuda(id); });
     el.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ track(b.dataset.dir==='ant'?'joc_anterior':'joc_seguent',{joc:b.dataset.go,des_de:'menu'}); location.hash='#/'+b.dataset.go; }); });
     const r=el.querySelector('[data-x="res"]'); if(r) r.addEventListener('click',function(){ clearTimeout(resTimer); if(resFn) resFn(); });
     encaixaMenu();
@@ -2014,7 +2024,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function encaixaMenu(){
     const el=document.getElementById('gmenu'); if(!el) return;
     el.classList.remove('compacte');
-    if(el.scrollWidth>el.clientWidth+1) el.classList.add('compacte');
+    const fila=el.querySelector('.gmrow')||el;
+    if(fila.scrollWidth>fila.clientWidth+1) el.classList.add('compacte');
   }
   window.addEventListener('resize',encaixaMenu);
   function treuNav(){ gnavEl.hidden=true; gnavEl.innerHTML=''; document.body.classList.remove('enjoc'); }
