@@ -637,6 +637,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      peces i mides). En acabar, el resultat de veritat ocupa exactament aquell lloc i no es mou res. */
   .ordfoot>*{grid-area:1/1;}
   .ordfoot>.cta{align-self:start;}
+  .ordfi{align-self:center;}   /* acabat: el títol del nivell al lloc del botó (invisible, guarda l'espai) */
+  .ordfi .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:20px;font-weight:600;margin:0;}
+  .ordfi .rtitle.perfect{color:#2E8B57;}
   /* «Ordena la línia»: DESKTOP/TABLET amb finestra baixa (barra de pestanyes+marcadors menja alcada) => compactem perque no aparegui mai la barra de scroll */
   /* «Ordena la línia»: VERTICAL, el joc omple l'alçada (01/12/2026, decisió d'en Bernat). El resultat (o la seva còpia
      invisible) queda enganxat A BAIX i la llista creix fins a omplir el que queda: les files es fan més altes (fins a
@@ -697,9 +700,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ordbar{grid-area:head;} .ordbar.ordbot{grid-area:bot;} .ordlist{grid-area:list;}
     .ordfoot{grid-area:foot;align-self:center;margin:0;}
     .ordfoot>.cta{align-self:center;}
-    /* Acabat: el resultat és al popup, la columna del botó sobra i la llista queda sola i centrada (3/12/2026) */
-    .ordwrap.resolved{max-width:560px;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "list" "bot";}
-    .ordwrap.resolved .ordfoot{display:none;}
+    /* Acabat (3/12/2026): la columna del botó sobra; el títol va centrat A DALT i la llista queda sola i centrada */
+    .ordwrap.resolved{max-width:560px;grid-template-columns:minmax(0,1fr);grid-template-areas:"foot" "head" "list" "bot";}
+    .ordwrap.resolved .ordfoot{align-self:auto;margin:0 0 6px;}
+    .ordwrap.resolved .ordfoot>.cta{display:none;}
   }
   @media (min-width:861px) and (max-height:820px){
     main{padding-top:14px;padding-bottom:16px;}
@@ -729,8 +733,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ordwrap,.ordwrap.resolved{height:auto;grid-template-rows:auto auto auto;}
     .ordfoot>.cta{align-self:center;}   /* columna pròpia: no cal reservar alçada */
     .ordlist{overflow:visible;-webkit-overflow-scrolling:auto;}
-    .ordwrap.resolved{max-width:560px;margin:0 auto;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "list" "bot";}   /* acabat: la llista sola i centrada */
-    .ordwrap.resolved .ordfoot{display:none;}
   }
   /* «Abans o després?»: VERTICAL en pantalles baixes. Amb la barra del navegador, un iPhone SE deixa
      ~553px i un iPhone 14 ~664px; el joc en demanava 609 de main i feia scroll a tots dos (abans de la
@@ -935,13 +937,23 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .mfi{margin:8px auto 0;text-align:center;}
   .mfi .rtitle{font-family:'Oswald',Arial,sans-serif;font-size:20px;font-weight:600;margin:0;}
   .mfi .rtitle.perfect{color:#2E8B57;}
-  /* Horitzontal i escriptori baix: el títol AL COSTAT del tauler (a sota li treia l'alçada que no hi ha). Jugant hi és
+  /* Mòbil en horitzontal: el títol AL COSTAT del tauler (a sota li treia l'alçada que no hi ha). Jugant hi és
      igual (invisible): el tauler no es mou en acabar. */
-  @media (orientation:landscape) and (pointer:coarse) and (max-height:600px), (min-width:861px) and (max-height:820px){
+  @media (orientation:landscape) and (pointer:coarse) and (max-height:600px){
     #app:has(> .mem-grid){display:grid;grid-template-columns:minmax(0,560px) minmax(120px,200px);grid-template-areas:"tog fi" "grid fi";justify-content:center;column-gap:20px;align-content:start;}
     #app:has(> .mem-grid) > .mem-toggle{grid-area:tog;}
     #app:has(> .mem-grid) > .mem-grid{grid-area:grid;width:100%;}
     #app:has(> .mem-grid) > .mfi{grid-area:fi;align-self:center;margin:0;}
+  }
+  /* Ordinador: el títol centrat A DALT, com a tots els jocs (3/12/2026). Jugant hi és invisible: el tauler no es mou. */
+  @media (min-width:861px) and (pointer:fine){
+    #app:has(> .mem-grid){display:flex;flex-direction:column;}
+    #app:has(> .mem-grid) > .mfi{order:-1;margin:0 auto 2px;}
+    #app:has(> .mem-grid) > .mem-grid{width:100%;box-sizing:border-box;}   /* amb margin auto, el flex l'encongia a res */
+  }
+  /* Ordinador: el títol del resultat, com el dels altres jocs (.gameover h2) */
+  @media (min-width:861px) and (pointer:fine){
+    .ordfi .rtitle,.mfi .rtitle{font-size:24px;letter-spacing:.03em;}
   }
   .mem-grid,.mem-grid-done{padding-bottom:4px;}   /* el mateix marge jugant i acabat (01/12/2026): abans 20px jugant i 4 acabat, i el tauler canviava de mida */
   /* Abans o després: cartes per repassar (comodí en groc, fallades en vermell), cap al cronograma. */
@@ -1000,7 +1012,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .itemcard.flash-no{background:rgba(196,58,44,.2);}
     .itemcard.flash-ok .yr,.conq.ok{color:#7FD8A4;}
     .itemcard.flash-no .yr,.conq.no{color:#F08A7E;}
-    .gameover .perfect{color:#7FD8A4;}
+    .gameover .perfect,.ordfi .rtitle.perfect{color:#7FD8A4;}
     .conchoices .choice.sel-ok{color:#7FD8A4;box-shadow:0 3px 0 rgba(46,155,91,.4);}
     .conchoices .choice.sel-no{color:#F08A7E;box-shadow:0 3px 0 rgba(196,58,44,.4);}
     .concrono.okrow{background:rgba(46,155,91,.14);border-color:rgba(46,155,91,.4);color:#7FD8A4;}
@@ -2911,9 +2923,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // Abans: dies seguits ENCERTANT, i fallar la posava a 0. Ara compta acabar, encertis o no.
     function bumpStreak(){ return tocaRatxa(STREAK_KEY); }
 
-    // Marc nou (3/12/2026): el resultat va al popup estàndard (obreResultat) i NOMÉS allà (el títol al joc, al costat
-    // de la llista, quedava estrany a l'ordinador). Al joc queda la llista corregida: en vertical el botó es fa
-    // invisible i guarda l'espai (no es mou res); amb la llista i el botó en dues columnes, la llista queda sola i centrada.
+    // Marc nou (3/12/2026): el resultat va al popup estàndard (obreResultat). Al joc, el títol del nivell, com a tots
+    // els jocs: al mòbil al lloc del botó «Ho tinc!» (que es queda invisible i guarda l'espai: no es mou res); a
+    // l'ordinador, centrat A DALT de la llista, que queda sola i centrada (igual que els altres jocs).
     function showBanner(correct, wrong, marks, obre){
       const foot=root.querySelector('.ordfoot'); if(!foot) return;
       const st=readLS(STREAK_KEY); const days=st?(st.days||0):0;
@@ -2921,6 +2933,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const be=(marks||[]).filter(Boolean).length;
       const nivell = be>=5?1:(be>=3?2:(be===2?3:4));
       const b=foot.querySelector('#ordsubmit'); if(b){ b.disabled=true; b.style.visibility='hidden'; }
+      let fi=foot.querySelector('.ordfi'); if(!fi){ fi=document.createElement('div'); fi.className='ordfi'; foot.appendChild(fi); }
+      fi.innerHTML=resTitol(nivell);
       const obreRes=function(){ obreResultat('ordena', resTitol(nivell,'h2')+resMarcador(be+'/5', t('res_k_placed'), days), function(btn){ ordDoShare(marks,days,btn); }); };
       setResultats(obreRes);
       ajustaNav();   // a l'ordinador la llista passa a anar sola i centrada: la barra del títol s'hi torna a alinear
