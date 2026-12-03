@@ -359,12 +359,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .gnav.nou.estret .gnhow .lbl{display:none;}
   .gmenu{flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 12px 12px;box-sizing:border-box;width:100%;}   /* fora de main: sempre a baix, al mateix lloc a tots els jocs */
   .gmenu[hidden]{display:none;}
-  .gmb{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto;min-height:36px;padding:5px 14px;border-radius:var(--r-card);border:1.5px solid var(--topbar-bg);background:none;color:var(--topbar-bg);font:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;}
-  .gmb svg{width:17px;height:17px;flex:0 0 auto;}
-  .gmb.casa,.gmb.res{padding-left:10px;padding-right:10px;}
-  .gmb.res{background:var(--topbar-bg);color:#fff;}
-  @media (hover:hover){ .gmb.sec:hover{background:rgba(184,80,60,.08);} .gmb.res:hover{filter:brightness(1.06);} }
-  .gmenu.compacte .gmb.sec .lbl{display:none;} .gmenu.compacte .gmb.sec{padding-left:11px;padding-right:11px;}   /* si no hi cap: anterior i següent, només la fletxa */
+  .gmenu.compacte .gmb .lbl{display:none;} .gmenu.compacte .gmb{padding-left:10px;padding-right:10px;}   /* si no hi cap: anterior i següent, només la fletxa (tots dos) */
   .jhowl{text-align:left;margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45;color:var(--text);}
   .jhowl li{margin:0 0 6px;}
   .jres .gameover{padding:0;}
@@ -377,14 +372,25 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gnav{gap:8px;}
     .gnav .endbtn{min-height:30px;padding-top:3px;padding-bottom:3px;font-size:13px;}
     .gnt{font-size:17px;}
-    .gmb{min-height:32px;font-size:13px;}
+    .gmenu .endbtn{min-height:32px;font-size:13px;}
     .gmenu{padding:5px 12px 7px;}
   }
 
   /* Cantonades i alçada com els botons de la topbar (8px, no píndola), una mica més fins. */
+  /* ===== BOTÓ ESTÀNDARD dels jocs: .endbtn (fes servir SEMPRE aquest; no en dissenyis un de nou) =====
+     .endbtn          terracota ple, text blanc (acció principal)
+     .endbtn.sec      contorn terracota, fons transparent (accions secundàries, menú)
+     .endbtn.clar     fons crema, text terracota fosc (damunt d'una franja terracota)
+     .endbtn.ico      només icona (quadrat)
+     Mateixa forma i mida a tot arreu: radi 8px, 34px d'alt, lletra 14px/600. */
   .endbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;min-height:34px;background:var(--topbar-bg);color:#fff;border:none;border-radius:var(--r-card);padding:5px 14px;font:inherit;font-size:14px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;}
   .endbtn:hover:not(:disabled){filter:brightness(1.06);}
   .endbtn:disabled{opacity:.45;cursor:default;}
+  .endbtn.sec{background:transparent;color:var(--topbar-bg);box-shadow:inset 0 0 0 1.5px var(--topbar-bg);}
+  .endbtn.sec:hover:not(:disabled){filter:none;background:rgba(184,80,60,.08);}
+  .endbtn.clar{background:#FBEFCF;color:#6E5416;}
+  .endbtn.clar:hover:not(:disabled){filter:none;background:#FFF6DE;}
+  .endbtn.ico{padding-left:10px;padding-right:10px;}
   .endbtn .ico-cal{width:16px;height:16px;margin:0;vertical-align:0;}
   .endbtn svg{width:16px;height:16px;flex:0 0 auto;display:block;}
   .endbtns.compacte .casa{padding-left:10px;padding-right:10px;}
@@ -972,15 +978,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .binhead{display:flex;align-items:center;gap:10px;background:var(--topbar-bg);color:#fff;padding:10px 12px 10px 14px;min-height:78px;box-sizing:border-box;}
   .binwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
   .binhead .nm{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:22px;line-height:1.1;letter-spacing:.01em;cursor:pointer;text-decoration:underline dotted;text-decoration-color:rgba(255,255,255,.55);text-underline-offset:4px;text-decoration-thickness:1.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  .binwild{border:none;border-radius:var(--r-pill);background:#FBEFCF;color:#6E5416;font:inherit;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:4px 11px;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.18);}
-  .binwild:disabled{opacity:.45;cursor:default;text-decoration:line-through;box-shadow:none;}
+  .binwild{min-height:28px;padding:3px 11px;font-size:13px;gap:5px;}   /* .endbtn.clar, una mica més baix: viu dins la franja */
+  .binwild:disabled{text-decoration:line-through;}
   .binskipw{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
   .binskip{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:#fff;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:21px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;padding:4px 2px 4px 8px;border-radius:var(--r-card);}
-  @media (hover:hover){ .binskip:hover:not(:disabled){background:rgba(255,255,255,.14);} .binwild:hover:not(:disabled){background:#FFF6DE;} }
+  @media (hover:hover){ .binskip:hover:not(:disabled){background:rgba(255,255,255,.14);} }
   .binskip:disabled{opacity:.6;cursor:default;}
   .binleft{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.78);white-space:nowrap;}
-  .binboard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:var(--border-strong);}   /* línia de separació, com la referència */
-  .game.bin .binboard{height:var(--bh);grid-template-rows:repeat(4,minmax(0,1fr));}
+  .binboard{display:grid;grid-template-columns:repeat(var(--m,4),minmax(0,1fr));gap:3px;background:var(--border-strong);}   /* línia de separació, com la referència */
+  .game.bin .binboard{height:var(--bh);grid-template-rows:repeat(var(--m,4),minmax(0,1fr));}
   .bcell{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;min-width:0;min-height:0;border:none;border-radius:0;background:var(--canvas);color:var(--text);font:inherit;text-align:center;cursor:pointer;line-height:1.15;overflow:hidden;}
   .bcell.alt{background:var(--surface);}
   @media (hover:hover){ button.bcell:not(.on):not(:disabled):hover{box-shadow:inset 0 0 0 2px var(--topbar-bg);} }
@@ -1025,6 +1031,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @media (hover:hover){ .bincrono:hover{background:var(--surface);} }
   .binprova{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A6A1E;background:#FBEFCF;border-radius:var(--r-pill);padding:2px 9px;}
   @media (prefers-reduced-motion:reduce){ .bcell.nou,.bcell.flash-no{animation:none!important;} .binmenys{animation-duration:1.6s;animation-timing-function:steps(1,end);} }
+  @media (min-height:701px) and (min-width:361px){
+    .game.bin.m3 .bcell .bv,.game.bin.m3 .bcell .bnm{font-size:17px;}
+    .game.bin.m3 .bcell .bk{font-size:10.5px;}
+    .game.bin.m3 .bcell .br{font-size:11.5px;}
+    .game.bin.m3 .bcell .bsum{font-size:10px;}
+  }
   /* Pantalles baixes: franja i lletra més justes. */
   @media (max-height:700px){
     .binhead{min-height:68px;padding:8px 10px 8px 12px;}
@@ -1045,7 +1057,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .binhead{min-height:52px;padding:6px 8px 6px 10px;}
     .binwho{gap:3px;}
     .binhead .nm{font-size:16px;-webkit-line-clamp:1;}
-    .binwild{font-size:10.5px;padding:2px 8px;}
+    .binwild{font-size:11.5px;min-height:22px;padding:1px 8px;}
     .binskip{font-size:16px;}
     .bcell{padding:2px;gap:0;}
     .bcell .br{display:none;}
@@ -1064,7 +1076,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .binwho{align-items:flex-start;}
     .binskipw{align-items:flex-start;}
     .binskip{padding-left:0;}
-    .game.bin .binboard{grid-area:board;height:auto;grid-template-rows:repeat(4,minmax(0,1fr));border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);min-height:0;}
+    .game.bin .binboard{grid-area:board;height:auto;grid-template-rows:repeat(var(--m,4),minmax(0,1fr));border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);min-height:0;}
     .game.bin .bcell{padding:3px;gap:1px;}
     .game.bin.fi .binhead{height:auto;}
     .bcell .bv,.bcell .bnm{font-size:12.5px;}
@@ -1124,7 +1136,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .bcell.buit .bnm{color:#F08A7E;}
     .bcell.buit .bsum{color:var(--text2);}
     .bcell{--nobg:rgba(196,58,44,.28);}
-    .gmb.sec{color:#F0A493;border-color:rgba(240,164,147,.55);}
+    .endbtn.sec{color:#F0A493;box-shadow:inset 0 0 0 1.5px rgba(240,164,147,.55);}
     .binprova{background:rgba(199,154,58,.16);color:#E8C373;}
   }
 </style>
@@ -1195,6 +1207,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       share_lbl:'Comparteix',
       next_game:'Següent joc',
       prev_game:'Joc anterior',
+      prev_lbl:'Anterior',
+      next_lbl:'Següent',
       results_lbl:'Resultats',
       how_lbl:'Com s’hi juga',
       copied:'Copiat! ✅',
@@ -1373,6 +1387,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       share_lbl:'Compartir',
       next_game:'Siguiente juego',
       prev_game:'Juego anterior',
+      prev_lbl:'Anterior',
+      next_lbl:'Siguiente',
       results_lbl:'Resultados',
       how_lbl:'Cómo se juega',
       copied:'¡Copiado! ✅',
@@ -1547,6 +1563,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       share_lbl:'Share',
       next_game:'Next game',
       prev_game:'Previous game',
+      prev_lbl:'Previous',
+      next_lbl:'Next',
       results_lbl:'Results',
       how_lbl:'How to play',
       copied:'Copied! ✅',
@@ -2230,10 +2248,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     menuDe=id;
     const el=document.getElementById('gmenu'); if(!el) return;
     const ant=jocVei(id,-1), seg=jocVei(id,1);
-    el.innerHTML='<button class="gmb sec" type="button" data-go="'+ant+'" data-dir="ant" aria-label="'+t('prev_game')+'">'+ICO_ANT+'<span class="lbl">'+t('prev_game')+'</span></button>'
-      +'<button class="gmb sec casa" type="button" data-x="hub" aria-label="'+t('back_all')+'">'+ICO_CASA+'</button>'
-      +(resFn?'<button class="gmb res" type="button" data-x="res" aria-label="'+t('results_lbl')+'" title="'+t('results_lbl')+'">'+ICO_RES+'</button>':'')
-      +'<button class="gmb sec" type="button" data-go="'+seg+'" data-dir="seg" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_game')+'</span>'+ICO_DESP+'</button>';
+    el.innerHTML='<button class="endbtn sec gmb" type="button" data-go="'+ant+'" data-dir="ant" aria-label="'+t('prev_game')+'">'+ICO_ANT+'<span class="lbl">'+t('prev_lbl')+'</span></button>'
+      +'<button class="endbtn sec ico" type="button" data-x="hub" aria-label="'+t('back_all')+'">'+ICO_CASA+'</button>'
+      +(resFn?'<button class="endbtn ico" type="button" data-x="res" aria-label="'+t('results_lbl')+'" title="'+t('results_lbl')+'">'+ICO_RES+'</button>':'')
+      +'<button class="endbtn sec gmb" type="button" data-go="'+seg+'" data-dir="seg" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_lbl')+'</span>'+ICO_DESP+'</button>';
     wireHubBtn(el);
     el.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ track(b.dataset.dir==='ant'?'joc_anterior':'joc_seguent',{joc:b.dataset.go,des_de:'menu'}); location.hash='#/'+b.dataset.go; }); });
     const r=el.querySelector('[data-x="res"]'); if(r) r.addEventListener('click',function(){ if(resFn) resFn(); });
@@ -3933,11 +3951,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const DAILY_KEY='hb_bin_daily';    // { date, v, placed:[16], pos, wild }
     const PROG_KEY='hb_bin_prog';      // partida a mig fer: { date, v, placed, pos, wild }
     const STREAK_KEY='hb_bin_streak';  // { last, days }
-    const DAILY_V=1;
-    const N=16;
+    const DAILY_V=2;   // 2: cartró de mida configurable (3×3 de prova, 4/12/2026)
+    let M=3, N=9;      // costat del cartró i caselles; surten de cfg.mida a start()
     const BINGO_CFG={
-      deck:26,          // personatges de la baralla (16 de la solució + reforços + paranys)
-      traps:3,          // personatges que no encaixen a cap casella (s'han de passar)
+      mida:3,           // 3 = 3×3 (validació, 4/12/2026); 4 = 4×4 com el Football Bingo
+      deck:20,          // personatges de la baralla (els de la solució + reforços + paranys)
+      traps:6,          // personatges que no encaixen a cap casella (soroll: s'han de passar)
       minCell:3,        // la baralla intenta portar com a mínim tants personatges que encaixin a cada casella
       minYes:8,         // una categoria només pot sortir si hi encaixen almenys tants personatges del pool
       maxYes:0.6,       // ... i no més d'aquesta fracció del pool (massa fàcil)
@@ -3948,8 +3967,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       tries:80
     };
     const PRESETS={
-      facil:{deck:32,traps:1,minCell:4,fame:90},
-      dificil:{deck:22,traps:4,minCell:2,fame:0}
+      facil:{deck:22,traps:4,minCell:4,fame:90},
+      dificil:{deck:18,traps:7,minCell:2,fame:0},
+      gran:{mida:4,deck:26,traps:3}   // el 4×4 d'abans
     };
     let root=null, G=null, placed=[], pos=0, wild=true, locked=false, gaStarted=false, cdTimer=null, cdTimer2=null, fiTimer=null, prova=false, dia='';
 
@@ -4087,6 +4107,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const pool=tots.filter(function(p){ return esDeRegio(p.raw,reg)&&p.sl>=cfg.fame; });
       if(pool.length<cfg.deck) return null;
       const cats=cataleg(tots);
+      const N=cfg.mida*cfg.mida;   // local: el generador també el fan servir la simulació i la consola amb una altra mida
       cats.forEach(function(c){
         c.r=pool.map(function(p){ return c.ev(p); });
         c.yes=new Set(); c.r.forEach(function(v,i){ if(v==='y') c.yes.add(i); });
@@ -4143,6 +4164,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // que li van bé; l'espavilat, a la que menys cartes de la resta de la baralla podrien omplir. Tots dos fan
     // servir el comodí amb la primera carta que en tapi 3 o més. Mesura com de generosa és la baralla.
     function juga(g,llest,rng){
+      const N=g.cells.length;
       const obert=new Array(N).fill(true); let ple=0, comodi=true;
       for(let i=0;i<g.deck.length&&ple<N;i++){
         const f=g.deck[i].fits.filter(function(ci){ return obert[ci]; });
@@ -4171,7 +4193,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         g.deck.forEach(function(c){ sumFits+=c.fits.length; });
         g.cells.forEach(function(c){ usades[c.id]=(usades[c.id]||0)+1; });
         const a=juga(g,false,rng), b=juga(g,true,rng);
-        sumIng+=a; sumLle+=b; if(a===N) ing++; if(b===N) lle++;
+        sumIng+=a; sumLle+=b; if(a===g.cells.length) ing++; if(b===g.cells.length) lle++;
       }
       const ok=n-fallits, pc=function(x){ return ok?Math.round(x/ok*100)+'%':'-'; }, mj=function(x){ return ok?Math.round(x/ok*10)/10:'-'; };
       return {dies:n, sense_bingo:fallits, acaba_ingenu:pc(ing), acaba_espavilat:pc(lle), caselles_ingenu:mj(sumIng), caselles_espavilat:mj(sumLle),
@@ -4185,8 +4207,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function plens(){ return placed.filter(function(x){ return x>=0; }).length; }
     function queden(){ return Math.max(0,G.deck.length-pos); }
     function navStat(){ setNavStat(''); }   // quants en queden ja ho diu la franja
-    // Casella buida al final: el primer de la baralla que hi encaixava i no s'ha fet servir enlloc; si
-    // tots s'han fet servir, el primer i prou.
     // Caselles buides al final: per a cada una, algú de la baralla que hi encaixava i NO s'ha col·locat enlloc, sense
     // repetir-ne cap entre caselles (aparellament amb camins augmentants, com el del generador; en cas d'empat, el
     // que surt abans a la baralla). Si per a una casella no queda ningú així, un dels col·locats que no s'hagi
@@ -4213,7 +4233,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       let nm='';
       const kq=pl>=0?pl:(final?sugg[ci]:-1);
       if(kq>=0) nm='<span class="bnm">'+esc(G.deck[kq].p.name)+'</span>';
-      const alt=((ci>>2)+(ci&3))%2?' alt':'';   // escaquer
+      const alt=(Math.floor(ci/M)+ci%M)%2?' alt':'';   // escaquer
       // Al final, cada nom porta al cronograma d'aquella persona (si en té fitxa).
       const viaCrono=final&&kq>=0&&G.deck[kq].p.crono;
       return '<'+(final&&!viaCrono?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on':(final?' buit':''))+'" data-c="'+ci+'"'+(viaCrono?' data-k="'+kq+'"':'')+'>'
@@ -4229,14 +4249,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function headHTML(cur){
       return '<div class="binhead">'
         +'<div class="binwho"><div class="nm" data-desc="1" role="button" tabindex="0">'+esc(cur.p.name)+'</div>'
-          +'<button class="binwild" type="button" title="'+t('bin_wild_t')+'"'+(wild?'':' disabled')+'>🃏 '+t('bin_wild')+'</button></div>'
+          +'<button class="endbtn clar binwild" type="button" title="'+t('bin_wild_t')+'"'+(wild?'':' disabled')+'>🃏 '+t('bin_wild')+'</button></div>'
         +'<div class="binskipw"><button class="binskip" type="button">'+t('bin_skip')+ICO_SALTA+'</button>'
           +'<div class="binleft" aria-label="'+t('bin_left_aria')+'">'+t('bin_left',{n:queden()-1})+'</div></div>'
         +'</div>';
     }
     function render(){
       const cur=G.deck[pos];
-      root.innerHTML='<div class="game bin">'
+      root.innerHTML='<div class="game bin m'+M+'" style="--m:'+M+'">'
         +'<div class="binbloc">'+headHTML(cur)
         +'<div class="binboard">'+G.cells.map(function(_,ci){ return cellHTML(ci,false); }).join('')+'</div></div>'
         +'</div>'+provaHTML();
@@ -4313,7 +4333,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       showResult(true);
     }
     function quadrets(){
-      let s=''; for(let r=0;r<4;r++){ for(let c=0;c<4;c++) s+=placed[r*4+c]>=0?'🟩':'⬜'; if(r<3) s+='\n'; } return s;
+      let s=''; for(let r=0;r<M;r++){ for(let c=0;c<M;c++) s+=placed[r*M+c]>=0?'🟩':'⬜'; if(r<M-1) s+='\n'; } return s;
     }
     // El joc acabat: la franja diu el resultat i el cartró queda com estava (mateixa mida i lloc). Els números i
     // els botons (compartir, cronograma) són al popup, que s'obre sol només si ACABES de jugar (obre=true).
@@ -4321,13 +4341,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(fiTimer){ clearTimeout(fiTimer); fiTimer=null; }
       const st=readLS(STREAK_KEY); const days=prova?0:(st?(st.days||0):0);
       const n=plens();
-      const nivell=n>=N?1:(n>=12?2:(n>=8?3:4));
+      const nivell=n>=N?1:(n>=N*.75?2:(n>=N*.5?3:4));
       navStat();
       // Si venim de jugar, la franja fa exactament el que feia (un nom de dues línies la fa més alta).
       sugg=suggeriments();
       const hj=root.querySelector('.game.bin:not(.fi) .binhead');
       const hAlt=(hj&&getComputedStyle(hj).flexDirection==='row')?hj.getBoundingClientRect().height:0;
-      root.innerHTML='<div class="game bin fi">'
+      root.innerHTML='<div class="game bin fi m'+M+'" style="--m:'+M+'">'
         +'<div class="binbloc"><div class="binhead">'
           +'<div class="binwho"><div class="nm">'+t('res_lvl'+nivell)+'</div>'
             +(prova?'<button class="binhelp binrestart" type="button">'+t('bin_restart')+'</button>'
@@ -4347,7 +4367,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function obreRes(){
       const st=readLS(STREAK_KEY); const days=prova?0:(st?(st.days||0):0);
       const n=plens();
-      const nivell=n>=N?1:(n>=12?2:(n>=8?3:4));
+      const nivell=n>=N?1:(n>=N*.75?2:(n>=N*.5?3:4));
       const ov=obrePopup('jres','<div class="gameover">'   // .gameover: el mateix aspecte que el resultat dels altres jocs
         +resTitol(nivell,'h2')
         +resMarcador(n+'/'+N, t('bin_cells'), days)
@@ -4367,6 +4387,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(cdTimer){ clearInterval(cdTimer); cdTimer=null; }
       if(!dataOk()){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
       const c=llegeixCfg(); prova=c.prova; dia=c.dia;
+      M=c.cfg.mida===4?4:3; N=M*M;
       G=genera(dia,c.cfg);
       if(!G){ root.innerHTML='<div class="err">'+t('bin_err')+'</div>'; return; }
       if(!prova){

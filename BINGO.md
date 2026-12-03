@@ -21,6 +21,16 @@ que menys cartes futures poden omplir). **Cap dia sense bingo** als tres nivells
 | normal | 26 | 93% | 100% |
 | difícil | 22 | 61% | 95% |
 
+**4/12/2026 — validació en 3×3** (decisió d'en Bernat: més curt i amb més soroll). Per defecte `mida:3, deck:20,
+traps:6` (9 de la solució + 5 reforços + 6 que no van enlloc). El 4×4 d'abans: `?bingo=gran`. Simulació de 200 dies:
+
+| | baralla | paranys reals | encaixos/carta | millor comodí (mitjana) | acaba ingenu | acaba espavilat |
+|---|--:|--:|--:|--:|--:|--:|
+| 3×3 | 20 | 5,8 | 1,45 | 3,6 de 9 | 95% | 100% |
+| 4×4 | 26 | 2,0 | 2,55 | 4,9 de 16 | 93% | 100% |
+
+Al 4×4 no surten els 3 paranys que demana: amb 16 caselles gairebé tothom encaixa en alguna.
+
 Diferències amb l'esborrany de sota: «Era viu» ara és un **període** («Va viure la Segona Guerra Mundial, 1939–1945»:
 viu en algun moment); s'hi han afegit les categories de `tags` (Nobel, monarca, continent de naixement, mort violenta).
 
