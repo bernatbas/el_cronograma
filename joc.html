@@ -393,9 +393,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Contemporanis (01/12/2026): les dues cartes són «la pregunta», i porten l'estil de la carta de la pregunta de
      l'«Abans o després?» (vora terracota de 3px i aixecades). En obrir el joc, totes dues es giren alhora. */
   .concards .itemcard.con{border:3px solid var(--topbar-bg);box-shadow:0 10px 24px rgba(184,80,60,.22);transition:transform .2s ease-out;}
-  .concards .itemcard.con{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:center;padding:28px 20px;min-height:150px;}
-  .concards .itemcard.con .nm{font-size:21px;margin-top:0;flex:1 1 auto;display:flex;align-items:center;justify-content:center;}
-  .concards .itemcard.con .yr{margin-top:12px;flex:0 0 auto;}
+  /* Els ANYS de les dues cartes SEMPRE a la mateixa altura (03/12/2026), faci el nom les línies que faci.
+     Les dues cartes COMPARTEIXEN les franges de .concards (subgrid): fila 1 la barra de progrés, fila 2 el nom
+     (s'hi assenta a BAIX, tocant l'any), fila 3 l'any. La franja del nom és la mateixa a les dues cartes (la del
+     nom més llarg), així que l'any no es pot desalinear mai. En vertical hi ha una 4a franja de marge (veure el
+     bloc «omplen l'alçada»). Abans era una columna flex centrada i el bloc nom+any es movia segons el nom.
+     Navegadors sense subgrid: cada carta fa la seva graella (1fr auto), i amb noms de llargada normal també queda. */
+  .concards{grid-template-rows:auto 1fr auto;min-height:calc(150px + 18px);}   /* el mínim de les cartes (150) passa aquí: amb subgrid, el de la carta no fa créixer les franges */
+  .concards .itemcard.con{display:grid;grid-row:2 / span 2;grid-template-rows:1fr auto;grid-template-rows:subgrid;row-gap:0;justify-items:center;text-align:center;padding:28px 20px;min-height:150px;}
+  .concards .itemcard.con .nm{font-size:21px;margin-top:0;align-self:end;}
+  .concards .itemcard.con .yr{margin-top:12px;align-self:start;}
   .concards .itemcard.con .yr .q{font-size:26px;opacity:.35;}
   .conq{text-align:center;font-size:19px;font-weight:600;color:var(--text);margin:2px 0 16px;min-height:24px;}
   .conq.ok{color:#238049;}
@@ -420,7 +427,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .concrono.failrow.dis{cursor:default;background:rgba(196,58,44,.04);}
   @media (min-width:861px){
     .game.con{max-width:640px;min-height:58vh;display:flex;flex-direction:column;justify-content:center;}
-    .con .concards{min-height:190px;margin:16px 0 24px;}
+    .con .concards{min-height:calc(190px + 18px);margin:16px 0 24px;}   /* cartes de 190: amb el subgrid, l'alçada la marca .concards (+ la barra de progrés i el seu espai) */
     .con .concards .itemcard.con{min-height:190px;}
     .con .concards .itemcard.con .nm{font-size:23px;}
   }
@@ -559,6 +566,18 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      (.ordfantasma, a sota). */
   .omain{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:7px;}
   .ometa{order:1;white-space:nowrap;}
+  /* En VERTICAL, naixement/mort SEMPRE a la segona línia, sota el nom (03/12/2026): al costat del nom saltava
+     de línia segons la llargada del nom i cada carta el tenia en un lloc diferent. En horitzontal es queda al
+     final del nom: les files són amples i baixes, el nom gairebé mai no salta i una línia més hi faria scroll. */
+  @media (orientation:portrait){
+    .omain{flex-direction:column;align-items:flex-start;}
+    main#app .orditem .ometa{line-height:1;margin-top:4px;}   /* la línia de més, ben ajustada: a 320×460 hi va de poc */
+    main#app .orditem .onm[data-desc]{text-underline-offset:2px;}   /* el subratllat de punts no ha de tocar l'etiqueta */
+  }
+  @media (orientation:portrait) and (max-height:600px){
+    main#app .orditem .ometa{margin-top:2px;}
+    main#app .orditem .onm[data-desc]{text-underline-offset:1px;}
+  }
   .oyr{line-height:1.1;}   /* l'any marcava l'alçada de la carta (1,5 de línia) */
   .orditem{padding-top:8px;padding-bottom:8px;}
   .ordwrap.resolved .ogrip{visibility:hidden;}
@@ -586,7 +605,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .ordwrap{flex:1 0 auto;display:flex;flex-direction:column;width:100%;}
     .ordlist{flex:1 1 auto;}
     main#app .orditem{flex:1 1 0;min-height:auto;max-height:76px;}   /* mínim = el que ocupa el text (a 320×460, ~29px: sense scroll) */   /* main#app: més pes que les regles de pantalla baixa de més avall */
-    main#app .onm{font-size:clamp(13px,2.4vh,17px);line-height:1.2;}
+    main#app .onm{font-size:clamp(13px,2.4vh,17px);line-height:1.12;}
     main#app .ometa{font-size:clamp(10px,1.7vh,12px);}
     main#app .oyr{font-size:clamp(18px,3.6vh,27px);}
     .ordfoot{margin-top:auto;padding-top:6px;}
@@ -611,12 +630,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app .game.ad .itemcard .yr{font-size:clamp(24px,4.8vh,40px);min-height:0;}
     /* Contemporanis?: les cartes creixen (fins a 300px) */
     main#app .game.con{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;}
-    main#app .game.con .concards{flex:1 1 auto;max-height:290px;grid-template-rows:auto minmax(0,1fr);}
+    main#app .game.con .concards{flex:1 1 auto;max-height:290px;grid-template-rows:auto 1fr auto .8fr;}
+    main#app .game.con .concards .itemcard.con{grid-row:2 / span 3;grid-template-rows:1fr auto .8fr;grid-template-rows:subgrid;}   /* 4a franja: el marge de sota, perquè nom+any quedin cap al mig */
     main#app .game.con .conchoices{width:100%;}   /* en columna flex s'encongia a l'amplada del text */
     main#app .game.con .conchoices .choice{padding-top:clamp(10px,2.6vh,22px);padding-bottom:clamp(10px,2.6vh,22px);font-size:clamp(15px,2.6vh,20px);}   /* creixen com els de l'Abans o després */
     main#app .game.con .conchoices .choice .big{font-size:clamp(18px,3.4vh,27px);}
-    main#app .game.con .concards .itemcard.con{min-height:0;justify-content:center;}
-    main#app .game.con .concards .itemcard.con .nm{font-size:clamp(16px,3vh,24px);flex:0 0 auto;}
+    main#app .game.con .concards .itemcard.con{min-height:0;}
+    main#app .game.con .concards .itemcard.con .nm{font-size:clamp(16px,3vh,24px);}
     /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
     main#app > .mem-grid{margin-top:auto;margin-bottom:auto;width:100%;box-sizing:border-box;}   /* width: amb marges automàtics, en columna flex s'encongia a res */
     /* Personatge del dia: la foto creix i omple el que queda */
@@ -828,6 +848,23 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .oyr{font-size:18px;min-width:56px;}
     .ordbanner .rtitle{font-size:17px;margin:1px 0;}
     .ordbanner .streak{font-size:12px;margin:3px 0 1px;}
+  }
+
+  /* PORTADA DELS JOCS EN VERTICAL (03/12/2026, decisió d'en Bernat): com l'«Ordena», creix amb l'alçada de la
+     pantalla (títol, targetes, icones, lletra i etiquetes), fins a un màxim perquè no quedi desproporcionada.
+     No cal omplir-ho tot: ha de quedar aire a baix (en Bernat va triar la versió amb ~1/3 buit). Només a partir de 360px d'amplada: a 320 els títols ja salten
+     de línia i no hi ha lloc per créixer. main#app dóna més pes que les regles de mòbil de més amunt. */
+  @media (orientation:portrait) and (min-width:360px){
+    main#app:has(> .menu){padding-top:clamp(18px,3.6vh,40px);}
+    main#app > .hubhead{margin-bottom:clamp(18px,3.4vh,34px);}
+    main#app .hubh1{font-size:clamp(26px,4.4vh,38px);}
+    main#app > .menu{gap:clamp(10px,1.7vh,16px);}
+    main#app .gamecard{padding:clamp(12px,2.6vh,26px) clamp(14px,2.2vh,22px);column-gap:clamp(12px,2vh,18px);}
+    /* Lletra lligada també a l'AMPLADA (vw): les cinc targetes fan l'alçada de la més alta (grid-auto-rows:1fr),
+       i si un títol salta de línia («Personatge del dia» + «Descobreix» a 370px) totes creixen i surt scroll. */
+    main#app .gamecard .ic{font-size:clamp(24px,min(4.4vh,8vw),38px);}
+    main#app .gamecard .t{font-size:clamp(15px,min(2.6vh,4.4vw),21px);}
+    main#app .gamecard .tagd{font-size:clamp(11px,min(1.9vh,3.1vw),15px);padding:clamp(2px,.6vh,6px) clamp(8px,1.4vh,13px);}
   }
 
   /* ===== Memory game ===== */
@@ -2621,8 +2658,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const r=row.getBoundingClientRect();
       grab=e.clientY-r.top;
       ghost=row.cloneNode(true); ghost.classList.add('ordghost');
-      ghost.style.width=r.width+'px'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
-      document.body.appendChild(ghost);
+      ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
+      // DINS del joc, no al body: les mides de la carta (lletra i alçada en vertical) penjen de main#app,
+      // i al body el fantasma les perdia i es feia petit en arrossegar (03/12/2026).
+      (row.closest('main')||document.body).appendChild(ghost);
       row.classList.add('dragging');
       window.addEventListener('pointermove',onMove);
       window.addEventListener('pointerup',onUp,{once:true});

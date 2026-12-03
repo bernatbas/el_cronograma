@@ -152,6 +152,12 @@ Dues coses les calcula el servidor i no el formulari, a posta:
 `db_add_person()` torna a validar-ho tot pel seu compte (QID, id, anys, categories) i, després
 d'escriure, comprova que l'array segueixi quadrant. No es refia del cos de la petició.
 
+### Tags automàtics (3/12/2026)
+
+El camp `tags` (Nobel, monarca, manera de morir, continent de naixement) **no surt al formulari**:
+`db_add_person` el calcula de Wikidata en desar (`_tags_of`). La revisió el proposa com un camp més
+(marcat), i `python3 _tools/bd.py tags` el refà per a tota la BD. Detall al `CLAUDE.md` (Dades).
+
 ### Revisar la BD (22/11/2026)
 
 Abans era «Actualitza les descripcions» i només mirava la descripció catalana. Ara el botó
