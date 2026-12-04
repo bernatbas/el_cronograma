@@ -1721,13 +1721,11 @@ const esLocalMeu=p=>!!p.regio&&String(p.regio).split(',').some(r=>REGIO_USUARI.i
 // Analytics: l'idioma com a PROPIETAT D'USUARI (22/11/2026), un cop decidit. A GA cal registrar la
 // dimensio personalitzada «idioma» (abast: usuari) per veure-la als informes i al dashboard.
 try{ if(typeof gtag!=='undefined') gtag('set','user_properties',{idioma:LANG}); }catch(_){}
-// Adreça de l'idioma (22/11/2026): si la pagina va en un idioma amb pagines propies (/es/, les fa
-// _tools/gen_compartir.py), la barra ho diu: /es/ i /es/joc.html. Aixi el boto de compartir del mobil
-// (que comparteix la barra) dona l'adreça amb les metadades en aquell idioma, i WhatsApp la previsualitza
-// be. Nomes es reescriu l'adreça (history.replaceState), no es recarrega res. Si es recarrega, la pagina
-// /es/ porta aqui amb ?lang=es. ⚠️ Per aixo els enllaços que s'obren DESPRES d'aquest punt han de ser
-// absoluts (/joc.html, /index.html): un de relatiu aniria a parar dins de /es/. Els fitxers de la
-// capçalera (db.js, img/…) ja s'han carregat abans i no els afecta.
+// Adreça neta: UNA sola adreça per pagina en tots els idiomes (4/12/2026, decisio d'en Bernat). Del 22/11
+// al 4/12 la barra passava a /es/ o /en/ (per a les previsualitzacions de WhatsApp), pero a les metriques
+// cada pagina sortia partida per idioma. Ara nomes es treu el ?lang= (l'idioma ja queda a la sessio) i un
+// /es/ o /en/ que pogues arribar d'un enllaç antic. L'idioma es veu a les metriques per la propietat
+// d'usuari «idioma». LANG_PAGINES: els idiomes amb imatge de previsualitzacio propia (img/og-<idioma>.png).
 const LANG_PAGINES=['es','en'];
 (function(){
   try{
@@ -1736,9 +1734,7 @@ const LANG_PAGINES=['es','en'];
     // Nomes un idioma de veritat (amb diccionari): el ?lang=xx de la pseudotraduccio s'ha de quedar a
     // la barra, que I18N_PSEUDO el llegeix mes avall (sense aixo, el CI va petar el 22/11/2026).
     const lp=u.searchParams.get('lang'); if(lp&&I18N[lp]) u.searchParams.delete('lang');
-    let p=u.pathname.replace(/^\/[a-z]{2}\//,'/');
-    if(LANG_PAGINES.indexOf(LANG)>=0) p='/'+LANG+(p==='/'||p==='/index.html'?'/':p);
-    u.pathname=p;
+    u.pathname=u.pathname.replace(/^\/[a-z]{2}\//,'/');
     if(u.href!==location.href) history.replaceState(history.state,'',u.href);
   }catch(_){}
 })();
@@ -1789,7 +1785,7 @@ function applyI18nStatic(scope){
 // Etiquetes de previsualitzacio en l'idioma actiu (22/11/2026). El boto de compartir del mobil NO torna
 // a demanar la pagina: fa la previsualitzacio amb les etiquetes del document CARREGAT, i a l'HTML son en
 // catala. Aqui es posen les de l'idioma actiu (textos al diccionari: doc_*), la imatge (og-<idioma>.png
-// si l'idioma te pagines propies) i l'adreça canonica, que ja porta el /es/ (veure «Adreça de l'idioma»).
+// si l'idioma en te) i l'adreça canonica.
 // _tools/gen_compartir.py llegeix els mateixos doc_* per a les pagines es/: un sol lloc per als textos.
 function metaIdioma(){
   try{
@@ -4670,9 +4666,8 @@ const GUIA_PRIMERA=(function(){
 // ============================================================
 function compartirColleccio(cid){
   const c=COLLECTIONS.find(x=>x.id===cid);if(!c)return;
-  // /es/?col=… en castellà (22/11/2026): aquella pàgina porta les metadades en castellà per a WhatsApp i
-  // redirigeix aquí amb ?lang=es&col=…. Les fa _tools/gen_compartir.py: un idioma nou, primer allà.
-  const url=location.origin+'/'+(LANG==='ca'?'':LANG+'/')+'?col='+encodeURIComponent(cid);   // absolut: la barra ja pot dur /es/
+  // Una sola adreça per a tots els idiomes (4/12/2026): qui l'obre la veu en el SEU idioma.
+  const url=location.origin+'/?col='+encodeURIComponent(cid);
   if(typeof gtag!=='undefined')gtag('event','colleccio_compartida',{colleccio:c.name});
   // Al mòbil, el menú de compartir del sistema (WhatsApp, correu…); a l'escriptori, al porta-retalls.
   if(matchMedia('(pointer:coarse)').matches&&navigator.share){navigator.share({title:c.name,url}).catch(()=>{});return;}

@@ -144,12 +144,18 @@ def main():
         pref = "" if lang == "ca" else lang + "/"
         for joc in JOCS:
             nom, desc = t["jocs"][joc]
-            desti = f"/joc.html?lang={lang}#/{joc}"
+            # Les catalanes (jocs/<joc>/) són L'enllaç que es comparteix en tots els idiomes (4/12/2026): no
+            # forcen idioma, qui l'obre hi entra en el seu. Les es/ i en/ es mantenen per als enllaços que ja
+            # es van compartir entre el 22/11 i el 4/12/2026, i aquelles sí que porten el seu idioma.
+            desti = f"/joc.html#/{joc}" if lang == "ca" else f"/joc.html?lang={lang}#/{joc}"
             escriu(f"{pref}jocs/{joc}/index.html", pagina(
                 lang, f"/{pref}jocs/{joc}/", f"{nom} · Babilinia", desc, desc, desti,
                 f"location.replace('{desti}');", nom,
-                f"Enllaç curt per compartir (babilinia.com/{pref}jocs/{joc}): porta directament al joc en "
-                f"aquest idioma. Els jocs viuen tots a joc.html i es trien pel #."))
+                (f"Enllaç curt per compartir (babilinia.com/jocs/{joc}), el mateix en tots els idiomes: porta "
+                 f"directament al joc, en l'idioma de qui l'obre. Els jocs viuen tots a joc.html i es trien pel #."
+                 if lang == "ca" else
+                 f"Enllaç curt antic (babilinia.com/{pref}jocs/{joc}, compartit entre el 22/11 i el 4/12/2026): "
+                 f"porta al joc en aquest idioma. Ara tots els idiomes comparteixen babilinia.com/jocs/{joc}.")))
         if "arrel" in t:
             d = dicc(t["arrel"], lang)
             titol, desc, og_desc = d["doc_title"], d["doc_desc"], d["doc_og_desc"]

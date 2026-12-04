@@ -1843,13 +1843,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Analytics: l'idioma com a PROPIETAT D'USUARI (22/11/2026), un cop decidit. A GA cal registrar la
   // dimensio personalitzada «idioma» (abast: usuari) per veure-la als informes i al dashboard.
   try{ if(typeof gtag!=='undefined') gtag('set','user_properties',{idioma:LANG}); }catch(_){}
-  // Adreça de l'idioma (22/11/2026): si la pagina va en un idioma amb pagines propies (/es/, les fa
-  // _tools/gen_compartir.py), la barra ho diu: /es/ i /es/joc.html. Aixi el boto de compartir del mobil
-  // (que comparteix la barra) dona l'adreça amb les metadades en aquell idioma, i WhatsApp la previsualitza
-  // be. Nomes es reescriu l'adreça (history.replaceState), no es recarrega res. Si es recarrega, la pagina
-  // /es/ porta aqui amb ?lang=es. ⚠️ Per aixo els enllaços que s'obren DESPRES d'aquest punt han de ser
-  // absoluts (/joc.html, /index.html): un de relatiu aniria a parar dins de /es/. Els fitxers de la
-  // capçalera (db.js, img/…) ja s'han carregat abans i no els afecta.
+  // Adreça neta: UNA sola adreça per pagina en tots els idiomes (4/12/2026, decisio d'en Bernat). Del 22/11
+  // al 4/12 la barra passava a /es/ o /en/ (per a les previsualitzacions de WhatsApp), pero a les metriques
+  // cada pagina sortia partida per idioma. Ara nomes es treu el ?lang= (l'idioma ja queda a la sessio) i un
+  // /es/ o /en/ que pogues arribar d'un enllaç antic. L'idioma es veu a les metriques per la propietat
+  // d'usuari «idioma». LANG_PAGINES: els idiomes amb imatge de previsualitzacio propia (img/og-<idioma>.png).
   const LANG_PAGINES=['es','en'];
   (function(){
     try{
@@ -1858,9 +1856,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Nomes un idioma de veritat (amb diccionari): el ?lang=xx de la pseudotraduccio s'ha de quedar a
       // la barra, que I18N_PSEUDO el llegeix mes avall (sense aixo, el CI va petar el 22/11/2026).
       const lp=u.searchParams.get('lang'); if(lp&&I18N[lp]) u.searchParams.delete('lang');
-      let p=u.pathname.replace(/^\/[a-z]{2}\//,'/');
-      if(LANG_PAGINES.indexOf(LANG)>=0) p='/'+LANG+(p==='/'||p==='/index.html'?'/':p);
-      u.pathname=p;
+      u.pathname=u.pathname.replace(/^\/[a-z]{2}\//,'/');
       if(u.href!==location.href) history.replaceState(history.state,'',u.href);
     }catch(_){}
   })();
@@ -2038,10 +2034,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const a=(ds||todayStr()).split('-');
     const cap=g.ic+' '+t(g.titleKey)+(extra?' ('+extra+')':'')+' · '+a[2]+'/'+a[1];
     const marc='🎯 '+v1+' '+k1+' · 🔥 '+days+' '+t('streak_days',{n:days});
-    // L'enllaç de l'idioma actiu (22/11/2026): babilinia.com/es/jocs/<joc> porta metadades en castellà, i
-    // WhatsApp les ensenya. Les pàgines les fa _tools/gen_compartir.py: un idioma nou, primer allà.
-    const pref = LANG==='ca' ? '' : LANG+'/';
-    return [cap, marc, quadrets||'', 'babilinia.com/'+pref+'jocs/'+id].filter(Boolean).join('\n');   // enllaç curt: carpeta /jocs/<joc>/ que redirigeix a joc.html#/<joc>
+    // Un sol enllaç per a tots els idiomes (4/12/2026): qui l'obre hi entra en el SEU idioma. La previsualització
+    // de WhatsApp surt sempre en català (preu acceptat per tenir una sola adreça per joc a les mètriques).
+    return [cap, marc, quadrets||'', 'babilinia.com/jocs/'+id].filter(Boolean).join('\n');   // enllaç curt: carpeta /jocs/<joc>/ que redirigeix a joc.html#/<joc>
   }
   function tocaRatxa(key){
     const today=todayStr(), st=readLS(key);
