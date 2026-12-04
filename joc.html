@@ -991,6 +991,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      així no fa scroll. Només al mòbil girat (poca alçada) la franja passa a l'esquerra i el cartró a la dreta. */
   .game.bin{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:none;--bw:min(460px,100cqw,calc((100cqh - 82px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 82px));width:var(--bw);margin:0 auto;}   /* caselles gairebé quadrades; si falta alçada, s'aplanen fins a 0,8 */   /* la barra de dalt fa l'amplada del joc */
   .binbloc{width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);box-shadow:0 8px 22px rgba(0,0,0,.08);background:var(--canvas);}
+  /* Les caselles de les cantonades, arrodonides com el cartró (9 = 10 del bloc − 1 de vora): si no, el contorn de la
+     casella (hover, toc, la que acabes de posar) era un rectangle retallat per la cantonada (4/12/2026). */
+  .game.bin.m3 .bcell:nth-child(7),.game.bin.m4 .bcell:nth-child(13){border-bottom-left-radius:9px;}
+  .game.bin.m3 .bcell:nth-child(9),.game.bin.m4 .bcell:nth-child(16){border-bottom-right-radius:9px;}
   .binhead{display:flex;align-items:center;gap:10px;background:var(--topbar-bg);color:#fff;padding:10px 12px 10px 14px;min-height:78px;box-sizing:border-box;}
   .binwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
   .binhead .nm{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:22px;line-height:1.25;letter-spacing:.01em;cursor:pointer;text-decoration:underline dotted;text-decoration-color:rgba(255,255,255,.7);text-underline-offset:3px;text-decoration-thickness:1.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}   /* línia d'1,25: amb 1,1 el subratllat (la pista, com als altres jocs) quedava fora de l'overflow i no es veia */
@@ -1106,6 +1110,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .binskipw{align-items:flex-start;}
     .binskip{padding-left:0;}
     .game.bin .binboard{grid-area:board;height:auto;grid-template-rows:repeat(var(--m,4),minmax(0,1fr));border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);min-height:0;}
+    .game.bin .bcell:nth-child(1){border-top-left-radius:9px;}   /* aquí el cartró va sol i té les quatre cantonades rodones */
+    .game.bin.m3 .bcell:nth-child(3),.game.bin.m4 .bcell:nth-child(4){border-top-right-radius:9px;}
     .game.bin .bcell{padding:3px;gap:1px;}
     .game.bin.fi .binhead{height:auto;}
     .bcell .bv,.bcell .bnm{font-size:12.5px;}
