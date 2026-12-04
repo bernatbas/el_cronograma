@@ -643,6 +643,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app .oyr{font-size:clamp(18px,3.6svh,27px);}
     .ordfoot{margin-top:4px;padding-top:6px;}
   }
+  @media (orientation:portrait) and (min-height:760px){ main#app .pwrap .pcard .pdesc{-webkit-line-clamp:6;} }
+  @media (orientation:portrait) and (max-height:600px){ main#app .pwrap .pcard .pdesc{-webkit-line-clamp:3;} }
+  @media (orientation:portrait) and (max-height:500px){ main#app .gameover.con .confailwrap{gap:3px;} main#app .gameover.con .confailwrap .concrono{min-height:0;padding-top:3px;padding-bottom:3px;} }   /* l'iPhone SE petit: com abans, sense scroll */
   /* ELS ALTRES JOCS EN VERTICAL TAMBÉ OMPLEN L'ALÇADA (01/12/2026, com l'«Ordena»). El joc creix fins a omplir la
      pantalla, fins a un màxim (que no quedi desproporcionat); si en sobra, queda centrat. Lletra amb vh. main#app
      dóna més pes que les regles de pantalla baixa de més avall. */
@@ -673,12 +676,20 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     /* Joc acabat (marc nou, 3/12/2026): les llistes per repassar, amb la lletra i l'alçada de les files de l'Ordena */
     main#app .gameover.con .concrono,main#app .gameover.ad .adrow{font-size:clamp(13px,2.4svh,17px);line-height:1.25;padding-top:clamp(3px,calc(1.8svh - 4px),14px);padding-bottom:clamp(3px,calc(1.8svh - 4px),14px);}
     main#app .gameover.con .confailwrap,main#app .gameover.ad .adrows{gap:clamp(4px,1svh,8px);}
+    /* Contemporanis acabat (4/12/2026, en Bernat: apretades, lletra gran i files d'alçades diferents): totes les files
+       fan el mateix (cap hi dues línies, centrades), lletra més petita i més aire entre files. */
+    main#app .gameover.con .confailwrap{gap:clamp(4px,1.4svh,10px);}
+    main#app .gameover.con .concrono{display:flex;align-items:center;gap:.5em;box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);font-size:clamp(12px,2.1svh,15px);line-height:1.25;}
+    main#app .gameover.con .concrono .conic{flex:0 0 auto;}
     /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
     main#app > .mem-grid{margin-top:auto;margin-bottom:auto;width:100%;box-sizing:border-box;}   /* width: amb marges automàtics, en columna flex s'encongia a res */
     /* Personatge del dia: la foto creix i omple el que queda */
     main#app .pwrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column;width:100%;}
     main#app .pwrap .pcard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;}
     main#app .pwrap .pimg{flex:1 1 0;height:auto;min-height:150px;max-height:460px;}   /* base 0: la foto ocupa el que queda, no la seva mida natural */
+    /* Més descripció (4/12/2026, en Bernat: la foto ho ocupava tot i es llegien dues línies): com que la foto ocupa el
+       que queda, cada línia de més la fa més petita. 4 línies; 6 a les pantalles altes i 3 a les baixes. */
+    main#app .pwrap .pdesc{-webkit-line-clamp:4;}
   }
   /* «Ordena la línia»: ESCRIPTORI (01/12/2026) = llista a l'esquerra i botó/resultat en una columna a la dreta, com
      al mòbil en horitzontal. El resultat no competeix amb l'alçada de la llista, i no hi ha res a reservar. */
@@ -3974,7 +3985,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           // TOTES les parelles porten al cronograma, encertades o no (16/11/2026). Abans nomes les
           // fallades, i duien un 📅 per dir-ho; ara que ho son totes, l'icona sobra.
           const cls='concrono '+(ok?'okrow':'failrow');
-          const txt=(ok?'✅ ':'❌ ')+label;
+          const txt='<span class="conic" aria-hidden="true">'+(ok?'✅':'❌')+'</span><span>'+label+'</span>';   // la icona a part: si el text fa dues línies, la segona no hi passa per sota
           const items=[pr.a.crono,pr.b.crono].filter(Boolean);
           if(items.length) rows+='<button class="'+cls+'" data-fi="'+i+'">'+txt+'</button>';
           else rows+='<div class="'+cls+' dis">'+txt+'</div>';
