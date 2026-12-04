@@ -1000,6 +1000,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .binskip{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:#fff;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:21px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;padding:4px 2px 4px 8px;border-radius:var(--r-card);}
   @media (hover:hover){ .binskip:hover:not(:disabled){background:rgba(255,255,255,.14);} }
   .binskip:disabled{opacity:.6;cursor:default;}
+  /* Quants personatges queden, el d'ara inclòs (4/12/2026): un número davant del nom, com el Football Bingo (que
+     també el té duplicat: «en queden N» sota «Passa» es queda, de moment). */
+  .binnmw{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;}
+  .binnmw .nm{min-width:0;}
+  .binnw{position:relative;flex:0 0 auto;}
+  .binn{display:inline-flex;align-items:center;justify-content:center;min-width:1.45em;height:1.15em;padding:0 .25em;box-sizing:border-box;border-radius:6px;background:rgba(0,0,0,.2);color:#fff;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;}   /* fa l'alçada d'una línia del nom: la franja no creix (mateixa lletra que el nom a cada tram) */
+  .binnw .binmenys{right:auto;left:50%;bottom:auto;top:-6px;margin-left:-16px;}
   .binleft{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.78);white-space:nowrap;}
   .binboard{display:grid;grid-template-columns:repeat(var(--m,4),minmax(0,1fr));gap:3px;background:var(--border-strong);}   /* línia de separació, com la referència */
   .game.bin .binboard{height:var(--bh);grid-template-rows:repeat(var(--m,4),minmax(0,1fr));}
@@ -1058,7 +1065,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Pantalles baixes: franja i lletra més justes. */
   @media (max-height:700px){
     .binhead{min-height:68px;padding:8px 10px 8px 12px;}
-    .binhead .nm{font-size:19px;}
+    .binhead .nm,.binn{font-size:19px;}
     .binskip{font-size:18px;}
     .bcell .bv,.bcell .bnm{font-size:13.5px;}
     .game.bin.fi .binhead{height:68px;}
@@ -1074,7 +1081,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .game.bin{--bw:min(460px,100cqw,calc((100cqh - 56px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 56px));gap:5px;}
     .binhead{min-height:52px;padding:6px 8px 6px 10px;}
     .binwho{gap:3px;}
-    .binhead .nm{font-size:16px;-webkit-line-clamp:1;}
+    .binhead .nm{font-size:16px;-webkit-line-clamp:1;} .binn{font-size:16px;}
     .binwild{font-size:11.5px;min-height:22px;padding:1px 8px;}
     .binskip{font-size:16px;}
     .bcell{padding:2px;gap:0;}
@@ -4324,10 +4331,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const ICO_SALTA='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 2.5v11l8-5.5z" fill="currentColor"/><rect x="12" y="2.5" width="2" height="11" rx=".6" fill="currentColor"/></svg>';
     function headHTML(cur){
       return '<div class="binhead">'
-        +'<div class="binwho"><div class="nm" data-desc="1" role="button" tabindex="0">'+esc(cur.p.name)+'</div>'
+        +'<div class="binwho"><div class="binnmw"><span class="binnw"><span class="binn" aria-label="'+t('bin_left_aria')+'">'+queden()+'</span></span>'
+          +'<div class="nm" data-desc="1" role="button" tabindex="0">'+esc(cur.p.name)+'</div></div>'
           +'<button class="endbtn clar binwild" type="button" title="'+t('bin_wild_t')+'"'+(wild?'':' disabled')+'>🃏 '+t('bin_wild')+'</button></div>'
         +'<div class="binskipw"><button class="binskip" type="button">'+t('bin_skip')+ICO_SALTA+'</button>'
-          +'<div class="binleft" aria-label="'+t('bin_left_aria')+'">'+t('bin_left',{n:queden()-1})+'</div></div>'
+          +'<div class="binleft">'+t('bin_left',{n:queden()-1})+'</div></div>'
         +'</div>';
     }
     function render(){
@@ -4387,7 +4395,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       locked=true; setTimeout(function(){ locked=false; },280);
     }
     function menysU(){
-      const w=root.querySelector('.binskipw'); if(!w) return;
+      const w=root.querySelector('.binnw'); if(!w) return;   // el «−1» surt del número de davant del nom
       const m=document.createElement('span'); m.className='binmenys'; m.setAttribute('aria-hidden','true'); m.textContent='−1';
       w.appendChild(m);
     }
@@ -4397,7 +4405,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(malament>=0){ const b=root.querySelector('.bcell[data-c="'+malament+'"]'); if(b) b.classList.add('flash-no'); }
       if(perd) menysU();
       root.querySelectorAll('.binhead button,.binboard .bcell').forEach(function(b){ b.disabled=true; });
-      const l=root.querySelector('.binleft'); if(l) l.textContent=t('bin_left',{n:queden()});
+      const l=root.querySelector('.binn'); if(l) l.textContent=queden();
+      const ll=root.querySelector('.binleft'); if(ll) ll.textContent=t('bin_left',{n:queden()});
       navStat();
     }
     function provaHTML(){ return prova?'<div class="binprovaw"><span class="binprova">'+t('bin_test')+'</span></div>':''; }
