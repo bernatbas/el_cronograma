@@ -122,8 +122,8 @@ comptador a cada botó, i la llista amb anys i regió. Ve de `/api/people` (`peo
 `regio:'cat,es'` compta a totes dues regions; «Globals» són els que no porten `regio`.
 
 **La regió es pot canviar des d'aquí**: cada fila té dos botons, CAT i ESP. Els canvis queden pendents
-(fila en blau) fins a «Desa N canvis», que fa **un sol commit** de `db.js` (`/api/db/regio`,
-`db_set_regio()`: només toca el camp `regio`; treure les dues el torna global). ⚠️ Canviar la regió
+(fila groga i una barra groga sobre la llista, «N canvis sense desar») fins a «Desa N canvis», que fa **un sol commit** de `db.js` (`/api/db/regio`,
+`db_set_regio()`: només toca el camp `regio`; treure les dues el torna global). Amb canvis pendents, tancar o recarregar la pestanya avisa (`beforeunload`), i «Atura» també. ⚠️ Canviar la regió
 d'algú que ja hi és altera el repte del dia de qui no l'ha jugat: push a les 00:10.
 
 ## Afegir una persona

@@ -129,14 +129,17 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .gregs .btn b{font-weight:600;margin-left:4px;opacity:.75}
 .glist{max-height:420px;overflow-y:auto;border-top:1px solid var(--border)}
 .grow{display:grid;grid-template-columns:minmax(0,1fr) 120px 92px;gap:12px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--border);font-size:13px}
-.grow.mod{background:var(--blueSoft)}
+.grow.mod{background:var(--warn-bg);box-shadow:inset 3px 0 0 var(--warn)}
 .grow .gn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grow .gy{color:var(--text2);font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
 .grow .gr{display:flex;gap:4px;justify-content:flex-end}
 .grow .gr button{font:inherit;font-size:11px;letter-spacing:.04em;text-transform:uppercase;width:42px;padding:2px 0;border-radius:var(--r);border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer}
 .grow .gr button:hover{border-color:var(--border-strong);color:var(--text2)}
 .grow .gr button.on{background:var(--terracota);border-color:var(--terracota);color:#fff}
-.gsave{display:flex;gap:8px;align-items:center;margin-left:auto}
+/* Canvis pendents: barra groga ben visible sobre la llista (fins que no es desa, no s'escriu res) */
+.gsave{display:flex;gap:8px;align-items:center;margin:0 0 10px;padding:9px 12px;border-radius:var(--r);background:var(--warn-bg);border:1px solid #EFD9AE;color:var(--warn);font-size:13px}
+.gsave .gst{flex:1 1 auto}
+.gsave .btn{font-size:13px;padding:6px 14px}
 .gsave[hidden]{display:none}
 .gmsg{font-size:12px;color:var(--text2);margin:-4px 0 8px}
 .gmsg .e{color:var(--red,#c0392b)}
@@ -399,8 +402,8 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       <div class="gtools">
         <input type="text" id="gq" placeholder="Cerca un nom…" autocomplete="off">
         <div class="gregs" id="gregs"></div>
-        <div class="gsave" id="gsave" hidden><button type="button" class="btn" id="gdesc">Descarta</button><button type="button" class="btn primary" id="gdesa">Desa</button></div>
       </div>
+      <div class="gsave" id="gsave" hidden><span class="gst" id="gst"></span><button type="button" class="btn" id="gdesc">Descarta</button><button type="button" class="btn primary" id="gdesa">Desa</button></div>
       <div class="gmsg" id="gmsg" hidden></div>
       <div class="glist" id="glist"><div class="empty">Carregant…</div></div>
     </div>
@@ -1652,6 +1655,7 @@ function renderGent(){
   const n = Object.keys(GPEND).length;
   el("gsave").hidden = !n;
   el("gdesa").textContent = n===1 ? "Desa 1 canvi" : "Desa "+n+" canvis";
+  el("gst").innerHTML = "⚠ <b>"+(n===1 ? "1 canvi sense desar" : n+" canvis sense desar")+"</b>. No s’escriuen a la BD fins que no prems «Desa».";
 }
 async function carregaGent(){
   const r = await api("/people");
@@ -1668,6 +1672,10 @@ el("glist").addEventListener("click", function(e){
   const nou = ["cat","es"].filter(function(r){ return te.indexOf(r)>=0; }).join(",");
   if(nou===p.regio) delete GPEND[p.id]; else GPEND[p.id] = nou;
   renderGent();
+});
+// Avisa si tanques o recarregues la pestanya amb canvis sense desar
+window.addEventListener("beforeunload", function(e){
+  if(Object.keys(GPEND).length){ e.preventDefault(); e.returnValue = ""; }
 });
 el("gdesc").addEventListener("click", function(){ GPEND = {}; el("gmsg").hidden = true; renderGent(); });
 el("gdesa").addEventListener("click", async function(){
@@ -1858,7 +1866,9 @@ el("push").addEventListener("click", async function(){
   }
 });
 el("stopServer").addEventListener("click", async function(){
-  if(!confirm("Atura el servidor local?\n\nTancares la connexió amb el dashboard.")) return;
+  const np = Object.keys(GPEND).length;
+  if(np && !confirm("Tens "+np+(np===1?" canvi":" canvis")+" de regió sense desar a «Qui hi ha». Si atures el servidor, es perdran.\n\nVols aturar-lo igualment?")) return;
+  if(!np && !confirm("Atura el servidor local?\n\nTancares la connexió amb el dashboard.")) return;
   try{
     await fetch("/api/shutdown",{method:"POST"});
   }catch(e){}
