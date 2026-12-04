@@ -120,6 +120,18 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .btn.primary{background:var(--terracota);border-color:var(--terracota);color:#fff}
 .btn.primary:hover:not(:disabled){background:#A6472F}
+/* Qui hi ha (4/12/2026): lectura de PEOPLE, amb filtre de regió i cerca */
+.gtools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.gtools input{flex:1 1 220px;width:auto}
+.gregs{display:flex;gap:6px;flex-wrap:wrap}
+.gregs .btn{font-size:12px}
+.gregs .btn.on{background:var(--terracota);border-color:var(--terracota);color:#fff}
+.gregs .btn b{font-weight:600;margin-left:4px;opacity:.75}
+.glist{max-height:420px;overflow-y:auto;border-top:1px solid var(--border)}
+.grow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;padding:6px 4px;border-bottom:1px solid var(--border);font-size:13px}
+.grow .gy{color:var(--text2);font-variant-numeric:tabular-nums;font-size:12px}
+.grow .gr{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;min-width:44px;text-align:right}
+.grow .ges{color:var(--text2);font-size:12px;margin-left:6px}
 .empty{padding:22px 14px;text-align:center;color:var(--text3);font-size:13px;font-style:italic}
 
 /* ===== cua de validació ===== */
@@ -225,6 +237,11 @@ fieldset.lang .lhint{font-weight:400;color:var(--text3);font-size:11.5px}
 @media(max-width:640px){.fields{grid-template-columns:1fr}}
 input[type=text],select,textarea{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--canvas);color:var(--text);width:100%}
 input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blueSoft)}
+/* Els desplegables dels formularis, iguals que els camps de text (4/12/2026): el natiu feia 33px contra 36 i
+   tenia un altre aspecte. Fletxa pròpia, mateixa alçada, vora i radi. */
+.f select{-webkit-appearance:none;appearance:none;height:36px;padding-right:30px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%237D7A75' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center}
 .preview{background:var(--surface);border-radius:var(--r);padding:10px 12px;font-family:var(--mono);font-size:11.5px;color:var(--text2);overflow-x:auto;white-space:pre;line-height:1.6}
 .gate{display:flex;align-items:center;gap:10px;margin-top:11px;flex-wrap:wrap}
 .gate .seal{font-size:12px;display:flex;align-items:center;gap:6px;color:var(--text3)}
@@ -364,6 +381,17 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
     <div class="card pad">
       <div class="bars" id="bars"></div>
       <div class="blabels" id="blabels"></div>
+    </div>
+  </section>
+
+  <section id="gent">
+    <div class="shead"><h2>Qui hi ha</h2><span class="hint" id="gcount">—</span></div>
+    <div class="card pad">
+      <div class="gtools">
+        <input type="text" id="gq" placeholder="Cerca un nom…" autocomplete="off">
+        <div class="gregs" id="gregs"></div>
+      </div>
+      <div class="glist" id="glist"><div class="empty">Carregant…</div></div>
     </div>
   </section>
 
@@ -1584,6 +1612,43 @@ async function carregaGA(){
   renderGA(r.live ? r.data : null);
 }
 
+/* ---------- Qui hi ha ---------- */
+let GENT = [], GREG = "tots";
+const GREGS = [["tots","Tots"],["global","Globals"],["cat","Catalunya"],["es","Espanya"]];
+function gTe(p, r){
+  if(r==="tots") return true;
+  if(r==="global") return !p.regio;
+  return p.regio.split(",").indexOf(r) >= 0;
+}
+function gNorm(s){ return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+function gAny(y){ return y==null ? "" : (y<0 ? (-y)+" aC" : String(y)); }
+function renderGent(){
+  el("gcount").textContent = GENT.length + " persones";
+  el("gregs").innerHTML = GREGS.map(function(g){
+    const n = GENT.filter(function(p){ return gTe(p, g[0]); }).length;
+    return '<button type="button" class="btn'+(GREG===g[0]?" on":"")+'" data-r="'+g[0]+'">'+g[1]+'<b>'+n+'</b></button>';
+  }).join("");
+  const q = gNorm(el("gq").value.trim());
+  const llista = GENT.filter(function(p){
+    return gTe(p, GREG) && (!q || gNorm(p.name+" "+p.name_es+" "+p.id+" "+p.wd).indexOf(q) >= 0);
+  }).sort(function(a,b){ return a.name.localeCompare(b.name,"ca"); });
+  el("glist").innerHTML = llista.length ? llista.map(function(p){
+    const es = (p.name_es && p.name_es!==p.name) ? '<span class="ges">'+esc(p.name_es)+'</span>' : "";
+    const reg = p.regio ? p.regio.split(",").map(function(r){ return r==="cat"?"Cat":"Esp"; }).join(" · ") : "";
+    return '<div class="grow"><span>'+esc(p.name)+es+'</span><span class="gy">'+gAny(p.birth)+'–'+(p.death==null?"":gAny(p.death))+'</span><span class="gr">'+reg+'</span></div>';
+  }).join("") : '<div class="empty">Ningú</div>';
+}
+async function carregaGent(){
+  const r = await api("/people");
+  GENT = r.live ? r.data : [];
+  renderGent();
+}
+el("gq").addEventListener("input", renderGent);
+el("gregs").addEventListener("click", function(e){
+  const b = e.target.closest("button[data-r]"); if(!b) return;
+  GREG = b.dataset.r; renderGent();
+});
+
 /* ---------- boot ---------- */
 async function boot(){
   const [st, q, pn, lt, dn, an, cp] = await Promise.all([
@@ -1616,6 +1681,7 @@ async function boot(){
   renderConCal();
   renderConPins();
 
+  carregaGent();
   el("stamp").textContent = new Date().toLocaleTimeString("ca-ES",{hour:"2-digit",minute:"2-digit"});
   showTab(tabFromHash());
   carregaGA();   // sense await: Google tarda i no ha de frenar la resta

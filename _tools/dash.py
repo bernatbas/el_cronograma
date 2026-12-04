@@ -1858,6 +1858,26 @@ def _dupes(pairs):
     return [(v, w) for v, w in seen.items() if len(w) > 1]
 
 
+def people_state():
+    """Qui hi ha a PEOPLE, per a la secció «Qui hi ha» del dashboard (només lectura).
+    regio '' = global (a tothom)."""
+    out = []
+    for o, _ln in iter_objects(read(DB_FILE), "PEOPLE"):
+        out.append({
+            "id": _f(o, "id") or "",
+            "wd": _f(o, "wd") or "",
+            "name": _unescape_js_str(_f(o, "name") or ""),
+            "name_es": _unescape_js_str(_f(o, "name_es") or ""),
+            "birth": _n(o, "birth"),
+            "death": _n(o, "death"),
+            "cats": _cats(o),
+            "regio": _f(o, "regio") or "",
+            "sitelinks": _n(o, "sitelinks"),
+            "alta": _f(o, "alta") or "",
+        })
+    return out
+
+
 def lint_state():
     """
     Diagnosi de la base de dades: incoherencies que la pagina no et dira
@@ -2358,6 +2378,13 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/density":
             try:
                 self._json(200, density_state())
+            except Exception as e:
+                self._json(500, {"error": str(e)})
+            return
+
+        if path == "/api/people":
+            try:
+                self._json(200, people_state())
             except Exception as e:
                 self._json(500, {"error": str(e)})
             return

@@ -114,6 +114,13 @@ No tenen formulari: s'escriuen a mà (`bd.py afegeix-events`). Camps: `id`, `nam
   Corregir una entrada que JA hi és (dates, `approx`, `regio`) sí que el canvia: aquell push, a la nit.
 - Només es toca `db.js`, i sempre a través de `bd.py`. Si alguna cosa no quadra, s'atura i es diu.
 
+## Qui hi ha (4/12/2026)
+
+Secció de **només lectura** de `PEOPLE`, just abans de l'editor: cerca per nom (català o castellà,
+sense accents, també per id o Q-id), filtre de regió (Tots · Globals · Catalunya · Espanya) amb el
+comptador a cada botó, i la llista amb anys i regió. Ve de `/api/people` (`people_state()`). Un
+`regio:'cat,es'` compta a totes dues regions; «Globals» són els que no porten `regio`.
+
 ## Afegir una persona
 
 Dos passos: **resoldre** i **afegir**.
