@@ -1403,6 +1403,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       fav_on:'★ Als favorits',
       fav_off:'☆ Afegeix a favorits',
       fav_lbl:'Favorits',
+      fav_added: v => v.name+', afegit a favorits',
+      fav_removed: v => v.name+', tret dels favorits',
       see_crono_lbl:'Veure al cronograma',
       inv_who_f:'aquesta mossa',
       inv_who_m:'aquest nano',
@@ -1606,6 +1608,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       fav_on:'★ En favoritos',
       fav_off:'☆ Añadir a favoritos',
       fav_lbl:'Favoritos',
+      fav_added: v => v.name+', añadido a favoritos',
+      fav_removed: v => v.name+', quitado de favoritos',
       see_crono_lbl:'Ver en el cronograma',
       inv_who_f:'esta chica',
       inv_who_m:'este chaval',
@@ -1807,6 +1811,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       fav_on:'★ In favorites',
       fav_off:'☆ Add to favorites',
       fav_lbl:'Favorites',
+      fav_added: v => v.name+' added to favorites',
+      fav_removed: v => v.name+' removed from favorites',
       see_crono_lbl:'See on the timeline',
       inv_who_f:'this gal',
       inv_who_m:'this guy',
@@ -3094,6 +3100,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         fb.classList.toggle('on',on); fb.innerHTML=favHtml(on);
         fb.setAttribute('aria-label', on?t('fav_on'):t('fav_off'));
         fb.setAttribute('aria-pressed', String(on));
+        // El mateix avís que al cronograma (comu.js), però just sobre el menú de baix (anterior/inici/següent), que el tapava.
+        const gm=document.querySelector('.gmenu');
+        if(gm) document.documentElement.style.setProperty('--toast-bottom',(innerHeight-gm.getBoundingClientRect().top+10)+'px');
+        showToast(t(on?'fav_added':'fav_removed',{name:p.name}));
       });
       acts.appendChild(fb);
       // Al cronograma s'hi va tocant el nom o la foto (21/11/2026, com als resultats dels jocs): fora el botó.

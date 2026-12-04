@@ -103,3 +103,20 @@ function comuInicia(){
 })();
 // ===== fi del bloc compartit =====
 }
+
+// ===== Toast (index.html / joc.html, 4/12/2026) =====
+// Avís curt a baix al centre. Abans només era a l'index; ara el fa servir també el joc (favorits del PdD).
+// Si la pàgina no porta el <div class="toast" id="toast">, el crea.
+let toastTimer=null;
+function toastEl(){let el=document.getElementById('toast');if(!el){el=document.createElement('div');el.className='toast';el.id='toast';document.body.appendChild(el);}return el;}
+function showToast(msg){const el=toastEl();el.textContent=msg;el.classList.remove('accio');el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),2200);}
+// Amb un botó (29/11/2026, «+8 contemporanis · Mostra'n més»): dura més i accepta clics.
+function showToastAccio(msg,etiqueta,fn){
+  const el=toastEl();
+  el.textContent='';
+  const sp=document.createElement('span');sp.textContent=msg;
+  const b=document.createElement('button');b.type='button';b.className='tbtn';b.textContent=etiqueta;
+  b.onclick=()=>{el.classList.remove('on');fn();};
+  el.append(sp,b);el.classList.add('on','accio');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),6000);
+}
