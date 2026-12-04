@@ -149,6 +149,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .pinvx{position:absolute;top:8px;right:10px;background:none;border:none;font-size:17px;line-height:1;color:var(--text2);cursor:pointer;padding:6px;border-radius:8px;}
   .pinvx:hover{color:var(--text);background:var(--surface);}
   .pinvemoji{font-size:40px;line-height:1;margin-bottom:10px;}
+  .javis .pinvtext{color:var(--text);}
+  .gamecard.destaca{animation:destaca 1.1s ease 2;}
+  @keyframes destaca{0%,100%{box-shadow:0 0 0 0 rgba(184,80,60,0);}40%{box-shadow:0 0 0 4px rgba(184,80,60,.55);}}
+  @media (prefers-reduced-motion:reduce){ .gamecard.destaca{animation:none;outline:3px solid var(--topbar-bg);outline-offset:2px;} }
   .pinvtitle{font-family:'Oswald',sans-serif;font-size:20px;font-weight:600;margin:0 0 8px;color:var(--text);}
   .pinvtext{font-size:14px;line-height:1.5;color:var(--text2);margin:0 0 18px;}
   .pinvcta{display:inline-flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;font:inherit;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;padding:12px 16px;border-radius:var(--r-card);border:1px solid #612E25;background:var(--topbar-bg);color:#fff;transition:transform .12s,box-shadow .12s;}
@@ -1253,6 +1257,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       copied:'Copiat! ✅',
       retry:'Torna-ho a provar',
       close:'Tanca',
+      avis_bingo_tit:'Oju! Ara també pots jugar al Bingo!',
+      avis_bingo_txt:'La història avança ràpid i nosaltres intentem estar al dia. Seguim treballant per millorar, perquè aprenguis i demostris el que saps.',
+      avis_bingo_btn:'Prova’l',
       // Globus de l'«Abans o després?» quan no tenim descripció. La de persones convida a escriure-la
       // a Wikidata (és d'on venen); la d'esdeveniments no, perquè aquests els escrivim nosaltres.
       font_wiki:'Viquipèdia',
@@ -1455,6 +1462,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       copied:'¡Copiado! ✅',
       retry:'Vuelve a intentarlo',
       close:'Cerrar',
+      avis_bingo_tit:'¡Ojo! ¡Ahora también puedes jugar al Bingo!',
+      avis_bingo_txt:'La historia avanza rápido y nosotros intentamos estar al día. Seguimos trabajando para mejorar, para que aprendas y demuestres lo que sabes.',
+      avis_bingo_btn:'Pruébalo',
       font_wiki:'Wikipedia',
       desc_none_person:'Lo siento, todavía no tenemos descripción. Cuando acabes la partida puedes colaborar con Wikidata y añadir una tú.',
       desc_none:'Lo siento, todavía no tenemos descripción.',
@@ -1653,6 +1663,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       copied:'Copied! ✅',
       retry:'Try again',
       close:'Close',
+      avis_bingo_tit:'Heads up! You can now play Bingo too!',
+      avis_bingo_txt:'History moves fast and we try to keep up. We keep working to improve, so you can learn and show what you know.',
+      avis_bingo_btn:'Try it',
       font_wiki:'Wikipedia',
       desc_none_person:'Sorry, we don’t have a description yet. When you finish the game you can help out on Wikidata and add one yourself.',
       desc_none:'Sorry, we don’t have a description yet.',
@@ -2287,11 +2300,48 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     ov.innerHTML='<div class="pinvmodal" role="dialog" aria-modal="true"><button class="pinvx" type="button" aria-label="'+t('close')+'">✕</button>'+inner+'</div>';
     document.body.appendChild(ov);
     requestAnimationFrame(function(){ ov.classList.add('show'); });
-    ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.pinvx')) tancaPopup(); });
+    ov.addEventListener('click',function(e){ if(e.target===ov||e.target.closest('.pinvx')) tancaPerUsuari(); });
     return ov;
   }
   function tancaPopup(){ document.querySelectorAll('.jpop').forEach(function(x){ x.remove(); }); }
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape') tancaPopup(); });
+  // L'usuari tanca un popup (✕, fons o Escape). Si era el del resultat, toca l'avís de joc nou (veure avisNou).
+  function tancaPerUsuari(){
+    const eraRes=!!document.querySelector('.jpop.jres'), eraAvis=!!document.querySelector('.jpop.javis');
+    tancaPopup();
+    if(eraRes) setTimeout(function(){ if(!document.querySelector('.jpop')) avisNou(); },500);
+    if(eraAvis&&!location.hash.replace(/^#\/?/,'')) destacaNou();
+  }
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.querySelector('.jpop')) tancaPerUsuari(); });
+  // ===== Avís de joc nou (4/12/2026, el Bingo) =====
+  // UN sol cop per navegador: o a la portada dels jocs, o en tancar el resultat d'un altre joc (mig segon després),
+  // el que arribi primer. Només a qui no ha entrat mai al joc nou (no té cap partida desada) i només fins a `fins`
+  // (data local de cada jugador): després ja no és nou. Es marca com a vist quan SURT (no quan es tanca): un sol cop.
+  // `?avisnou` el força (per veure'l). Els tests (navigator.webdriver) no el veuen mai si no el forcen: un popup
+  // sorpresa es menjaria els clics. Per a un altre joc nou: canviar AVIS_NOU i les claus avis_<joc>_* del diccionari.
+  const AVIS_NOU={joc:'bingo', fins:'2026-12-05', vist:'hb_avis_bingo', partides:['hb_bin_prog','hb_bin_daily']};
+  const AVIS_FORCA=/[?&]avisnou(&|=|$)/.test(location.search);
+  function avisToca(){
+    if(AVIS_FORCA) return true;
+    if(navigator.webdriver || todayStr()>AVIS_NOU.fins || readLS(AVIS_NOU.vist)) return false;
+    return !AVIS_NOU.partides.some(function(k){ return readLS(k); });
+  }
+  function avisNou(){
+    if(!avisToca() || location.hash==='#/'+AVIS_NOU.joc) return;
+    writeLS(AVIS_NOU.vist,{date:todayStr()});
+    const g=GAMES.find(function(x){ return x.id===AVIS_NOU.joc; })||{};
+    const ov=obrePopup('javis','<div class="pinvemoji" aria-hidden="true">'+(g.ic||'')+'</div>'
+      +'<div class="pinvtitle">'+t('avis_'+AVIS_NOU.joc+'_tit')+'</div>'
+      +'<p class="pinvtext">'+t('avis_'+AVIS_NOU.joc+'_txt')+'</p>'
+      +'<div class="endbtns"><button class="endbtn" type="button" data-x="prova">'+t('avis_'+AVIS_NOU.joc+'_btn')+'</button></div>');
+    ov.querySelector('[data-x="prova"]').addEventListener('click',function(){ track('avis_nou',{joc:AVIS_NOU.joc,accio:'prova'}); tancaPopup(); location.hash='#/'+AVIS_NOU.joc; });
+    track('avis_nou',{joc:AVIS_NOU.joc,accio:'vist'});
+  }
+  // A la portada, en tancar l'avís: la targeta del joc nou fa pampallugues un moment (la senyala).
+  function destacaNou(){
+    const c=document.querySelector('.gamecard[data-id="'+AVIS_NOU.joc+'"]'); if(!c) return;
+    c.scrollIntoView({block:'nearest',behavior:'smooth'});
+    c.classList.remove('destaca'); void c.offsetWidth; c.classList.add('destaca');
+  }
   function obreAjuda(id){
     const g=GAMES.find(function(x){ return x.id===id; }); if(!g||!g.how) return;
     obrePopup('jhow','<div class="pinvtitle">'+t('how_lbl')+'</div><ul class="jhowl">'+g.how.map(function(k){ return '<li>'+t(k)+'</li>'; }).join('')+'</ul>');
@@ -4512,6 +4562,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const header=`<div class="hubhead"><h1 class="hubh1">${t('hub_title')}</h1><div class="hubmeta">${compteHTML('hubcd')}</div></div>`;
     app.innerHTML=`${header}<div class="menu">${cards}</div>`;
     startHubCd();
+    setTimeout(function(){ if(!location.hash.replace(/^#\/?/,'')&&!document.querySelector('.jpop')) avisNou(); },400);
     app.querySelectorAll('.gamecard').forEach(btn=>{
       btn.addEventListener('click',()=>{
         const id=btn.getAttribute('data-id');

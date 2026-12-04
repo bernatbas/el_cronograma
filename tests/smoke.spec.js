@@ -944,6 +944,18 @@ test.describe('Bingo', () => {
   });
 });
 
+// L'avís de joc nou no surt mai als tests (navigator.webdriver) si no es força amb ?avisnou.
+test('avís de joc nou: amb ?avisnou surt a la portada i el botó porta al joc', async ({ page }) => {
+  await page.goto(JOC);
+  await expect(page.locator('.jpop.javis')).toHaveCount(0);
+  await page.goto(JOC + '?avisnou');
+  await dismissRotateHint(page);
+  await expect(page.locator('.jpop.javis')).toBeVisible();
+  await page.locator('.javis [data-x="prova"]').click();
+  await expect(page).toHaveURL(/#\/bingo$/);
+  await expect(page.locator('.jpop')).toHaveCount(0);
+});
+
 test.describe('Integració joc → index', () => {
   test('hb_view_person escrit des del joc es llegeix a l\'index', async ({ page }) => {
     await page.goto(JOC);
