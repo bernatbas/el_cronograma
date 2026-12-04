@@ -37,6 +37,14 @@ cadascú veu sempre la mateixa), el codi a `main` i la variant com a **propietat
 registrar-la). Decidir **abans** 1–2 mètriques (% que juga, jocs acabats, % que torna en 7 dies) i deixar-lo
 2–4 setmanes: amb poc trànsit només es veuen diferències grans. Xoca amb «la mascota apareix tota de cop».
 
+## Popups d'avís configurables des del dashboard («push notifications» sense servidor)
+Idea (04/12/2026): reciclar el popup de l'avís de joc nou (`AVIS_NOU` a `joc.html`: un sol cop, fins a una data,
+a la portada o en tancar un resultat) com a **popup estàndard** que en Bernat pugui crear i programar des del
+dashboard per avisar de coses (novetats, un joc nou, una col·lecció…). Per pensar més endavant: on viu la
+configuració (un fitxer que publica el web, tipus `avisos.json`), quins settings (títol, text, botó i destí,
+dates d'inici i fi, a quina pàgina surt, a qui: tothom / qui ja jugava / qui no ha entrat a X, idiomes) i com
+es recorda qui ja l'ha vist (una clau per avís al `localStorage`).
+
 ## Guia de benvinguda també a qui arriba per un enllaç
 Idea (04/12/2026): qui obre el cronograma per primer cop des d'un enllaç (`/?col=…`, `?person=…`, o des d'un joc
 amb `?from=joc`) ara **no** veu la guia, perquè ja hi arriba amb una intenció (`bootDefault` d'`index.html`,
