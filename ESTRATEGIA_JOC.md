@@ -17,6 +17,7 @@ l'app principal: **un sol HTML, offline-friendly, sense build**.
 3. 🕵️ **Endevina el personatge** — pistes progressives.
 4. 🤝 **Contemporanis?** — dues persones van coincidir en vida?
 5. 🃏 **Memory** — trobar les parelles de personatges. ✅ *Implementat (18/08/2026)*.
+6. 🎱 **Bingo** — omplir un cartró posant cada personatge a la casella on encaixa. ✅ *A main des del 4/12/2026* (veure «Joc: Bingo» al final).
 
 ## 2b. Estat actual (16/11/2026) — llegir això abans que el registre
 
@@ -35,7 +36,7 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
     **jugats o no**, fent la volta; si no hi cap el text, el perden **tots dos** (mai un sol).
   - **Un sol component**: menú, ajuda i popups viuen al router; cada joc només declara `nou`/`how` a `GAMES` i, en
     acabar, crida `setResultats(fn)` amb una funció que obre `obreResultat(joc, cap, share)` (contracte al codi).
-  - **Bingo**: al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»).
+  - **Bingo**: al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»). Tot el Bingo, a la secció «Joc: Bingo» del final.
   - **Resultats en un popup** estàndard (títol, marcador, compte enrere, Comparteix): s'obre sol només en **acabar**
     la partida. Si tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha
     d'anar tancant popups); el botó «Resultats» del menú el torna a obrir. Al joc acabat hi queda el títol del
@@ -1215,3 +1216,74 @@ de pantalla.
 sabia res. **Des d'avui el cronograma també hi escriu** (estrella a la fitxa i a «A la vista»), i
 hi té la seva pròpia secció al panell lateral. Si toques la forma del que es desa, mira'ls tots
 dos: el contracte és `{qid,name,birth,death,img,desc}` i la `img` només la posa el joc.
+
+## Joc: «Bingo» (3–4/12/2026)
+
+> Abans vivia a `BINGO.md` (esborrany de la branca `jocs-nous`); integrat aquí el 4/12/2026. A main des del 4/12/2026.
+
+Mòdul `Bingo` a `joc.html` (`#/bingo`). Es reparteix un cartró de caselles (categories: «Va morir al segle XXI»,
+«Coincideix amb Charles Darwin», «Àmbit: Filosofia»…) i van sortint personatges d'un en un: cada un es posa a la
+casella on encaixa (només en una), o es passa. Un comodí per partida el posa a totes les seves caselles lliures.
+Repte diari com la resta (mateix cartró per a tothom, de la llavor del dia i de la regió).
+
+- **Textos** (claus `bin_*`, `t_bingo`): donats per bons de moment (4/12/2026), es poden retocar.
+- **Tests**: `smoke.spec.js` («Bingo»: jugar fins al final amb la solució del generador, i canviar d'idioma a mitja
+  partida); també és a `noscroll`, `botons` i `i18n`. **Enllaç curt**: `jocs/bingo/`, de `_tools/gen_compartir.py`.
+- **Regió fixada en començar** (4/12/2026): la partida es desa abans del primer moviment (`desa()` a `comença()`),
+  així `writeLS` hi posa `reg` i `regioJoc('bin')` la llegeix tot el dia. Canviar d'idioma a mitja partida no canvia
+  el cartró (només els textos); l'endemà el cartró surt amb la regió del nou idioma.
+- **Mode prova** (no desa res, botó «Torna a començar» al final): `?bingo=facil` · `?bingo=dificil` · `?bingo=gran`
+  (4×4) · claus soltes `?bingo=deck:30,traps:1,minCell:4,fame:90` · un altre dia `?bingo_dia=2026-12-25`.
+- **Consola**: `__BINGO.sim(365)`, `__BINGO.sim(365,'dificil')`, `__BINGO.gen('2026-12-25')`; `__BINGO.v` és la
+  versió de l'estat desat (`DAILY_V`, la fan servir els tests).
+- **Paràmetres** a `BINGO_CFG`: `mida` (3 o 4), `deck` (cartes), `traps` (no encaixen enlloc), `minCell` (cartes
+  mínimes per casella), `minYes`/`maxYes` (quines categories poden sortir), `fame` (sitelinks mínims), `overlap`,
+  `maxFam`, `pes`.
+
+### Mida: 3×3 (4/12/2026)
+
+Decisió d'en Bernat: més curt i amb més soroll. Per defecte `mida:3, deck:20, traps:6` (9 de la solució + 5 reforços
++ 6 que no van enlloc). Simulació de 200 dies («ingenu» posa cada carta a qualsevol casella bona; «espavilat», a la
+que menys cartes futures poden omplir):
+
+| | baralla | paranys reals | encaixos/carta | millor comodí (mitjana) | acaba ingenu | acaba espavilat |
+|---|--:|--:|--:|--:|--:|--:|
+| 3×3 | 20 | 5,8 | 1,45 | 3,6 de 9 | 95% | 100% |
+| 4×4 | 26 | 2,0 | 2,55 | 4,9 de 16 | 93% | 100% |
+
+Al 4×4 no surten els 3 paranys que demana: amb 16 caselles gairebé tothom encaixa en alguna. Abans (4×4, 365 dies),
+**cap dia sense bingo** a cap nivell: fàcil (32 cartes) 100/100%, normal (26) 93/100%, difícil (22) 61/95%.
+
+### Regla sí / no / dubte
+
+Cada persona, per a cada casella, és **sí**, **no** o **dubte**. Un «dubte» **mai** surt en aquella casella (ni com
+a resposta bona ni com a parany). Mateixa regla que el «Contemporanis?»:
+
+- **Data dubtosa** (`approx`, només la punta que digui `approx_on`) a menys de **60 anys** d'un límit → dubte.
+- **Any de frontera exacte** (va néixer l'any del fet, coincideixen just un any) → dubte.
+- **Edat a ±1 any** del llindar → dubte (no sabem el mes).
+- **Vius**: «va morir al…» és no; «va viure més de 80» només si ja els ha fet.
+- **Tags** (`nobel`, `monarca`, `mort_*`, `naix_*`, veure `CLAUDE.md`): sense cap `mort_*` o `naix_*` → no ho sabem → dubte.
+
+### Quines caselles (estudi del 3/12/2026, pool de 176 globals, 197 amb les locals catalanes)
+
+Fora del pool: qui no té Q-id. El Bingo és de personatges: no hi ha esdeveniments.
+
+- **Van bé (12 o més persones)**: els àmbits grans (filosofia, música, literatura, ciència, política, pintura), dona,
+  néixer i morir per **època** (Antiguitat, Edat Mitjana, Moderna, Contemporània), néixer aC, els segles del XVI al
+  XX, les edats (morir abans dels 40/50, viure més de 80), «va viure» durant un fet (Revolució Francesa, les dues
+  guerres mundials, la Lluna, l'any 2000) i «coincideix amb» (Newton, Mozart, Napoleó, Darwin, Einstein, Picasso, Marx,
+  Gandhi).
+- **Justes (7–11)**: religió, esport, cinema, encara viu, els segles XV–XVII i XXI, Colom (1492), Shakespeare.
+- **No hi ha prou gent**: art, i tots els segles anteriors al XV (per a l'antiguitat i l'edat mitjana van millor les
+  **èpoques**), morir abans dels 30, viure més de 90.
+- Després s'hi van afegir les categories dels `tags`: Nobel, monarca, continent de naixement, mort violenta. «Era viu»
+  va passar a ser un **període** («Va viure la Segona Guerra Mundial, 1939–1945»: viu en algun moment).
+
+### Observacions
+
+1. **Col·leccions** (Nobel, calbs…) com a casella: descartat. La gent ve de Wikidata i molts no són a la BD («Premi
+   Nobel» té 49 a la col·lecció i 7 al pool). Per això el Nobel surt del tag `nobel`.
+2. **Caselles que es trepitgen** («Va néixer al segle XX» i «Coincideix amb Einstein» són gairebé la mateixa): el
+   generador no les posa juntes al mateix cartró (`overlap`, `maxFam`).
+3. **Edat**: les persones amb data dubtosa queden fora de les caselles d'edat. Hi ha prou gent igualment.

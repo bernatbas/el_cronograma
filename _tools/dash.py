@@ -279,7 +279,7 @@ def _birthplace(ent):
 
 # ===== Tags automàtics (3/12/2026) =====
 # Camp `tags` de PEOPLE: fets que surten SOLS de Wikidata, per a les caselles del Bingo de la
-# història (BINGO.md). Ningú no els escriu a mà: s'omplen en afegir una persona i la revisió amb
+# història (ESTRATEGIA_JOC.md, «Joc: Bingo»). Ningú no els escriu a mà: s'omplen en afegir una persona i la revisió amb
 # Wikidata els manté. Què vol dir NO tenir-ne un:
 #   nobel, monarca  → que no (Wikidata hi és prou complet).
 #   mort_*          → que NO HO SABEM (molta gent no té la manera de morir a Wikidata). Un mort sense
