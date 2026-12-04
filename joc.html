@@ -1001,7 +1001,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .binwild{min-height:28px;padding:3px 11px;font-size:13px;gap:5px;}   /* .endbtn.clar, una mica més baix: viu dins la franja */
   .binwild:disabled{text-decoration:line-through;}
   .binskipw{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
-  .binskip{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:#fff;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:21px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;padding:4px 2px 4px 8px;border-radius:var(--r-card);}
+  .binskip{display:inline-flex;align-items:center;gap:6px;border:none;background:none;color:#fff;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:21px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;padding:7px 10px 7px 12px;margin:-3px -8px -3px -4px;border-radius:var(--r-card);}   /* més aire al voltant (es veu en passar-hi el ratolí); el marge negatiu compensa: el text no es mou */
   @media (hover:hover){ .binskip:hover:not(:disabled){background:rgba(255,255,255,.14);} }
   .binskip:disabled{opacity:.6;cursor:default;}
   /* Quants personatges queden, el d'ara inclòs (4/12/2026): un número davant del nom, com el Football Bingo (que
@@ -1108,7 +1108,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .binhead{grid-area:head;flex-direction:column;align-items:stretch;justify-content:center;border-radius:10px;gap:12px;}
     .binwho{align-items:flex-start;}
     .binskipw{align-items:flex-start;}
-    .binskip{padding-left:0;}
+    .binskip{padding-left:12px;margin-left:-12px;}   /* el text arran de l'esquerra, com abans */
     .game.bin .binboard{grid-area:board;height:auto;grid-template-rows:repeat(var(--m,4),minmax(0,1fr));border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);min-height:0;}
     .game.bin .bcell:nth-child(1){border-top-left-radius:9px;}   /* aquí el cartró va sol i té les quatre cantonades rodones */
     .game.bin.m3 .bcell:nth-child(3),.game.bin.m4 .bcell:nth-child(4){border-top-right-radius:9px;}
