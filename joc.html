@@ -333,30 +333,23 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Botons del final (endBtnsHTML): iguals a tots els jocs. Classes pròpies a posta: les regles
      .cta de cada joc i del landscape no els toquen. */
   .endbtns{display:flex;justify-content:center;gap:8px;flex-wrap:nowrap;max-width:100%;margin:0 auto;}
-  /* Barra de joc (navJocHTML): casa · nom · marcador · següent. Els botons són .endbtn (mateix
-     aspecte que els del final); la casa, només icona. El nom cedeix (…) abans que res. */
+  /* Barra de joc (navJocHTML): nom · marcador. El nom cedeix (…) abans que res. */
   .gamenav{flex:0 0 auto;width:100%;max-width:720px;margin:0 auto;padding:14px 18px 0;box-sizing:border-box;}
   .gamenav[hidden]{display:none;}
   body.enjoc main{padding-top:12px;}   /* la barra ja fa d'aire a dalt */
   .gnav{display:flex;align-items:center;gap:10px;margin:0;min-width:0;text-align:left;}
   .gnstat[hidden]{display:none;}
   .gnav .endbtn{min-height:34px;}
-  .gnav .casa{padding-left:10px;padding-right:10px;}
   .gnt{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;letter-spacing:.03em;font-size:20px;line-height:1.1;}
   .gnt .gnnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .gnt .gnic{flex:0 0 auto;}
   .gnstat{flex:0 0 auto;display:flex;align-items:center;}
-  .gnav .seg .seg2{display:none;}
-  .gnav.estret .seg .lbl,.gnav.estret .seg .seg1{display:none;}
-  .gnav.estret .seg .seg2{display:block;}
-  .gnav.estret .seg{padding-left:10px;padding-right:10px;}
   .gnav.estret2 .gnic{display:none;}
   /* Marc nou (camp `nou` de GAMES): a dalt el nom i «Com s'hi juga»; a sota del joc, el menú estàndard. */
   .gnhow{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;background:none;border:none;font:inherit;font-size:13px;color:var(--text2);cursor:pointer;padding:4px 6px;border-radius:8px;white-space:nowrap;}
   .gnhow svg{width:17px;height:17px;}
   .gnhow .lbl{text-decoration:underline dotted;text-underline-offset:3px;}
   @media (hover:hover){ .gnhow:hover{color:var(--text);background:var(--surface);} }
-  .gnav.nou.estret .gnhow .lbl{display:none;}
   .gmenu{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:10px;padding:4px 12px 12px;box-sizing:border-box;width:100%;}
   .gmrow{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;}
   .gmenu .gnhow{padding:1px 6px;font-size:12.5px;}   /* «Com s'hi juga», a sobre dels botons: prim, que l'alçada és del joc */
@@ -416,16 +409,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .endbtn.ico{padding-left:10px;padding-right:10px;}
   .endbtn .ico-cal{width:16px;height:16px;margin:0;vertical-align:0;}
   .endbtn svg{width:16px;height:16px;flex:0 0 auto;display:block;}
-  .endbtns.compacte .casa{padding-left:10px;padding-right:10px;}
-  .endbtns.compacte .casa .lbl{display:none;}
-  .endbtns.compacte2{gap:5px;}
-  .endbtns.compacte2 .endbtn{padding:4px 10px;font-size:13px;gap:4px;min-height:30px;}
-  .endbtns.compacte2 .endbtn svg{width:14px;height:14px;}
-  .endbtns.compacte2 .casa{padding-left:9px;padding-right:9px;}
-  .endbtn .seg2{display:none;}
-  .endbtns.compacte3 .seg .lbl,.endbtns.compacte3 .seg .seg1{display:none;}
-  .endbtns.compacte3 .seg .seg2{display:block;}
-  .endbtns.compacte3 .seg{padding-left:10px;padding-right:10px;}
   .pfi{margin-top:14px;}
   .tagd{align-self:flex-start;margin-top:auto;background:#F7E5E0;color:#B23A2E;font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);}
   .tagd.done{background:#E7F4EC;color:#2E7D4F;}
@@ -2261,25 +2244,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   const ICO_CASA='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.4 9 3.4l6 5"/><path d="M4.6 7.8V14.4h8.8V7.8"/></svg>';
   const ICO_COMP='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.2V2.8"/><path d="M5.6 6.1 9 2.8l3.4 3.3"/><path d="M3.8 9.8v4.6h10.4V9.8"/></svg>';
-  const ICO_SEG='<svg class="seg1" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.8 12 9l-5.2 5.2"/></svg>'
-               +'<svg class="seg2" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3.8 9.2 9 4 14.2"/><path d="M9.2 3.8 14.4 9l-5.2 5.2"/></svg>';   // «»» per al 3r graó
-  function seguentJoc(actual){
-    const ids=GAMES.filter(function(g){ return MODULES[g.id]; }).map(function(g){ return g.id; });
-    const i=ids.indexOf(actual);
-    for(let k=1;k<ids.length;k++){ const id=ids[(i+k)%ids.length]; if(!doneToday(id)) return id; }
-    return null;
-  }
-  // share: els atributs del botó de compartir (cada joc l'enganxa a la seva funció), o null si no n'hi ha.
-  // nomesComparteix: el joc ja porta la barra de dalt (navJocHTML) amb la casa i «Següent»; al final
-  // no es repeteixen.
-  function endBtnsHTML(actual, share, nomesComparteix){
-    const seg=nomesComparteix?null:seguentJoc(actual);
-    if(nomesComparteix&&!share) return '';
-    return '<div class="endbtns">'
-      +(nomesComparteix?'':'<button class="endbtn casa" type="button" data-x="hub" aria-label="'+t('back_all')+'">'+ICO_CASA+'<span class="lbl">'+t('back_all')+'</span></button>')
-      +(share?'<button class="endbtn" type="button" '+share+'>'+ICO_COMP+'<span class="lbl">'+t('share_lbl')+'</span></button>':'')
-      +(seg?'<button class="endbtn seg" type="button" data-x="next" data-next="'+seg+'" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_game')+'</span>'+ICO_SEG+'</button>':'')
-      +'</div>';
+  // El botó de compartir del popup de resultat (share: els atributs del botó, cada joc l'enganxa a la seva funció).
+  function endBtnsHTML(share){
+    if(!share) return '';
+    return '<div class="endbtns"><button class="endbtn" type="button" '+share+'>'+ICO_COMP+'<span class="lbl">'+t('share_lbl')+'</span></button></div>';
   }
   // ===== Barra de joc, igual a tots els jocs (29/11/2026) =====
   // 🏠 · nom del joc · (marcador del joc) · Següent ». SEMPRE visible, a mig joc i al resultat: si un
@@ -2290,16 +2258,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Cada joc només hi posa el seu marcador amb setNavStat() (cors, punts…), o res.
   function navJocHTML(actual){
     const g=GAMES.find(function(x){ return x.id===actual; })||{};
-    if(g.nou) return '<div class="gnav nou">'
+    return '<div class="gnav nou">'
       +'<div class="gnt"><span class="gnic" aria-hidden="true">'+(g.ic||'')+'</span><span class="gnnm">'+t(g.titleKey||'')+'</span></div>'
       +'<div class="gnstat" id="gnstat" hidden></div>'
-      +'</div>';
-    const seg=seguentJoc(actual);
-    return '<div class="gnav">'
-      +'<button class="endbtn casa" type="button" data-x="hub" aria-label="'+t('back_all')+'">'+ICO_CASA+'</button>'
-      +'<div class="gnt"><span class="gnic" aria-hidden="true">'+(g.ic||'')+'</span><span class="gnnm">'+t(g.titleKey||'')+'</span></div>'
-      +'<div class="gnstat" id="gnstat" hidden></div>'
-      +(seg?'<button class="endbtn seg" type="button" data-x="next" data-next="'+seg+'" aria-label="'+t('next_game')+'"><span class="lbl">'+t('next_game')+'</span>'+ICO_SEG+'</button>':'')
       +'</div>';
   }
   const gnavEl=document.getElementById('gamenav');
@@ -2344,7 +2305,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // hi vulgui afegir; a sota, el compte enrere i «Comparteix» (share(btn) fa el text de cada joc).
   let resCd=null;
   function obreResultat(joc, cap, share){
-    const ov=obrePopup('jres','<div class="gameover">'+cap+'<div class="cdn">'+compteHTML('jrescd')+'</div>'+endBtnsHTML(joc,'data-x="jshare"',true)+'</div>');
+    const ov=obrePopup('jres','<div class="gameover">'+cap+'<div class="cdn">'+compteHTML('jrescd')+'</div>'+endBtnsHTML('data-x="jshare"')+'</div>');
     const sh=ov.querySelector('[data-x="jshare"]'); if(sh&&share) sh.addEventListener('click',function(){ share(sh); });
     wireEndBtns(ov); resCd=tictac('jrescd',resCd);
     return ov;
@@ -2412,31 +2373,19 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   if(window.MutationObserver) new MutationObserver(ajustaNavAviat).observe(app,{childList:true});
   let navAmpleVist=innerWidth;
   window.addEventListener('resize',function(){ if(innerWidth!==navAmpleVist){ navAmpleVist=innerWidth; delete gnavEl.dataset.fixa; } ajustaNavAviat(); });   // si canvia l'amplada (girar el mòbil), la barra es torna a mesurar
-  // Si el nom no hi cap: 1) «Següent joc» passa a «»», 2) fora l'emoji. El nom es talla amb «…» al final.
+  // Si el nom no hi cap, fora l'emoji. El nom es talla amb «…» al final.
   function encaixaNav(r){
-    r.classList.remove('estret','estret2');
+    r.classList.remove('estret2');
     const nm=r.querySelector('.gnnm'); if(!nm) return;
     const talla=function(){ return nm.scrollWidth>nm.clientWidth+1; };
-    if(talla()) r.classList.add('estret');
     if(talla()) r.classList.add('estret2');
-  }
-  // Tres graons, per ordre: 1) la casa només amb la icona; 2) botons més petits; 3) «Següent joc»
-  // passa a «»» (decisió d'en Bernat, 21/11/2026). Comparteix sempre porta el text.
-  function encaixaEndBtns(r){
-    r.classList.remove('compacte','compacte2','compacte3');
-    const surt=function(){ return r.scrollWidth>r.clientWidth+1; };
-    if(surt()) r.classList.add('compacte');
-    if(surt()) r.classList.add('compacte2');
-    if(surt()) r.classList.add('compacte3');
   }
   function wireEndBtns(scope){
     if(!scope) return;
     wireHubBtn(scope);
-    scope.querySelectorAll('[data-x="next"]').forEach(function(n){ n.addEventListener('click',function(){ track('joc_seguent',{joc:n.getAttribute('data-next'),des_de:n.closest('.gnav')?'barra':'final'}); location.hash='#/'+n.getAttribute('data-next'); }); });
-    scope.querySelectorAll('.endbtns').forEach(encaixaEndBtns);
     scope.querySelectorAll('.gnav').forEach(encaixaNav);
   }
-  window.addEventListener('resize',function(){ document.querySelectorAll('.endbtns').forEach(encaixaEndBtns); document.querySelectorAll('.gnav').forEach(encaixaNav); });
+  window.addEventListener('resize',function(){ document.querySelectorAll('.gnav').forEach(encaixaNav); });
   // «Copiat!» dins del botó sense esborrar-ne la icona (textContent= se l'enduia).
   function copiatAlBoto(btn){ if(!btn) return; const l=btn.querySelector('.lbl')||btn; const o=l.textContent; l.textContent=t('copied'); setTimeout(function(){ l.textContent=o; },1800); }
 
@@ -4476,7 +4425,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         +'<h2 class="rtitle'+(n>=N?' perfect':'')+'">'+r.tit+'</h2><div class="jressub">'+r.sub+'</div>'
         +resMarcador(n+'/'+N, t('bin_cells'), days)
         +'<div class="cdn">'+compteHTML('bcdp')+'</div>'
-        +endBtnsHTML('bingo','data-x="share"',true)+'</div>');
+        +endBtnsHTML('data-x="share"')+'</div>');
       const sh=ov.querySelector('[data-x="share"]'); if(sh) sh.addEventListener('click',function(){ comparteix(shareCard('bingo','',dia,n+'/'+N,t('bin_cells'),days,quadrets()),sh); });
       wireEndBtns(ov);
       cdTimer2=tictac('bcdp',cdTimer2);
@@ -4514,7 +4463,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function binEsc(e){ if(e.key==='Escape') tancaDesc(); }
 
     // Hook de proves i d'ajust (no afecta el joc).
-    try{ window.__BINGO={ gen:function(ds,preset){ const cfg=JSON.parse(JSON.stringify(BINGO_CFG)); if(typeof preset==='string'&&PRESETS[preset]) Object.assign(cfg,PRESETS[preset]); else if(preset&&typeof preset==='object') Object.assign(cfg,preset); return genera(ds||todayStr(),cfg); }, sim:sim, cfg:BINGO_CFG, presets:PRESETS }; }catch(_){}
+    try{ window.__BINGO={ gen:function(ds,preset){ const cfg=JSON.parse(JSON.stringify(BINGO_CFG)); if(typeof preset==='string'&&PRESETS[preset]) Object.assign(cfg,PRESETS[preset]); else if(preset&&typeof preset==='object') Object.assign(cfg,preset); return genera(ds||todayStr(),cfg); }, sim:sim, cfg:BINGO_CFG, presets:PRESETS, v:DAILY_V }; }catch(_){}
 
     return {
       mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'bingo'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',binEsc); start(); },

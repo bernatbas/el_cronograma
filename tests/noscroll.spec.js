@@ -41,6 +41,8 @@ const PANTALLES = [
   { nom: 'Ordena la línia · joc',    hash: '#/ordena' },
   { nom: 'Contemporanis · joc',      hash: '#/contemporanis' },
   { nom: 'Contemporanis · resultat', hash: '#/contemporanis', desa: 'con' },
+  { nom: 'Bingo · joc',              hash: '#/bingo' },
+  { nom: 'Bingo · resultat',         hash: '#/bingo', desa: 'bin' },
   { nom: 'Memory · joc',             hash: '#/memory', xarxa: true },
   { nom: 'Personatge del dia',       hash: '#/personatgedia', xarxa: true },
 ];
@@ -54,6 +56,13 @@ function desaEstat(tipus) {
     const keys = window.__AD.pool(avui).slice(0, 3).map(it => it.key);
     localStorage.setItem('hb_ad_daily', JSON.stringify({ date: avui, score: 7, perfect: false, failKeys: keys }));
     localStorage.setItem('hb_ad_streak', JSON.stringify({ last: avui, days: 12 }));
+  }
+  if (tipus === 'bin') {
+    // Mig cartró ple (amb errors): surten caselles buides i plenes. El nom de dues línies és el pitjor cas.
+    const g = window.__BINGO.gen(avui);
+    const placed = g.sol.map((d, i) => (i % 2 ? -1 : d));
+    localStorage.setItem('hb_bin_daily', JSON.stringify({ date: avui, v: window.__BINGO.v, placed, pos: g.deck.length, wild: false, wk: -1 }));
+    localStorage.setItem('hb_bin_streak', JSON.stringify({ last: avui, days: 12 }));
   }
   if (tipus === 'con') {
     localStorage.setItem('hb_con_daily', JSON.stringify({ date: avui, score: 2, marks: [true, false, true, false, false] }));

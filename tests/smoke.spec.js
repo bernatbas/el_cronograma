@@ -886,6 +886,64 @@ test.describe('Contemporanis: dies clavats', () => {
 
 // ─── Integració joc → index ──────────────────────────────────────────────────
 
+// ── Bingo ───────────────────────────────────────────────────────────────────
+// El cartró i la baralla surten del dia i de la regió: el test en treu la solució amb el mateix
+// generador (window.__BINGO.gen) i juga com ho faria algú que se la sap.
+async function obreBingo(page, lang) {
+  await page.goto(JOC);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(JOC + (lang ? '?lang=' + lang : '') + '#/bingo');
+  await dismissRotateHint(page);
+  await expect(page.locator('.game.bin .binboard .bcell').first()).toBeVisible();
+}
+const baralla = page => page.evaluate(() => window.__BINGO.gen().deck.map(d => d.p.id).join(','));
+
+test.describe('Bingo', () => {
+  test('es juga fins al final: bingo, popup de resultat i queda desat', async ({ page }) => {
+    test.setTimeout(60_000);
+    await obreBingo(page);
+    const G = await page.evaluate(() => { const g = window.__BINGO.gen(); return { n: g.cells.length, sol: g.sol, primer: g.deck[0].p.name }; });
+    await expect(page.locator('.binboard .bcell')).toHaveCount(G.n);
+    await expect(page.locator('.binhead .nm')).toHaveText(G.primer);   // el generador del test és el del joc
+    const ultim = Math.max(...G.sol);
+    for (let pos = 0; pos <= ultim; pos++) {
+      const ci = G.sol.indexOf(pos);
+      const abans = await page.locator('.binn').textContent();
+      if (ci >= 0) await page.locator(`.binboard .bcell[data-c="${ci}"]`).click();
+      else await page.locator('.binskip').click();
+      if (pos < ultim) {
+        await expect(page.locator('.binn')).not.toHaveText(abans);
+        await page.waitForTimeout(320);   // el joc es bloqueja 280ms després de cada jugada (doble toc)
+      }
+    }
+    await expect(page.locator('.jres')).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('.game.bin.fi .binpunts')).toHaveText(`${G.n}/${G.n}`);
+    const desat = await page.evaluate(() => JSON.parse(localStorage.getItem('hb_bin_daily')));
+    expect(desat.placed.every(x => x >= 0)).toBe(true);
+    expect(await page.evaluate(() => localStorage.getItem('hb_bin_prog'))).toBeNull();
+    // Tornar-hi el mateix dia: el cartró acabat, sense popup.
+    await page.reload();
+    await expect(page.locator('.game.bin.fi .binpunts')).toHaveText(`${G.n}/${G.n}`);
+    await expect(page.locator('.jres')).toHaveCount(0);
+  });
+
+  test('canviar d’idioma a mitja partida no canvia el cartró ni perd el que hi has posat', async ({ page }) => {
+    await obreBingo(page, 'ca');
+    const ca = await baralla(page);
+    const reg = await page.evaluate(() => JSON.parse(localStorage.getItem('hb_bin_prog')).reg);   // desat ja en començar
+    expect(reg).toBe('cat');
+    const inici = await page.locator('.binn').textContent();
+    await page.locator('.binskip').click();
+    await expect(page.locator('.binn')).not.toHaveText(inici);
+    const queden = await page.locator('.binn').textContent();
+    await page.goto(JOC + '?lang=es#/bingo');
+    await dismissRotateHint(page);
+    await expect(page.locator('.binn')).toHaveText(queden);
+    expect(await baralla(page)).toBe(ca);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hb_bin_prog')).reg)).toBe('cat');
+  });
+});
+
 test.describe('Integració joc → index', () => {
   test('hb_view_person escrit des del joc es llegeix a l\'index', async ({ page }) => {
     await page.goto(JOC);

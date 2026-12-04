@@ -58,7 +58,7 @@ for (const lang of IDIOMES) {
     await page.goto(`/joc.html?lang=${lang}`);
     await page.waitForTimeout(800);
     await escaneja(page, 'hub', trobats);
-    for (const g of ['ordena', 'abansdespres', 'memory', 'contemporanis', 'personatgedia']) {
+    for (const g of ['ordena', 'abansdespres', 'memory', 'contemporanis', 'bingo', 'personatgedia']) {
       await page.evaluate(h => { location.hash = h; }, '#/' + g);
       await page.waitForTimeout(1500);
       await escaneja(page, g, trobats);
