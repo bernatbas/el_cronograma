@@ -1395,8 +1395,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_1:v=>'Millor que la mitjana, que és de '+v.m+'.',
       st_mitjana_2:v=>'Has superat la mitjana, que és de '+v.m+'.',
       st_mitjana_3:v=>'Has deixat enrere la mitjana, que és de '+v.m+'.',
-      st_costa_1:v=>'Aquest és dur de pelar: la mitjana no arriba a '+v.c+' de '+v.max+'.',
-      st_costa_2:v=>'Aquest costa a tothom: la mitjana no arriba a '+v.c+' de '+v.max+'.',
+      st_costa_1:v=>'Aquest és dur de pelar: la mitjana no arriba a '+v.c+'.',
+      st_costa_2:v=>'Aquest costa a tothom: la mitjana no arriba a '+v.c+'.',
       st_percentil_1:v=>'Millor que el '+v.p+'% de les partides!',
       st_percentil_2:v=>'Has superat el '+v.p+'% dels jugadors.',
       st_top_1:'Aquest mes, ningú ho ha fet millor.',
@@ -1615,8 +1615,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_1:v=>'Mejor que la media, que es de '+v.m+'.',
       st_mitjana_2:v=>'Has superado la media, que es de '+v.m+'.',
       st_mitjana_3:v=>'Has dejado atrás la media, que es de '+v.m+'.',
-      st_costa_1:v=>'Este es duro de roer: la media no llega a '+v.c+' de '+v.max+'.',
-      st_costa_2:v=>'Este le cuesta a todo el mundo: la media no llega a '+v.c+' de '+v.max+'.',
+      st_costa_1:v=>'Este es duro de roer: la media no llega a '+v.c+'.',
+      st_costa_2:v=>'Este le cuesta a todo el mundo: la media no llega a '+v.c+'.',
       st_percentil_1:v=>'¡Mejor que el '+v.p+'% de las partidas!',
       st_percentil_2:v=>'Has superado al '+v.p+'% de los jugadores.',
       st_top_1:'Este mes, nadie lo ha hecho mejor.',
@@ -1833,8 +1833,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_1:v=>'Better than the average, which is '+v.m+'.',
       st_mitjana_2:v=>'You beat the average, which is '+v.m+'.',
       st_mitjana_3:v=>'You left the average behind: it’s '+v.m+'.',
-      st_costa_1:v=>'This one’s a tough nut: the average is under '+v.c+' out of '+v.max+'.',
-      st_costa_2:v=>'This one is hard for everyone: the average is under '+v.c+' out of '+v.max+'.',
+      st_costa_1:v=>'This one’s a tough nut: the average is under '+v.c+'.',
+      st_costa_2:v=>'This one is hard for everyone: the average is under '+v.c+'.',
       st_percentil_1:v=>'Better than '+v.p+'% of games played!',
       st_percentil_2:v=>'You beat '+v.p+'% of players.',
       st_top_1:'Nobody has done better this month.',
@@ -2445,7 +2445,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const millor=function(a,b){ return cfg.menys?a<b:a>b; };
       const m=s.mitjana, tipus=[];
       if(m>=1&&millor(v,m)&&Math.abs(v-m)>=0.5) tipus.push(['mitjana',{m:stAprox(m,cfg.menys)+' '+t(cfg.u)}]);
-      else if(cfg.max&&m<=cfg.max*0.7&&!millor(v,m)) tipus.push(['costa',{c:Math.floor(m)+1,max:cfg.max}]);
+      // «Costa a tothom» només si t'has quedat A PROP de la mitjana: amb un 0/5 sonaria a excusa (en Bernat, 4/12/2026).
+      else if(cfg.max&&m<=cfg.max*0.7&&!millor(v,m)&&Math.abs(m-v)<=1.5) tipus.push(['costa',{c:Math.floor(m)+1}]);
       const d=s.dist; let tot=0; if(d) Object.keys(d).forEach(function(k){ tot+=d[k]; });
       if(d&&tot>=STATS_MIN){
         let pitjor=0, millors=0;
