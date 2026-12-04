@@ -1391,6 +1391,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       con_hits:'encerts',
       // Frases de «com t'ha anat comparat amb la resta» (resStats). Revisades per en Bernat el 4/12/2026: una sola frase, i la mitjana sense decimals («més de 3»).
       st_mes:v=>'més '+(v.n===1||v.n===11?'d’':'de ')+v.n,
+      st_menys:v=>'menys '+(v.n===1||v.n===11?'d’':'de ')+v.n,
       st_mitjana_1:v=>'Millor que la mitjana, que és de '+v.m+'.',
       st_mitjana_2:v=>'Has superat la mitjana, que és de '+v.m+'.',
       st_mitjana_3:v=>'Has deixat enrere la mitjana, que és de '+v.m+'.',
@@ -1610,6 +1611,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       con_fb_no:'Incorrecto ✗',
       con_hits:'aciertos',
       st_mes:v=>'más de '+v.n,
+      st_menys:v=>'menos de '+v.n,
       st_mitjana_1:v=>'Mejor que la media, que es de '+v.m+'.',
       st_mitjana_2:v=>'Has superado la media, que es de '+v.m+'.',
       st_mitjana_3:v=>'Has dejado atrás la media, que es de '+v.m+'.',
@@ -1827,6 +1829,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       con_fb_no:'Wrong ✗',
       con_hits:'correct',
       st_mes:v=>'more than '+v.n,
+      st_menys:v=>'less than '+v.n,
       st_mitjana_1:v=>'Better than the average, which is '+v.m+'.',
       st_mitjana_2:v=>'You beat the average, which is '+v.m+'.',
       st_mitjana_3:v=>'You left the average behind: it’s '+v.m+'.',
@@ -2431,15 +2434,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   let STATS=null;
   try{ fetch('/stats.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; })
     .then(function(j){ STATS=j&&j.jocs?j:null; }).catch(function(){}); }catch(_){}
-  // Una mitjana amb decimals no es diu «3,4» (decisió d'en Bernat): «més de 3». Si és rodona, «3».
-  function stAprox(x){ const r=Math.round(x); return Math.abs(x-r)<0.05?String(r):t('st_mes',{n:Math.floor(x)}); }
+  // Una mitjana amb decimals no es diu «3,4» (decisió d'en Bernat), i s'arrodoneix CAP A TU: si l'has superat i
+  // més és millor, «menys de 4»; si menys és millor (errors del Memory), «més de 3». Si és rodona, «3».
+  function stAprox(x,menys){ const r=Math.round(x); if(Math.abs(x-r)<0.05) return String(r);
+    return menys?t('st_mes',{n:Math.floor(x)}):t('st_menys',{n:Math.ceil(x)}); }
   function resStats(clau, v, days, extra){
     try{
       const s=STATS&&STATS.jocs[clau], cfg=Object.assign({},ST_JOC[clau.split(':')[0]],extra||{});
       if(!s||!ST_JOC[clau.split(':')[0]]||!(s.n>=STATS_MIN)||s.mitjana==null||v==null) return '';
       const millor=function(a,b){ return cfg.menys?a<b:a>b; };
       const m=s.mitjana, tipus=[];
-      if(m>=1&&millor(v,m)&&Math.abs(v-m)>=0.5) tipus.push(['mitjana',{m:stAprox(m)+' '+t(cfg.u)}]);
+      if(m>=1&&millor(v,m)&&Math.abs(v-m)>=0.5) tipus.push(['mitjana',{m:stAprox(m,cfg.menys)+' '+t(cfg.u)}]);
       else if(cfg.max&&m<=cfg.max*0.7&&!millor(v,m)) tipus.push(['costa',{c:Math.floor(m)+1,max:cfg.max}]);
       const d=s.dist; let tot=0; if(d) Object.keys(d).forEach(function(k){ tot+=d[k]; });
       if(d&&tot>=STATS_MIN){
@@ -2450,7 +2455,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(pw>=50&&millors===0) tipus.push(['top',{}]);
         if(cfg.perf!=null&&v===cfg.perf){ const pp=Math.max(1,Math.round(100*(d[String(cfg.perf)]||0)/tot)); if(pp<=35) tipus.push(['perfecte',{p:pp}]); }
       }
-      if(days>=3&&s.ratxa>=1&&days>=1.5*s.ratxa) tipus.push(['ratxa',{d:days,r:stAprox(s.ratxa)}]);
+      if(days>=3&&s.ratxa>=1&&days>=1.5*s.ratxa) tipus.push(['ratxa',{d:days,r:stAprox(s.ratxa,false)}]);
       const opcions=[];
       tipus.forEach(function(tp){ for(let i=1;i<=(ST_VARIANTS[tp[0]]||1);i++) opcions.push(['st_'+tp[0]+'_'+i,tp[1]]); });
       if(!opcions.length) return '';

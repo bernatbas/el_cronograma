@@ -48,7 +48,7 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   de resultat (els cinc jocs; al Bingo, no en mode prova), a partir de `stats.json` (GA,
   darrers 30 dies, el genera el CI cada dia: veure `_tools/DASHBOARD.md`). Decisions d'en Bernat:
   - **Només frases positives**; si no n'hi ha cap, o el joc té menys de 30 partides (`STATS_MIN`), no surt res.
-  - La mitjana **sense decimals**: «més de 3 encerts» (`stAprox`); i una sola frase, sense coletilla.
+  - La mitjana **sense decimals** i arrodonida cap al jugador (`stAprox`): si l'has superada, «menys de 4 encerts»; al Memory (menys és millor), «més de 3 errors»; i una sola frase, sense coletilla.
   - Varietat: tipus (mitjana, costa, percentil, top, perfecte, ratxa) × maneres de dir-ho (`ST_VARIANTS`),
     triats amb la llavor del dia i el joc: si reobres el resultat, la mateixa; l'endemà, una altra.
   - **No va al «Comparteix»** ni hi ha histograma. Les dades són aproximades (30 dies, no el repte d'avui).
