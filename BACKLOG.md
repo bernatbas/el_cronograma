@@ -37,6 +37,14 @@ cadascú veu sempre la mateixa), el codi a `main` i la variant com a **propietat
 registrar-la). Decidir **abans** 1–2 mètriques (% que juga, jocs acabats, % que torna en 7 dies) i deixar-lo
 2–4 setmanes: amb poc trànsit només es veuen diferències grans. Xoca amb «la mascota apareix tota de cop».
 
+## Guia de benvinguda també a qui arriba per un enllaç
+Idea (04/12/2026): qui obre el cronograma per primer cop des d'un enllaç (`/?col=…`, `?person=…`, o des d'un joc
+amb `?from=joc`) ara **no** veu la guia, perquè ja hi arriba amb una intenció (`bootDefault` d'`index.html`,
+branca `COL_URL`, i `bootPersonMode`/`bootFromJoc`, que no la criden). Si és la primera visita (`GUIA_PRIMERA`),
+mostrar-li la guia **primer** i, en acabar-la (o tancar-la), mostrar el contingut de l'enllaç (activar la
+col·lecció i enquadrar, o posar el personatge). Per pensar: la guia buida la línia i fa servir Shakespeare i La
+Il·lustració, així que el contingut de l'enllaç ha d'entrar **després**, no abans.
+
 ## Personatges: a zoom baix, només el nom dels més importants
 > Les dades ja hi són (01/12/2026): cada persona té `sitelinks` (i `imp` opcional). Falta la lògica de
 > visualització: quan les etiquetes no hi caben, mostrar primer les dels més importants.
