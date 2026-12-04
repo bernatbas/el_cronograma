@@ -234,6 +234,19 @@ clavat, el suggeriment **no el trepitja**.
 `_con_line()` hi escriu també `name_es`, `desc_es`, `name_en` i `desc_en` (de `resolve_person`, la mateixa norma
 que a `PEOPLE`), i el check del CI «Contingut en castellà i anglès» els exigeix.
 
+## Estadístiques dels jocs: `gen_stats.py` (4/12/2026)
+
+Genera `stats.json` (no és al repo: `.gitignore`) amb les partides acabades dels darrers 30 dies a GA
+(des de `GA_DES_DE`), per joc i, al Memory, per mode: `n`, `mitjana` (encerts, o errors al Memory), `ratxa`
+mitjana i `dist` (partides per nota). El llegeix `resStats()` de `joc.html` per a la frase del resultat.
+- **Al CI**: pas «Estadistiques dels jocs» del job `build-pages`, a cada push i cada dia a les 03:30 UTC
+  (`schedule` a `ci.yml`). Clau: secret **`GA_KEY_JSON`** (el JSON sencer de `~/.config/babilinia/ga-key.json`).
+  Sense clau o si GA falla, torna a publicar el `stats.json` que ja hi ha a babilinia.com: no atura mai el web.
+- **`dist`** ve de la dimensió personalitzada **`nota`** (paràmetre que `joc_completat` envia des del
+  4/12/2026). Mentre no estigui registrada a GA (Administració → Definicions personalitzades → dimensió,
+  abast Esdeveniment, paràmetre `nota`), `dist` és `null` i el joc només fa servir la mitjana.
+- A mà: `python3 _tools/gen_stats.py --print` (no escriu res).
+
 ## Analytics
 
 Pestanya de **només lectura** amb les xifres de Google Analytics (GA4 Data API). Tot surt d'un sol

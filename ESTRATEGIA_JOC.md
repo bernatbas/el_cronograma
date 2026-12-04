@@ -44,6 +44,15 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   **Es marca com a vist quan s'hi fa alguna cosa** («Prova'l» o tancar-lo): si surt i recarregues sense tocar-lo,
   torna a sortir. I **només a qui ja jugava** (`JA_JUGAVA`: alguna clau de partida o ratxa dels altres jocs en
   carregar la pàgina): per a qui no ha jugat mai a res, tot és nou (4/12/2026, decisió d'en Bernat).
+- **Com t'ha anat comparat amb la resta** (4/12/2026, `resStats` a `joc.html`): UNA frase sota el marcador del popup
+  de resultat (Abans o després, Ordena, Memory, Contemporanis; el Bingo no té popup), a partir de `stats.json` (GA,
+  darrers 30 dies, el genera el CI cada dia: veure `_tools/DASHBOARD.md`). Decisions d'en Bernat:
+  - **Només frases positives**; si no n'hi ha cap, o el joc té menys de 30 partides (`STATS_MIN`), no surt res.
+  - Varietat: tipus (mitjana, igual, costa, percentil, top, perfecte, ratxa) × maneres de dir-ho (`ST_VARIANTS`),
+    triats amb la llavor del dia i el joc: si reobres el resultat, la mateixa; l'endemà, una altra.
+  - **No va al «Comparteix»** ni hi ha histograma. Les dades són aproximades (30 dies, no el repte d'avui).
+  - Percentil, top i perfecte necessiten la dimensió `nota` a GA: sortiran soles quan n'hi hagi prou.
+  - Els textos (`st_*_n`) són esborranys meus pendents de revisar per en Bernat.
   Per al pròxim joc nou: canviar `AVIS_NOU` i les claus `avis_<joc>_*` (textos d'en Bernat).
   - **Resultats en un popup** estàndard (títol, marcador, compte enrere, Comparteix): s'obre sol només en **acabar**
     la partida. Si tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha

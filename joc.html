@@ -326,6 +326,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .gameover{padding:16px 4px;text-align:center;max-width:560px;margin:0 auto;}   /* sense caixa (01/12/2026): com el joc, que tampoc en porta */
   .gameover h2{font-family:'Oswald',Arial,sans-serif;font-weight:600;margin:0 0 8px;font-size:24px;letter-spacing:.03em;}
   .gameover .stats{display:flex;justify-content:center;gap:34px;margin:16px 0 20px;}
+  .gameover .rstat{margin:-8px auto 16px;max-width:30em;font-size:13.5px;line-height:1.4;color:var(--text2);text-align:center;text-wrap:balance;}
   .gameover .stat .v{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-size:42px;font-weight:600;color:var(--topbar-bg);line-height:1;}
   .gameover .stat .k{font-size:12px;color:var(--text2);margin-top:6px;text-transform:uppercase;letter-spacing:.04em;}
   /* Cantonades de 8px com tots els botons (topbar, final de partida): píndola només per a xips i etiquetes. */
@@ -570,6 +571,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     /* Capcalera compacta: mantenim el titol ⚖️ + la DATA del repte (info util), pero reduida. */
     .gameover .rtitle{font-size:18px;margin:2px 0 4px;}
     .gameover .stats{gap:32px;margin:6px 0 8px;}
+    .gameover .rstat{margin:0 auto 8px;font-size:12.5px;}
     .gameover .stat .v{font-size:30px;}
     .gameover .stat .k{font-size:10px;margin-top:2px;}
   }
@@ -1387,6 +1389,20 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       con_fb_ok:'Correcte ✓',
       con_fb_no:'Incorrecte ✗',
       con_hits:'encerts',
+      // Frases de «com t'ha anat comparat amb la resta» (resStats). ESBORRANYS: textos a revisar per en Bernat.
+      st_mitjana_1:v=>'Millor que la mitjana, que és '+v.m+'.',
+      st_mitjana_2:v=>'La mitjana d’aquest joc és '+v.m+': avui l’has superada.',
+      st_igual_1:v=>'Just a la mitjana, que és '+v.m+'.',
+      st_igual_2:v=>'Com la majoria: la mitjana és '+v.m+'.',
+      st_costa_1:v=>'Aquest costa: la mitjana és '+v.m+' de 5.',
+      st_costa_2:v=>'No és fàcil per a ningú: la mitjana és '+v.m+' de 5.',
+      st_percentil_1:v=>'Millor que el '+v.p+'% de les partides.',
+      st_percentil_2:v=>'Ho has fet millor que el '+v.p+'% dels jugadors.',
+      st_top_1:'Aquest mes, ningú ho ha fet millor.',
+      st_perfecte_1:v=>'Només el '+v.p+'% de les partides acaben perfectes.',
+      st_perfecte_2:v=>'Perfecte: ho aconsegueix només el '+v.p+'% de les partides.',
+      st_ratxa_1:v=>'Portes '+v.d+' dies seguits; la ratxa mitjana és de '+v.m+'.',
+      st_ratxa_2:v=>v.d+' dies seguits: més constància que la majoria.',
       con_err:"No hi ha prou dades per jugar. Torna demà 🛠️",
       // -- Abans o despres? --
       before:'Abans',
@@ -1592,6 +1608,19 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       con_fb_ok:'Correcto ✓',
       con_fb_no:'Incorrecto ✗',
       con_hits:'aciertos',
+      st_mitjana_1:v=>'Mejor que la media, que es '+v.m+'.',
+      st_mitjana_2:v=>'La media de este juego es '+v.m+': hoy la has superado.',
+      st_igual_1:v=>'Justo en la media, que es '+v.m+'.',
+      st_igual_2:v=>'Como la mayoría: la media es '+v.m+'.',
+      st_costa_1:v=>'Este cuesta: la media es '+v.m+' de 5.',
+      st_costa_2:v=>'No es fácil para nadie: la media es '+v.m+' de 5.',
+      st_percentil_1:v=>'Mejor que el '+v.p+'% de las partidas.',
+      st_percentil_2:v=>'Lo has hecho mejor que el '+v.p+'% de los jugadores.',
+      st_top_1:'Este mes, nadie lo ha hecho mejor.',
+      st_perfecte_1:v=>'Solo el '+v.p+'% de las partidas terminan perfectas.',
+      st_perfecte_2:v=>'Perfecto: lo consigue solo el '+v.p+'% de las partidas.',
+      st_ratxa_1:v=>'Llevas '+v.d+' días seguidos; la racha media es de '+v.m+'.',
+      st_ratxa_2:v=>v.d+' días seguidos: más constancia que la mayoría.',
       con_err:'No hay datos suficientes para jugar. Vuelve mañana 🛠️',
       // -- Abans o despres? --
       before:'Antes',
@@ -1795,6 +1824,19 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       con_fb_ok:'Correct ✓',
       con_fb_no:'Wrong ✗',
       con_hits:'correct',
+      st_mitjana_1:v=>'Better than the average, which is '+v.m+'.',
+      st_mitjana_2:v=>'The average for this game is '+v.m+': you beat it today.',
+      st_igual_1:v=>'Right on the average, which is '+v.m+'.',
+      st_igual_2:v=>'Like most players: the average is '+v.m+'.',
+      st_costa_1:v=>'This one is tough: the average is '+v.m+' out of 5.',
+      st_costa_2:v=>'It’s not easy for anyone: the average is '+v.m+' out of 5.',
+      st_percentil_1:v=>'Better than '+v.p+'% of games played.',
+      st_percentil_2:v=>'You did better than '+v.p+'% of players.',
+      st_top_1:'Nobody has done better this month.',
+      st_perfecte_1:v=>'Only '+v.p+'% of games end perfect.',
+      st_perfecte_2:v=>'Perfect: only '+v.p+'% of games manage it.',
+      st_ratxa_1:v=>v.d+' days in a row; the average streak is '+v.m+'.',
+      st_ratxa_2:v=>v.d+' days in a row: more consistent than most.',
       con_err:'Not enough data to play. Come back tomorrow 🛠️',
       // -- Abans o despres? --
       before:'Before',
@@ -2370,6 +2412,48 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Popup de resultat ESTÀNDARD (tots els jocs): cap = títol (resTitol(n,'h2')) + marcador (resMarcador) i el que el joc
   // hi vulgui afegir; a sota, el compte enrere i «Comparteix» (share(btn) fa el text de cada joc).
   let resCd=null;
+  // ===== Com t'ha anat comparat amb la resta (4/12/2026) =====
+  // UNA frase sota el marcador del resultat, a partir de stats.json (el genera _tools/gen_stats.py cada dia al CI,
+  // amb dades de GA dels darrers 30 dies). Només frases POSITIVES: si el teu resultat no en dona cap, o no hi ha
+  // prou partides (STATS_MIN), no surt res. Tria amb una llavor del dia i el joc: si tornes a obrir el resultat,
+  // la mateixa; l'endemà, una altra. No va al «Comparteix». Textos: claus st_<tipus>_<n> del diccionari.
+  // Per afegir una manera de dir-ho: una clau més (st_<tipus>_3…) i apujar el número a ST_VARIANTS.
+  const STATS_MIN=30;
+  const ST_VARIANTS={mitjana:2, igual:2, costa:2, percentil:2, top:1, perfecte:2, ratxa:2};
+  // Nota de cada joc: si menys és millor (errors del Memory) i quina és la perfecta (null = no n'hi ha).
+  const ST_JOC={abansdespres:{menys:false,perf:null,max:null}, ordena:{menys:false,perf:5,max:5},
+    contemporanis:{menys:false,perf:5,max:5}, memory:{menys:true,perf:0,max:null}};
+  let STATS=null;
+  try{ fetch('/stats.json',{cache:'no-cache'}).then(function(r){ return r.ok?r.json():null; })
+    .then(function(j){ STATS=j&&j.jocs?j:null; }).catch(function(){}); }catch(_){}
+  function stNum(x){ const v=Math.round(x*10)/10; return LANG==='en'?String(v):String(v).replace('.',','); }
+  function resStats(clau, v, days){
+    try{
+      const s=STATS&&STATS.jocs[clau], cfg=ST_JOC[clau.split(':')[0]];
+      if(!s||!cfg||!(s.n>=STATS_MIN)||s.mitjana==null||v==null) return '';
+      const millor=function(a,b){ return cfg.menys?a<b:a>b; };
+      const m=s.mitjana, tipus=[];
+      if(millor(v,m)&&Math.abs(v-m)>=0.5) tipus.push(['mitjana',{m:stNum(m)}]);
+      else if(Math.abs(v-m)<0.5) tipus.push(['igual',{m:stNum(m)}]);
+      else if(cfg.max&&m<=cfg.max*0.7) tipus.push(['costa',{m:stNum(m)}]);
+      const d=s.dist; let tot=0; if(d) Object.keys(d).forEach(function(k){ tot+=d[k]; });
+      if(d&&tot>=STATS_MIN){
+        let pitjor=0, millors=0;
+        Object.keys(d).forEach(function(k){ const x=+k; if(millor(v,x)) pitjor+=d[k]; else if(millor(x,v)) millors+=d[k]; });
+        const pw=Math.floor(100*pitjor/tot);
+        if(pw>=50) tipus.push(['percentil',{p:pw}]);
+        if(pw>=50&&millors===0) tipus.push(['top',{}]);
+        if(cfg.perf!=null&&v===cfg.perf){ const pp=Math.max(1,Math.round(100*(d[String(cfg.perf)]||0)/tot)); if(pp<=35) tipus.push(['perfecte',{p:pp}]); }
+      }
+      if(days>=3&&s.ratxa&&days>=1.5*s.ratxa) tipus.push(['ratxa',{d:days,m:stNum(s.ratxa)}]);
+      const opcions=[];
+      tipus.forEach(function(tp){ for(let i=1;i<=(ST_VARIANTS[tp[0]]||1);i++) opcions.push(['st_'+tp[0]+'_'+i,tp[1]]); });
+      if(!opcions.length) return '';
+      const o=opcions[Math.floor(mulberry32(seedFromStr('st:'+clau+':'+todayStr()))()*opcions.length)];
+      const txt=t(o[0],o[1]); if(!txt) return '';
+      return '<p class="rstat">'+txt+'</p>';
+    }catch(_){ return ''; }
+  }
   function obreResultat(joc, cap, share){
     const ov=obrePopup('jres','<div class="gameover">'+cap+'<div class="cdn">'+compteHTML('jrescd')+'</div>'+endBtnsHTML('data-x="jshare"')+'</div>');
     const sh=ov.querySelector('[data-x="jshare"]'); if(sh&&share) sh.addEventListener('click',function(){ share(sh); });
@@ -2763,7 +2847,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function finish(perfect){
       const today=todayStr();
       const days=tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'abansdespres',mode:'default',encerts:score,errors:failPairs.length,ratxa:days});
+      track('joc_completat',{joc:'abansdespres',mode:'default',encerts:score,errors:failPairs.length,ratxa:days,nota:String(score)});
       // Les cartes que has fallat (la nova de cada parella fallada) i la del comodí: surten al
       // resultat, clicables cap al cronograma.
       failItems=failPairs.map(function(pr){ return pr[1]; }).filter(Boolean);
@@ -2803,7 +2887,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         el.querySelector('.adnm').textContent=f.it.name;
         if(el.tagName==='BUTTON') el.addEventListener('click',function(){ goToCronograma('abansdespres',[personFromItem(f.it)||eventFromItem(f.it)]); });
       });
-      const obreRes=function(){ obreResultat('abansdespres', resTitol(adNivell(sc),'h2')+resMarcador(sc, t('hits_in_row'), days), function(btn){ doShare(sc,days,btn); }); };
+      const obreRes=function(){ obreResultat('abansdespres', resTitol(adNivell(sc),'h2')+resMarcador(sc, t('hits_in_row'), days)+resStats('abansdespres',sc,days), function(btn){ doShare(sc,days,btn); }); };
       setResultats(obreRes);
       if(obre) obreRes();
     }
@@ -3272,7 +3356,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(locked) return; locked=true;
       const res=applyReveal(true);   // syncOrder() a dins: 'order' ja reflecteix el DOM
       const days=bumpStreak(res.allCorrect);
-      track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days});
+      track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days,nota:String(5-res.wrong)});
       writeLS(DAILY_KEY,{date:todayStr(),correct:res.allCorrect,order:order.map(x=>x.key)});
       esborraProg(PROG_KEY);
       // .resolved ja NO canvia la mida de les files (01/12/2026): només amaga la nansa.
@@ -3295,7 +3379,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const b=foot.querySelector('#ordsubmit'); if(b){ b.disabled=true; b.style.visibility='hidden'; }
       let fi=foot.querySelector('.ordfi'); if(!fi){ fi=document.createElement('div'); fi.className='ordfi'; foot.appendChild(fi); }
       fi.innerHTML=resTitol(nivell);
-      const obreRes=function(){ obreResultat('ordena', resTitol(nivell,'h2')+resMarcador(be+'/5', t('res_k_placed'), days), function(btn){ ordDoShare(marks,days,btn); }); };
+      const obreRes=function(){ obreResultat('ordena', resTitol(nivell,'h2')+resMarcador(be+'/5', t('res_k_placed'), days)+resStats('ordena',be,days), function(btn){ ordDoShare(marks,days,btn); }); };
       setResultats(obreRes);
       ajustaNav();   // a l'ordinador la llista passa a anar sola i centrada: la barra del títol s'hi torna a alinear
       if(obre) obreAlCap(obreRes,1800);   // primer, que es vegi què has encertat
@@ -3584,7 +3668,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       ms.done=true;
       const today=todayStr();
       const days=tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'memory',mode:mode,encerts:5,errors:ms.errors,ratxa:days});
+      track('joc_completat',{joc:'memory',mode:mode,encerts:5,errors:ms.errors,ratxa:days,nota:String(ms.errors)});
       saveState();
       render(true);
     }
@@ -3647,7 +3731,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           // El panell (foto, nom, dates, descripció) et diu qui és, i des d'allà ja es va al cronograma.
           card.addEventListener('click',function(){ showPersonPanel(parseInt(this.dataset.person)); });
         });
-        const obreRes=function(){ obreResultat('memory', resTitol(niv,'h2')+resMarcador(ms.errors, t('res_k_errors'), days), function(btn){
+        const obreRes=function(){ obreResultat('memory', resTitol(niv,'h2')+resMarcador(ms.errors, t('res_k_errors'), days)+resStats('memory:'+mode,ms.errors,days), function(btn){
           comparteix(shareCard('memory',(mode==='easy'?t('easy'):t('hard')).toLowerCase(),state.date,ms.errors,t(ms.errors===1?'res_k_error1':'res_k_errors'),days,''),btn);
         }); };
         setResultats(obreRes);
@@ -3970,7 +4054,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function bumpStreak(){ return tocaRatxa(STREAK_KEY); }
     function finish(){
       const days=bumpStreak();
-      track('joc_completat',{joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days});
+      track('joc_completat',{joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days,nota:String(score)});
       writeLS(DAILY_KEY,{date:todayStr(), score:score, marks:marks.slice(), v:DAILY_V});
       esborraProg(PROG_KEY);
       showResult(true);
@@ -4014,7 +4098,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       root.querySelectorAll('.concrono[data-fi]').forEach(function(bt){
         bt.addEventListener('click',function(){ const i=parseInt(bt.getAttribute('data-fi'),10); const pr=round[i]; goToCronograma('contemporanis',[pr.a.crono,pr.b.crono].filter(Boolean)); });
       });
-      const obreRes=function(){ obreResultat('contemporanis', resTitol(nivell,'h2')+resMarcador(score+'/5', t('con_hits'), days), function(btn){ doShare(days,btn); }); };
+      const obreRes=function(){ obreResultat('contemporanis', resTitol(nivell,'h2')+resMarcador(score+'/5', t('con_hits'), days)+resStats('contemporanis',score,days), function(btn){ doShare(days,btn); }); };
       setResultats(obreRes);
       if(obre) obreRes();
     }

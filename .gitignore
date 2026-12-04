@@ -27,3 +27,4 @@ _tools/.anniv_cache.json
 
 # Avisos del test de scroll (els llegeix el CI)
 noscroll-warnings.txt
+/stats.json

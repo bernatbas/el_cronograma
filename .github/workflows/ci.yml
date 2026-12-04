@@ -3,6 +3,11 @@ name: CI
 on:
   push:
     branches: [main]
+  # Cada dia es torna a publicar el web amb el stats.json del dia (estadistiques dels jocs, veure
+  # _tools/gen_stats.py): 03:30 UTC, abans que ningu jugui. A mà, des de la pestanya Actions.
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
 
 # El desplegament a Pages necessita escriure-hi i demanar un token OIDC. La resta de feines
 # nomes llegeixen el codi. Posar-ho a dalt val per a totes.
@@ -420,6 +425,14 @@ jobs:
       # I els documents de treball (BACKLOG, ESTRATEGIA…) i els scripts de l'arrel (gen_personatges.py):
       # fins al 29/11/2026 babilinia.com/BACKLOG.md es podia llegir. Llista NEGRA a posta, no blanca:
       # un fitxer nou del web (un .js o un .css compartit) no s'ha de quedar fora per oblit.
+      # Estadistiques dels jocs (4/12/2026): stats.json NO es al repo, es genera aqui a cada publicacio
+      # (push o el cron de cada dia) amb dades de GA. La clau, al secret GA_KEY_JSON (el JSON sencer del
+      # compte de servei). El script no falla mai: sense clau o sense GA, torna a publicar el d'ahir.
+      - name: Estadistiques dels jocs (stats.json)
+        env:
+          GA_KEY_JSON: ${{ secrets.GA_KEY_JSON }}
+        run: python3 _tools/gen_stats.py
+
       - name: Treu del paquet el que no es el web
         run: rm -rf _tools tests .github playwright.config.js package.json package-lock.json node_modules ./*.md ./*.py
 
