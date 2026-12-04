@@ -1002,7 +1002,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .binskip:disabled{opacity:.6;cursor:default;}
   /* Quants personatges queden, el d'ara inclòs (4/12/2026): un número davant del nom, com el Football Bingo (que
      també el té duplicat: «en queden N» sota «Passa» es queda, de moment). */
-  .binnmw{display:flex;align-items:flex-start;gap:10px;min-width:0;max-width:100%;margin-bottom:4px;}   /* el quadrat del número sobresurt 4px: que no toqui el comodí */
+  /* Prova (4/12/2026): el comodí alineat amb el NOM, no amb el número. Columna del número a l'esquerra i, a la dreta,
+     el nom i a sota el comodí. La fila fa 4px més d'aire: el quadrat del número sobresurt 4px. */
+  .binwho:has(> .binnmw){display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;row-gap:10px;align-items:start;justify-items:start;}
+  .binnmw{display:contents;}
+  .binnmw .binnw{grid-area:1/1;} .binnmw .nm{grid-area:1/2;} .binwho > .binwild{grid-area:2/2;}
   .binnmw .nm{min-width:0;}
   .binnw{position:relative;flex:0 0 auto;}
   .binn{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:calc(1.25em + 8px);margin:-4px 0;padding:0 .3em;box-sizing:border-box;border-radius:var(--r-card);background:rgba(0,0,0,.2);color:#fff;font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:22px;line-height:1;font-variant-numeric:tabular-nums;}   /* el quadrat tanca una línia sencera del nom, subratllat inclòs (4px per dalt i per baix, amb marge negatiu: la
@@ -1080,7 +1084,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @media (orientation:portrait) and (max-height:500px){
     .game.bin{--bw:min(460px,100cqw,calc((100cqh - 56px) / .8));--bh:min(calc(var(--bw) * 1.05),calc(100cqh - 56px));gap:5px;}
     .binhead{min-height:52px;padding:6px 8px 6px 10px;}
-    .binwho{gap:3px;}
+    .binwho{gap:3px;} .binwho:has(> .binnmw){row-gap:7px;}
     .binhead .nm{font-size:16px;-webkit-line-clamp:1;} .binn{font-size:16px;}
     .binwild{font-size:11.5px;min-height:22px;padding:1px 8px;}
     .binskip{font-size:16px;}
