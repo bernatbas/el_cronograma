@@ -41,6 +41,9 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   (en tancar-lo, la targeta del joc nou fa pampallugues) o mig segon després de tancar el resultat d'un altre joc,
   el que arribi primer. Només a qui no té cap partida del joc nou desada i fins a `AVIS_NOU.fins` (el Bingo: 4 i 5 de
   desembre). Un sol botó («Prova'l») i la ✕. `?avisnou` el força; als tests (`navigator.webdriver`) no surt mai sol.
+  **Es marca com a vist quan s'hi fa alguna cosa** («Prova'l» o tancar-lo): si surt i recarregues sense tocar-lo,
+  torna a sortir. I **només a qui ja jugava** (`JA_JUGAVA`: alguna clau de partida o ratxa dels altres jocs en
+  carregar la pàgina): per a qui no ha jugat mai a res, tot és nou (4/12/2026, decisió d'en Bernat).
   Per al pròxim joc nou: canviar `AVIS_NOU` i les claus `avis_<joc>_*` (textos d'en Bernat).
   - **Resultats en un popup** estàndard (títol, marcador, compte enrere, Comparteix): s'obre sol només en **acabar**
     la partida. Si tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha

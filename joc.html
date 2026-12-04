@@ -2320,31 +2320,35 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const eraRes=!!document.querySelector('.jpop.jres'), eraAvis=!!document.querySelector('.jpop.javis');
     tancaPopup();
     if(eraRes) setTimeout(function(){ if(!document.querySelector('.jpop')) avisNou(); },500);
-    if(eraAvis&&!location.hash.replace(/^#\/?/,'')) destacaNou();
+    if(eraAvis){ avisVist('tanca'); if(!location.hash.replace(/^#\/?/,'')) destacaNou(); }
   }
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.querySelector('.jpop')) tancaPerUsuari(); });
   // ===== Avís de joc nou (4/12/2026, el Bingo) =====
-  // UN sol cop per navegador: o a la portada dels jocs, o en tancar el resultat d'un altre joc (mig segon després),
-  // el que arribi primer. Només a qui no ha entrat mai al joc nou (no té cap partida desada) i només fins a `fins`
-  // (data local de cada jugador): després ja no és nou. Es marca com a vist quan SURT (no quan es tanca): un sol cop.
+  // O a la portada dels jocs, o en tancar el resultat d'un altre joc (mig segon després), el que arribi primer.
+  // Només fins a `fins` (data local de cada jugador): després ja no és nou. Només a qui no ha entrat mai al joc nou
+  // (no té cap partida desada) i NOMÉS a qui ja jugava abans (JA_JUGAVA, mirat en carregar la pàgina: per a qui no
+  // ha jugat mai a res, tot és nou). Es marca com a vist quan s'hi FA alguna cosa, «Prova'l» o tancar-lo (✕, fons,
+  // Escape): si el veus i recarregues sense tocar-lo, torna a sortir (4/12/2026, decisió d'en Bernat).
   // `?avisnou` el força (per veure'l). Els tests (navigator.webdriver) no el veuen mai si no el forcen: un popup
   // sorpresa es menjaria els clics. Per a un altre joc nou: canviar AVIS_NOU i les claus avis_<joc>_* del diccionari.
   const AVIS_NOU={joc:'bingo', fins:'2026-12-05', vist:'hb_avis_bingo', partides:['hb_bin_prog','hb_bin_daily']};
   const AVIS_FORCA=/[?&]avisnou(&|=|$)/.test(location.search);
+  const JA_JUGAVA=['hb_ad_daily','hb_ad_streak','hb_ord_daily','hb_ord_streak','hb_con_daily','hb_con_streak',
+    'hb_memory_state','hb_memory_streak','hb_personatge_streak'].some(function(k){ return readLS(k); });
+  function avisVist(accio){ writeLS(AVIS_NOU.vist,{date:todayStr(),accio:accio}); track('avis_nou',{joc:AVIS_NOU.joc,accio:accio}); }
   function avisToca(){
     if(AVIS_FORCA) return true;
-    if(navigator.webdriver || todayStr()>AVIS_NOU.fins || readLS(AVIS_NOU.vist)) return false;
+    if(navigator.webdriver || !JA_JUGAVA || todayStr()>AVIS_NOU.fins || readLS(AVIS_NOU.vist)) return false;
     return !AVIS_NOU.partides.some(function(k){ return readLS(k); });
   }
   function avisNou(){
     if(!avisToca() || location.hash==='#/'+AVIS_NOU.joc) return;
-    writeLS(AVIS_NOU.vist,{date:todayStr()});
     const g=GAMES.find(function(x){ return x.id===AVIS_NOU.joc; })||{};
     const ov=obrePopup('javis','<div class="pinvemoji" aria-hidden="true">'+(g.ic||'')+'</div>'
       +'<div class="pinvtitle">'+t('avis_'+AVIS_NOU.joc+'_tit')+'</div>'
       +'<p class="pinvtext">'+t('avis_'+AVIS_NOU.joc+'_txt')+'</p>'
       +'<div class="endbtns"><button class="endbtn" type="button" data-x="prova">'+t('avis_'+AVIS_NOU.joc+'_btn')+'</button></div>');
-    ov.querySelector('[data-x="prova"]').addEventListener('click',function(){ track('avis_nou',{joc:AVIS_NOU.joc,accio:'prova'}); tancaPopup(); location.hash='#/'+AVIS_NOU.joc; });
+    ov.querySelector('[data-x="prova"]').addEventListener('click',function(){ avisVist('prova'); tancaPopup(); location.hash='#/'+AVIS_NOU.joc; });
     track('avis_nou',{joc:AVIS_NOU.joc,accio:'vist'});
   }
   // A la portada, en tancar l'avís: la targeta del joc nou fa pampallugues un moment (la senyala).
