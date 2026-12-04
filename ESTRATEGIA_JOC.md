@@ -49,8 +49,13 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   darrers 30 dies, el genera el CI cada dia: veure `_tools/DASHBOARD.md`). Decisions d'en Bernat:
   - **Només frases positives**; si no n'hi ha cap, o el joc té menys de 30 partides (`STATS_MIN`), no surt res.
   - La mitjana **sense decimals** i arrodonida cap al jugador (`stAprox`): si l'has superada, «menys de 4 encerts»; al Memory (menys és millor), «més de 3 errors»; i una sola frase, sense coletilla.
-  - Varietat: tipus (mitjana, costa, percentil, top, perfecte, ratxa) × maneres de dir-ho (`ST_VARIANTS`),
-    triats amb la llavor del dia i el joc: si reobres el resultat, la mateixa; l'endemà, una altra.
+  - Quan vas per sota: «costa a tothom» (només a prop de la mitjana: amb un 0/5 sonaria a excusa), **companyia**
+    («el X% de les partides acaben igual», només si X ≥ 15) o el teu rècord. Res negatiu.
+  - **Contra tu mateix** (`hb_hist`, des del 4/12/2026: una nota per joc i dia): nou rècord, iguales el rècord, el
+    teu rècord és X, millor que la teva mitjana, N partides. No necessita `stats.json`.
+  - Descartat (en Bernat): «aquest és el joc que més costa de tots».
+  - Varietat: tipus (mitjana, costa, percentil, top, perfecte, companyia, ratxa, rècords…) × maneres de dir-ho (`ST_VARIANTS`):
+    primer el tipus (tots igual de probables) i després la manera, amb la llavor del dia i el joc: si reobres el resultat, la mateixa; l'endemà, una altra.
   - **No va al «Comparteix»** ni hi ha histograma. Les dades són aproximades (30 dies, no el repte d'avui).
   - Percentil, top i perfecte necessiten la dimensió `nota` a GA: sortiran soles quan n'hi hagi prou.
   - Textos (`st_*_n`) revisats per en Bernat: to animat, amb un punt de passió.

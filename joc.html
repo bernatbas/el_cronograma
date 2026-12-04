@@ -1405,6 +1405,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_perfecte_3:v=>'Només el '+v.p+'% dels jugadors ho fa perfecte cada dia.',
       st_ratxa_1:v=>v.d+' dies seguits! La ratxa mitjana és de '+v.r+' dies.',
       st_ratxa_2:v=>v.d+' dies seguits: més constància que la majoria.',
+      st_companyia_1:v=>'Passa a les millors cases: el '+v.p+'% de les partides acaben igual.',
+      st_companyia_2:v=>'Al '+v.p+'% de les partides els passa el mateix.',
+      st_record_nou_1:'Nou rècord personal en aquest joc!',
+      st_record_nou_2:'Mai ho havies fet tan bé en aquest joc.',
+      st_record_igual_1:'Iguales el teu rècord en aquest joc.',
+      st_record_teu_1:v=>'El teu rècord en aquest joc és de '+v.b+'.',
+      st_mitjana_teva_1:'Millor que la teva mitjana en aquest joc.',
+      st_partides_1:v=>'Ja portes '+v.n+' partides en aquest joc.',
       con_err:"No hi ha prou dades per jugar. Torna demà 🛠️",
       // -- Abans o despres? --
       before:'Abans',
@@ -1625,6 +1633,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_perfecte_3:v=>'Solo el '+v.p+'% de los jugadores lo hace perfecto cada día.',
       st_ratxa_1:v=>'¡'+v.d+' días seguidos! La racha media es de '+v.r+' días.',
       st_ratxa_2:v=>v.d+' días seguidos: más constancia que la mayoría.',
+      st_companyia_1:v=>'Pasa en las mejores familias: el '+v.p+'% de las partidas acaban igual.',
+      st_companyia_2:v=>'Al '+v.p+'% de las partidas les pasa lo mismo.',
+      st_record_nou_1:'¡Nuevo récord personal en este juego!',
+      st_record_nou_2:'Nunca lo habías hecho tan bien en este juego.',
+      st_record_igual_1:'Igualas tu récord en este juego.',
+      st_record_teu_1:v=>'Tu récord en este juego es de '+v.b+'.',
+      st_mitjana_teva_1:'Mejor que tu media en este juego.',
+      st_partides_1:v=>'Ya llevas '+v.n+' partidas de este juego.',
       con_err:'No hay datos suficientes para jugar. Vuelve mañana 🛠️',
       // -- Abans o despres? --
       before:'Antes',
@@ -1843,6 +1859,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_perfecte_3:v=>'Only '+v.p+'% of players get it perfect each day.',
       st_ratxa_1:v=>v.d+' days in a row! The average streak is '+v.r+' days.',
       st_ratxa_2:v=>v.d+' days in a row: more consistent than most.',
+      st_companyia_1:v=>'It happens to the best of us: '+v.p+'% of games end the same way.',
+      st_companyia_2:v=>v.p+'% of games end just like yours.',
+      st_record_nou_1:'New personal best in this game!',
+      st_record_nou_2:'You’ve never done this well in this game.',
+      st_record_igual_1:'You matched your personal best in this game.',
+      st_record_teu_1:v=>'Your best in this game is '+v.b+'.',
+      st_mitjana_teva_1:'Better than your usual in this game.',
+      st_partides_1:v=>'That’s '+v.n+' games of this one so far.',
       con_err:'Not enough data to play. Come back tomorrow 🛠️',
       // -- Abans o despres? --
       before:'Before',
@@ -2420,12 +2444,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   let resCd=null;
   // ===== Com t'ha anat comparat amb la resta (4/12/2026) =====
   // UNA frase sota el marcador del resultat (tots cinc jocs; al Bingo, no en mode prova), a partir de stats.json (el genera _tools/gen_stats.py cada dia al CI,
-  // amb dades de GA dels darrers 30 dies). Només frases POSITIVES: si el teu resultat no en dona cap, o no hi ha
+  // amb dades de GA dels darrers 30 dies) i del teu historial (hb_hist). Només frases POSITIVES: si el teu resultat no en dona cap, o no hi ha
   // prou partides (STATS_MIN), no surt res. Tria amb una llavor del dia i el joc: si tornes a obrir el resultat,
   // la mateixa; l'endemà, una altra. No va al «Comparteix». Textos: claus st_<tipus>_<n> del diccionari.
   // Per afegir una manera de dir-ho: una clau més (st_<tipus>_3…) i apujar el número a ST_VARIANTS.
   const STATS_MIN=30;
-  const ST_VARIANTS={mitjana:3, costa:2, percentil:2, top:1, perfecte:3, ratxa:2};
+  const ST_VARIANTS={mitjana:3, costa:2, percentil:2, top:1, perfecte:3, companyia:2, ratxa:2,
+    record_nou:2, record_igual:1, record_teu:1, mitjana_teva:1, partides:1};
   // Nota de cada joc: si menys és millor (errors del Memory) i quina és la perfecta (null = no n'hi ha).
   // u = la unitat (la mateixa clau que el marcador del resultat), per dir la mitjana: «més de 3 encerts».
   const ST_JOC={abansdespres:{menys:false,perf:null,max:null,u:'hits_in_row'}, ordena:{menys:false,perf:5,max:5,u:'res_k_placed'},
@@ -2438,30 +2463,64 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // més és millor, «menys de 4»; si menys és millor (errors del Memory), «més de 3». Si és rodona, «3».
   function stAprox(x,menys){ const r=Math.round(x); if(Math.abs(x-r)<0.05) return String(r);
     return menys?t('st_mes',{n:Math.floor(x)}):t('st_menys',{n:Math.ceil(x)}); }
+  // Historial PROPI (4/12/2026): {clau: {'AAAA-MM-DD': nota}}, una per dia (la primera partida «de debò» del dia).
+  // El desen els jocs en acabar (al costat del track de joc_completat), i el llegeix resStats sense el dia d'avui:
+  // així «nou rècord» segueix sent cert si tornes a obrir el resultat.
+  const HIST_KEY='hb_hist', HIST_MAX=400;
+  function desaHist(clau, v){
+    try{
+      const h=readLS(HIST_KEY)||{}, d=todayStr(), x=h[clau]||{};
+      if(x[d]!=null) return;                    // el dia ja hi és: no es reescriu
+      x[d]=v; const ks=Object.keys(x).sort(); while(ks.length>HIST_MAX) delete x[ks.shift()];
+      h[clau]=x; writeLS(HIST_KEY,h);
+    }catch(_){}
+  }
+  function histAnterior(clau){
+    const x=(readLS(HIST_KEY)||{})[clau]||{}, d=todayStr();
+    return Object.keys(x).filter(function(k){ return k!==d; }).map(function(k){ return x[k]; });
+  }
   function resStats(clau, v, days, extra){
     try{
-      const s=STATS&&STATS.jocs[clau], cfg=Object.assign({},ST_JOC[clau.split(':')[0]],extra||{});
-      if(!s||!ST_JOC[clau.split(':')[0]]||!(s.n>=STATS_MIN)||s.mitjana==null||v==null) return '';
+      const base=clau.split(':')[0], cfg=Object.assign({},ST_JOC[base],extra||{});
+      if(!ST_JOC[base]||v==null) return '';
       const millor=function(a,b){ return cfg.menys?a<b:a>b; };
-      const m=s.mitjana, tipus=[];
-      if(m>=1&&millor(v,m)&&Math.abs(v-m)>=0.5) tipus.push(['mitjana',{m:stAprox(m,cfg.menys)+' '+t(cfg.u)}]);
-      // «Costa a tothom» només si t'has quedat A PROP de la mitjana: amb un 0/5 sonaria a excusa (en Bernat, 4/12/2026).
-      else if(cfg.max&&m<=cfg.max*0.7&&!millor(v,m)&&Math.abs(m-v)<=1.5) tipus.push(['costa',{c:Math.floor(m)+1}]);
-      const d=s.dist; let tot=0; if(d) Object.keys(d).forEach(function(k){ tot+=d[k]; });
-      if(d&&tot>=STATS_MIN){
-        let pitjor=0, millors=0;
-        Object.keys(d).forEach(function(k){ const x=+k; if(millor(v,x)) pitjor+=d[k]; else if(millor(x,v)) millors+=d[k]; });
-        const pw=Math.floor(100*pitjor/tot);
-        if(pw>=50) tipus.push(['percentil',{p:pw}]);
-        if(pw>=50&&millors===0) tipus.push(['top',{}]);
-        if(cfg.perf!=null&&v===cfg.perf){ const pp=Math.max(1,Math.round(100*(d[String(cfg.perf)]||0)/tot)); if(pp<=35) tipus.push(['perfecte',{p:pp}]); }
+      const tipus=[], s=STATS&&STATS.jocs[clau], ok=!!(s&&s.n>=STATS_MIN&&s.mitjana!=null);
+      const m=ok?s.mitjana:null, perSota=ok&&!millor(v,m)&&Math.abs(v-m)>=0.5;
+      // --- contra la resta (stats.json) ---
+      if(ok){
+        if(m>=1&&millor(v,m)&&Math.abs(v-m)>=0.5) tipus.push(['mitjana',{m:stAprox(m,cfg.menys)+' '+t(cfg.u)}]);
+        // «Costa a tothom» només si t'has quedat A PROP: amb un 0/5 sonaria a excusa (en Bernat).
+        const aprop=!millor(v,m)&&Math.abs(m-v)<=1.5;
+        if(cfg.max&&m<=cfg.max*0.7&&aprop) tipus.push(['costa',{c:Math.floor(m)+1}]);
+        const d=s.dist; let tot=0; if(d) Object.keys(d).forEach(function(k){ tot+=d[k]; });
+        if(d&&tot>=STATS_MIN){
+          let pitjor=0, millors=0;
+          Object.keys(d).forEach(function(k){ const x=+k; if(millor(v,x)) pitjor+=d[k]; else if(millor(x,v)) millors+=d[k]; });
+          const pw=Math.floor(100*pitjor/tot);
+          if(pw>=50) tipus.push(['percentil',{p:pw}]);
+          if(pw>=50&&millors===0) tipus.push(['top',{}]);
+          if(cfg.perf!=null&&v===cfg.perf){ const pp=Math.max(1,Math.round(100*(d[String(cfg.perf)]||0)/tot)); if(pp<=35) tipus.push(['perfecte',{p:pp}]); }
+          // Fer-te companyia: quan vas per sota, quants acaben IGUAL que tu (només si sou prou: si no, és dir que ets dels pitjors).
+          const pe=Math.round(100*(d[String(v)]||0)/tot);
+          if(perSota&&pe>=15) tipus.push(['companyia',{p:pe}]);
+        }
+        if(days>=3&&s.ratxa>=1&&days>=1.5*s.ratxa) tipus.push(['ratxa',{d:days,r:stAprox(s.ratxa,false)}]);
       }
-      if(days>=3&&s.ratxa>=1&&days>=1.5*s.ratxa) tipus.push(['ratxa',{d:days,r:stAprox(s.ratxa,false)}]);
-      const opcions=[];
-      tipus.forEach(function(tp){ for(let i=1;i<=(ST_VARIANTS[tp[0]]||1);i++) opcions.push(['st_'+tp[0]+'_'+i,tp[1]]); });
-      if(!opcions.length) return '';
-      const o=opcions[Math.floor(mulberry32(seedFromStr('st:'+clau+':'+todayStr()))()*opcions.length)];
-      const txt=t(o[0],o[1]); if(!txt) return '';
+      // --- contra tu mateix (hb_hist): no necessita stats.json ---
+      const ant=histAnterior(clau);
+      if(ant.length){
+        const best=ant.reduce(function(a,b){ return millor(b,a)?b:a; });
+        if(millor(v,best)) tipus.push(['record_nou',{}]);
+        else if(v===best&&ant.length>=2) tipus.push(['record_igual',{}]);
+        else if(perSota||!ok) tipus.push(['record_teu',{b:best+' '+t(cfg.u)}]);
+        if(ant.length>=3){ const mm=ant.reduce(function(a,b){ return a+b; },0)/ant.length; if(millor(v,mm)&&Math.abs(v-mm)>=0.5) tipus.push(['mitjana_teva',{}]); }
+        if(ant.length+1>=10) tipus.push(['partides',{n:ant.length+1}]);
+      }
+      if(!tipus.length) return '';
+      // Tria amb la llavor del dia i el joc: primer el TIPUS (tots igual de probables), després la manera de dir-ho.
+      const rng=mulberry32(seedFromStr('st:'+clau+':'+todayStr()));
+      const tp=tipus[Math.floor(rng()*tipus.length)], nv=ST_VARIANTS[tp[0]]||1;
+      const txt=t('st_'+tp[0]+'_'+(1+Math.floor(rng()*nv)),tp[1]); if(!txt) return '';
       return '<p class="rstat">'+txt+'</p>';
     }catch(_){ return ''; }
   }
@@ -2858,7 +2917,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function finish(perfect){
       const today=todayStr();
       const days=tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'abansdespres',mode:'default',encerts:score,errors:failPairs.length,ratxa:days,nota:String(score)});
+      track('joc_completat',{joc:'abansdespres',mode:'default',encerts:score,errors:failPairs.length,ratxa:days,nota:String(score)}); desaHist('abansdespres',score);
       // Les cartes que has fallat (la nova de cada parella fallada) i la del comodí: surten al
       // resultat, clicables cap al cronograma.
       failItems=failPairs.map(function(pr){ return pr[1]; }).filter(Boolean);
@@ -3367,7 +3426,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(locked) return; locked=true;
       const res=applyReveal(true);   // syncOrder() a dins: 'order' ja reflecteix el DOM
       const days=bumpStreak(res.allCorrect);
-      track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days,nota:String(5-res.wrong)});
+      track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days,nota:String(5-res.wrong)}); desaHist('ordena',5-res.wrong);
       writeLS(DAILY_KEY,{date:todayStr(),correct:res.allCorrect,order:order.map(x=>x.key)});
       esborraProg(PROG_KEY);
       // .resolved ja NO canvia la mida de les files (01/12/2026): només amaga la nansa.
@@ -3679,7 +3738,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       ms.done=true;
       const today=todayStr();
       const days=tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'memory',mode:mode,encerts:5,errors:ms.errors,ratxa:days,nota:String(ms.errors)});
+      track('joc_completat',{joc:'memory',mode:mode,encerts:5,errors:ms.errors,ratxa:days,nota:String(ms.errors)}); desaHist('memory:'+mode,ms.errors);
       saveState();
       render(true);
     }
@@ -4065,7 +4124,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function bumpStreak(){ return tocaRatxa(STREAK_KEY); }
     function finish(){
       const days=bumpStreak();
-      track('joc_completat',{joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days,nota:String(score)});
+      track('joc_completat',{joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days,nota:String(score)}); desaHist('contemporanis',score);
       writeLS(DAILY_KEY,{date:todayStr(), score:score, marks:marks.slice(), v:DAILY_V});
       esborraProg(PROG_KEY);
       showResult(true);
@@ -4537,7 +4596,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     function finish(){
       const days=prova?0:tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'bingo',mode:prova?'prova':'default',caselles:plens(),usades:pos,ratxa:days,nota:String(plens())});
+      track('joc_completat',{joc:'bingo',mode:prova?'prova':'default',caselles:plens(),usades:pos,ratxa:days,nota:String(plens())}); if(!prova) desaHist('bingo',plens());
       if(!prova){ writeLS(DAILY_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild, wk:wk}); esborraProg(PROG_KEY); }
       showResult(true);
     }
