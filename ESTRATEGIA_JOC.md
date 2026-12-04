@@ -54,6 +54,10 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **Contra tu mateix** (`hb_hist`, des del 4/12/2026: una nota per joc i dia): nou rècord, iguales el rècord, el
     teu rècord és X, millor que la teva mitjana, N partides. No necessita `stats.json`.
   - Descartat (en Bernat): «aquest és el joc que més costa de tots».
+  - **Revisió de casos** (4/12/2026, banc de proves amb totes les notes × historials × ratxes): cap «millor que el
+    100%» (tope 99) ni «millor que el 50%» (mínim 60); rècords només amb nota digna (cap «iguales el teu rècord» amb
+    1/5); «nou rècord» a partir de la 3a partida; singulars i apostrofació («d’1 encert», «l’11%»); percentatges sempre
+    «de les partides», no «dels jugadors» (és el que mesurem). Cap frase acaba amb exclamació (en Bernat).
   - Varietat: tipus (mitjana, costa, percentil, top, perfecte, companyia, ratxa, rècords…) × maneres de dir-ho (`ST_VARIANTS`):
     primer el tipus (tots igual de probables) i després la manera, amb la llavor del dia i el joc: si reobres el resultat, la mateixa; l'endemà, una altra.
   - **No va al «Comparteix»** ni hi ha histograma. Les dades són aproximades (30 dies, no el repte d'avui).
