@@ -140,7 +140,7 @@ def i_(*filtres):
 # pestanya Analytics
 # --------------------------------------------------------------------------
 
-JOCS = ["abansdespres", "ordena", "memory", "contemporanis"]
+JOCS = ["abansdespres", "ordena", "memory", "contemporanis", "bingo"]
 EV_CRONO = ["cerca_wikidata", "personatge_afegit", "fitxa_oberta", "mostra_context",
             "colleccio_activada", "vista_global", "undo", "reset",
             "colleccio_compartida", "colleccio_enllac"]
@@ -252,13 +252,17 @@ def overview(n=30):
 
     embut = report(["customEvent:joc", "eventName"], ["totalUsers"], S, E,
                    filtre=en_llista("eventName", ["joc_vist", "joc_iniciat", "joc_completat"]))
+    # Sense les partides de prova (Bingo, mode «prova»): no són el repte del dia i en desquadrarien la mitjana.
+    completat = i_(igual("eventName", "joc_completat"), {"notExpression": igual("customEvent:mode", "prova")})
     notes = report(["customEvent:joc"], ["averageCustomEvent:encerts", "averageCustomEvent:errors",
-                                         "averageCustomEvent:ratxa"], S, E, filtre=igual("eventName", "joc_completat"))
+                                         "averageCustomEvent:ratxa"], S, E, filtre=completat)
     nota_dia = report(["date", "customEvent:joc"], ["averageCustomEvent:encerts", "averageCustomEvent:errors"], S, E,
-                      filtre=igual("eventName", "joc_completat"))
+                      filtre=completat)
     jug_dia = report(["date", "customEvent:joc"], ["totalUsers"], S, E, filtre=igual("eventName", "joc_iniciat"))
     extres = {r["eventName"]: r for r in report(["eventName"], ["eventCount", "totalUsers"], S, E,
                                                  filtre=en_llista("eventName", ["joc_comodin_usat", "memory_wiki"]))}
+    proves = sum(r["eventCount"] for r in report(["customEvent:joc"], ["eventCount"], S, E,
+                 filtre=i_(igual("eventName", "joc_iniciat"), igual("customEvent:mode", "prova"))))
     partides = {r["customEvent:joc"]: r["eventCount"] for r in report(["customEvent:joc"], ["eventCount"], S, E,
                                                                        filtre=igual("eventName", "joc_iniciat"))}
 
@@ -284,6 +288,8 @@ def overview(n=30):
             extra["comodi"] = extres.get("joc_comodin_usat", {}).get("eventCount", 0)
         if j == "memory":
             extra["wiki"] = extres.get("memory_wiki", {}).get("eventCount", 0)
+        if j == "bingo":   # partides de prova (mode «prova»): es compten a part
+            extra["prova"] = proves
         jocs.append({"id": j, "vist": f.get("joc_vist", 0), "iniciat": f.get("joc_iniciat", 0),
                      "completat": f.get("joc_completat", 0),
                      "encerts": round(nt.get("averageCustomEvent:encerts", 0), 1) if nt else None,

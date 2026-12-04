@@ -4623,7 +4623,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     function finish(){
       const days=prova?0:tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'bingo',mode:prova?'prova':'default',caselles:plens(),usades:pos,ratxa:days,nota:String(plens())}); if(!prova) desaHist('bingo',plens());
+      track('joc_completat',{joc:'bingo',mode:prova?'prova':'default',caselles:plens(),encerts:plens(),usades:pos,ratxa:days,nota:String(plens())}); if(!prova) desaHist('bingo',plens());
       if(!prova){ writeLS(DAILY_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild, wk:wk}); esborraProg(PROG_KEY); }
       showResult(true);
     }

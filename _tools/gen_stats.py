@@ -38,7 +38,7 @@ SORTIDA = os.path.join(os.path.dirname(AQUI), "stats.json")
 PUBLICAT = "https://www.babilinia.com/stats.json"
 # Quin numero es la nota de cada joc (el mateix que el marcador del resultat) i si mes es millor.
 NOTA = {"abansdespres": "encerts", "ordena": "encerts", "contemporanis": "encerts", "memory": "errors",
-        "bingo": None}   # Bingo: caselles plenes, que no es metrica a GA: la mitjana surt de `dist`
+        "bingo": "encerts"}   # Bingo: caselles plenes, enviades com a `encerts` des del 4/12/2026
 # ⚠️ Bingo: si canvia la mida del cartró (cfg.mida a joc.html), durant 30 dies es barregen notes de 9 i 16.
 
 

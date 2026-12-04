@@ -1420,7 +1420,7 @@ async function dbCommit(){
 /* ---------- analytics ----------
    Tot ve d'un sol /api/ga (el servidor fa les consultes a Google i les desa 5 min).
    Es carrega a part del boot: Google tarda uns segons i no ha de frenar la resta. */
-const JOC_NOM = {abansdespres:"Abans o després?", ordena:"Ordena la línia", memory:"Memory", contemporanis:"Contemporanis?"};
+const JOC_NOM = {abansdespres:"Abans o després?", ordena:"Ordena la línia", memory:"Memory", contemporanis:"Contemporanis?", bingo:"Bingo"};
 const EV_NOM = {cerca_wikidata:"Cerques a Wikidata", personatge_afegit:"Personatges afegits", fitxa_oberta:"Fitxes obertes",
   mostra_context:"Mostra context", colleccio_activada:"Col·leccions activades", vista_global:"Vista global", undo:"Desfés",
   reset:"Reset", colleccio_compartida:"Col·leccions compartides", colleccio_enllac:"Obertes des d’un enllaç"};
@@ -1587,7 +1587,8 @@ function renderGA(d){
     abansdespres:  {k:"encerts_dia", nom:"Encerts seguits de mitjana", unit:"encerts"},
     ordena:        {k:"encerts_dia", nom:"Encerts de mitjana", unit:"de 5", max:5},
     memory:        {k:"errors_dia",  nom:"Errors de mitjana", unit:"errors"},
-    contemporanis: {k:"encerts_dia", nom:"Encerts de mitjana", unit:"de 5", max:5}
+    contemporanis: {k:"encerts_dia", nom:"Encerts de mitjana", unit:"de 5", max:5},
+    bingo:         {k:"encerts_dia", nom:"Caselles plenes de mitjana", unit:"de 9", max:9}   // cartró 3×3 (cfg.mida a joc.html)
   };
   const SL=d.salts||{}, nb=SL.barra||0, nf=SL["final"]||0, nx=SL["(not set)"]||0;
   el("gasalts").innerHTML = "Salts al joc següent: <b>"+(nb+nf+nx)+"</b>"+((nb||nf)?" · "+nb+" des de la barra, "+nf+" des del final":"")+
@@ -1607,6 +1608,7 @@ function renderGA(d){
     let extra='';
     if(j.extra && j.extra.comodi!=null) extra=Math.min(100,pct(j.extra.comodi,j.partides))+'% usen el comodí';
     if(j.extra && j.extra.wiki!=null) extra=j.extra.wiki+(j.extra.wiki===1?' clic':' clics')+' a la Viquipèdia';
+    if(j.extra && j.extra.prova) extra=j.extra.prova+(j.extra.prova===1?' partida':' partides')+' de prova, a part';
     return '<div class="card pad gjoc"><h3>'+esc(JOC_NOM[j.id]||j.id)+'<span class="hint">'+extra+'</span></h3>'+
       '<div class="gmini">'+mini+'</div>'+
       '<div class="gsub">'+m.nom+'<span class="hint">per dia</span></div>'+

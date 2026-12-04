@@ -278,8 +278,11 @@ perquè «Refresca» no les repeteixi. Es carrega **a part del boot** (Google ta
 | Visió global | Usuaris, avui, % recurrents, % mòbil · línia d'usuaris per dia (tots i recurrents) · d'on venen · dispositiu |
 | Cronograma ↔ Jocs | Qui obre cada pàgina i qui passa de l'una a l'altra (pel `pageReferrer`) · línia del % que **obre** `joc.html` i del % que **comença** un joc (`joc_iniciat`): obrir no és jugar |
 | Cronograma | Accions per dia · personatges afegits · guia (vista / tancada) |
-| Jocs | **Una targeta per joc**, no un embut comú: cada joc té la seva idiosincràsia. Quatre xifres iguals a totes (jugadors, partides, % acaben, ratxa) + un extra propi a la capçalera (comodí, clics a la Viquipèdia) + una línia de 30 dies amb **la mètrica que diu com de difícil va ser el repte del dia** (`JOC_METRICA` al JS) |
+| Jocs | **Una targeta per joc**, no un embut comú: cada joc té la seva idiosincràsia. Quatre xifres iguals a totes (jugadors, partides, % acaben, ratxa) + un extra propi a la capçalera (comodí, clics a la Viquipèdia, partides de prova del Bingo) + una línia de 30 dies amb **la mètrica que diu com de difícil va ser el repte del dia** (`JOC_METRICA` al JS) |
 
+- **Bingo** (4/12/2026): les caselles plenes viatgen com a `encerts` (i `caselles`, que no està registrada), així la
+  mitjana surt igual que als altres. Les partides del **mode prova** queden fora de les mitjanes i es compten a part.
+  La primera partida (abans d'enviar `encerts`) compta com a 0 a la mitjana d'aquell dia.
 - **Gràfiques**: `gaLinia()` (línies) i `gaBarres()` (barres), sempre de 30 columnes. Les línies són un SVG
   estirat amb `non-scaling-stroke` i els punts són HTML (no es deformen). Un dia sense dada (`null`) **talla**
   la línia; el darrer tram (avui, a mig fer) va **puntejat**.
