@@ -37,7 +37,9 @@ DIES = 30
 SORTIDA = os.path.join(os.path.dirname(AQUI), "stats.json")
 PUBLICAT = "https://www.babilinia.com/stats.json"
 # Quin numero es la nota de cada joc (el mateix que el marcador del resultat) i si mes es millor.
-NOTA = {"abansdespres": "encerts", "ordena": "encerts", "contemporanis": "encerts", "memory": "errors"}
+NOTA = {"abansdespres": "encerts", "ordena": "encerts", "contemporanis": "encerts", "memory": "errors",
+        "bingo": None}   # Bingo: caselles plenes, que no es metrica a GA: la mitjana surt de `dist`
+# ⚠️ Bingo: si canvia la mida del cartró (cfg.mida a joc.html), durant 30 dies es barregen notes de 9 i 16.
 
 
 def _r1(x):
@@ -58,7 +60,7 @@ def calcula():
             continue
         clau = joc + ":" + mode if joc == "memory" else joc
         jocs[clau] = {"n": r["eventCount"],
-                      "mitjana": _r1(r["averageCustomEvent:" + NOTA[joc]]),
+                      "mitjana": _r1(r["averageCustomEvent:" + NOTA[joc]]) if NOTA[joc] else None,
                       "ratxa": _r1(r["averageCustomEvent:ratxa"]),
                       "dist": None}
     # La distribucio: nomes si la dimensio `nota` ja existeix a GA (si no, GA torna 400).
@@ -72,6 +74,10 @@ def calcula():
                 continue   # «(not set)»: partides d'abans que s'envies la nota
             d = jocs[clau]["dist"] = jocs[clau]["dist"] or {}
             d[nota] = d.get(nota, 0) + r["eventCount"]
+        for v in jocs.values():   # sense metrica (Bingo): la mitjana, de la distribucio
+            d = v["dist"]
+            if v["mitjana"] is None and d:
+                v["mitjana"] = _r1(sum(int(k) * c for k, c in d.items()) / sum(d.values()))
     except ga.GAError as e:
         print("Sense distribucio (la dimensio «nota» encara no es a GA?): %s" % str(e)[:120])
     return {"gen": avui.isoformat(), "des_de": des_de, "dies": DIES, "jocs": jocs}
