@@ -27,7 +27,7 @@ import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = "https://www.babilinia.com"
-JOCS = ["ordena", "abansdespres", "memory", "contemporanis", "personatgedia"]
+JOCS = ["ordena", "abansdespres", "memory", "contemporanis", "personatgedia", "bingo"]
 
 TEXTOS = {
     "ca": {
@@ -38,6 +38,7 @@ TEXTOS = {
             "memory": ("Memory", "Repte diari d’història: troba les parelles i posa cara als personatges de la història."),
             "contemporanis": ("Contemporanis?", "Repte diari d’història: van coincidir en vida? Descobreix qui va viure alhora que qui."),
             "personatgedia": ("Personatge del dia", "Cada dia, un personatge real de la història per descobrir: qui era, quan va viure i per què és recordat."),
+            "bingo": ("Bingo", "Repte diari d’història: omple el cartró posant cada personatge a la casella on encaixa."),
         },
     },
     "es": {
@@ -52,6 +53,7 @@ TEXTOS = {
             "memory": ("Memory", "Reto diario de historia: encuentra las parejas y ponles cara a los personajes de la historia."),
             "contemporanis": ("¿Contemporáneos?", "Reto diario de historia: ¿coincidieron en vida? Descubre quién vivió a la vez que quién."),
             "personatgedia": ("Personaje del día", "Cada día, un personaje real de la historia para descubrir: quién era, cuándo vivió y por qué se le recuerda."),
+            "bingo": ("Bingo", "Reto diario de historia: completa el cartón poniendo cada personaje en la casilla donde encaja."),
         },
     },
     "en": {
@@ -64,6 +66,7 @@ TEXTOS = {
             "memory": ("Memory", "Daily history challenge: find the pairs and put a face to the people of history."),
             "contemporanis": ("Contemporaries?", "Daily history challenge: were they alive at the same time? Find out who lived alongside whom."),
             "personatgedia": ("Character of the day", "Every day, a real character from history to discover: who they were, when they lived and why they are remembered."),
+            "bingo": ("Bingo", "Daily history challenge: fill the card by putting each person in the square where they fit."),
         },
     },
 }
