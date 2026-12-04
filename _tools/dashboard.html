@@ -128,9 +128,18 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .gregs .btn.on{background:var(--terracota);border-color:var(--terracota);color:#fff}
 .gregs .btn b{font-weight:600;margin-left:4px;opacity:.75}
 .glist{max-height:420px;overflow-y:auto;border-top:1px solid var(--border)}
-.grow{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;padding:6px 4px;border-bottom:1px solid var(--border);font-size:13px}
-.grow .gy{color:var(--text2);font-variant-numeric:tabular-nums;font-size:12px}
-.grow .gr{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;min-width:44px;text-align:right}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) 120px 92px;gap:12px;align-items:center;padding:5px 4px;border-bottom:1px solid var(--border);font-size:13px}
+.grow.mod{background:var(--blueSoft)}
+.grow .gn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow .gy{color:var(--text2);font-variant-numeric:tabular-nums;font-size:12px;text-align:right}
+.grow .gr{display:flex;gap:4px;justify-content:flex-end}
+.grow .gr button{font:inherit;font-size:11px;letter-spacing:.04em;text-transform:uppercase;width:42px;padding:2px 0;border-radius:var(--r);border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer}
+.grow .gr button:hover{border-color:var(--border-strong);color:var(--text2)}
+.grow .gr button.on{background:var(--terracota);border-color:var(--terracota);color:#fff}
+.gsave{display:flex;gap:8px;align-items:center;margin-left:auto}
+.gsave[hidden]{display:none}
+.gmsg{font-size:12px;color:var(--text2);margin:-4px 0 8px}
+.gmsg .e{color:var(--red,#c0392b)}
 .grow .ges{color:var(--text2);font-size:12px;margin-left:6px}
 .empty{padding:22px 14px;text-align:center;color:var(--text3);font-size:13px;font-style:italic}
 
@@ -390,7 +399,9 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       <div class="gtools">
         <input type="text" id="gq" placeholder="Cerca un nom…" autocomplete="off">
         <div class="gregs" id="gregs"></div>
+        <div class="gsave" id="gsave" hidden><button type="button" class="btn" id="gdesc">Descarta</button><button type="button" class="btn primary" id="gdesa">Desa</button></div>
       </div>
+      <div class="gmsg" id="gmsg" hidden></div>
       <div class="glist" id="glist"><div class="empty">Carregant…</div></div>
     </div>
   </section>
@@ -1613,7 +1624,7 @@ async function carregaGA(){
 }
 
 /* ---------- Qui hi ha ---------- */
-let GENT = [], GREG = "tots";
+let GENT = [], GREG = "tots", GPEND = {};   // GPEND: id -> regio nova (encara sense desar)
 const GREGS = [["tots","Tots"],["global","Globals"],["cat","Catalunya"],["es","Espanya"]];
 function gTe(p, r){
   if(r==="tots") return true;
@@ -1634,9 +1645,13 @@ function renderGent(){
   }).sort(function(a,b){ return a.name.localeCompare(b.name,"ca"); });
   el("glist").innerHTML = llista.length ? llista.map(function(p){
     const es = (p.name_es && p.name_es!==p.name) ? '<span class="ges">'+esc(p.name_es)+'</span>' : "";
-    const reg = p.regio ? p.regio.split(",").map(function(r){ return r==="cat"?"Cat":"Esp"; }).join(" · ") : "";
-    return '<div class="grow"><span>'+esc(p.name)+es+'</span><span class="gy">'+gAny(p.birth)+'–'+(p.death==null?"":gAny(p.death))+'</span><span class="gr">'+reg+'</span></div>';
+    const ara = (p.id in GPEND) ? GPEND[p.id] : p.regio, te = ara ? ara.split(",") : [];
+    const bt = function(r, t){ return '<button type="button" data-id="'+esc(p.id)+'" data-g="'+r+'" class="'+(te.indexOf(r)>=0?"on":"")+'">'+t+'</button>'; };
+    return '<div class="grow'+((p.id in GPEND)?" mod":"")+'"><span class="gn" title="'+esc(p.name)+'">'+esc(p.name)+es+'</span><span class="gy">'+gAny(p.birth)+'–'+(p.death==null?"":gAny(p.death))+'</span><span class="gr">'+bt("cat","Cat")+bt("es","Esp")+'</span></div>';
   }).join("") : '<div class="empty">Ningú</div>';
+  const n = Object.keys(GPEND).length;
+  el("gsave").hidden = !n;
+  el("gdesa").textContent = n===1 ? "Desa 1 canvi" : "Desa "+n+" canvis";
 }
 async function carregaGent(){
   const r = await api("/people");
@@ -1644,6 +1659,30 @@ async function carregaGent(){
   renderGent();
 }
 el("gq").addEventListener("input", renderGent);
+el("glist").addEventListener("click", function(e){
+  const b = e.target.closest("button[data-g]"); if(!b) return;
+  const p = GENT.find(function(x){ return x.id===b.dataset.id; }); if(!p) return;
+  const ara = (p.id in GPEND) ? GPEND[p.id] : p.regio;
+  let te = ara ? ara.split(",") : [];
+  te = te.indexOf(b.dataset.g)>=0 ? te.filter(function(r){ return r!==b.dataset.g; }) : te.concat([b.dataset.g]);
+  const nou = ["cat","es"].filter(function(r){ return te.indexOf(r)>=0; }).join(",");
+  if(nou===p.regio) delete GPEND[p.id]; else GPEND[p.id] = nou;
+  renderGent();
+});
+el("gdesc").addEventListener("click", function(){ GPEND = {}; el("gmsg").hidden = true; renderGent(); });
+el("gdesa").addEventListener("click", async function(){
+  const canvis = Object.keys(GPEND).map(function(id){ return {id:id, regio:GPEND[id]}; });
+  const btn = el("gdesa"), box = el("gmsg"); btn.disabled = true; btn.textContent = "Desant…";
+  try{
+    const r = await fetch("/api/db/regio", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({canvis:canvis})});
+    const d = await r.json();
+    box.hidden = false;
+    if(!d.ok){ box.innerHTML = '<span class="e">'+esc(d.msg)+'</span>'; return; }
+    box.innerHTML = "<b>Fet:</b> "+esc(d.msg)+" i committejat. Recorda: canviar la regió d’algú que ja hi és toca els jocs del dia, millor fer push a les 00:10.";
+    GPEND = {};
+    await carregaGent();
+  }finally{ btn.disabled = false; renderGent(); }
+});
 el("gregs").addEventListener("click", function(e){
   const b = e.target.closest("button[data-r]"); if(!b) return;
   GREG = b.dataset.r; renderGent();

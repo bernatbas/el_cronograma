@@ -45,7 +45,7 @@ BRANCA_BD = "main"
 # Els POST que toquen fitxers del repo. /api/push i /api/shutdown no hi son: empenyer la
 # branca on ets es legitim, i aturar el servidor no escriu res.
 POST_QUE_ESCRIUEN = (
-    "/api/db/add", "/api/db/review-apply",
+    "/api/db/add", "/api/db/review-apply", "/api/db/regio",
     "/api/pinned/set", "/api/pinned/del",
     "/api/conpinned/set", "/api/conpinned/del",
     "/api/backlog/add", "/api/backlog/close",
@@ -1858,6 +1858,54 @@ def _dupes(pairs):
     return [(v, w) for v, w in seen.items() if len(w) > 1]
 
 
+def db_set_regio(data):
+    """data = {canvis:[{id, regio}]}, des de «Qui hi ha». Canvia NOMÉS el camp `regio` de cada
+    persona ('' = global, el treu) i committeja db.js. ⚠️ Canviar la regió d'algú que ja hi és
+    altera el repte del dia de qui encara no l'ha jugat: aquests pushos, a les 00:10."""
+    canvis = data.get("canvis") or []
+    if not canvis:
+        return {"ok": False, "msg": "Cap canvi"}
+    src0 = read(DB_FILE)
+    m = re.search(r"const\s+PEOPLE\s*=\s*\[", src0)
+    if not m:
+        return {"ok": False, "msg": "No trobo PEOPLE a %s" % DB_FILE}
+    before, close = count_objects(src0, m.end())
+    head, block, tail = src0[:m.end()], src0[m.end():close], src0[close:]
+    objs = {_f(o, "id"): o for o, _ in iter_objects(src0, "PEOPLE")}
+    noms = []
+    for c in canvis:
+        pid = c.get("id")
+        if pid not in objs:
+            return {"ok": False, "msg": "No trobo %r a PEOPLE: no toco res" % pid}
+        tria = [r for r in re.split(r"[,\s]+", str(c.get("regio") or "").strip()) if r]
+        if any(r not in REGIO_VALORS for r in tria):
+            return {"ok": False, "msg": "Regió desconeguda a %r: no toco res" % pid}
+        regio = ",".join(r for r in REGIO_VALORS if r in tria)
+        o = objs[pid]
+        nou = re.sub(r",?\bregio\s*:\s*'[^']*'", "", o, count=1)
+        if regio:
+            nou = nou[:-1].rstrip() + ",regio:'%s'}" % regio
+        if nou != o:
+            assert block.count(o) == 1, pid
+            block = block.replace(o, nou)
+            noms.append("%s → %s" % (_unescape_js_str(_f(o, "name") or pid), regio or "global"))
+    if not noms:
+        return {"ok": True, "msg": "Res a canviar", "n": 0}
+    new_src = head + block + tail
+    m2 = re.search(r"const\s+PEOPLE\s*=\s*\[", new_src)
+    after, _ = count_objects(new_src, m2.end())
+    if after != before:
+        return {"ok": False, "msg": "El recompte no quadra (%d -> %d): no toco res" % (before, after)}
+    if "\ufffd" in new_src:
+        return {"ok": False, "msg": "S'han colat caracters corromputs: no toco res"}
+    with open(os.path.join(REPO, DB_FILE), "w", encoding="utf-8") as f:
+        f.write(new_src)
+    msg = "BD: regió de %d persones (%s)" % (len(noms), "; ".join(noms))
+    ok, outc = run(["git", "commit", "-m", msg, "--", DB_FILE])
+    return {"ok": True, "n": len(noms),
+            "msg": ("%d canviats" % len(noms)) + ("" if ok else " (el commit ha fallat: %s)" % outc[:120])}
+
+
 def people_state():
     """Qui hi ha a PEOPLE, per a la secció «Qui hi ha» del dashboard (només lectura).
     regio '' = global (a tothom)."""
@@ -2311,6 +2359,10 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/db/review":
             self._json(200, db_review())
+            return
+
+        if path == "/api/db/regio":
+            self._json(200, db_set_regio(data))
             return
 
         if path == "/api/db/review-apply":

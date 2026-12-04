@@ -121,6 +121,11 @@ sense accents, també per id o Q-id), filtre de regió (Tots · Globals · Catal
 comptador a cada botó, i la llista amb anys i regió. Ve de `/api/people` (`people_state()`). Un
 `regio:'cat,es'` compta a totes dues regions; «Globals» són els que no porten `regio`.
 
+**La regió es pot canviar des d'aquí**: cada fila té dos botons, CAT i ESP. Els canvis queden pendents
+(fila en blau) fins a «Desa N canvis», que fa **un sol commit** de `db.js` (`/api/db/regio`,
+`db_set_regio()`: només toca el camp `regio`; treure les dues el torna global). ⚠️ Canviar la regió
+d'algú que ja hi és altera el repte del dia de qui no l'ha jugat: push a les 00:10.
+
 ## Afegir una persona
 
 Dos passos: **resoldre** i **afegir**.
