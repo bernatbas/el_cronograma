@@ -1044,7 +1044,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @media (hover:hover){ .game.bin.fi .bcell[data-k]:hover{box-shadow:inset 0 0 0 2px var(--topbar-bg);} }
   /* Resultat: la franja diu el resultat (títol, compte enrere; a la dreta caselles i ratxa); el cartró no es mou. */
   .game.bin.fi .binhead{height:78px;overflow:hidden;}   /* l'alçada de la franja de joc: el cartró no es mou ni un píxel */
-  .game.bin.fi .binhead .nm{font-size:18px;line-height:1.05;}
+  /* Acabat: «Bingo!» / «Sense bingo» amb la mateixa lletra que els noms dels personatges (4/12/2026) */
   .game.bin.fi .binwho{gap:4px;}
   .game.bin.fi .binhead .binhelp{color:#fff;padding:0;font-size:12px;}
   .binpunts{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:30px;line-height:1;}
@@ -1069,7 +1069,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .binskip{font-size:18px;}
     .bcell .bv,.bcell .bnm{font-size:13.5px;}
     .game.bin.fi .binhead{height:68px;}
-    .game.bin.fi .binhead .nm{font-size:15.5px;}
     .binpunts{font-size:26px;}
   }
   @media (max-width:360px){
@@ -1090,7 +1089,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .bcell .bk{font-size:7.5px;}
     .game.bin.fi .binhead{height:52px;}
     .game.bin.fi .binwho{gap:2px;}
-    .game.bin.fi .binhead .nm{font-size:14px;-webkit-line-clamp:1;}
+    .game.bin.fi .binhead .nm{-webkit-line-clamp:1;}
     .binpunts{font-size:22px;}
   }
   /* Mòbil girat (poca alçada): franja a l'esquerra, cartró a la dreta, ocupant tota l'alçada. */
