@@ -4,8 +4,7 @@
 
 Mòdul `Bingo` a `joc.html` (`#/bingo`). Textos (claus `bin_*`, `t_bingo`): donats per bons de moment (4/12/2026), es poden retocar més endavant. Tests: `smoke.spec.js` («Bingo»: jugar fins al final i canviar d’idioma a mitja partida), i el Bingo també és a `noscroll`, `botons` i `i18n`. Enllaç curt: `jocs/bingo/` (i `es/`, `en/`), de `_tools/gen_compartir.py`.
 
-- Local: `http://127.0.0.1:7654/.claude/worktrees/jocs-nous/joc.html#/bingo` (en català: el castellà i l'anglès
-  reescriuen l'adreça a `/es/`, `/en/`, que localment no existeixen en recarregar).
+- Local: `http://127.0.0.1:7654/joc.html#/bingo`. Al web: `babilinia.com/jocs/bingo` (a main des del 4/12/2026).
 - **Mode prova** (no desa res, botó «Torna a començar» al final): `?bingo=facil` · `?bingo=dificil` ·
   claus soltes `?bingo=deck:30,traps:1,minCell:4,fame:90` · un altre dia `?bingo_dia=2026-12-25`.
 - Consola: `__BINGO.sim(365)`, `__BINGO.sim(365,'dificil')`, `__BINGO.gen('2026-12-25')`.
