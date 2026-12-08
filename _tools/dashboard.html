@@ -581,9 +581,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
             <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--border-strong)"></i>Avui</span>
             <span id="conlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Clavat per a Tothom</span>
           </div>
-        </div>
-        <div>
-          <div class="pdedit" id="conedit" hidden>
+          <div class="pdedit" id="conedit" style="margin-top:14px" hidden>
             <div class="calhead"><span class="m" id="conday">—</span>
               <span class="avprev diaprev" data-joc="fixats" title="Obre el joc tal com sortirà aquell dia (mode prova: només funciona aquí, no desa res). Fa servir el liveops.js del disc, encara que no hagis fet push.">Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
               <span class="nav2"><button class="btn" id="conclose" aria-label="Tanca">✕</button></span></div>
@@ -600,9 +598,11 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
             </div>
             <div class="condiag" id="condiag" hidden></div>
           </div>
-          <div class="calhead"><span class="m">Dies clavats</span></div>
+          <div class="calhead" style="margin-top:14px"><span class="m">Dies clavats</span></div>
           <div class="rows" id="conpins"><div class="empty">Carregant&hellip;</div></div>
-          <div style="margin-top:12px">
+        </div>
+        <div><!-- suggeriments: dies i personatges, dues llistes separades -->
+          <div>
             <div class="calhead"><span class="m">Dies internacionals</span>
               <span class="hint sub" id="diesmes" title="Els dies internacionals de Wikidata amb data fixa i article en 30 Viquipèdies o més, del mes que tens obert al calendari. Suggereixen un tema, no una persona: clica'l per obrir aquell dia.">—</span></div>
             <div class="rows" id="dies"><div class="empty">Carregant…</div></div>
