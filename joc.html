@@ -1039,6 +1039,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .bcell.on .bnm,.bcell.buit .bnm{position:absolute;left:7px;right:7px;bottom:8px;}
   @media (max-height:560px){ .bcell.on .bnm,.bcell.buit .bnm{bottom:5px;left:5px;right:5px;} }   /* mòbil en horitzontal: caselles de ~75px */
   .bcell.apretat{justify-content:flex-start;padding-top:8px;}
+  @media (min-width:861px) and (min-height:701px){   /* escriptori: caselles de ~150px, hi ha lloc per a un nom més gran i més amunt */
+    .game.bin.m3 .bcell.on .bnm,.game.bin.m3 .bcell.buit .bnm{font-size:20px;bottom:18px;}
+  }
   .bcell.on{--tile:#9FDDB4;cursor:default;}
   .bcell.on.alt{--tile:#8FD5A7;}
   .bcell.on.cmd{--tile:#F2D88A;} .bcell.on.cmd.alt{--tile:#ECCF78;}   /* encertades amb el comodí: daurat, com el botó */
