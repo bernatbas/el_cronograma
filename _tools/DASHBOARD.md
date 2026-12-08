@@ -262,6 +262,10 @@ per `id`; l'id no es canvia un cop desat, que és com el joc recorda qui ja l'ha
   `liveops.js` local abans del push. Cal haver **desat** l'avís abans.
 - Com tots els canvis de `liveops.js`, arriba a la gent quan es fa **push**.
 
+**Previsualitzar un dia** (8/12/2026): a l'editor d'un dia del Personatge del dia o del Contemporanis, «Previsualitza:
+CA · ES · EN» obre `/web/joc.html?dia=<dia>&lang=xx#/<joc>`, el mode prova del joc (`ESTRATEGIA_JOC.md`): el joc tal
+com sortirà aquell dia, amb el `liveops.js` del disc i sense desar res. Només funciona en local, i per tant des d'aquí.
+
 ## Estadístiques dels jocs: `gen_stats.py` (4/12/2026)
 
 Genera `stats.json` (no és al repo: `.gitignore`) amb les partides acabades dels darrers 30 dies a GA

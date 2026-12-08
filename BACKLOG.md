@@ -54,6 +54,11 @@ es recorda qui ja l'ha vist (una clau per avís al `localStorage`).
 > `liveops.js`. Decidit: sense text en l'idioma, no surt; a tothom; vist quan s'hi fa alguna cosa. Pendent:
 > `?dia=` (vol un mode «prova» que no desi res a TOTS els jocs, com el del Bingo: si no, jugar un altre dia
 > trepitjaria la partida d'avui) i la fase 3 (tema del dia).
+> Nota (08/12/2026): **`?dia=` fet** a `liveops`, només en local (decisió d'en Bernat), amb enllaç a l'editor de cada
+> dia del dashboard. Fase 3: el tema serà una llista de persones triada a mà (res de criteris programàtics), a TOTS
+> els jocs, sense rètol (si cal, un avís). Mínims mesurats (8/12, algoritmes actuals, 40 dies × grup a l'atzar o d'una època): Ordena 8 · Abans o després
+> ~10 (la ratxa màxima és ≈ mida−1) · Contemporanis 15 (10 només surt 1 de cada 3 dies; per sota de 10, mai) · Memory 5
+> (amb foto) · PdD 1 · Bingo 60–80 (vol 20 a la baralla i 3 per casella: amb 30, mai).
 
 ## Guia de benvinguda també a qui arriba per un enllaç
 Idea (04/12/2026): qui obre el cronograma per primer cop des d'un enllaç (`/?col=…`, `?person=…`, o des d'un joc

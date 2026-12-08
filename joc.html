@@ -1145,6 +1145,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .bcell .br{font-size:9px;}
   }
   @media (orientation:landscape) and (max-height:340px){ .game.bin .bcell{padding:1px 3px;gap:0;} .game.bin .bcell .bk{line-height:1.05;} .game.bin .bcell .bv,.game.bin .bcell .bnm{font-size:11.5px;line-height:1.02;} }
+  /* Mode prova (?dia=, només en local): una etiqueta perquè no es confongui amb el dia d'avui. No passa els clics. */
+  .provabadge{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:90;pointer-events:none;background:#C0392B;color:#fff;font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;padding:5px 8px;border-radius:var(--r-card);opacity:.9;}
   /* ===== MODE FOSC: el que no surt dels tokens =====
      Rosats, verds i daurats pensats per a fons blanc. Els tints passen a translucids sobre el fosc i el
      text s'aclareix. El text blanc sobre terracota es queda igual. */
@@ -2104,7 +2106,32 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // ---- Utils compartits ----
   const fmtYear = y => y<0 ? Math.abs(y)+' '+t('bce') : String(y);
   function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
-  function readLS(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ return null; } }
+  // ===== MODE PROVA: ?dia=AAAA-MM-DD (8/12/2026) =====
+  // Per veure el repte d'un altre dia ABANS que arribi (dies clavats, avisos, temes). NOMÉS EN LOCAL: la previsualització
+  // del dashboard (127.0.0.1/web/…) o un servidor local. A babilinia.com el paràmetre s'ignora i surt el dia d'avui.
+  // En mode prova el joc NO toca el localStorage: llegeix i escriu en una memòria que es perd en tancar la pestanya.
+  // Així es pot jugar sencer (partida a mig fer, resultat, ratxa, avís vist) sense trepitjar la partida d'avui.
+  // todayStr() sense argument torna el dia de prova: tots els jocs en treuen la llavor i res més no ho ha de saber.
+  const ES_LOCAL=/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname);
+  const DIA_PROVA=(function(){
+    try{
+      if(!ES_LOCAL) return '';
+      const d=new URLSearchParams(location.search).get('dia')||'', m=d.match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return '';
+      const x=new Date(+m[1],+m[2]-1,+m[3]); return (x.getMonth()===+m[2]-1&&x.getDate()===+m[3])?d:'';   // 2026-02-31 no val
+    }catch(_){ return ''; }
+  })();
+  const MEM_PROVA={};
+  function readLS(k){
+    if(DIA_PROVA) return (k in MEM_PROVA)?JSON.parse(MEM_PROVA[k]):null;
+    try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ return null; }
+  }
+  if(DIA_PROVA){
+    const pinta=function(){
+      const b=document.createElement('div'); b.className='provabadge'; const a=DIA_PROVA.split('-');
+      b.textContent='PROVA · '+a[2]+'/'+a[1]+'/'+a[0]; document.body.appendChild(b);
+    };
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',pinta); else pinta();
+  }
   // ---- Contingut LOCAL als jocs (29/11/2026, decisió d'en Bernat) ----
   // El repte del dia de l'Abans o després, l'Ordena i el Contemporanis surt d'una llavor sobre els globals +
   // els locals (`regio`) de la regió de l'idioma (ca → cat, es → es; coincidència exacta, com al cronograma),
@@ -2152,18 +2179,18 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     });
     return persP;
   }
-  function writeLS(k,v){ if(CLAUS_JOC[k]&&v&&typeof v==='object'&&v.reg==null) v.reg=regioJoc(CLAUS_JOC[k]); try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+  function writeLS(k,v){ if(CLAUS_JOC[k]&&v&&typeof v==='object'&&v.reg==null) v.reg=regioJoc(CLAUS_JOC[k]); if(DIA_PROVA){ MEM_PROVA[k]=JSON.stringify(v); return; } try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
   // Partida A MIG FER (29/11/2026): cada joc desa on és després de cada jugada, i en tornar-hi (sortir
   // al hub, saltar a un altre joc, canviar l'idioma, recarregar) continua on era. Només val per al
   // dia d'avui, i en acabar s'esborra (mana el *_daily). Es desen CLAUS, no textos: el repte del dia és
   // determinista, així que en reprendre'l es refà igual i les claus hi tornen a apuntar (també en un
   // altre idioma: canvia el nom, no la clau).
   function llegeixProg(k){ const p=readLS(k); return (p && p.date===todayStr()) ? p : null; }
-  function esborraProg(k){ try{ localStorage.removeItem(k); }catch(_){} }
+  function esborraProg(k){ if(DIA_PROVA){ delete MEM_PROVA[k]; return; } try{ localStorage.removeItem(k); }catch(_){} }
 
   // ---- Utils del repte diari: determinisme per data (mitjanit LOCAL de cada jugador) ----
-  function todayStr(d){ d=d||new Date(); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
-  function yesterdayStr(){ const d=new Date(); d.setDate(d.getDate()-1); return todayStr(d); }
+  function todayStr(d){ if(!d&&DIA_PROVA) return DIA_PROVA; d=d||new Date(); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function yesterdayStr(){ const a=todayStr().split('-'), d=new Date(+a[0],+a[1]-1,+a[2]); d.setDate(d.getDate()-1); return todayStr(d); }
   // RATXA = dies seguits ACABANT el joc, guanyis o perdis (decisio d'en Bernat, 16/11/2026). Es marca
   // en acabar; fallar no la trenca mai, i qui no havia jugat o feia dies que no jugava comenca a 1.
   // Idempotent: cridar-la mes d'un cop el mateix dia no suma res. {last, days}
@@ -4333,14 +4360,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function llegeixCfg(){
       const cfg=JSON.parse(JSON.stringify(BINGO_CFG));
       let q=null, d=null;
-      try{ const sp=new URLSearchParams(location.search); q=sp.get('bingo'); d=sp.get('bingo_dia'); }catch(_){}
+      try{ if(ES_LOCAL){ const sp=new URLSearchParams(location.search); q=sp.get('bingo'); d=sp.get('bingo_dia'); } }catch(_){}   // només en local, com ?dia
       if(q){
         q.split(',').forEach(function(tros){
           if(PRESETS[tros]) Object.assign(cfg,PRESETS[tros]);
           const m=tros.match(/^(\w+):([\d.]+)$/); if(m&&typeof cfg[m[1]]==='number') cfg[m[1]]=parseFloat(m[2]);
         });
       }
-      return {cfg:cfg, prova:!!(q||d), dia:(d&&/^\d{4}-\d{2}-\d{2}$/.test(d))?d:todayStr()};
+      return {cfg:cfg, prova:!!(q||d||DIA_PROVA), dia:(d&&/^\d{4}-\d{2}-\d{2}$/.test(d))?d:todayStr()};
     }
 
     // ---- Persones i categories ----

@@ -37,6 +37,13 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **Un sol component**: menú, ajuda i popups viuen al router; cada joc només declara `nou`/`how` a `GAMES` i, en
     acabar, crida `setResultats(fn)` amb una funció que obre `obreResultat(joc, cap, share)` (contracte al codi).
   - **Bingo**: al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»). Tot el Bingo, a la secció «Joc: Bingo» del final.
+- **Mode prova `?dia=AAAA-MM-DD`** (8/12/2026, liveops): qualsevol joc tal com sortirà aquell dia (llavor, dies
+  clavats, avisos). **Només en local** (`127.0.0.1`/`localhost`, `ES_LOCAL`): a babilinia.com s'ignora, decisió d'en
+  Bernat («que no ho pugui veure qualsevol que toqui la URL»). En mode prova `readLS`/`writeLS`/`esborraProg` van a una
+  memòria (`MEM_PROVA`) i **no es toca el `localStorage`**: es pot jugar sencer sense trepitjar la partida d'avui ni la
+  ratxa. `todayStr()` sense argument torna el dia de prova, i per això cap joc n'ha de saber res. Etiqueta vermella
+  «PROVA · dd/mm/aaaa» a baix a l'esquerra. S'obre des del dashboard (editor de cada dia del PdD i del Contemporanis).
+  Els paràmetres de prova del Bingo (`?bingo=…`, `?bingo_dia=`) també són només locals des d'aquest dia.
 - **Avisos des del dashboard** (8/12/2026, liveops fase 2; **substitueix** l'«Avís de joc nou» de sota): llista
   `avisos` de **`liveops.js`**, que s'escriu des de la pestanya «Avisos» del dashboard. Cada avís: `id`, `des`–`fins`
   (data local), `regio` opcional (com els dies clavats), `emoji`, `desti` (un joc, `'cronograma'` o res = sense botó)
@@ -1281,7 +1288,7 @@ Repte diari com la resta (mateix cartró per a tothom, de la llavor del dia i de
 - **Regió fixada en començar** (4/12/2026): la partida es desa abans del primer moviment (`desa()` a `comença()`),
   així `writeLS` hi posa `reg` i `regioJoc('bin')` la llegeix tot el dia. Canviar d'idioma a mitja partida no canvia
   el cartró (només els textos); l'endemà el cartró surt amb la regió del nou idioma.
-- **Mode prova** (no desa res, botó «Torna a començar» al final): `?bingo=facil` · `?bingo=dificil` · `?bingo=gran`
+- **Mode prova** (no desa res, botó «Torna a començar» al final; **només en local** des del 8/12/2026, i també amb `?dia=`): `?bingo=facil` · `?bingo=dificil` · `?bingo=gran`
   (4×4) · claus soltes `?bingo=deck:30,traps:1,minCell:4,fame:90` · un altre dia `?bingo_dia=2026-12-25`.
 - **Consola**: `__BINGO.sim(365)`, `__BINGO.sim(365,'dificil')`, `__BINGO.gen('2026-12-25')`; `__BINGO.v` és la
   versió de l'estat desat (`DAILY_V`, la fan servir els tests).

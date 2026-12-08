@@ -227,6 +227,7 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .avest.passat{background:var(--surface);color:var(--text3)}
 .avprev{font-size:12.5px;color:var(--text3);align-self:center;margin-left:auto}
 .avprev a{color:var(--blue);font-weight:600;text-decoration:none}
+.diaprev{margin-right:8px;white-space:nowrap}
 #avdel{margin-left:8px}
 #avnou{white-space:nowrap;width:auto;padding:0 9px}
 #avlist .num{white-space:nowrap}
@@ -573,6 +574,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
         <div>
           <div class="pdedit" id="pdedit" hidden>
             <div class="calhead"><span class="m" id="pdday">—</span>
+              <span class="avprev diaprev" data-joc="personatgedia" title="Obre el joc tal com sortirà aquell dia (mode prova: només funciona aquí, no desa res). Fa servir el liveops.js del disc, encara que no hagis fet push.">Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
               <span class="nav2"><button class="btn" id="pdclose" aria-label="Tanca">✕</button></span></div>
             <div class="fields" id="pdsearch" style="grid-template-columns:1fr auto">
               <input type="text" id="pdq" placeholder="Enllaç, QID o nom">
@@ -629,6 +631,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
         <div>
           <div class="pdedit" id="conedit" hidden>
             <div class="calhead"><span class="m" id="conday">—</span>
+              <span class="avprev diaprev" data-joc="contemporanis" title="Obre el joc tal com sortirà aquell dia (mode prova: només funciona aquí, no desa res). Fa servir el liveops.js del disc, encara que no hagis fet push.">Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
               <span class="nav2"><button class="btn" id="conclose" aria-label="Tanca">✕</button></span></div>
             <div class="fields" id="consearch" style="grid-template-columns:1fr auto">
               <input type="text" id="conq" placeholder="Enllaç, QID o nom">
@@ -2003,6 +2006,15 @@ el("avprev").addEventListener("click", function(e){
   window.open("/web/joc.html?avis=" + encodeURIComponent(AV_SEL) + "&lang=" + a.dataset.l, "_blank");
 });
 el("connextm").addEventListener("click", function(){ mouMesCon(1); });
+/* ?dia= (mode prova del joc, només en local): veure un dia clavat tal com sortirà */
+document.querySelectorAll(".diaprev").forEach(function(sp){
+  sp.addEventListener("click", function(e){
+    const a = e.target.closest("a[data-l]"); if(!a) return;
+    e.preventDefault();
+    const joc = sp.dataset.joc, ds = joc === "personatgedia" ? PD_SEL : CON_SEL; if(!ds) return;
+    window.open("/web/joc.html?dia=" + ds + "&lang=" + a.dataset.l + "#/" + joc, "_blank");
+  });
+});
 
 /* llista d'homenatges: clicar la fila l'obre, la × el treu */
 el("pins").addEventListener("click", function(e){
