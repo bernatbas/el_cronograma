@@ -39,7 +39,6 @@ const LIVEOPS={
     {dia:'2026-10-27',qid:'Q969725',nota:'Harry Kane — Futbolista anglès'},
     {dia:'2026-12-02',qid:'Q123351',nota:'Michael Caine — Actor anglès'},
     {dia:'2026-12-03',qid:'Q310539',nota:'Don Omar — Músic porto-riqueny'},
-    {dia:'2026-12-11',qid:'Q1340',nota:'Antonio Vivaldi — Compositor i violinista italià'},
   ],
   con:[
     {dia:'2026-10-27',qid:'Q37181',name:'Luiz Inácio Lula da Silva',name_es:'Luiz Inácio Lula da Silva',by:1945,dy:null,desc:'35è i 39è president del Brasil',desc_es:'35.º y 39.º presidente de la República Federativa del Brasil',name_en:'Luiz Inácio Lula da Silva',desc_en:'35th and 39th president of Brazil'},
