@@ -211,7 +211,8 @@ pròpia, i l'enllaç antic `#personatgedia` hi porta). Esquerra: el calendari am
 blanc per joc amb gent fixada, un punt blau si el dia té un aniversari rodó, una ratlla daurada a dalt si hi
 ha un **avís**: per coordinar-los, l'avís surt a dalt de tot del dia obert i clicar-lo l'obre a Avisos). Dreta: el dia obert i res més: els seus
 suggeriments de gent (aniversaris rodons, valen per a tots els jocs), un cercador i els **sis jocs en
-files** amb la seva gent i el diagnòstic. Es tria una persona (suggeriment o cerca) un cop i es fa «+ Afegeix» als jocs
+files** amb la seva gent i el diagnòstic. Sota el calendari, la llista d'**aniversaris rodons** dels propers 12
+mesos: clicar-ne un porta el calendari al seu mes i obre el dia amb la persona ja triada. Es tria una persona (suggeriment o cerca) un cop i es fa «+ Afegeix» als jocs
 que es vulgui; la persona es queda triada. El PdD (màxim 1) escriu a `/api/pinned/*` i no té diagnòstic; la resta, a
 `/api/conpinned/*`. El diagnòstic és un sol iframe del joc per dia, que pregunta el `tema` de cada joc. Els dies
 passats no es toquen ni es poden desclavar.

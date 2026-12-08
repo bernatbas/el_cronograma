@@ -246,6 +246,8 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .day .av{position:absolute;top:0;left:7px;right:7px;height:3px;border-radius:0 0 2px 2px;background:var(--warn)}
 .consug .sug.av{background:var(--warn-bg)}
 .consug .sug.av:hover{border-color:var(--warn)}
+#anniv .row{cursor:pointer}
+#anniv .row:hover{background:var(--soft)}
 .consug{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .consug .sug{display:flex;align-items:baseline;gap:8px;font:inherit;font-size:12.5px;text-align:left;padding:6px 10px;border-radius:6px;background:var(--blueSoft);color:var(--text);border:1px solid transparent}
 .consug button.sug{cursor:pointer}
@@ -600,6 +602,9 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
             <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--border-strong)"></i>Avui</span>
             <span id="conlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Només Tothom</span>
           </div>
+          <div class="calhead" style="margin-top:16px"><span class="m">Aniversaris rodons</span>
+            <span class="hint sub" title="Qui de la teva BD fa un nombre rodó d'anys —múltiples de 25, de naixement o de mort— durant els propers dotze mesos. Clica'l per obrir aquell dia amb la persona ja triada.">12 mesos</span></div>
+          <div class="rows" id="anniv"><div class="empty">Carregant&hellip;</div></div>
         </div>
         <div>
           <div class="empty" id="conbuit">Clica un dia del calendari.</div>
@@ -1059,6 +1064,16 @@ function conYears(p){
   if(p.joc === "pd") return (p.note || "").split("—").slice(1).join("—").trim();
   if(p.by==null) return "";
   return (p.by<0 ? (-p.by)+" aC" : p.by) + "–" + (p.dy==null ? "avui" : (p.dy<0 ? (-p.dy)+" aC" : p.dy));
+}
+function renderAnniv(){
+  if(!ANNIV.length){ el("anniv").innerHTML = '<div class="empty">Cap aniversari rodó els propers dotze mesos.</div>'; return; }
+  el("anniv").innerHTML = ANNIV.map(function(a, i){
+    return '<div class="row" data-i="'+i+'" title="'+esc(a.name+" · "+dmy(a.date))+'">'
+      + '<span class="num">'+dmy(a.date)+'</span>'      // la finestra creua l'any: cal veure'l
+      + '<span class="txt">'+esc(a.name)+'</span>'
+      + '<span class="when">'+(a.century ? '<b class="rodo">'+a.years+'</b>' : a.years)
+      + ' anys · '+esc(a.kind)+'</span></div>';
+  }).join("");
 }
 function conHint(){
   const t = iso(new Date());
@@ -1824,6 +1839,7 @@ async function boot(){
   renderDensity(dn.live ? dn.data : DEMO.density);
 
   ANNIV = (an.live ? an.data : DEMO.anniv) || [];
+  renderAnniv();
   // El Personatge del dia ve d'un altre endpoint (/api/pinned): s'hi posa joc:"pd" i va a la mateixa llista.
   const pdpins = (pn.live ? pn.data : DEMO.pins).map(function(p){ return Object.assign({joc:"pd"}, p); });
   CON_ALL = (cp.live ? cp.data : (DEMO.conpins || [])).concat(pdpins);
@@ -1864,6 +1880,14 @@ el("consug").addEventListener("click", function(e){
     return;
   }
   const a = ANNIV[+b.dataset.i]; if(!a) return;
+  triaCand({qid:a.qid, name:a.name, desc:a.desc, teAny:true, extra: a.years + " anys de " + a.kind});
+});
+/* Un aniversari de la llista: el calendari va al seu mes i s'obre el dia amb la persona ja triada. */
+el("anniv").addEventListener("click", function(e){
+  const row = e.target.closest(".row"); if(!row) return;
+  const a = ANNIV[+row.dataset.i]; if(!a) return;
+  const p = a.date.split("-"); conCursor = new Date(+p[0], +p[1] - 1, 1);
+  openCon(a.date);
   triaCand({qid:a.qid, name:a.name, desc:a.desc, teAny:true, extra: a.years + " anys de " + a.kind});
 });
 el("conres").addEventListener("click", function(e){ if(e.target.closest("#concandx")) triaCand(null); });
