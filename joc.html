@@ -1027,14 +1027,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @media (hover:hover){ button.bcell:not(.on):not(:disabled):hover{box-shadow:inset 0 0 0 2px var(--topbar-bg);} }
   button.bcell:not(.on):active{box-shadow:inset 0 0 0 3px var(--topbar-bg);}
   .bcell .bk{font-size:9px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;line-height:1.15;}
-  .bcell .bv{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:15px;line-height:1.08;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:break-word;hyphens:auto;max-width:100%;}
+  .bcell .bv{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:15px;line-height:1.08;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:break-word;hyphens:manual;max-width:100%;}
   .bcell .br{font-size:10px;font-weight:600;color:var(--text2);}
   .bcell.on{background:#9FDDB4;cursor:default;}
   .bcell.on.alt{background:#8FD5A7;}
   .bcell.on.cmd{background:#F2D88A;} .bcell.on.cmd.alt{background:#ECCF78;}   /* encertades amb el comodí: daurat, com el botó */
   .bcell.on.cmd .bsum{color:#6E5416;}
   .bcell .bsum{font-size:8.5px;font-weight:700;line-height:1.2;color:#155F32;text-transform:uppercase;letter-spacing:.03em;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-  .bcell .bnm{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:15px;line-height:1.08;color:var(--text);overflow-wrap:break-word;hyphens:auto;max-width:100%;}
+  .bcell .bnm{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;font-size:15px;line-height:1.08;color:var(--text);overflow-wrap:break-word;hyphens:manual;max-width:100%;}
+  /* Sense guionet (8/12/2026): el Safari partia «EXE-CUTAT» encara que la paraula sencera hi cabia a la línia de sota.
+     Si una paraula no hi cap ni sola (CONTEMPORÀNIA, CONSTANTINOBLE al mòbil), binEncaixa() abaixa la lletra d'aquella casella. */
   .bcell.buit{cursor:default;}
   .bcell.buit{background:#F3C3BB;} .bcell.buit.alt{background:#EDB5AC;}   /* fallada al final: vermella, com el Football Bingo */
   .bcell.buit .bsum,.bcell.buit .bnm{color:#7E1F14;}
@@ -4565,7 +4567,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       root.querySelector('.binskip').addEventListener('click',function(){ juga_({tipus:'passa'}); });
       root.querySelector('.binwild').addEventListener('click',function(){ juga_({tipus:'comodi'}); });
       root.querySelectorAll('.binboard .bcell').forEach(function(b){ b.addEventListener('click',function(){ juga_({tipus:'casella',ci:+b.dataset.c}); }); });
-      navStat();
+      navStat(); binEncaixa();
     }
     function desa(){
       if(prova) return;
@@ -4620,8 +4622,27 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       root.querySelectorAll('.binhead button,.binboard .bcell').forEach(function(b){ b.disabled=true; });
       const l=root.querySelector('.binn'); if(l) l.textContent=queden();
       const ll=root.querySelector('.binleft'); if(ll) ll.textContent=t('bin_left',{n:queden()});
-      navStat();
+      navStat(); binEncaixa();
     }
+    // Una paraula que no cap sencera a la casella: la lletra d'AQUELLA casella baixa fins que hi càpiga (sense guionet).
+    function binEncaixa(){
+      if(!root) return;
+      root.querySelectorAll('.bcell .bv,.bcell .bnm').forEach(function(el){
+        el.style.fontSize='';
+        const cell=el.closest('.bcell'), cs=getComputedStyle(cell);
+        const av=cell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); if(av<=0) return;
+        const paraules=el.textContent.split(/\s+/), sp=document.createElement('span');
+        sp.style.cssText='position:absolute;visibility:hidden;white-space:nowrap;';
+        el.appendChild(sp);
+        let max=0; paraules.forEach(function(w){ sp.textContent=w; max=Math.max(max,sp.getBoundingClientRect().width); });
+        sp.remove();
+        if(max>av-1) el.style.fontSize=Math.max(10,Math.floor(parseFloat(getComputedStyle(el).fontSize)*(av-1)/max*10)/10)+'px';   // -1: amb decimals, una paraula «justa» encara saltava
+      });
+    }
+    let encTimer=0;
+    function binEncaixaAviat(){ cancelAnimationFrame(encTimer); encTimer=requestAnimationFrame(binEncaixa); }
+    window.addEventListener('resize',binEncaixaAviat);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(binEncaixaAviat);   // Oswald arriba tard: tornar a mesurar
     function provaHTML(){ return prova?'<div class="binprovaw"><span class="binprova">'+t('bin_test')+'</span></div>':''; }
 
     function finish(){
@@ -4654,6 +4675,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         +'<div class="binboard">'+G.cells.map(function(_,ci){ return cellHTML(ci,true); }).join('')+'</div></div>'
         +'</div>'+provaHTML();
       if(hAlt) root.querySelector('.binhead').style.height=hAlt+'px';
+      binEncaixa();
       const rs=root.querySelector('.binrestart'); if(rs) rs.addEventListener('click',function(){ comença(); });
       root.querySelectorAll('.bcell[data-k]').forEach(function(b){ b.addEventListener('click',function(){ goToCronograma('bingo',[G.deck[+b.dataset.k].p.crono]); }); });
       setResultats(obreRes);
