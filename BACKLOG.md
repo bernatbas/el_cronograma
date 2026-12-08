@@ -44,6 +44,12 @@ dashboard per avisar de coses (novetats, un joc nou, una col·lecció…). Per p
 configuració (un fitxer que publica el web, tipus `avisos.json`), quins settings (títol, text, botó i destí,
 dates d'inici i fi, a quina pàgina surt, a qui: tothom / qui ja jugava / qui no ha entrat a X, idiomes) i com
 es recorda qui ja l'ha vist (una clau per avís al `localStorage`).
+> Nota (08/12/2026): és la **fase 2 de liveops**. La fase 1 ja és feta: els dies clavats del PdD i del
+> Contemporanis viuen a **`liveops.js`** (abans `PD_PINNED`/`CON_PINNED` al `joc.html`), amb **regió**
+> (Tothom / Catalunya / Espanya; la de la regió guanya la de Tothom). L'avís hi viuria com una llista més
+> (`avisos`): dates, textos ca/es/en, botó i destí, públic. Pendent de decidir: un avís sense text en
+> l'idioma actiu, surt o no? (proposta: no). **Fase 3**: «tema del dia» per joc (el tema tria QUI surt;
+> les parelles les segueix fent l'algoritme). I una previsualització `?dia=` per veure un dia abans que arribi.
 
 ## Guia de benvinguda també a qui arriba per un enllaç
 Idea (04/12/2026): qui obre el cronograma per primer cop des d'un enllaç (`/?col=…`, `?person=…`, o des d'un joc
@@ -202,7 +208,7 @@ Poder editar el mapping de paraules clau a categories des del dashboard, veure q
 Ara la caixa «Aniversaris propers» del dashboard llista TOTS els aniversaris dels propers 30 dies perquè amb 59 persones filtrar per rodons la deixava buida gairebé sempre (~0,4 encerts per finestra). Però 869 anys de Ricard Cor de Lleó no és cap efemèride: ningú clava un personatge per celebrar-li els 73 anys de la mort. Quan la BD tingui prou gent, filtrar a múltiples de 50 (o 25) i tornar el títol a «Aniversaris rodons». El camp round ja ve calculat des de anniv_state() a _tools/dash.py: només cal filtrar la llista. Llindar orientatiu: amb ~300 persones ja surten uns 2 rodons per finestra de 30 dies.
 
 ## Personatge del dia: text lliure per al motiu de l'homenatge
-Ara PD_PINNED només guarda data i QID, i el comentari de la línia és el nom + la descripció de Wikidata. Voldria poder-hi escriure jo el motiu: «avui fa 100 anys de la seva mort», «ahir va guanyar una medalla d'or», etc. Cal decidir on viu aquest text: al comentari de PD_PINNED no serveix perquè el joc no llegeix comentaris — hauria de passar a un objecte {qid, motiu} o a una segona constant. I al joc, decidir on es pinta (sota el nom? un badge?). Afegir el camp al formulari del calendari del dashboard.
+Ara el clavat del PdD (llista `pd` de `liveops.js`, abans PD_PINNED) guarda data, QID i una `nota` (nom + descripció de Wikidata) que el joc no ensenya. Voldria poder-hi escriure jo el motiu: «avui fa 100 anys de la seva mort», «ahir va guanyar una medalla d'or», etc. Cal decidir on viu aquest text: al comentari de PD_PINNED no serveix perquè el joc no llegeix comentaris — hauria de passar a un objecte {qid, motiu} o a una segona constant. I al joc, decidir on es pinta (sota el nom? un badge?). Afegir el camp al formulari del calendari del dashboard.
 
 ## [TANCAT] Categoria «arts» genèrica per a les especialitats no mapejades
 Desena categoria, paraigua per a tot el que ara cau a «sense categoria» perquè no hi encaixa: arquitectes, fotògrafs, ballarins, dissenyadors, il·lustradors, escultors que no siguin pintors, dramaturgs de teatre. No substitueix painting, music, literature ni cinema: recull el que queda fora. Cal decidir el nom visible (arts? altres arts?) i un color que aguanti la mesura — la família viu a L 61-71 i croma 31-65, i el parell més just actual (science/nocat) està a 19,8 de deltaE. Recordar que una categoria nova vol CINC llocs: CAT_COLORS i cat_<slug> a index.html, guessCats(), CAT_BY_P106 a _tools/dash.py i l opció del selector a dashboard.html. Veure CLAUDE.md.

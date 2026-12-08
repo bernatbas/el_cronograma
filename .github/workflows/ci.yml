@@ -318,17 +318,20 @@ jobs:
                       fail.append("%s · %s: falta %s" % (nom, qui, ', '.join(falten(o))))
           # Les COLLECTIONS no hi son a posta: son com playlists, es respecta el nom i la
           # descripcio que els va posar qui les va crear, en el seu idioma (decisio d'en Bernat).
-          # Els homenatges del Contemporanis (CON_PINNED, a joc.html) porten nom i descripcio propis:
-          # el dashboard els escriu amb el castella, pero un d'escrit a ma se'n podria escapar.
-          joc = open('joc.html', encoding='utf-8').read()
-          mc = re.search(r"const\s+CON_PINNED\s*=\s*\{(.*?)\n[ \t]*\};", joc, re.S)
+          # Els dies clavats del Contemporanis (LIVEOPS.con, a liveops.js des del 8/12/2026; abans
+          # CON_PINNED a joc.html) porten nom i descripcio propis: el dashboard els escriu amb el
+          # castella i l'angles, pero un d'escrit a ma se'n podria escapar.
+          lo = open('liveops.js', encoding='utf-8').read()
+          if not re.search(r"const\s+LIVEOPS\s*=\s*\{", lo):
+              sys.exit("ERROR: no trobo 'const LIVEOPS' a liveops.js")
+          mc = re.search(r"\bcon\s*:\s*\[(.*?)\n[ \t]*\]", lo, re.S)
           if not mc:
-              sys.exit("ERROR: no trobo CON_PINNED a joc.html")
+              sys.exit("ERROR: no trobo la llista con:[ ] a liveops.js")
           pins = [l for l in mc.group(1).split('\n') if re.search(r"\bname:'", l)]
-          compte['CON_PINNED'] = len(pins)
+          compte['LIVEOPS.con'] = len(pins)
           for o in pins:
               if falten(o):
-                  fail.append("CON_PINNED · %s: falta %s" % (re.search(r"'(\d{4}-\d{2}-\d{2})'", o).group(1), ', '.join(falten(o))))
+                  fail.append("LIVEOPS.con · %s: falta %s" % (re.search(r"'(\d{4}-\d{2}-\d{2})'", o).group(1), ', '.join(falten(o))))
           if compte['PEOPLE'] < 50 or compte['EVENTS'] < 20 or compte['ERAS'] < 3:
               sys.exit("ERROR: el parser s'ha quedat cec: %r" % compte)
           if fail:
@@ -350,6 +353,7 @@ jobs:
               sys.exit('ERROR: no s\'ha trobat el bloc <script> de index.html')
           trossos.append(('index.html <script>', m.group(1)))
           trossos.append(('db.js', open('db.js', encoding='utf-8').read()))
+          trossos.append(('liveops.js', open('liveops.js', encoding='utf-8').read()))
           for nom, s in trossos:
               if s.count('{') != s.count('}'):
                   sys.exit(f'ERROR: claus desequilibrades a {nom} ({s.count("{")} open vs {s.count("}")} close)')

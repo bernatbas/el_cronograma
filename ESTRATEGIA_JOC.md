@@ -1015,6 +1015,11 @@ de mirar **les dues** llistes, no només la de persones.
 Els dies assenyalats (una mort recent, un dia internacional, un centenari) la tria aleatòria no
 serveix. `PD_PINNED` és un **calendari d'excepcions** dins `PersonatgeDia`, a `joc.html`:
 
+> ⚠️ **Des del 8/12/2026 ja no viu al `joc.html`**: és la llista `pd` de **`liveops.js`**
+> (`{dia, regio?, qid, nota}`), la llegeix `liveop('pd', ds, regioAra())` i l'escriu el dashboard. Una entrada
+> amb `regio` guanya la de Tothom aquell dia, només per a aquella regió. La resta d'aquesta secció (ordre
+> respecte de la caché i la llavor) segueix valent igual.
+
 ```js
 const PD_PINNED = {
   '2026-08-19': 'Q733621'    // Juan Tamariz — mag, mort el 18/08/2026
@@ -1129,6 +1134,10 @@ comptes de `+i`: mateixes peticions, mateix determinisme per dia.
   era tenir dos lectors d'etiquetes que no es posaven d'acord dins del mateix fitxer.
 
 ## Clavar algú al «Contemporanis»: `CON_PINNED` (2026-10-26)
+
+> ⚠️ **Des del 8/12/2026 és la llista `con` de `liveops.js`** (`{dia, regio?, qid, name, by, dy, …}`), via
+> `liveop('con', ds, regioJoc('con'))`. Mateixa regla de regió que el PdD. El ganxo de test és
+> `__CON.pin(ds)` / `__CON.dies()`.
 
 Germà del `PD_PINNED` del «Personatge del dia», però **no és el mateix mecanisme**, i la raó
 d'això decideix tot el disseny:

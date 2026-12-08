@@ -1,0 +1,38 @@
+/* =============================================================================
+ * liveops.js — EL CALENDARI DELS JOCS: què té d'especial cada dia (8/12/2026).
+ *
+ * L'escriu el DASHBOARD (_tools/dash.py, pestanyes «Personatge del dia» i «Contemporanis»):
+ * no cal tocar el codi del joc per clavar un dia. Abans vivia dins de joc.html (PD_PINNED i
+ * CON_PINNED). Es pot editar a mà, amb compte amb els apòstrofs (veure CLAUDE.md).
+ *
+ * Una llista per joc, una entrada per línia, ordenada per data:
+ *   dia    AAAA-MM-DD (hora local)
+ *   regio  OPCIONAL. Sense = per a tothom. 'cat' o 'es' = només per a aquella regió (la de l'idioma:
+ *          ca → cat, es → es), i aquell dia hi MANA sobre l'entrada per a tothom. La mateixa data pot
+ *          sortir un cop per regió: una per a tothom i una per a Catalunya, per exemple.
+ *
+ *   pd   Personatge del dia: qid = qui surt. nota = per a qui edita (nom — motiu), no surt enlloc.
+ *   con  Contemporanis: algú que ha de sortir SÍ O SÍ en una de les 5 parelles. Porta les dades a
+ *        sobre (anys, noms, descripcions) perquè el joc arrenca síncron i no pot anar a Wikidata.
+ *        by = any de naixement · dy = any de mort, o null si és viu · approx = codi de data dubtosa.
+ *
+ * ⚠️ Canviar un dia que ja s'ha jugat canvia el repte a qui encara no l'ha fet: el dashboard només
+ *    deixa tocar d'avui endavant. Ha de ser publicat ABANS de les 00:00 del dia.
+ * ⚠️ És un script CLÀSSIC, com db.js, i es carrega abans de l'script del joc.
+ * ============================================================================= */
+const LIVEOPS={
+  pd:[
+    {dia:'2026-08-19',qid:'Q733621',nota:'Juan Tamariz — mag, mort el 18/08/2026'},
+    {dia:'2026-09-02',qid:'Q1523',nota:'Ramsès II — Tercer faraó de la dinastia XIX d’Egipte'},
+    {dia:'2026-10-27',qid:'Q969725',nota:'Harry Kane — Futbolista anglès'},
+    {dia:'2026-12-02',qid:'Q123351',nota:'Michael Caine — Actor anglès'},
+    {dia:'2026-12-03',qid:'Q310539',nota:'Don Omar — Músic porto-riqueny'},
+  ],
+  con:[
+    {dia:'2026-10-27',qid:'Q37181',name:'Luiz Inácio Lula da Silva',name_es:'Luiz Inácio Lula da Silva',by:1945,dy:null,desc:'35è i 39è president del Brasil',desc_es:'35.º y 39.º presidente de la República Federativa del Brasil',name_en:'Luiz Inácio Lula da Silva',desc_en:'35th and 39th president of Brazil'},
+    {dia:'2026-10-28',qid:'Q210735',name:'Tomás de Torquemada',name_es:'Tomás de Torquemada',by:1420,dy:1498,desc:'Frare dominic i inquisidor castellà',desc_es:'Fraile dominico e inquisidor general castellano',name_en:'Tomás de Torquemada',desc_en:'Castilian Dominican friar and inquisitor'},
+    {dia:'2026-11-13',qid:'Q464300',name:'Eva Gonzalès',name_es:'Eva Gonzalès',by:1849,dy:1883,desc:'Pintora francesa',desc_es:'Pintora francesa',name_en:'Eva Gonzalès',desc_en:'French painter'},
+    {dia:'2026-11-27',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
+    {dia:'2026-12-03',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
+  ]
+};

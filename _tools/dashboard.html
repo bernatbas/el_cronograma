@@ -178,7 +178,7 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .cal2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
 @media(max-width:760px){.cal2{grid-template-columns:1fr}}
 .calhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
-.calhead .m{font-size:13px;font-weight:600}
+.calhead .m{font-size:13px;font-weight:600;white-space:nowrap}
 .calhead .m::first-letter{text-transform:uppercase}
 .calhead .nav2{margin-left:auto;display:flex;gap:4px}
 .calhead .nav2 button{width:26px;height:26px;padding:0;line-height:1}
@@ -198,6 +198,13 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .day.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
 .day.pin.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 2px var(--blueSoft)}
 .day .pd{position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.9}
+/* Regio (liveops, 8/12/2026). El calendari mostra els dies clavats de la regio triada. Mirant una
+   regio, un dia que te clavat de TOTHOM i cap de propi surt amb vora terracota: alla hi sortira el
+   global. Un clavat de regio guanya el global, nomes per a qui es d'aquella regio. */
+.regsel{width:auto;flex:0 0 auto;font:inherit;font-size:12px;color:var(--text2);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:3px 8px;cursor:pointer}
+.regsel:hover{border-color:var(--text3)}
+.day.glob{box-shadow:inset 0 0 0 1.5px var(--terracota);color:var(--terracota);font-weight:600}
+.row .reg{font-size:10.5px;font-weight:700;color:var(--terracota);border:1px solid currentColor;border-radius:4px;padding:0 4px;flex:0 0 auto}
 /* `hidden` ha de guanyar sempre: els blocs de sota es pinten amb display:flex,
    que per especificitat li passava per davant i deixava caixes buides a la vista. */
 [hidden]{display:none !important}
@@ -530,6 +537,9 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
         <div>
           <div class="calhead">
             <span class="m" id="calm">—</span>
+            <select class="regsel" id="pdreg" title="Per a qui és el dia clavat. Un clavat de Catalunya o d'Espanya substitueix el de Tothom, només per a qui juga des d'allà.">
+              <option value="">Tothom</option><option value="cat">Catalunya</option><option value="es">Espanya</option>
+            </select>
             <span class="nav2">
               <button class="btn" id="prevm" aria-label="Mes anterior">‹</button>
               <button class="btn" id="nextm" aria-label="Mes següent">›</button>
@@ -541,6 +551,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
             <span><i style="background:var(--terracota)"></i>Clavat</span>
             <span><i style="background:var(--surface)"></i>Aleatori</span>
             <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--border-strong)"></i>Avui</span>
+            <span id="pdlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Clavat per a Tothom</span>
           </div>
         </div>
         <div>
@@ -582,6 +593,9 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
         <div>
           <div class="calhead">
             <span class="m" id="concalm">—</span>
+            <select class="regsel" id="conreg" title="Per a qui és el dia clavat. Un clavat de Catalunya o d'Espanya substitueix el de Tothom, només per a qui juga des d'allà.">
+              <option value="">Tothom</option><option value="cat">Catalunya</option><option value="es">Espanya</option>
+            </select>
             <span class="nav2">
               <button class="btn" id="conprevm" aria-label="Mes anterior">‹</button>
               <button class="btn" id="connextm" aria-label="Mes següent">›</button>
@@ -593,6 +607,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
             <span><i style="background:var(--terracota)"></i>Clavat</span>
             <span><i style="background:var(--surface)"></i>Aleatori</span>
             <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--border-strong)"></i>Avui</span>
+            <span id="conlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Clavat per a Tothom</span>
           </div>
         </div>
         <div>
@@ -939,7 +954,17 @@ async function annotateItem(title, note){
 // saltant-se el setembre. Va passar de veritat: un homenatge clavat un mes mes tard.
 let calCursor = new Date();
 calCursor.setDate(1);
-let PINS = {};
+let PINS = {};        // els de la regio triada, per dia
+let PD_ALL = [];      // tots, de totes les regions (la llista de sota els ensenya tots)
+let PD_REG = "";      // "" tothom · "cat" · "es"
+
+/* Liveops per regio: cada dia pot tenir un clavat de Tothom i un per regio. */
+const REG_NOM = {"":"Tothom", cat:"Catalunya", es:"Espanya"};
+const REG_CURT = {cat:"CAT", es:"ES"};
+function regDe(p){ return p.regio || ""; }
+function pinsDe(all, reg){ const o = {}; all.forEach(function(p){ if(regDe(p)===reg) o[p.date] = p; }); return o; }
+function regTag(p){ return regDe(p) ? '<span class="reg" title="Només '+esc(REG_NOM[regDe(p)])+'">'+REG_CURT[regDe(p)]+'</span>' : ""; }
+function futurs(all){ const t = iso(new Date()); return all.filter(function(p){ return p.date > t; }).length; }
 
 function renderCal(){
   const y = calCursor.getFullYear(), m = calCursor.getMonth();
@@ -948,6 +973,8 @@ function renderCal(){
   const days = new Date(y, m+1, 0).getDate();
   const todayIso = iso(new Date());
   el("calm").textContent = first.toLocaleDateString("ca-ES",{month:"long",year:"numeric"});
+  const G = PD_REG ? pinsDe(PD_ALL, "") : {};
+  el("pdlglob").hidden = !PD_REG;
 
   let html = "";
   for(let i=0;i<shift;i++) html += '<span class="day out"></span>';
@@ -955,12 +982,14 @@ function renderCal(){
     const ds = y+"-"+pad2(m+1)+"-"+pad2(d);
     const cls = ["day"];
     if(PINS[ds]) cls.push("pin");
+    else if(G[ds]) cls.push("glob");
     if(ds === todayIso) cls.push("today");
     else if(ds < todayIso) cls.push("past");
     if(ds === PD_SEL) cls.push("sel");
-    const tip = ds < todayIso
+    const tip = (ds < todayIso
       ? (PINS[ds] ? PINS[ds].name+" ("+PINS[ds].qid+") · ja passat" : "Ja passat")
-      : (PINS[ds] ? PINS[ds].name+" ("+PINS[ds].qid+")" : "Aleatori");
+      : (PINS[ds] ? PINS[ds].name+" ("+PINS[ds].qid+")" : "Aleatori"))
+      + (!PINS[ds] && G[ds] ? " · Tothom: "+G[ds].name : "");
     html += '<span class="'+cls.join(" ")+'" data-d="'+ds+'" title="'+esc(dmy(ds)+" · "+tip)+'">'+d
          + (PINS[ds] ? '<span class="pd"></span>' : "") + '</span>';
   }
@@ -968,15 +997,14 @@ function renderCal(){
 }
 
 function renderPins(){
-  const keys = Object.keys(PINS).sort();
-  if(!keys.length){ el("pins").innerHTML = '<div class="empty">Cap homenatge clavat.</div>'; return; }
+  if(!PD_ALL.length){ el("pins").innerHTML = '<div class="empty">Cap homenatge clavat.</div>'; return; }
   const todayIso = iso(new Date());
-  el("pins").innerHTML = keys.map(function(k){
-    const p = PINS[k], stale = k < todayIso;
+  el("pins").innerHTML = PD_ALL.map(function(p){
+    const k = p.date, stale = k < todayIso;
     // Els dies passats ja s'han emes: no es toquen ni es poden treure.
-    return '<div class="row'+(stale?" stale":"")+'" data-d="'+k+'"'+(stale?' title="Ja passat"':'')+'>'
+    return '<div class="row'+(stale?" stale":"")+'" data-d="'+k+'" data-r="'+regDe(p)+'"'+(stale?' title="Ja passat"':'')+'>'
       + '<span class="num">'+dmy(k)+'</span>'
-      + '<span class="txt">'+esc(p.name)+'</span>'
+      + '<span class="txt">'+esc(p.name)+'</span>' + regTag(p)
       + '<span class="when">'+esc(p.qid)+'</span>'
       + (stale ? '' : '<button class="btn pinrm" title="Treu l\'homenatge del '+dmy(k)+'">×</button>')
       + '</div>';
@@ -1033,7 +1061,7 @@ function openPd(ds){
   if(isPast(ds)) return;              // els dies passats ja s'han emes
   PD_SEL = ds; PD_CAND = null;
   const pin = PINS[ds];
-  el("pdday").textContent = pdLabel(ds);
+  el("pdday").textContent = pdLabel(ds) + (PD_REG ? " · " + REG_NOM[PD_REG] : "");
   el("pdq").value = "";
   pdMsg("");
   if(pin){
@@ -1105,7 +1133,7 @@ async function pdSave(){
   try{
     const r = await fetch("/api/pinned/set", {method:"POST",
       headers:{"Content-Type":"application/json"}, body:JSON.stringify({
-        date: PD_SEL, qid: PD_CAND.qid, name: PD_CAND.name,
+        date: PD_SEL, regio: PD_REG, qid: PD_CAND.qid, name: PD_CAND.name,
         note: PD_CAND.name + (PD_CAND.desc ? " — " + PD_CAND.desc : "")})});
     const d = await r.json();
     if(!d.ok){ pdMsg(d.msg); btn.disabled=false; btn.textContent=label; return; }
@@ -1113,11 +1141,11 @@ async function pdSave(){
   } catch(e){ pdMsg("No s'ha pogut connectar al servidor."); btn.disabled=false; btn.textContent=label; }
 }
 
-async function pdRemove(ds){
+async function pdRemove(ds, reg){
   if(isPast(ds)) return;              // un dia ja emes no es desfa
   try{
     const r = await fetch("/api/pinned/del", {method:"POST",
-      headers:{"Content-Type":"application/json"}, body:JSON.stringify({date: ds})});
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({date: ds, regio: reg || ""})});
     const d = await r.json();
     if(!d.ok){ pdMsg(d.msg); return; }
     closePd(); boot();
@@ -1134,7 +1162,9 @@ async function pdRemove(ds){
      · no hi ha llista d'aniversaris                                                     */
 let conCursor = new Date();
 conCursor.setDate(1);            // sempre dia 1: veure la nota del calendari de dalt
-let CON_PINS = {};
+let CON_PINS = {};               // els de la regio triada, per dia
+let CON_ALL = [];                // tots, de totes les regions
+let CON_REG = "";                // "" tothom · "cat" · "es"
 let CON_SEL = null;              // dia obert a l'editor
 let CON_CAND = null;             // persona resolta, pendent de clavar
 
@@ -1147,6 +1177,8 @@ function renderConCal(){
   const days = new Date(y, m+1, 0).getDate();
   const todayIso = iso(new Date());
   el("concalm").textContent = first.toLocaleDateString("ca-ES",{month:"long",year:"numeric"});
+  const G = CON_REG ? pinsDe(CON_ALL, "") : {};
+  el("conlglob").hidden = !CON_REG;
 
   let html = "";
   for(let i=0;i<shift;i++) html += '<span class="day out"></span>';
@@ -1154,13 +1186,15 @@ function renderConCal(){
     const ds = y+"-"+pad2(m+1)+"-"+pad2(d);
     const cls = ["day"];
     if(CON_PINS[ds]) cls.push("pin");
+    else if(G[ds]) cls.push("glob");
     if(ds === todayIso) cls.push("today");
     else if(ds < todayIso) cls.push("past");
     if(ds === CON_SEL) cls.push("sel");
     const p = CON_PINS[ds];
-    const tip = ds < todayIso
+    const tip = (ds < todayIso
       ? (p ? p.name+" ("+p.qid+") · ja passat" : "Ja passat")
-      : (p ? p.name+" ("+p.qid+")" : "Aleatori");
+      : (p ? p.name+" ("+p.qid+")" : "Aleatori"))
+      + (!p && G[ds] ? " · Tothom: "+G[ds].name : "");
     html += '<span class="'+cls.join(" ")+'" data-d="'+ds+'" title="'+esc(dmy(ds)+" · "+tip)+'">'+d
          + (p ? '<span class="pd"></span>' : "") + '</span>';
   }
@@ -1173,14 +1207,13 @@ function conYears(p){
 }
 
 function renderConPins(){
-  const keys = Object.keys(CON_PINS).sort();
-  if(!keys.length){ el("conpins").innerHTML = '<div class="empty">Cap dia clavat.</div>'; return; }
+  if(!CON_ALL.length){ el("conpins").innerHTML = '<div class="empty">Cap dia clavat.</div>'; return; }
   const todayIso = iso(new Date());
-  el("conpins").innerHTML = keys.map(function(k){
-    const p = CON_PINS[k], stale = k < todayIso;
-    return '<div class="row'+(stale?" stale":"")+'" data-d="'+k+'"'+(stale?' title="Ja passat"':'')+'>'
+  el("conpins").innerHTML = CON_ALL.map(function(p){
+    const k = p.date, stale = k < todayIso;
+    return '<div class="row'+(stale?" stale":"")+'" data-d="'+k+'" data-r="'+regDe(p)+'"'+(stale?' title="Ja passat"':'')+'>'
       + '<span class="num">'+dmy(k)+'</span>'
-      + '<span class="txt">'+esc(p.name)+'</span>'
+      + '<span class="txt">'+esc(p.name)+'</span>' + regTag(p)
       + '<span class="when">'+esc(conYears(p))+'</span>'
       + (stale ? '' : '<button class="btn conrm1" title="Treu el clavat del '+dmy(k)+'">×</button>')
       + '</div>';
@@ -1197,7 +1230,7 @@ function openCon(ds){
   if(isPast(ds)) return;              // els dies passats ja s'han emes
   CON_SEL = ds; CON_CAND = null;
   const pin = CON_PINS[ds];
-  el("conday").textContent = pdLabel(ds);
+  el("conday").textContent = pdLabel(ds) + (CON_REG ? " · " + REG_NOM[CON_REG] : "");
   el("conq").value = "";
   conMsg("");
   if(pin){
@@ -1266,18 +1299,18 @@ async function conSave(){
     // els escriu. Si els envies des d'aqui, el dia que el formulari canvii quedaran desparellats.
     const r = await fetch("/api/conpinned/set", {method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({date: CON_SEL, qid: CON_CAND.qid})});
+      body:JSON.stringify({date: CON_SEL, regio: CON_REG, qid: CON_CAND.qid})});
     const d = await r.json();
     if(!d.ok){ conMsg(d.msg); btn.disabled=false; btn.textContent=label; return; }
     closeCon(); boot();
   } catch(e){ conMsg("No s'ha pogut connectar al servidor."); btn.disabled=false; btn.textContent=label; }
 }
 
-async function conRemove(ds){
+async function conRemove(ds, reg){
   if(isPast(ds)) return;
   try{
     const r = await fetch("/api/conpinned/del", {method:"POST",
-      headers:{"Content-Type":"application/json"}, body:JSON.stringify({date: ds})});
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({date: ds, regio: reg || ""})});
     const d = await r.json();
     if(!d.ok){ conMsg(d.msg); return; }
     closeCon(); boot();
@@ -1723,18 +1756,18 @@ async function boot(){
   renderDensity(dn.live ? dn.data : DEMO.density);
 
   const pins = pn.live ? pn.data : DEMO.pins;
-  PINS = {};
-  pins.forEach(function(p){ PINS[p.date] = p; });
-  const future = Object.keys(PINS).filter(function(k){ return k > iso(new Date()); }).length;
+  PD_ALL = pins;
+  PINS = pinsDe(PD_ALL, PD_REG);
+  const future = futurs(PD_ALL);
   el("pdhint").textContent = future + (future===1 ? " dia clavat endavant" : " dies clavats endavant");
   renderCal();
   renderPins();
   renderAnniv(an.live ? an.data : DEMO.anniv);
 
   const conpins = cp.live ? cp.data : (DEMO.conpins || []);
-  CON_PINS = {};
-  conpins.forEach(function(p){ CON_PINS[p.date] = p; });
-  const futureCon = Object.keys(CON_PINS).filter(function(k){ return k > iso(new Date()); }).length;
+  CON_ALL = conpins;
+  CON_PINS = pinsDe(CON_ALL, CON_REG);
+  const futureCon = futurs(CON_ALL);
   el("conhint").textContent = futureCon + (futureCon===1 ? " dia clavat endavant" : " dies clavats endavant");
   renderConCal();
   renderConPins();
@@ -1758,7 +1791,14 @@ el("pdchange").addEventListener("click", pdChange);
 el("pdgo").addEventListener("click", pdResolve);
 el("pdq").addEventListener("keydown", function(e){ if(e.key==="Enter") pdResolve(); });
 el("pdsave").addEventListener("click", pdSave);
-el("pdrm").addEventListener("click", function(){ if(PD_SEL) pdRemove(PD_SEL); });
+el("pdrm").addEventListener("click", function(){ if(PD_SEL) pdRemove(PD_SEL, PD_REG); });
+/* Canviar de regio: el calendari passa a ensenyar els clavats d'aquella regio. Si hi havia un
+   dia obert, es torna a obrir en la regio nova (pot tenir-hi un clavat diferent, o cap). */
+function setPdReg(r){
+  PD_REG = r || ""; el("pdreg").value = PD_REG; PINS = pinsDe(PD_ALL, PD_REG);
+  if(PD_SEL) openPd(PD_SEL); else renderCal();
+}
+el("pdreg").addEventListener("change", function(){ setPdReg(this.value); });
 
 /* aniversaris: clicar-ne un obre el seu dia amb la persona ja carregada */
 el("anniv").addEventListener("click", function(e){
@@ -1779,12 +1819,17 @@ el("conchange").addEventListener("click", conChange);
 el("congo").addEventListener("click", conResolve);
 el("conq").addEventListener("keydown", function(e){ if(e.key==="Enter") conResolve(); });
 el("consave").addEventListener("click", conSave);
-el("conrm").addEventListener("click", function(){ if(CON_SEL) conRemove(CON_SEL); });
+el("conrm").addEventListener("click", function(){ if(CON_SEL) conRemove(CON_SEL, CON_REG); });
+function setConReg(r){
+  CON_REG = r || ""; el("conreg").value = CON_REG; CON_PINS = pinsDe(CON_ALL, CON_REG);
+  if(CON_SEL) openCon(CON_SEL); else renderConCal();
+}
+el("conreg").addEventListener("change", function(){ setConReg(this.value); });
 el("conpins").addEventListener("click", function(e){
   const row = e.target.closest(".row");
   if(!row || !row.dataset.d || row.classList.contains("stale")) return;
-  if(e.target.classList.contains("conrm1")){ e.stopPropagation(); conRemove(row.dataset.d); return; }
-  openCon(row.dataset.d);
+  if(e.target.classList.contains("conrm1")){ e.stopPropagation(); conRemove(row.dataset.d, row.dataset.r); return; }
+  CON_SEL = null; setConReg(row.dataset.r); openCon(row.dataset.d);
 });
 function mouMesCon(n){
   conCursor = new Date(conCursor.getFullYear(), conCursor.getMonth() + n, 1);
@@ -1797,8 +1842,8 @@ el("connextm").addEventListener("click", function(){ mouMesCon(1); });
 el("pins").addEventListener("click", function(e){
   const row = e.target.closest(".row");
   if(!row || !row.dataset.d || row.classList.contains("stale")) return;
-  if(e.target.classList.contains("pinrm")){ e.stopPropagation(); pdRemove(row.dataset.d); return; }
-  openPd(row.dataset.d);
+  if(e.target.classList.contains("pinrm")){ e.stopPropagation(); pdRemove(row.dataset.d, row.dataset.r); return; }
+  PD_SEL = null; setPdReg(row.dataset.r); openPd(row.dataset.d);
 });
 
 /* delegació de clics del backlog (expand / tancar / eliminar / nota) */

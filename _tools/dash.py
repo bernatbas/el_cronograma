@@ -1135,114 +1135,192 @@ def _desc_sync_date(src):
 
 
 # --------------------------------------------------------------------------
-# Personatge del dia (PD_PINNED, dins joc.html)
+# Liveops: el calendari de dies especials dels jocs (liveops.js, 8/12/2026)
 # --------------------------------------------------------------------------
+# Abans vivia dins de joc.html (PD_PINNED i CON_PINNED). Ara es un fitxer a part, com db.js:
+# el dashboard l'escriu sense tocar el codi del joc. Cada llista es un calendari d'un joc, una
+# entrada per linia, i la mateixa data pot sortir mes d'un cop si cada entrada es d'una regio
+# diferent (`regio`: sense = tothom; 'cat' o 'es' = nomes aquella regio, i mana sobre la global).
+# Veure la capçalera de liveops.js i ESTRATEGIA_JOC.md.
 
-PD_BLOCK = re.compile(r"(const\s+PD_PINNED\s*=\s*\{)(.*?)(\n[ \t]*\};)", re.DOTALL)
+LIVEOPS_FILE = "liveops.js"
+LO_BLOCK = re.compile(r"(const\s+LIVEOPS\s*=\s*\{)(.*?)(\n\};)", re.DOTALL)
+LO_LINE = re.compile(r"^\s*\{(.+)\}\s*,?\s*$")
+LO_JOCS = ("pd", "con")   # l'ordre en que s'escriuen al fitxer
 
-# 'AAAA-MM-DD':'Qxxx',   // Nom — motiu
-PD_LINE = re.compile(
-    r"^\s*['\"](\d{4}-\d{2}-\d{2})['\"]\s*:\s*['\"](Q\d+)['\"]\s*,?\s*(?://\s*(.*?))?\s*$"
-)
+
+def _lo_list_re(key):
+    return re.compile(r"(?:^|\n)[ \t]*%s\s*:\s*\[(.*?)\n[ \t]*\]" % key, re.DOTALL)
+
+
+def _con_field(body, name):
+    m = re.search(r"\b%s\s*:\s*'((?:[^'\\]|\\.)*)'" % name, body)
+    return m.group(1) if m else ""
+
+
+def _con_num(body, name):
+    m = re.search(r"\b%s\s*:\s*(null|-?\d+)" % name, body)
+    if not m or m.group(1) == "null":
+        return None
+    return int(m.group(1))
+
+
+def _lo_bodies(key):
+    """Els cossos {…} de les entrades d'un joc, tal com son al fitxer."""
+    try:
+        src = read(LIVEOPS_FILE)
+    except OSError:
+        return []
+    m = LO_BLOCK.search(src)
+    if not m:
+        return []
+    lm = _lo_list_re(key).search(m.group(2))
+    if not lm:
+        return []
+    return [x.group(1) for x in (LO_LINE.match(l) for l in lm.group(1).splitlines()) if x]
+
+
+def _lo_regio(r):
+    """'' (tothom) o un codi de REGIO_VALORS. Qualsevol altra cosa -> None (invalid)."""
+    r = (r or "").strip()
+    return r if (r == "" or r in REGIO_VALORS) else None
 
 
 def parse_pinned():
-    """
-    [{date, qid, name, note}] ordenat per data. Nomes llegeix; no escriu res.
-
-    El nom surt del comentari de la linia (el troç abans del guio llarg): PD_PINNED
-    nomes guarda el QID —que es l'unic que el joc necessita— i el comentari ja hi
-    era. Aixi el calendari pinta noms sense haver de trucar a Wikidata.
-    """
-    src = read("joc.html")
-    m = PD_BLOCK.search(src)
-    if not m:
-        return []
+    """Personatge del dia: [{date, regio, qid, name, note}] ordenat per data. Nomes llegeix."""
     out = []
-    for line in m.group(2).splitlines():
-        lm = PD_LINE.match(line)
-        if not lm:
-            continue
-        note = (lm.group(3) or "").strip()
+    for b in _lo_bodies("pd"):
+        note = _con_field(b, "nota")
         name = note.split("—")[0].strip() if note else ""
-        out.append({
-            "date": lm.group(1),
-            "qid": lm.group(2),
-            "name": name or lm.group(2),
-            "note": note,
-        })
-    out.sort(key=lambda p: p["date"])
+        qid = _con_field(b, "qid")
+        out.append({"date": _con_field(b, "dia"), "regio": _con_field(b, "regio"),
+                    "qid": qid, "name": name or qid, "note": note})
+    out.sort(key=lambda p: (p["date"], p["regio"]))
     return out
 
 
-def _pinned_write(entries, commit_msg):
-    """Reescriu el bloc PD_PINNED sencer, ordenat per data, i committeja joc.html."""
-    src = read("joc.html")
-    m = PD_BLOCK.search(src)
-    if not m:
-        return False, "No trobo el bloc PD_PINNED a joc.html"
+def parse_con_pinned():
+    """Contemporanis: [{date, regio, qid, name, by, dy, approx, desc, …_es, …_en}]. Nomes llegeix."""
+    out = []
+    for b in _lo_bodies("con"):
+        out.append({
+            "date": _con_field(b, "dia"), "regio": _con_field(b, "regio"),
+            "qid": _con_field(b, "qid"), "name": _con_field(b, "name"),
+            "by": _con_num(b, "by"), "dy": _con_num(b, "dy"),
+            "approx": _con_field(b, "approx"), "desc": _con_field(b, "desc"),
+            "name_es": _con_field(b, "name_es"), "desc_es": _con_field(b, "desc_es"),
+            "name_en": _con_field(b, "name_en"), "desc_en": _con_field(b, "desc_en"),
+        })
+    out.sort(key=lambda p: (p["date"], p["regio"]))
+    return out
 
-    entries = sorted(entries, key=lambda p: p["date"])
-    lines = []
-    for i, e in enumerate(entries):
-        coma = "," if i < len(entries) - 1 else ""
-        note = e.get("note") or ""
-        # el comentari no pot tancar el bloc ni saltar de linia
-        note = note.replace("*/", "").replace("\n", " ").strip()
-        lines.append("      '%s':'%s'%s%s" % (
-            e["date"], e["qid"], coma, ("    // " + note) if note else ""))
-    body = ("\n" + "\n".join(lines)) if lines else ""
-    new_src = src[:m.start()] + m.group(1) + body + m.group(3) + src[m.end():]
+
+def _lo_pd_line(e):
+    reg = (",regio:'%s'" % e["regio"]) if e.get("regio") else ""
+    note = (e.get("note") or "").replace("\n", " ").strip()
+    return "{dia:'%s'%s,qid:'%s',nota:'%s'}" % (e["date"], reg, e["qid"], _js_str(note))
+
+
+def _lo_con_line(e):
+    """⚠️ `name` i `desc` passen per _js_str(): un apostrof recte de «Joana d'Arc» tancaria la
+    cadena i deixaria el joc en blanc."""
+    reg = (",regio:'%s'" % e["regio"]) if e.get("regio") else ""
+    dy = "null" if e.get("dy") is None else str(int(e["dy"]))
+    extra = ""
+    if e.get("approx"):
+        extra += ",approx:'%s'" % _js_str(e["approx"])
+    if e.get("desc"):
+        extra += ",desc:'%s'" % _js_str(e["desc"])
+    # Castella i angles, com a PEOPLE: sempre presents, buits si no n'hi ha
+    extra += ",desc_es:'%s'" % _js_str(e.get("desc_es"))
+    extra += ",name_en:'%s',desc_en:'%s'" % (_js_str(e.get("name_en") or e["name"]), _js_str(e.get("desc_en")))
+    return "{dia:'%s'%s,qid:'%s',name:'%s',name_es:'%s',by:%d,dy:%s%s}" % (
+        e["date"], reg, e["qid"], _js_str(e["name"]), _js_str(e.get("name_es") or e["name"]),
+        int(e["by"]), dy, extra)
+
+
+LO_LINIA = {"pd": _lo_pd_line, "con": _lo_con_line}
+
+
+def _lo_write(key, entries, commit_msg):
+    """Reescriu UNA llista de liveops.js (la resta, tal com era) i committeja el fitxer."""
+    src = read(LIVEOPS_FILE)
+    m = LO_BLOCK.search(src)
+    if not m:
+        return False, "No trobo «const LIVEOPS» a liveops.js"
+    llistes = {k: (entries if k == key else None) for k in LO_JOCS}
+    blocs = []
+    for k in LO_JOCS:
+        if llistes[k] is None:   # les altres llistes, sense tocar: es reescriuen des del que diuen
+            lin = ["{%s}" % b for b in _lo_bodies(k)]
+        else:
+            ents = sorted(llistes[k], key=lambda p: (p["date"], p.get("regio") or ""))
+            lin = [LO_LINIA[k](e) for e in ents]
+        blocs.append("  %s:[%s\n  ]" % (k, "".join("\n    " + l + "," for l in lin)))
+    new_src = src[:m.start()] + m.group(1) + "\n" + ",\n".join(blocs) + m.group(3) + src[m.end():]
 
     if "�" in new_src:
         return False, "S'han colat caracters corromputs: no toco res"
-    # xarxa: el bloc reescrit ha de tornar a parsejar amb les entrades que toca
-    m2 = PD_BLOCK.search(new_src)
-    if not m2 or len([l for l in m2.group(2).splitlines() if PD_LINE.match(l)]) != len(entries):
-        return False, "El bloc reescrit no quadra: no toco res"
-
-    with open(os.path.join(REPO, "joc.html"), "w", encoding="utf-8") as f:
+    # xarxa: tornar a llegir el que s'escriuria i comptar
+    vell = read(LIVEOPS_FILE)
+    with open(os.path.join(REPO, LIVEOPS_FILE), "w", encoding="utf-8") as f:
         f.write(new_src)
-    ok, out = run(["git", "commit", "-m", commit_msg, "--", "joc.html"])
+    if len(_lo_bodies(key)) != len(entries):
+        with open(os.path.join(REPO, LIVEOPS_FILE), "w", encoding="utf-8") as f:
+            f.write(vell)
+        return False, "El calendari reescrit no quadra: no toco res"
+    ok, out = run(["git", "commit", "-m", commit_msg, "--", LIVEOPS_FILE])
     return True, ("Desat i committejat" if ok else "Desat (el commit ha fallat: %s)" % out[:120])
 
 
-def pinned_set(d):
-    """Clava (o reassigna) un dia. {date, qid, name, note}."""
+def _lo_dia(d):
+    """Valida data i regio d'una peticio. (ds, regio, error)."""
     ds = (d.get("date") or "").strip()
-    qid = (d.get("qid") or "").strip().upper()
+    reg = _lo_regio(d.get("regio"))
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ds):
-        return False, "Data invalida (cal AAAA-MM-DD)"
+        return ds, reg, "Data invalida (cal AAAA-MM-DD)"
     try:
         datetime.strptime(ds, "%Y-%m-%d")
     except ValueError:
-        return False, "Aquesta data no existeix"
+        return ds, reg, "Aquesta data no existeix"
+    if reg is None:
+        return ds, reg, "Regio invalida"
+    return ds, reg, None
+
+
+def _lo_nom_regio(reg):
+    return " (%s)" % REGIO_VALORS[reg] if reg else ""
+
+
+def pinned_set(d):
+    """Clava (o reassigna) un dia del Personatge del dia. {date, regio, qid, name, note}."""
+    ds, reg, err = _lo_dia(d)
+    if err:
+        return False, err
+    qid = (d.get("qid") or "").strip().upper()
     if not re.fullmatch(r"Q\d+", qid):
         return False, "QID invalid"
     if ds < date.today().isoformat():
         return False, "El %s ja ha passat: els dies emesos no es toquen" % ds
-
-    note = (d.get("note") or "").strip()
-    if not note:
-        name = (d.get("name") or "").strip()
-        note = name or qid
-
-    entries = [p for p in parse_pinned() if p["date"] != ds]
-    entries.append({"date": ds, "qid": qid, "note": note})
-    return _pinned_write(entries, "Joc: clava %s al %s" % (note.split("—")[0].strip(), ds))
+    note = (d.get("note") or "").strip() or (d.get("name") or "").strip() or qid
+    entries = [p for p in parse_pinned() if (p["date"], p["regio"]) != (ds, reg)]
+    entries.append({"date": ds, "regio": reg, "qid": qid, "note": note})
+    return _lo_write("pd", entries, "Joc: clava %s al %s%s" % (note.split("—")[0].strip(), ds, _lo_nom_regio(reg)))
 
 
 def pinned_del(d):
-    """Treu un dia clavat."""
-    ds = (d.get("date") or "").strip()
+    """Treu un dia clavat del Personatge del dia. {date, regio}."""
+    ds, reg, err = _lo_dia(d)
+    if err:
+        return False, err
     if ds < date.today().isoformat():
         return False, "El %s ja ha passat: l'historic no es desfa" % ds
     pins = parse_pinned()
-    keep = [p for p in pins if p["date"] != ds]
+    keep = [p for p in pins if (p["date"], p["regio"]) != (ds, reg)]
     if len(keep) == len(pins):
-        return False, "El %s no estava clavat" % ds
-    gone = next(p for p in pins if p["date"] == ds)
-    return _pinned_write(keep, "Joc: desclava %s (%s)" % (gone["name"], ds))
+        return False, "El %s%s no estava clavat" % (ds, _lo_nom_regio(reg))
+    gone = next(p for p in pins if (p["date"], p["regio"]) == (ds, reg))
+    return _lo_write("pd", keep, "Joc: desclava %s (%s%s)" % (gone["name"], ds, _lo_nom_regio(reg)))
 
 
 def pd_state():
@@ -1261,119 +1339,17 @@ def pd_state():
     }
 
 
-# --------------------------------------------------------------------------
-# Contemporanis (CON_PINNED, dins joc.html)
-# --------------------------------------------------------------------------
-# Germa del PD_PINNED de mes amunt, pero el valor NO es un QID pelat sino un objecte
-# {qid,name,by,dy,...}. La rao es del joc, no del dashboard: «Contemporanis» no beu de
-# Wikidata sino de la nostra BD i arrenca sincron, aixi que el pin s'ha de portar els anys
-# a sobre. Veure ESTRATEGIA_JOC.md.
-
-CON_BLOCK = re.compile(r"(const\s+CON_PINNED\s*=\s*\{)(.*?)(\n[ \t]*\};)", re.DOTALL)
-CON_LINE = re.compile(r"^\s*['\"](\d{4}-\d{2}-\d{2})['\"]\s*:\s*\{(.+)\}\s*,?\s*$")
-
-def _con_field(body, name):
-    m = re.search(r"\b%s\s*:\s*'((?:[^'\\]|\\.)*)'" % name, body)
-    return m.group(1) if m else ""
-
-def _con_num(body, name):
-    m = re.search(r"\b%s\s*:\s*(null|-?\d+)" % name, body)
-    if not m or m.group(1) == "null":
-        return None
-    return int(m.group(1))
-
-
-def parse_con_pinned():
-    """[{date, qid, name, by, dy, approx, desc}] ordenat per data. Nomes llegeix."""
-    src = read("joc.html")
-    m = CON_BLOCK.search(src)
-    if not m:
-        return []
-    out = []
-    for line in m.group(2).splitlines():
-        lm = CON_LINE.match(line)
-        if not lm:
-            continue
-        body = lm.group(2)
-        out.append({
-            "date": lm.group(1),
-            "qid": _con_field(body, "qid"),
-            "name": _con_field(body, "name"),
-            "by": _con_num(body, "by"),
-            "dy": _con_num(body, "dy"),
-            "approx": _con_field(body, "approx"),
-            "desc": _con_field(body, "desc"),
-            "name_es": _con_field(body, "name_es"),
-            "desc_es": _con_field(body, "desc_es"),
-            "name_en": _con_field(body, "name_en"),
-            "desc_en": _con_field(body, "desc_en"),
-        })
-    out.sort(key=lambda p: p["date"])
-    return out
-
-
-def _con_line(e, coma):
-    """Una entrada del calendari com a literal JS.
-
-    ⚠️ `name` i `desc` passen per _js_str(). El PD_PINNED nomes guarda un QID i mai va tenir
-    aquest problema, pero aqui hi ha TEXT dins de cometes simples: un apostrof recte de
-    «Joana d'Arc» tancaria la cadena i deixaria el joc en blanc.
-    """
-    dy = "null" if e.get("dy") is None else str(int(e["dy"]))
-    extra = ""
-    if e.get("approx"):
-        extra += ",approx:'%s'" % _js_str(e["approx"])
-    if e.get("desc"):
-        extra += ",desc:'%s'" % _js_str(e["desc"])
-    # Castella, com a PEOPLE (veure _es_fields): sempre present, buit si no n'hi ha
-    extra += ",desc_es:'%s'" % _js_str(e.get("desc_es"))
-    extra += ",name_en:'%s',desc_en:'%s'" % (_js_str(e.get("name_en") or e["name"]), _js_str(e.get("desc_en")))
-    return "      '%s':{qid:'%s',name:'%s',name_es:'%s',by:%d,dy:%s%s}%s" % (
-        e["date"], e["qid"], _js_str(e["name"]), _js_str(e.get("name_es") or e["name"]),
-        int(e["by"]), dy, extra, coma)
-
-
-def _con_write(entries, commit_msg):
-    """Reescriu el bloc CON_PINNED sencer, ordenat per data, i committeja joc.html."""
-    src = read("joc.html")
-    m = CON_BLOCK.search(src)
-    if not m:
-        return False, "No trobo el bloc CON_PINNED a joc.html"
-
-    entries = sorted(entries, key=lambda p: p["date"])
-    lines = [_con_line(e, "," if i < len(entries) - 1 else "")
-             for i, e in enumerate(entries)]
-    body = ("\n" + "\n".join(lines)) if lines else ""
-    new_src = src[:m.start()] + m.group(1) + body + m.group(3) + src[m.end():]
-
-    if "\ufffd" in new_src:
-        return False, "S'han colat caracters corromputs: no toco res"
-    # xarxa: el bloc reescrit ha de tornar a parsejar amb les entrades que toca
-    m2 = CON_BLOCK.search(new_src)
-    if not m2 or len([l for l in m2.group(2).splitlines() if CON_LINE.match(l)]) != len(entries):
-        return False, "El bloc reescrit no quadra: no toco res"
-
-    with open(os.path.join(REPO, "joc.html"), "w", encoding="utf-8") as f:
-        f.write(new_src)
-    ok, out = run(["git", "commit", "-m", commit_msg, "--", "joc.html"])
-    return True, ("Desat i committejat" if ok else "Desat (el commit ha fallat: %s)" % out[:120])
-
-
 def con_pinned_set(d):
-    """Clava (o reassigna) un dia del Contemporanis. {date, qid}.
+    """Clava (o reassigna) un dia del Contemporanis. {date, regio, qid}.
 
     Els anys i l'`approx` NO els envia el navegador: es resolen aqui des de Wikidata, com
     a [1] DATA. Si depengues del formulari, l'`approx` quedaria a mitges i el guard
     d'APX_GAP del joc seria fals.
     """
-    ds = (d.get("date") or "").strip()
+    ds, reg, err = _lo_dia(d)
+    if err:
+        return False, err
     qid = (d.get("qid") or "").strip().upper()
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ds):
-        return False, "Data invalida (cal AAAA-MM-DD)"
-    try:
-        datetime.strptime(ds, "%Y-%m-%d")
-    except ValueError:
-        return False, "Aquesta data no existeix"
     if not re.fullmatch(r"Q\d+", qid):
         return False, "QID invalid"
     if ds < date.today().isoformat():
@@ -1388,28 +1364,29 @@ def con_pinned_set(d):
         return False, ("%s no te any de naixement a Wikidata, i «Contemporanis» el necessita "
                        "per poder preguntar res: no es pot clavar." % (r.get("name") or qid))
 
-    entries = [p for p in parse_con_pinned() if p["date"] != ds]
-    entries.append({"date": ds, "qid": qid, "name": r.get("name") or qid,
+    entries = [p for p in parse_con_pinned() if (p["date"], p["regio"]) != (ds, reg)]
+    entries.append({"date": ds, "regio": reg, "qid": qid, "name": r.get("name") or qid,
                     "by": r["birth"], "dy": r.get("death"),
                     "approx": r.get("approx") or "", "desc": r.get("desc") or "",
                     "name_es": r.get("name_es") or "", "desc_es": r.get("desc_es") or "",
                     "name_en": r.get("name_en") or "", "desc_en": r.get("desc_en") or ""})
-    return _con_write(entries, "Joc: clava %s al Contemporanis del %s"
-                      % (r.get("name") or qid, ds))
+    return _lo_write("con", entries, "Joc: clava %s al Contemporanis del %s%s"
+                     % (r.get("name") or qid, ds, _lo_nom_regio(reg)))
 
 
 def con_pinned_del(d):
-    """Treu un dia clavat del Contemporanis."""
-    ds = (d.get("date") or "").strip()
+    """Treu un dia clavat del Contemporanis. {date, regio}."""
+    ds, reg, err = _lo_dia(d)
+    if err:
+        return False, err
     if ds < date.today().isoformat():
         return False, "El %s ja ha passat: l'historic no es desfa" % ds
     pins = parse_con_pinned()
-    keep = [p for p in pins if p["date"] != ds]
+    keep = [p for p in pins if (p["date"], p["regio"]) != (ds, reg)]
     if len(keep) == len(pins):
-        return False, "El %s no estava clavat" % ds
-    gone = next(p for p in pins if p["date"] == ds)
-    return _con_write(keep, "Joc: desclava %s del Contemporanis (%s)" % (gone["name"], ds))
-
+        return False, "El %s%s no estava clavat" % (ds, _lo_nom_regio(reg))
+    gone = next(p for p in pins if (p["date"], p["regio"]) == (ds, reg))
+    return _lo_write("con", keep, "Joc: desclava %s del Contemporanis (%s%s)" % (gone["name"], ds, _lo_nom_regio(reg)))
 
 # --------------------------------------------------------------------------
 # Aniversaris propers (des de PEOPLE)

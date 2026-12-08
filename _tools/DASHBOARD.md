@@ -24,8 +24,8 @@ tens alguna altra cosa a mig editar, un commit ampli se l'enduria pel mig.
 |---|---|
 | Afegir una persona | `db.js` |
 | Actualitzar les descripcions des de Wikidata | `db.js` |
-| Clavar un dia del «Personatge del dia» (`PD_PINNED`) | `joc.html` |
-| Clavar un dia del «Contemporanis» (`CON_PINNED`) | `joc.html` |
+| Clavar un dia del «Personatge del dia» (`LIVEOPS.pd`) | `liveops.js` |
+| Clavar un dia del «Contemporanis» (`LIVEOPS.con`) | `liveops.js` |
 | Afegir, tancar, anotar o esborrar una entrada del backlog | `BACKLOG.md` |
 
 ⚠️ **La BD és `db.js`** (constant `DB_FILE`). Fins al 14 de novembre de 2026 vivia dins de
@@ -208,16 +208,27 @@ clava'l. Els dies passats no es toquen ni es poden desclavar.
 
 | | Personatge del dia | Contemporanis |
 |---|---|---|
-| Bloc al `joc.html` | `PD_PINNED` | `CON_PINNED` |
-| El valor és | un QID | un objecte `{qid,name,by,dy}` |
+| Llista a `liveops.js` | `pd` | `con` |
+| Cada entrada porta | `{dia, regio?, qid, nota}` | `{dia, regio?, qid, name, by, dy, desc…}` |
 | D'on surt la gent | Wikidata | la nostra BD |
+
+**`liveops.js` (8/12/2026)**: abans eren `PD_PINNED` i `CON_PINNED` dins del `joc.html`. Ara és un fitxer a
+part, script clàssic com `db.js` (`const LIVEOPS={pd:[…],con:[…]}`, una entrada per línia), i el dashboard
+només toca aquest fitxer. Pensat per créixer: cada joc nou amb dies especials hi tindrà la seva llista.
+
+**Regió**: cada calendari té un selector **Tothom / Catalunya / Espanya**. Un dia pot tenir un clavat de
+Tothom i un per regió; **el de la regió guanya**, només per a qui juga des d'allà (`regioAra()` al PdD,
+`regioJoc('con')` al Contemporanis: la regió surt de l'idioma, com tota la resta de contingut local). Mirant
+una regió, els dies que només tenen el de Tothom surten amb vora terracota. La llista de sota els ensenya tots,
+amb l'etiqueta CAT/ES; clicar-ne un posa el selector a la seva regió. La clau és **`(dia, regio)`**: treure el
+de CAT no toca el de Tothom.
 
 La diferència ve del joc, no del dashboard: «Contemporanis» arrenca de manera síncrona i no
 parla amb Wikidata, així que el pin s'ha de portar els anys a sobre. El detall, a
 `ESTRATEGIA_JOC.md`.
 
-⚠️ `CON_PINNED` desa **text** dins de cometes simples, i per això `name` i `desc` passen per
-`_js_str()`. El `PD_PINNED` només guarda un QID i mai va tenir aquest problema: una «Joana
+⚠️ Les entrades desen **text** dins de cometes simples (`name`/`desc` al `con`, `nota` al `pd`), i per això
+passen per `_js_str()`: una «Joana
 d'Arc» amb apòstrof recte deixaria el joc en blanc.
 
 ⚠️ Al Contemporanis es rebutja qui no tingui any de naixement, perquè el joc no en pot
@@ -235,7 +246,7 @@ només deixa la feina feta: res queda clavat fins que prems el botó. Si aquell 
 clavat, el suggeriment **no el trepitja**.
 
 ⚠️ Els homenatges del **Contemporanis** porten nom i descripció a dins (no van a Wikidata en temps real):
-`_con_line()` hi escriu també `name_es`, `desc_es`, `name_en` i `desc_en` (de `resolve_person`, la mateixa norma
+`_lo_con_line()` hi escriu també `name_es`, `desc_es`, `name_en` i `desc_en` (de `resolve_person`, la mateixa norma
 que a `PEOPLE`), i el check del CI «Contingut en castellà i anglès» els exigeix.
 
 ## Estadístiques dels jocs: `gen_stats.py` (4/12/2026)

@@ -1243,6 +1243,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      que n'era una copia generada i es podia quedar endarrerida. Deixa window.HB_DATA amb
      PEOPLE i EVENTS, que es tot el que necessiten els jocs. Veure la capçalera de db.js. -->
 <script src="db.js"></script>
+<!-- El calendari de dies especials dels jocs (8/12/2026): l'escriu el dashboard. Abans era PD_PINNED i CON_PINNED,
+     dins d'aquest fitxer. Script clàssic, com db.js: la const LIVEOPS queda visible per a l'script de sota. -->
+<script src="liveops.js"></script>
 <!-- personatges.js (l'índex d'IDs de Wikidata del Personatge del dia i del Memory, ~820 KB) ja NO es
      carrega aquí: es demana quan cal (carregaPersonatges()), així no fa esperar la pàgina dels jocs. -->
 <script>
@@ -2129,6 +2132,18 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     return regioAra();
   }
   function esDeRegio(o,reg){ return !o.regio || String(o.regio).split(',').indexOf(reg)>=0; }
+  // ---- Liveops (8/12/2026): què té d'especial un dia, des de liveops.js (l'escriu el dashboard) ----
+  // L'entrada de la regió de qui juga MANA sobre la de tothom; la d'una altra regió no hi compta (la Diada,
+  // només a Catalunya). Sense liveops.js (o sense entrada), null: el dia va com sempre.
+  function liveop(joc, ds, reg){
+    const L=(typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS[joc])||[]; let glob=null;
+    for(let i=0;i<L.length;i++){
+      const e=L[i]; if(!e||e.dia!==ds) continue;
+      if(!e.regio){ if(!glob) glob=e; }
+      else if(reg&&String(e.regio).split(',').indexOf(reg)>=0) return e;
+    }
+    return glob;
+  }
   // L'índex de personatges (personatges.js → window.HB_PERSONATGES, ~820 KB), que només fan servir el
   // Personatge del dia i el Memory. Abans era un <script> normal a la capçalera i la pàgina dels jocs
   // esperava a baixar-lo sencer abans de pintar res (29/11/2026). Es demana UN cop; si falla, llista buida
@@ -3126,7 +3141,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function imgUrl(e){ const c=e.claims&&e.claims.P18; if(!c||!c.length) return null; const dv=c[0].mainsnak&&c[0].mainsnak.datavalue; if(!dv) return null; return COMMONS+encodeURIComponent(String(dv.value).replace(/ /g,'_'))+'?width=500'; }
     function itemQids(e,prop,max){ const c=e.claims&&e.claims[prop]; if(!c) return []; const out=[]; for(let i=0;i<c.length;i++){ const v=c[i].mainsnak&&c[i].mainsnak.datavalue&&c[i].mainsnak.datavalue.value; if(v&&v.id){ out.push(v.id); if(out.length>=max) break; } } return out; }
     function lbl(o){ return wdPick(o); }   // en l'ordre de wdLangs() (o.mul inclos)
-    // trusted=true per als homenatges de PD_PINNED: la tria l'ha fet una persona, no la llavor, i
+    // trusted=true per als homenatges clavats (liveops.js): la tria l'ha fet una persona, no la llavor, i
     // el filtre de sitelinks (ca I es I en) tombaria justament les perles locals que volem destacar.
     // El que NO es relaxa mai: humà, any de naixement i etiqueta — sense això la fitxa no es pot pintar.
     function isValid(e,trusted){
@@ -3179,7 +3194,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         gender:gender,
         occ:occQ.map(function(q){ const it=names[q]||{}; return (female && it.female) ? it.female : it.label; }).filter(Boolean),
         country:couQ.map(function(q){ return (names[q]||{}).label; }).filter(Boolean),
-        wiki:site.url||('https://www.wikidata.org/wiki/'+qid)   // sense article a ca/es/en (cas PD_PINNED): la fitxa de Wikidata
+        wiki:site.url||('https://www.wikidata.org/wiki/'+qid)   // sense article a ca/es/en (cas d'un dia clavat): la fitxa de Wikidata
       };
     }
     // Selecció determinista des de l'índex offline (personatges.js → window.HB_PERSONATGES).
@@ -3192,19 +3207,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(!isValid(e,trusted)) return null;
       return build(e,qid);
     }
-    // Calendari d'homenatges: data (AAAA-MM-DD, hora local) -> QID. Té prioritat sobre la llavor
+    // Calendari d'homenatges: liveop('pd',…) (liveops.js, l'escriu el dashboard). Té prioritat sobre la llavor
     // del dia; els dies que no hi surten segueixen sent aleatoris. Doc a ESTRATEGIA_JOC.md.
-    const PD_PINNED={
-      '2026-08-19':'Q733621',    // Juan Tamariz — mag, mort el 18/08/2026
-      '2026-09-02':'Q1523',    // Ramsès II — Tercer faraó de la dinastia XIX d’Egipte
-      '2026-10-27':'Q969725',    // Harry Kane — Futbolista anglès
-      '2026-12-02':'Q123351',    // Michael Caine — Actor anglès
-      '2026-12-03':'Q310539'    // Don Omar — Músic porto-riqueny
-    };
     async function pickDaily(ds){
       // L'homenatge va ABANS de la llavor i de la comprovació de la llista: no depèn del pool
       // offline, i si Wikidata no respon es cau a la tria aleatòria en lloc de deixar el dia buit.
-      const forced=PD_PINNED[ds];
+      const pdPin=liveop('pd',ds,regioAra()), forced=pdPin?pdPin.qid:null;
       // ⚠️ I va abans del CAU. Mirar el cau primer era un bug: si algú havia obert el joc
       // aquell dia abans que el pin fos viu, es quedava l'aleatori 24 h i clavar un dia no
       // servia de res (va passar amb en Josep Pla el 31/08/2026). Si el dia està clavat i el
@@ -3968,25 +3976,20 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     // Calendari d'homenatges del Contemporanis: data (AAAA-MM-DD, hora local) -> algu que ha de
     // sortir SI O SI en una de les 5 parelles del dia. Els dies que no hi surten no canvien gens.
-    // Germa del PD_PINNED del «Personatge del dia», pero amb una diferencia que mana el disseny:
+    // Germa del calendari del «Personatge del dia», pero amb una diferencia que mana el disseny:
     // aquell joc beu de WIKIDATA i aquest de la NOSTRA BD, i start() es SINCRON. Per aixo el pin
     // porta les dades a sobre en comptes d'anar-les a buscar: ni xarxa, ni esperes, ni haver
     // d'afegir l'homenatjat a PEOPLE —que el faria sortir tambe al cronograma i als altres dos
     // jocs cronologics, cosa que un homenatge d'un dia no ha de fer.
     //   by = any de naixement · dy = any de mort, o null si es viu
     //   approx:true si la data no es fiable a l'any (veure APX_GAP); per a figures actuals, no cal
-    const CON_PINNED={
-      '2026-10-27':{qid:'Q37181',name:'Luiz Inácio Lula da Silva',name_es:'Luiz Inácio Lula da Silva',by:1945,dy:null,desc:'35è i 39è president del Brasil',desc_es:'35.º y 39.º presidente de la República Federativa del Brasil',name_en:'Luiz Inácio Lula da Silva',desc_en:'35th and 39th president of Brazil'},
-      '2026-10-28':{qid:'Q210735',name:'Tomás de Torquemada',name_es:'Tomás de Torquemada',by:1420,dy:1498,desc:'Frare dominic i inquisidor castellà',desc_es:'Fraile dominico e inquisidor general castellano',name_en:'Tomás de Torquemada',desc_en:'Castilian Dominican friar and inquisitor'},
-      '2026-11-13':{qid:'Q464300',name:'Eva Gonzalès',name_es:'Eva Gonzalès',by:1849,dy:1883,desc:'Pintora francesa',desc_es:'Pintora francesa',name_en:'Eva Gonzalès',desc_en:'French painter'},
-      '2026-11-27':{qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
-      '2026-12-03':{qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'}
-    };
+    // El calendari ara és liveop('con',…), a liveops.js: {dia, regio?, qid, name, by, dy, approx?, desc, …_es, …_en}.
     // Entitat jugable a partir d'una entrada del calendari, amb la mateixa forma que les de beings().
     function pinnedBeing(ds){
       // localitza: name_es/desc_es al seu lloc si la pagina va en castella (com HB_DATA). Sobre una
       // COPIA: el calendari es consulta cada dia i no s'ha de quedar modificat.
-      const q=CON_PINNED[ds]&&marcaPseudo(localitza(Object.assign({},CON_PINNED[ds]))); if(!q||typeof q.by!=='number') return null;
+      const e=liveop('con',ds,regioJoc('con'));
+      const q=e&&marcaPseudo(localitza(Object.assign({},e))); if(!q||typeof q.by!=='number') return null;
       const NOW=nowYear(), viu=(q.dy==null);
       return {uid:'pin:'+q.qid, type:'person', kind:'person', desc:q.desc||'', id:'pin_'+q.qid, name:q.name, by:q.by, dy:viu?NOW:q.dy,
         alive:viu, approx:!!q.approx, apxN:!!q.approx, apxM:!!q.approx,
@@ -4100,7 +4103,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         : (takeNo(false,pinEnt.uid)||take(SY,false,pinEnt.uid));
       for(let i=0;i<5;i++){
         // Si l'homenatjat no te cap parella jugable, pinPair es null i el torn va com sempre:
-        // un homenatge impossible no ha de deixar el dia sense ronda (mateix criteri que PD_PINNED).
+        // un homenatge impossible no ha de deixar el dia sense ronda (mateix criteri que el Personatge del dia).
         if(i===pinSlot && pinPair){ out.push(pinPair); continue; }
         let p=null;
         if(wantYes[i]){ p=take(SY,false); if(!p) p=takeNo(false); }
@@ -4263,7 +4266,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
 
     // Hook de depuració per als tests (no afecta el joc).
-    try{ window.__CON={ round:function(ds){ ds=ds||todayStr(); return buildRound(mulberry32(seedFromStr('con:'+ds)),ds); }, pinned:CON_PINNED }; }catch(_){}
+    try{ window.__CON={ round:function(ds){ ds=ds||todayStr(); return buildRound(mulberry32(seedFromStr('con:'+ds)),ds); }, pin:function(ds){ return liveop('con',ds,regioJoc('con')); }, dies:function(){ return ((typeof LIVEOPS!=='undefined'&&LIVEOPS.con)||[]).map(function(e){ return e.dia; }); } }; }catch(_){}
 
     return {
       mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'contemporanis'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',conEsc); start(); },

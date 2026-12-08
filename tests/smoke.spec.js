@@ -848,25 +848,26 @@ test.describe('Abans o després?', () => {
 });
 
 // ─── Contemporanis: dies clavats ─────────────────────────────────────────────
-// El calendari CON_PINNED (data → algu que ha de sortir si o si) s'exposa al hook de
-// depuracio, aixi que el test NO depen de qui hi hagi clavat: recorre el que hi ha.
+// El calendari (liveops.js, llista `con`: data → algu que ha de sortir si o si) s'exposa al hook de
+// depuracio, aixi que el test NO depen de qui hi hagi clavat: recorre el que hi ha. pin(ds) ja tria
+// l'entrada que toca a la regio del test (la d'una altra regio no hi compta).
 // Es compara per QID i no per nom, perque si l'homenatjat ja es a la nostra BD la ronda
 // fa servir la seva entitat de la BD, amb el nom de la BD i no el del calendari.
 
 test.describe('Contemporanis: dies clavats', () => {
   test('cada dia clavat porta el seu homenatjat a la ronda', async ({ page }) => {
     await page.goto(JOC);
-    const pinned = await page.evaluate(() => (window.__CON && window.__CON.pinned) || {});
-    const dies = Object.keys(pinned);
+    const dies = await page.evaluate(() => [...new Set((window.__CON && window.__CON.dies()) || [])]);
     test.skip(dies.length === 0, 'no hi ha cap dia clavat al calendari');
 
     for (const d of dies) {
-      const qids = await page.evaluate((ds) => {
-        const r = window.__CON.round(ds);
-        return r ? r.flatMap(p => [p.a, p.b]).map(b => (b.crono && b.crono.qid) || null) : null;
+      const r = await page.evaluate((ds) => {
+        const pin = window.__CON.pin(ds), ronda = window.__CON.round(ds);
+        return { qid: pin && pin.qid, qids: ronda ? ronda.flatMap(p => [p.a, p.b]).map(b => (b.crono && b.crono.qid) || null) : null };
       }, d);
-      expect(qids, `la ronda del ${d} no s'ha pogut construir`).not.toBeNull();
-      expect(qids, `el dia clavat ${d} no porta ${pinned[d].qid}`).toContain(pinned[d].qid);
+      if (!r.qid) continue;   // nomes d'una altra regio: aquest dia, aqui, va com sempre
+      expect(r.qids, `la ronda del ${d} no s'ha pogut construir`).not.toBeNull();
+      expect(r.qids, `el dia clavat ${d} no porta ${r.qid}`).toContain(r.qid);
     }
   });
 
@@ -876,7 +877,7 @@ test.describe('Contemporanis: dies clavats', () => {
       const lliure = '2026-12-25';            // no es al calendari; si algun dia hi es, canvia'l
       const key = x => x.map(p => p.a.name + '|' + p.b.name).join('//');
       const a = window.__CON.round(lliure), b = window.__CON.round(lliure);
-      return { hiEs: Object.keys(window.__CON.pinned).includes(lliure), a: a && key(a), b: b && key(b) };
+      return { hiEs: window.__CON.dies().includes(lliure), a: a && key(a), b: b && key(b) };
     });
     expect(r.hiEs, 'tria un dia que no sigui al calendari per a aquest test').toBe(false);
     expect(r.a).not.toBeNull();
