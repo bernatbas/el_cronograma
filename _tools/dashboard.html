@@ -239,13 +239,14 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 #avnou{white-space:nowrap;width:auto;padding:0 9px}
 #avlist .num{white-space:nowrap}
 #tab-avisos textarea{resize:vertical;font:inherit;font-size:13px}
-/* Gent fixada (8/12/2026): calendari de tots els jocs, i el dia obert a la dreta */
+/* Contingut (8/12/2026): calendari de tots els jocs, i el dia obert a la dreta */
 .day .pds{position:absolute;bottom:4px;display:flex;gap:2px}
 .day .pds i{width:4px;height:4px;border-radius:50%;background:#fff;opacity:.9}
 .day .sg{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
 .day .av{position:absolute;top:0;left:7px;right:7px;height:3px;border-radius:0 0 2px 2px;background:var(--warn)}
 .consug .sug.av{background:var(--warn-bg)}
 .consug .sug.av:hover{border-color:var(--warn)}
+#anniv{max-height:402px;overflow-y:auto}   /* 10 files de 40px (+ la vora); la resta, amb scroll intern */
 #anniv .row{cursor:pointer}
 #anniv .row:hover{background:var(--soft)}
 .consug{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
@@ -391,7 +392,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
   <nav class="nav">
     <a href="#general" data-tab="general">General</a>
     <a href="#avisos" data-tab="avisos">Avisos</a>
-    <a href="#contemporanis" data-tab="contemporanis">Gent fixada</a>
+    <a href="#contingut" data-tab="contingut">Contingut</a>
     <a href="#analytics" data-tab="analytics">Analytics</a>
   </nav>
   <div class="tb-right">
@@ -575,9 +576,9 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
 
   </div><!-- /tab-general -->
 
-  <div class="tabpane" id="tab-contemporanis" hidden>
+  <div class="tabpane" id="tab-contingut" hidden>
   <section id="calendari-con">
-    <div class="shead"><h2>Gent fixada</h2>
+    <div class="shead"><h2>Contingut</h2>
       <span class="hint sub" title="Clica un dia: hi veuràs els aniversaris rodons d'aquell dia i els sis jocs. Tria o cerca una persona i afegeix-la als jocs que vulguis; la resta de la partida la tria l'algoritme. Màxim: Personatge del dia 1, Contemporanis 10 (5 parelles), Ordena 5, Abans o després 5 (les primeres cartes), Memory 5, Bingo 9 (una per casella). Si no hi caben tots, el joc en descarta els mínims i t'ho diu. Els dies en blanc no canvien gens.">clica un dia per fixar-hi gent</span>
       <span class="hint" id="conhint">—</span></div>
     <div class="card pad">
@@ -625,7 +626,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       </div>
     </div>
   </section>
-  </div><!-- /tab-contemporanis -->
+  </div><!-- /tab-contingut -->
 
   <!-- Avisos (liveops fase 2, 8/12/2026): el popup dels jocs. Viuen a liveops.js (llista `avisos`). -->
   <div class="tabpane" id="tab-avisos" hidden>
@@ -765,7 +766,8 @@ function showTab(name){
 }
 function tabFromHash(){
   let h=(location.hash||"").replace("#","");
-  if(h === "personatgedia") h = "contemporanis";   // la tab del PdD es va fondre amb «Gent fixada» (8/12/2026)
+  // Noms vells de la pestanya: «Personatge del dia» i després «Gent fixada» (#contemporanis), ara «Contingut» (8/12/2026)
+  if(h === "personatgedia" || h === "contemporanis") h = "contingut";
   return document.getElementById("tab-"+h) ? h : "general";
 }
 window.addEventListener("hashchange", function(){ showTab(tabFromHash()); });
@@ -1017,7 +1019,7 @@ async function annotateItem(title, note){
   } catch(e){ alert("No s'ha pogut connectar."); }
 }
 
-/* ---------- helpers de calendari (Gent fixada) ---------- */
+/* ---------- helpers de calendari (Contingut) ---------- */
 /* Liveops per regio: cada dia pot tenir un clavat de Tothom i un per regio. */
 const REG_NOM = {"":"Tothom", cat:"Catalunya", es:"Espanya"};
 const REG_CURT = {cat:"CAT", es:"ES"};
@@ -1032,7 +1034,7 @@ function pdLabel(ds){
 
 function isPast(ds){ return ds < iso(new Date()); }
 
-/* ---------- Gent fixada (8/12/2026): pensat per DIES, no per jocs ----------
+/* ---------- Contingut (abans «Gent fixada», 8/12/2026): pensat per DIES, no per jocs ----------
    Esquerra: el calendari amb TOTS els jocs alhora (un punt per joc amb gent fixada, i un punt blau si el dia té
    un suggeriment). Dreta: el dia obert i res més: els seus suggeriments (dies internacionals i aniversaris rodons,
    que valen per a tots els jocs), un cercador i els sis jocs en files. Tries o cerques una persona UN cop i
@@ -1057,7 +1059,7 @@ function conMsg(txt){ const m=el("conmsg"); if(!txt){ m.hidden=true; return; } m
 function fixDia(ds, reg){ return CON_ALL.filter(function(p){ return p.date === ds && regDe(p) === reg; }); }
 function deJoc(ps, j){ return ps.filter(function(p){ return (p.joc || "con") === j; }); }
 function noms(ps){ return ps.map(function(p){ return p.name; }).join(", "); }
-// Els suggeriments de Gent fixada són NOMÉS de gent (aniversaris rodons). Els dies internacionals són un tema, i
+// Els suggeriments de Contingut són NOMÉS de gent (aniversaris rodons). Els dies internacionals són un tema, i
 // un tema es comunica amb un avís: viuen a la pestanya Avisos (decisió d'en Bernat, 8/12/2026).
 function suggDia(ds){ return {dies: [], pers: ANNIV.filter(function(a){ return a.date === ds; })}; }
 function conYears(p){
@@ -1849,7 +1851,7 @@ async function boot(){
   AVISOS = av.live ? av.data : [];
   renderAvisos(); renderAvDies();
   if(CON_SEL) renderSug(CON_SEL);
-  renderConCal();                  // les marques d'avís del calendari de Gent fixada
+  renderConCal();                  // les marques d'avís del calendari de Contingut
 
   carregaGent();
   api("/dies").then(function(r){    // sense esperar: el primer cop va a Wikidata
@@ -1863,7 +1865,7 @@ async function boot(){
 
 el("refresh").addEventListener("click", boot);
 
-/* Gent fixada */
+/* Contingut */
 el("concal").addEventListener("click", function(e){
   const d = e.target.closest(".day");
   if(!d || d.classList.contains("out") || d.classList.contains("past") || !d.dataset.d) return;

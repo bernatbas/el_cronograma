@@ -206,13 +206,13 @@ les diferències i en Bernat decideix.
 
 ## Els calendaris dels jocs
 
-**Una sola pestanya, «Gent fixada», pensada per DIES** (8/12/2026; abans el Personatge del dia en tenia una de
-pròpia, i l'enllaç antic `#personatgedia` hi porta). Esquerra: el calendari amb **tots els jocs alhora** (un punt
+**Una sola pestanya, «Contingut», pensada per DIES** (8/12/2026; es va dir «Gent fixada» unes hores, i abans el
+Personatge del dia en tenia una de pròpia: `#personatgedia` i `#contemporanis` porten a `#contingut`). Esquerra: el calendari amb **tots els jocs alhora** (un punt
 blanc per joc amb gent fixada, un punt blau si el dia té un aniversari rodó, una ratlla daurada a dalt si hi
 ha un **avís**: per coordinar-los, l'avís surt a dalt de tot del dia obert i clicar-lo l'obre a Avisos). Dreta: el dia obert i res més: els seus
 suggeriments de gent (aniversaris rodons, valen per a tots els jocs), un cercador i els **sis jocs en
 files** amb la seva gent i el diagnòstic. Sota el calendari, la llista d'**aniversaris rodons** dels propers 12
-mesos: clicar-ne un porta el calendari al seu mes i obre el dia amb la persona ja triada. Es tria una persona (suggeriment o cerca) un cop i es fa «+ Afegeix» als jocs
+mesos (10 files visibles, la resta amb scroll intern): clicar-ne un porta el calendari al seu mes i obre el dia amb la persona ja triada. Es tria una persona (suggeriment o cerca) un cop i es fa «+ Afegeix» als jocs
 que es vulgui; la persona es queda triada. El PdD (màxim 1) escriu a `/api/pinned/*` i no té diagnòstic; la resta, a
 `/api/conpinned/*`. El diagnòstic és un sol iframe del joc per dia, que pregunta el `tema` de cada joc. Els dies
 passats no es toquen ni es poden desclavar.
