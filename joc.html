@@ -10,7 +10,10 @@
 if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   window.dataLayer=window.dataLayer||[];
   window.gtag=function(){dataLayer.push(arguments);};
-  gtag('js',new Date());gtag('config','G-0L1N4BT3QQ');
+  gtag('js',new Date());
+  // Títol FIX en català (8/12/2026): la pàgina el tradueix (doc_title) i GA el partia per idioma
+  // («Jocs» / «Juegos»), com abans les adreces /es/. L'idioma ja es veu per la propietat `idioma`.
+  gtag('config','G-0L1N4BT3QQ',{page_title:'Babilinia · Jocs'});
   var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-0L1N4BT3QQ';document.head.appendChild(s);
 }
 </script>
