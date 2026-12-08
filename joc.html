@@ -4557,7 +4557,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Al final, cada nom porta al cronograma d'aquella persona (si en té fitxa).
       const viaCrono=final&&kq>=0&&G.deck[kq].p.crono;
       return '<'+(final&&!viaCrono?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on'+(pl===wk?' cmd':''):(final?' buit':''))+'" data-c="'+ci+'"'+(viaCrono?' data-k="'+kq+'"':'')+'>'
-        +(nm?'<span class="bsum">'+esc((L.k?L.k+' · ':'')+L.v)+'</span>'
+        +(nm?'<span class="bsum">'+esc(L.v)+'</span>'   // plena: sense «Va morir», «Àmbit»… (8/12/2026): ja no cal el detall
             :(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':''))
         +nm+'</'+(final&&!viaCrono?'div':'button')+'>';
     }
