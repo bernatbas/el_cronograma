@@ -902,7 +902,7 @@ test.describe('Bingo', () => {
   test('es juga fins al final: bingo, popup de resultat i queda desat', async ({ page }) => {
     test.setTimeout(60_000);
     await obreBingo(page);
-    const G = await page.evaluate(() => { const g = window.__BINGO.gen(); return { n: g.cells.length, sol: g.sol, primer: g.deck[0].p.name }; });
+    const G = await page.evaluate(() => { const g = window.__BINGO.gen(); return { n: g.cells.length, sol: g.sol, primer: g.deck[0].p.curt || g.deck[0].p.name };   // a la franja surt el nom curt (db.js `curt`) si en té });
     await expect(page.locator('.binboard .bcell')).toHaveCount(G.n);
     await expect(page.locator('.binhead .nm')).toHaveText(G.primer);   // el generador del test és el del joc
     const ultim = Math.max(...G.sol);

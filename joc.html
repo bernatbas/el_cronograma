@@ -2278,6 +2278,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     pop.querySelector('.descx').addEventListener('click',tancaDesc);
   }
 
+  // `curt` (8/12/2026): el nom curt de db.js, per a on hi ha poc espai (la fila de l'Ordena, les cartes del Contemporanis,
+  // el Bingo). Qui el pinta fa `it.curt||it.name`; el globus de la descripció (obreDesc) ensenya sempre el nom sencer.
   function buildPool(reg){
     const pool=[];
     (HB_DATA.EVENTS||[]).forEach(e=>{
@@ -2289,8 +2291,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Data que no ens crèiem del tot (veure APX_GAP). Des del 29/11/2026 la BD diu QUINA punta
       // (approx_on: 'naix'/'mort'; sense el camp, totes dues): la carta de la data segura és normal.
       const apN=!!p.approx&&p.approx_on!=='mort', apM=!!p.approx&&p.approx_on!=='naix';
-      if(typeof p.birth==='number') pool.push({key:'pe:'+p.id+':b',kind:'person',anchor:'naix',name:p.name,year:p.birth,approx:apN,desc:p.desc,wd:p.wd,wiki:p.wiki});
-      if(typeof p.death==='number') pool.push({key:'pe:'+p.id+':d',kind:'person',anchor:'mort',name:p.name,year:p.death,approx:apM,desc:p.desc,wd:p.wd,wiki:p.wiki});
+      if(typeof p.birth==='number') pool.push({key:'pe:'+p.id+':b',kind:'person',anchor:'naix',name:p.name,curt:p.curt||'',year:p.birth,approx:apN,desc:p.desc,wd:p.wd,wiki:p.wiki});
+      if(typeof p.death==='number') pool.push({key:'pe:'+p.id+':d',kind:'person',anchor:'mort',name:p.name,curt:p.curt||'',year:p.death,approx:apM,desc:p.desc,wd:p.wd,wiki:p.wiki});
     });
     return pool;
   }
@@ -3409,7 +3411,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function isSorted(o){ for(let i=1;i<o.length;i++){ if(o[i].year<=o[i-1].year) return false; } return true; }
     // Meta nomes per a persones (naixement/mort); els esdeveniments no porten cap etiqueta.
     function meta(it){ if(it.kind==='event') return ''; return it.anchor==='naix'?t('meta_birth'):t('meta_death'); }
-    function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm" data-desc="1">'+it.name+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
+    function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm" data-desc="1">'+(it.curt||it.name)+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
 
     function render(){
       root.innerHTML='<div class="ordwrap"><div class="ordbar"><span>'+t('oldest')+'</span></div><div class="ordlist"></div><div class="ordbar ordbot"><span>'+t('newest')+'</span></div><div class="ordfoot"><button class="cta" id="ordsubmit">'+t('ord_submit')+'</button></div></div>';
@@ -3999,7 +4001,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(!esDeRegio(p,reg)) return;
         if(typeof p.birth!=='number') return;
         const alive=(typeof p.death!=='number');
-        out.push({uid:'pe:'+p.id, type:'person', kind:'person', desc:p.desc, wiki:p.wiki, id:p.id, name:p.name, by:p.birth, dy:alive?NOW:p.death, alive:alive, approx:!!p.approx,
+        out.push({uid:'pe:'+p.id, type:'person', kind:'person', desc:p.desc, wiki:p.wiki, id:p.id, name:p.name, curt:p.curt||'', by:p.birth, dy:alive?NOW:p.death, alive:alive, approx:!!p.approx,
           apxN:!!p.approx&&p.approx_on!=='mort', apxM:!!p.approx&&p.approx_on!=='naix',
           crono:(p.wd?{qid:p.wd,name:p.name,birth:p.birth,death:(typeof p.death==='number'?p.death:null),img:null,desc:p.desc||''}:null)});
       });
@@ -4125,7 +4127,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function card(b, reveal, flash, ysz, dors){
       const yr=reveal?yearsLabel(b):'<span class="q">?</span>';
       const cls='itemcard con'+(flash?(' '+flash):'')+(dors?' dors':'');
-      return '<div class="'+cls+'"><div class="nm" data-desc="1" role="button" tabindex="0" data-u="'+b.uid+'">'+b.name+'</div><div class="yr'+(reveal?' reveal':'')+(ysz||'')+'">'+yr+'</div></div>';
+      return '<div class="'+cls+'"><div class="nm" data-desc="1" role="button" tabindex="0" data-u="'+b.uid+'">'+(b.curt||b.name)+'</div><div class="yr'+(reveal?' reveal':'')+(ysz||'')+'">'+yr+'</div></div>';
     }
     // Pista (01/12/2026): tocar el nom obre el globus comú (obreDesc), com a l'«Abans o després?» i l'«Ordena»:
     // resum de la Viquipèdia per a les persones, amb anys i segles tapats mentre la resposta és «?».
@@ -4215,7 +4217,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         for(let i=0;i<round.length;i++){
           const pr=round[i];
           const ok=marks[i]!==false;
-          const label=pr.a.name+' · '+pr.b.name;
+          const label=(pr.a.curt||pr.a.name)+' · '+(pr.b.curt||pr.b.name);
           // TOTES les parelles porten al cronograma, encertades o no (16/11/2026). Abans nomes les
           // fallades, i duien un 📅 per dir-ho; ara que ho son totes, l'icona sobra.
           const cls='concrono '+(ok?'okrow':'failrow');
@@ -4582,7 +4584,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function headHTML(cur){
       return '<div class="binhead">'
         +'<div class="binwho"><div class="binnmw"><span class="binnw"><span class="binn" aria-label="'+t('bin_left_aria')+'">'+queden()+'</span></span>'
-          +'<div class="nm" data-desc="1" role="button" tabindex="0">'+esc(cur.p.name)+'</div></div>'
+          +'<div class="nm" data-desc="1" role="button" tabindex="0">'+esc(cur.p.curt||cur.p.name)+'</div></div>'
           +'<button class="endbtn clar binwild" type="button" title="'+t('bin_wild_t')+'"'+(wild?'':' disabled')+'>🃏 '+t('bin_wild')+'</button></div>'
         +'<div class="binskipw"><button class="binskip" type="button">'+t('bin_skip')+ICO_SALTA+'</button>'
           +'<div class="binleft">'+t('bin_left',{n:queden()-1})+'</div></div>'
