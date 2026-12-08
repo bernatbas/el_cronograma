@@ -1299,9 +1299,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       copied:'Copiat! ✅',
       retry:'Torna-ho a provar',
       close:'Tanca',
-      avis_bingo_tit:'Oju! Ara també pots jugar al Bingo!',
-      avis_bingo_txt:'La història avança ràpid i nosaltres intentem estar al dia. Seguim treballant per millorar, perquè aprenguis i demostris el que saps.',
-      avis_bingo_btn:'Prova’l',
       // Globus de l'«Abans o després?» quan no tenim descripció. La de persones convida a escriure-la
       // a Wikidata (és d'on venen); la d'esdeveniments no, perquè aquests els escrivim nosaltres.
       font_wiki:'Viquipèdia',
@@ -1536,9 +1533,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       copied:'¡Copiado! ✅',
       retry:'Vuelve a intentarlo',
       close:'Cerrar',
-      avis_bingo_tit:'¡Ojo! ¡Ahora también puedes jugar al Bingo!',
-      avis_bingo_txt:'La historia avanza rápido y nosotros intentamos estar al día. Seguimos trabajando para mejorar, para que aprendas y demuestres lo que sabes.',
-      avis_bingo_btn:'Pruébalo',
       font_wiki:'Wikipedia',
       desc_none_person:'Lo siento, todavía no tenemos descripción. Cuando acabes la partida puedes colaborar con Wikidata y añadir una tú.',
       desc_none:'Lo siento, todavía no tenemos descripción.',
@@ -1768,9 +1762,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       copied:'Copied! ✅',
       retry:'Try again',
       close:'Close',
-      avis_bingo_tit:'Heads up! You can now play Bingo too!',
-      avis_bingo_txt:'History moves fast and we try to keep up. We keep working to improve, so you can learn and show what you know.',
-      avis_bingo_btn:'Try it',
       font_wiki:'Wikipedia',
       desc_none_person:'Sorry, we don’t have a description yet. When you finish the game you can help out on Wikidata and add one yourself.',
       desc_none:'Sorry, we don’t have a description yet.',
@@ -2456,45 +2447,73 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     return ov;
   }
   function tancaPopup(){ document.querySelectorAll('.jpop').forEach(function(x){ x.remove(); }); }
-  // L'usuari tanca un popup (✕, fons o Escape). Si era el del resultat, toca l'avís de joc nou (veure avisNou).
+  // L'usuari tanca un popup (✕, fons o Escape). Si era el del resultat, toca l'avís del dia, si n'hi ha (veure avisNou).
   function tancaPerUsuari(){
     const eraRes=!!document.querySelector('.jpop.jres'), eraAvis=!!document.querySelector('.jpop.javis');
     tancaPopup();
     if(eraRes) setTimeout(function(){ if(!document.querySelector('.jpop')) avisNou(); },500);
-    if(eraAvis){ avisVist('tanca'); if(!location.hash.replace(/^#\/?/,'')) destacaNou(); }
+    if(eraAvis){ const d=avisObert&&avisObert.desti; avisVist('tanca'); if(!location.hash.replace(/^#\/?/,'')) destacaNou(d); }
   }
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&document.querySelector('.jpop')) tancaPerUsuari(); });
-  // ===== Avís de joc nou (4/12/2026, el Bingo) =====
-  // O a la portada dels jocs, o en tancar el resultat d'un altre joc (mig segon després), el que arribi primer.
-  // Només fins a `fins` (data local de cada jugador): després ja no és nou. Només a qui no ha entrat mai al joc nou
-  // (no té cap partida desada) i NOMÉS a qui ja jugava abans (JA_JUGAVA, mirat en carregar la pàgina: per a qui no
-  // ha jugat mai a res, tot és nou). Es marca com a vist quan s'hi FA alguna cosa, «Prova'l» o tancar-lo (✕, fons,
-  // Escape): si el veus i recarregues sense tocar-lo, torna a sortir (4/12/2026, decisió d'en Bernat).
-  // `?avisnou` el força (per veure'l). Els tests (navigator.webdriver) no el veuen mai si no el forcen: un popup
-  // sorpresa es menjaria els clics. Per a un altre joc nou: canviar AVIS_NOU i les claus avis_<joc>_* del diccionari.
-  const AVIS_NOU={joc:'bingo', fins:'2026-12-05', vist:'hb_avis_bingo', partides:['hb_bin_prog','hb_bin_daily']};
-  const AVIS_FORCA=/[?&]avisnou(&|=|$)/.test(location.search);
-  const JA_JUGAVA=['hb_ad_daily','hb_ad_streak','hb_ord_daily','hb_ord_streak','hb_con_daily','hb_con_streak',
-    'hb_memory_state','hb_memory_streak','hb_personatge_streak'].some(function(k){ return readLS(k); });
-  function avisVist(accio){ writeLS(AVIS_NOU.vist,{date:todayStr(),accio:accio}); track('avis_nou',{joc:AVIS_NOU.joc,accio:accio}); }
+  // ===== Avisos (liveops fase 2, 8/12/2026; abans, l'avís fix del Bingo) =====
+  // Llista `avisos` de liveops.js, que escriu el dashboard: {id, des, fins, regio?, emoji?, desti?, tit, txt, btn, tit_es…}.
+  // Surt a la portada dels jocs o en tancar el resultat d'un joc (mig segon després), el que arribi primer, i UN de cada cop
+  // (el primer de la llista que toqui). Toca si: avui (data local) és entre `des` i `fins`; la regió quadra (sense `regio`,
+  // tothom; amb, només qui és d'allà: regioAra()); hi ha títol i text en l'idioma actiu (decisió d'en Bernat, 8/12/2026:
+  // un avís que no has escrit en castellà NO surt a qui juga en castellà); i no l'has vist. A TOTHOM, no només a qui ja
+  // jugava. Es marca com a vist (hb_avis_<id>) quan s'hi FA alguna cosa, el botó o tancar-lo (✕, fons, Escape): si el veus
+  // i recarregues sense tocar-lo, torna a sortir. `desti`: un joc (id de GAMES), 'cronograma' o res (llavors sense botó).
+  // `?avis=<id>` el força (el «Previsualitza» del dashboard): sense mirar dates, regió ni si ja l'has vist, i si no té
+  // text en l'idioma actiu, en català. Els tests (navigator.webdriver) no en veuen cap si no el forcen: un popup sorpresa
+  // es menjaria els clics.
+  const AVIS_FORCA=(location.search.match(/[?&]avis=([a-z0-9-]+)/)||[])[1]||null;
+  let avisObert=null;   // l'avís que hi ha a la pantalla ara mateix
+  function avisos(){ return (typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.avisos)||[]; }
+  let AVIS_PROVA=null;  // l'avís forçat amb ?avis=
+  // El text ve de liveops.js (l'escriu el dashboard): s'escapa sencer, no porta HTML.
+  function escA(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function avisTxt(a,k){ const v=LANG===I18N_DEFAULT?a[k]:a[k+'_'+LANG]; return v||(a===AVIS_PROVA?(a[k]||''):''); }
   function avisToca(){
-    if(AVIS_FORCA) return true;
-    if(navigator.webdriver || !JA_JUGAVA || todayStr()>AVIS_NOU.fins || readLS(AVIS_NOU.vist)) return false;
-    return !AVIS_NOU.partides.some(function(k){ return readLS(k); });
+    const L=avisos();
+    if(AVIS_FORCA){ AVIS_PROVA=L.find(function(a){ return a&&a.id===AVIS_FORCA; })||null; return AVIS_PROVA; }
+    if(navigator.webdriver) return null;
+    const avui=todayStr(), reg=regioAra();
+    for(let i=0;i<L.length;i++){
+      const a=L[i]; if(!a||!a.id||!a.des||!a.fins) continue;
+      if(avui<a.des||avui>a.fins) continue;
+      if(a.regio&&(!reg||String(a.regio).split(',').indexOf(reg)<0)) continue;
+      if(!avisTxt(a,'tit')||!avisTxt(a,'txt')) continue;
+      if(readLS('hb_avis_'+a.id)) continue;
+      return a;
+    }
+    return null;
+  }
+  function avisVist(accio){
+    const a=avisObert; if(!a) return; avisObert=null;
+    if(a!==AVIS_PROVA) writeLS('hb_avis_'+a.id,{date:todayStr(),accio:accio});
+    track('avis',{avis:a.id,accio:accio});
   }
   function avisNou(){
-    if(!avisToca() || location.hash==='#/'+AVIS_NOU.joc) return;
-    const g=GAMES.find(function(x){ return x.id===AVIS_NOU.joc; })||{};
-    const ov=obrePopup('javis','<div class="pinvemoji" aria-hidden="true">'+(g.ic||'')+'</div>'
-      +'<div class="pinvtitle">'+t('avis_'+AVIS_NOU.joc+'_tit')+'</div>'
-      +'<p class="pinvtext">'+t('avis_'+AVIS_NOU.joc+'_txt')+'</p>'
-      +'<div class="endbtns"><button class="endbtn" type="button" data-x="prova">'+t('avis_'+AVIS_NOU.joc+'_btn')+'</button></div>');
-    ov.querySelector('[data-x="prova"]').addEventListener('click',function(){ avisVist('prova'); tancaPopup(); location.hash='#/'+AVIS_NOU.joc; });
-    track('avis_nou',{joc:AVIS_NOU.joc,accio:'vist'});
+    const a=avisToca(); if(!a) return;
+    if(a.desti&&location.hash==='#/'+a.desti&&a!==AVIS_PROVA) return;   // ja hi ets
+    const g=GAMES.find(function(x){ return x.id===a.desti; })||{};
+    const emoji=a.emoji||g.ic||'';
+    const btn=a.desti?avisTxt(a,'btn'):'';
+    const ov=obrePopup('javis',(emoji?'<div class="pinvemoji" aria-hidden="true">'+escA(emoji)+'</div>':'')
+      +'<div class="pinvtitle">'+escA(avisTxt(a,'tit'))+'</div>'
+      +'<p class="pinvtext">'+escA(avisTxt(a,'txt'))+'</p>'
+      +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
+    avisObert=a;
+    const b=ov.querySelector('[data-x="ves"]');
+    if(b) b.addEventListener('click',function(){
+      avisVist('boto'); tancaPopup();
+      if(a.desti==='cronograma') location.href='/index.html'; else location.hash='#/'+a.desti;
+    });
+    track('avis',{avis:a.id,accio:'vist'});
   }
-  // A la portada, en tancar l'avís: la targeta del joc nou fa pampallugues un moment (la senyala).
-  function destacaNou(){
-    const c=document.querySelector('.gamecard[data-id="'+AVIS_NOU.joc+'"]'); if(!c) return;
+  // A la portada, en tancar un avís que porta a un joc: la targeta del joc fa pampallugues un moment (la senyala).
+  function destacaNou(id){
+    const c=id&&document.querySelector('.gamecard[data-id="'+id+'"]'); if(!c) return;
     c.scrollIntoView({block:'nearest',behavior:'smooth'});
     c.classList.remove('destaca'); void c.offsetWidth; c.classList.add('destaca');
   }

@@ -216,6 +216,21 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .pdres .yr{color:var(--text2);font-variant-numeric:tabular-nums}
 .pdmsg{margin-top:9px;font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:6px;background:var(--bad-bg);color:var(--bad);border-left:3px solid var(--bad)}
 .rows .row.stale{opacity:.55;cursor:default}
+/* Avisos */
+#avlist .row{cursor:pointer}
+#avlist .row:hover{background:var(--soft)}
+#avlist .row.on{box-shadow:inset 3px 0 0 var(--blue)}
+#avlist .row.passat{opacity:.55}
+.avest{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 5px;flex:0 0 auto;text-transform:uppercase;letter-spacing:.03em}
+.avest.actiu{background:#E3F4E8;color:#1E7A3E}
+.avest.programat{background:var(--blueSoft);color:var(--blue)}
+.avest.passat{background:var(--surface);color:var(--text3)}
+.avprev{font-size:12.5px;color:var(--text3);align-self:center;margin-left:auto}
+.avprev a{color:var(--blue);font-weight:600;text-decoration:none}
+#avdel{margin-left:8px}
+#avnou{white-space:nowrap;width:auto;padding:0 9px}
+#avlist .num{white-space:nowrap}
+#tab-avisos textarea{resize:vertical;font:inherit;font-size:13px}
 #anniv .row{cursor:pointer}
 #anniv .row:hover{background:var(--soft)}
 .rodo{color:var(--terracota);font-weight:700;letter-spacing:.02em}
@@ -254,7 +269,7 @@ fieldset.lang legend{display:flex;align-items:center;gap:7px;padding:0 6px;font-
 fieldset.lang .lcode{font:600 10px/1 var(--mono);letter-spacing:.04em;padding:3px 5px;border-radius:4px;background:var(--text);color:var(--canvas)}
 fieldset.lang .lhint{font-weight:400;color:var(--text3);font-size:11.5px}
 @media(max-width:640px){.fields{grid-template-columns:1fr}}
-input[type=text],select,textarea{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--canvas);color:var(--text);width:100%}
+input[type=text],input[type=date],select,textarea{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--border-strong);border-radius:var(--r);background:var(--canvas);color:var(--text);width:100%}
 input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blueSoft)}
 /* Els desplegables dels formularis, iguals que els camps de text (4/12/2026): el natiu feia 33px contra 36 i
    tenia un altre aspecte. Fletxa pròpia, mateixa alçada, vora i radi. */
@@ -344,6 +359,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
     <a href="#general" data-tab="general">General</a>
     <a href="#personatgedia" data-tab="personatgedia">Personatge del dia</a>
     <a href="#contemporanis" data-tab="contemporanis">Contemporanis</a>
+    <a href="#avisos" data-tab="avisos">Avisos</a>
     <a href="#analytics" data-tab="analytics">Analytics</a>
   </nav>
   <div class="tb-right">
@@ -633,6 +649,78 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
     </div>
   </section>
   </div><!-- /tab-contemporanis -->
+
+  <!-- Avisos (liveops fase 2, 8/12/2026): el popup dels jocs. Viuen a liveops.js (llista `avisos`). -->
+  <div class="tabpane" id="tab-avisos" hidden>
+  <section id="avisos">
+    <div class="shead"><h2>Avisos</h2>
+      <span class="hint sub" title="Un popup a la portada dels jocs (o en tancar un resultat), entre dues dates, un sol cop per persona. Es dona per vist quan hi fan alguna cosa: el botó o tancar-lo.">el popup dels jocs, entre dues dates</span>
+      <span class="hint" id="avhint">—</span></div>
+    <div class="card pad">
+      <div class="cal2">
+        <div>
+          <div class="calhead"><span class="m" id="avtitol">Avís nou</span>
+            <span class="nav2"><button class="btn" id="avnou" title="Buida el formulari per fer-ne un de nou">+ Nou</button></span></div>
+          <div class="fields dgrid" style="grid-template-columns:1fr 1fr 1fr">
+            <div class="f"><label for="avid">id <b>*</b></label><input type="text" id="avid" style="font-family:var(--mono)" placeholder="p. ex. nadal2026" title="Únic, només minúscules, xifres i guionets. Un cop desat no es canvia: és com el joc recorda qui ja l'ha vist."></div>
+            <div class="f"><label for="avdes">Des de <b>*</b></label><input type="date" id="avdes"></div>
+            <div class="f"><label for="avfins">Fins a <b>*</b></label><input type="date" id="avfins"></div>
+          </div>
+          <div class="fields dgrid" style="grid-template-columns:1fr 2fr 1fr">
+            <div class="f"><label for="avreg">Per a</label><select id="avreg"><option value="">Tothom</option><option value="cat">Catalunya</option><option value="es">Espanya</option></select></div>
+            <div class="f"><label for="avdesti">El botó porta a</label><select id="avdesti">
+              <option value="">Cap lloc (sense botó)</option>
+              <option value="ordena">Ordena la línia</option><option value="abansdespres">Abans o després?</option>
+              <option value="memory">Memory</option><option value="contemporanis">Contemporanis?</option>
+              <option value="bingo">Bingo</option><option value="personatgedia">Personatge del dia</option>
+              <option value="cronograma">El cronograma</option></select></div>
+            <div class="f"><label for="avemoji">Emoji</label><input type="text" id="avemoji" maxlength="8" placeholder="del joc" title="Opcional. Sense, la icona del joc on porta el botó."></div>
+          </div>
+      <fieldset class="lang">
+        <legend><span class="lcode">CA</span>Català <span class="lhint">sense títol i text, no surt a qui juga en català</span></legend>
+        <div class="fields dgrid" style="grid-template-columns:2fr 1fr">
+          <div class="f"><label for="avtit">Títol</label><input type="text" id="avtit" maxlength="80"></div>
+          <div class="f"><label for="avbtn">Botó</label><input type="text" id="avbtn" maxlength="30"></div>
+        </div>
+        <div class="fields dgrid" style="grid-template-columns:1fr">
+          <div class="f"><label for="avtxt">Text</label><textarea id="avtxt" rows="3" maxlength="320"></textarea></div>
+        </div>
+      </fieldset>
+      <fieldset class="lang">
+        <legend><span class="lcode">ES</span>Castellà <span class="lhint">sense títol i text, no surt a qui juga en castellà</span></legend>
+        <div class="fields dgrid" style="grid-template-columns:2fr 1fr">
+          <div class="f"><label for="avtit_es">Títol</label><input type="text" id="avtit_es" maxlength="80"></div>
+          <div class="f"><label for="avbtn_es">Botó</label><input type="text" id="avbtn_es" maxlength="30"></div>
+        </div>
+        <div class="fields dgrid" style="grid-template-columns:1fr">
+          <div class="f"><label for="avtxt_es">Text</label><textarea id="avtxt_es" rows="3" maxlength="320"></textarea></div>
+        </div>
+      </fieldset>
+      <fieldset class="lang">
+        <legend><span class="lcode">EN</span>Anglès <span class="lhint">sense títol i text, no surt a qui juga en anglès</span></legend>
+        <div class="fields dgrid" style="grid-template-columns:2fr 1fr">
+          <div class="f"><label for="avtit_en">Títol</label><input type="text" id="avtit_en" maxlength="80"></div>
+          <div class="f"><label for="avbtn_en">Botó</label><input type="text" id="avbtn_en" maxlength="30"></div>
+        </div>
+        <div class="fields dgrid" style="grid-template-columns:1fr">
+          <div class="f"><label for="avtxt_en">Text</label><textarea id="avtxt_en" rows="3" maxlength="320"></textarea></div>
+        </div>
+      </fieldset>
+          <div class="pdmsg" id="avmsg" hidden></div>
+          <div class="pdactions">
+            <button class="btn primary" id="avdesa">Desa i committeja</button>
+            <span class="avprev" id="avprev" hidden>Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
+            <button class="btn del" id="avdel" hidden>Elimina</button>
+          </div>
+        </div>
+        <div>
+          <div class="calhead"><span class="m">Tots els avisos</span></div>
+          <div class="rows" id="avlist"><div class="empty">Carregant&hellip;</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div><!-- /tab-avisos -->
 
   <div class="tabpane" id="tab-analytics" hidden>
   <div id="gaoff" hidden></div>
@@ -1317,6 +1405,67 @@ async function conRemove(ds, reg){
   } catch(e){ conMsg("No s'ha pogut connectar al servidor."); }
 }
 
+/* ---------- Avisos (liveops fase 2, 8/12/2026) ----------
+   El formulari escriu UNA entrada de la llista `avisos` de liveops.js (per id). Previsualitza obre el joc servit
+   per aquest mateix servidor (/web/, el que hi ha al disc) amb ?avis=<id>: per això cal haver-lo DESAT abans. */
+let AVISOS = [];
+let AV_SEL = null;               // id de l'avís obert al formulari (null = nou)
+const AV_IDS = ["avid","avdes","avfins","avreg","avdesti","avemoji",
+  "avtit","avtxt","avbtn","avtit_es","avtxt_es","avbtn_es","avtit_en","avtxt_en","avbtn_en"];
+function avEstat(a){ const t = iso(new Date()); return a.fins < t ? "passat" : (a.des > t ? "programat" : "actiu"); }
+function avMsg(txt, ok){
+  const m = el("avmsg"); if(!txt){ m.hidden = true; return; }
+  m.textContent = txt; m.hidden = false;
+  m.style.cssText = ok ? "background:#E3F4E8;color:#1E7A3E;border-left-color:#1E7A3E" : "";
+}
+function renderAvisos(){
+  const n = AVISOS.filter(function(a){ return avEstat(a) !== "passat"; }).length;
+  el("avhint").textContent = n + (n===1 ? " actiu o programat" : " actius o programats");
+  if(!AVISOS.length){ el("avlist").innerHTML = '<div class="empty">Cap avís.</div>'; return; }
+  el("avlist").innerHTML = AVISOS.slice().reverse().map(function(a){
+    const e = avEstat(a), tit = a.tit || a.tit_es || a.tit_en || "";
+    const llengues = [["", "CA"], ["_es", "ES"], ["_en", "EN"]].filter(function(x){ return a["tit"+x[0]]; }).map(function(x){ return x[1]; }).join(" ");
+    return '<div class="row '+e+(a.id===AV_SEL?" on":"")+'" data-id="'+esc(a.id)+'" title="'+esc(a.id+" · "+llengues)+'">'
+      + '<span class="num" title="'+esc(dmy(a.des)+" – "+dmy(a.fins))+'">'+dmy(a.des).slice(0,5)+(a.fins!==a.des ? "–"+dmy(a.fins).slice(0,5) : "")+'</span>'
+      + '<span class="txt">'+esc((a.emoji ? a.emoji+" " : "")+tit)+'</span>' + regTag(a)
+      + '<span class="avest '+e+'">'+e+'</span></div>';
+  }).join("");
+}
+function avOmple(a){
+  AV_SEL = a ? a.id : null;
+  AV_IDS.forEach(function(id){ const k = id.replace(/^av/, "").replace(/^reg$/, "regio"); el(id).value = a ? (a[k] || "") : ""; });
+  el("avid").readOnly = !!a;
+  el("avtitol").textContent = a ? "Avís «"+a.id+"»" : "Avís nou";
+  el("avdel").hidden = !a; el("avprev").hidden = !a;
+  el("avdesa").textContent = a ? "Desa els canvis" : "Desa i committeja";
+  avMsg(""); renderAvisos();
+}
+async function avDesa(){
+  const d = {};
+  AV_IDS.forEach(function(id){ d[id.replace(/^av/, "").replace(/^reg$/, "regio")] = el(id).value.trim(); });
+  const btn = el("avdesa"), label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Escrivint…";
+  try{
+    const r = await fetch("/api/avisos/set", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(d)});
+    const j = await r.json();
+    if(!j.ok){ avMsg(j.msg); return; }
+    const a = await api("/avisos"); AVISOS = a.live ? a.data : AVISOS;
+    avOmple(AVISOS.find(function(x){ return x.id === d.id; }) || null);
+    avMsg("✓ " + j.msg, true);
+  } catch(e){ avMsg("No s'ha pogut connectar al servidor."); }
+  finally { btn.disabled = false; if(btn.textContent === "Escrivint…") btn.textContent = label; }
+}
+async function avElimina(){
+  if(!AV_SEL || !confirm("Eliminar l'avís «"+AV_SEL+"»? Es treu de liveops.js (queda a l'historial de git).")) return;
+  try{
+    const r = await fetch("/api/avisos/del", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id: AV_SEL})});
+    const j = await r.json();
+    if(!j.ok){ avMsg(j.msg); return; }
+    const a = await api("/avisos"); AVISOS = a.live ? a.data : AVISOS;
+    avOmple(null); avMsg("✓ " + j.msg, true);
+  } catch(e){ avMsg("No s'ha pogut connectar al servidor."); }
+}
+
 /* ---------- diagnosi ---------- */
 function renderLint(list){
   const bad = list.filter(function(f){ return f.sev!=="ok"; }).length;
@@ -1746,6 +1895,7 @@ async function boot(){
     api("/status"), api("/backlog"), api("/pinned"), api("/lint"), api("/density"),
     api("/anniversaries"), api("/conpinned")
   ]);
+  const av = await api("/avisos");
   await carregaBranques();   // el selector ha d'estar ple abans de renderStats()
 
   el("offline").hidden = !OFFLINE;
@@ -1771,6 +1921,9 @@ async function boot(){
   el("conhint").textContent = futureCon + (futureCon===1 ? " dia clavat endavant" : " dies clavats endavant");
   renderConCal();
   renderConPins();
+
+  AVISOS = av.live ? av.data : [];
+  renderAvisos();
 
   carregaGent();
   el("stamp").textContent = new Date().toLocaleTimeString("ca-ES",{hour:"2-digit",minute:"2-digit"});
@@ -1836,6 +1989,19 @@ function mouMesCon(n){
   renderConCal();
 }
 el("conprevm").addEventListener("click", function(){ mouMesCon(-1); });
+/* Avisos */
+el("avnou").addEventListener("click", function(){ avOmple(null); el("avid").focus(); });
+el("avdesa").addEventListener("click", avDesa);
+el("avdel").addEventListener("click", avElimina);
+el("avlist").addEventListener("click", function(e){
+  const row = e.target.closest(".row"); if(!row) return;
+  avOmple(AVISOS.find(function(a){ return a.id === row.dataset.id; }) || null);
+});
+el("avprev").addEventListener("click", function(e){
+  const a = e.target.closest("a[data-l]"); if(!a || !AV_SEL) return;
+  e.preventDefault();
+  window.open("/web/joc.html?avis=" + encodeURIComponent(AV_SEL) + "&lang=" + a.dataset.l, "_blank");
+});
 el("connextm").addEventListener("click", function(){ mouMesCon(1); });
 
 /* llista d'homenatges: clicar la fila l'obre, la × el treu */

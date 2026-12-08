@@ -249,6 +249,19 @@ clavat, el suggeriment **no el trepitja**.
 `_lo_con_line()` hi escriu també `name_es`, `desc_es`, `name_en` i `desc_en` (de `resolve_person`, la mateixa norma
 que a `PEOPLE`), i el check del CI «Contingut en castellà i anglès» els exigeix.
 
+## Avisos (8/12/2026, liveops fase 2)
+
+Pestanya «Avisos»: el popup dels jocs, entre dues dates. Escriu la llista `avisos` de `liveops.js` (una entrada
+per `id`; l'id no es canvia un cop desat, que és com el joc recorda qui ja l'ha vist). Regles al joc: veure
+`ESTRATEGIA_JOC.md` («Avisos des del dashboard»). Un avís sense títol i text en un idioma no surt en aquell idioma.
+
+- `avis_set()` ho valida tot (id, dates, regió, destí, títol+text per idioma, botó si porta a algun lloc, llargades)
+  i guarda el text pla per `_js_str()`; el joc l'escapa sencer.
+- **Previsualitza** (CA · ES · EN) obre `/web/joc.html?avis=<id>&lang=xx`: el dashboard serveix el web **tal com
+  és al disc** sota `/web/` (només lectura, res que comenci per `_` o `.`, ni `tests/`), així es veu el
+  `liveops.js` local abans del push. Cal haver **desat** l'avís abans.
+- Com tots els canvis de `liveops.js`, arriba a la gent quan es fa **push**.
+
 ## Estadístiques dels jocs: `gen_stats.py` (4/12/2026)
 
 Genera `stats.json` (no és al repo: `.gitignore`) amb les partides acabades dels darrers 30 dies a GA

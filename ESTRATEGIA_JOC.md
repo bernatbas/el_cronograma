@@ -37,7 +37,17 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **Un sol component**: menú, ajuda i popups viuen al router; cada joc només declara `nou`/`how` a `GAMES` i, en
     acabar, crida `setResultats(fn)` amb una funció que obre `obreResultat(joc, cap, share)` (contracte al codi).
   - **Bingo**: al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»). Tot el Bingo, a la secció «Joc: Bingo» del final.
-- **Avís de joc nou** (4/12/2026, `AVIS_NOU` a `joc.html`): popup UN sol cop per navegador, o a la portada dels jocs
+- **Avisos des del dashboard** (8/12/2026, liveops fase 2; **substitueix** l'«Avís de joc nou» de sota): llista
+  `avisos` de **`liveops.js`**, que s'escriu des de la pestanya «Avisos» del dashboard. Cada avís: `id`, `des`–`fins`
+  (data local), `regio` opcional (com els dies clavats), `emoji`, `desti` (un joc, `'cronograma'` o res = sense botó)
+  i títol/text/botó en ca/es/en (`tit`, `txt`, `btn`, `tit_es`…). Decisions d'en Bernat (8/12/2026):
+  **un avís sense títol i text en l'idioma de qui juga NO li surt** (mai en un idioma que no és el seu);
+  **a tothom** (ja no només a qui jugava: `JA_JUGAVA` fora); **vist quan s'hi fa alguna cosa** (botó o tancar-lo,
+  `hb_avis_<id>`), igual que abans. On i quan surt, igual que abans (portada o en tancar un resultat), un de cada cop
+  (el primer de la llista que toqui). `?avis=<id>` el força (sense mirar dates, regió ni vist; si no té text en
+  l'idioma, en català): és el «Previsualitza» del dashboard. Text sempre escapat (`escA`), sense HTML. GA: event
+  `avis` amb `{avis, accio}` (`vist`, `boto`, `tanca`). L'avís del Bingo ara és l'entrada `bingo` (ja passada).
+- **Avís de joc nou** (4/12/2026, `AVIS_NOU` a `joc.html`; **ja no existeix**, veure el punt de dalt): popup UN sol cop per navegador, o a la portada dels jocs
   (en tancar-lo, la targeta del joc nou fa pampallugues) o mig segon després de tancar el resultat d'un altre joc,
   el que arribi primer. Només a qui no té cap partida del joc nou desada i fins a `AVIS_NOU.fins` (el Bingo: 4 i 5 de
   desembre). Un sol botó («Prova'l») i la ✕. `?avisnou` el força; als tests (`navigator.webdriver`) no surt mai sol.
@@ -66,7 +76,7 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **No va al «Comparteix»** ni hi ha histograma. Les dades són aproximades (30 dies, no el repte d'avui).
   - Percentil, top i perfecte necessiten la dimensió `nota` a GA: sortiran soles quan n'hi hagi prou.
   - Textos (`st_*_n`) revisats per en Bernat: to animat, amb un punt de passió.
-  Per al pròxim joc nou: canviar `AVIS_NOU` i les claus `avis_<joc>_*` (textos d'en Bernat).
+  Per al pròxim joc nou: un avís des del dashboard (pestanya «Avisos»), amb `desti` el joc nou.
   - **Resultats en un popup** estàndard (títol, marcador, compte enrere, Comparteix): s'obre sol només en **acabar**
     la partida. Si tornes a un joc ja jugat el veus acabat **sense popup** (navegant amb anterior/següent no s'ha
     d'anar tancant popups); el botó «Resultats» del menú el torna a obrir. Al joc acabat hi queda el títol del

@@ -50,6 +50,10 @@ es recorda qui ja l'ha vist (una clau per avís al `localStorage`).
 > (`avisos`): dates, textos ca/es/en, botó i destí, públic. Pendent de decidir: un avís sense text en
 > l'idioma actiu, surt o no? (proposta: no). **Fase 3**: «tema del dia» per joc (el tema tria QUI surt;
 > les parelles les segueix fent l'algoritme). I una previsualització `?dia=` per veure un dia abans que arribi.
+> Nota (08/12/2026): **fase 2 feta** a la branca `liveops`: pestanya «Avisos» del dashboard, llista `avisos` de
+> `liveops.js`. Decidit: sense text en l'idioma, no surt; a tothom; vist quan s'hi fa alguna cosa. Pendent:
+> `?dia=` (vol un mode «prova» que no desi res a TOTS els jocs, com el del Bingo: si no, jugar un altre dia
+> trepitjaria la partida d'avui) i la fase 3 (tema del dia).
 
 ## Guia de benvinguda també a qui arriba per un enllaç
 Idea (04/12/2026): qui obre el cronograma per primer cop des d'un enllaç (`/?col=…`, `?person=…`, o des d'un joc

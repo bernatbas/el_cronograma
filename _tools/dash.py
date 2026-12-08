@@ -48,6 +48,7 @@ POST_QUE_ESCRIUEN = (
     "/api/db/add", "/api/db/review-apply", "/api/db/regio",
     "/api/pinned/set", "/api/pinned/del",
     "/api/conpinned/set", "/api/conpinned/del",
+    "/api/avisos/set", "/api/avisos/del",
     "/api/backlog/add", "/api/backlog/close",
     "/api/backlog/delete", "/api/backlog/annotate",
 )
@@ -1146,7 +1147,7 @@ def _desc_sync_date(src):
 LIVEOPS_FILE = "liveops.js"
 LO_BLOCK = re.compile(r"(const\s+LIVEOPS\s*=\s*\{)(.*?)(\n\};)", re.DOTALL)
 LO_LINE = re.compile(r"^\s*\{(.+)\}\s*,?\s*$")
-LO_JOCS = ("pd", "con")   # l'ordre en que s'escriuen al fitxer
+LO_JOCS = ("pd", "con", "avisos")   # l'ordre en que s'escriuen al fitxer
 
 
 def _lo_list_re(key):
@@ -1239,7 +1240,41 @@ def _lo_con_line(e):
         int(e["by"]), dy, extra)
 
 
-LO_LINIA = {"pd": _lo_pd_line, "con": _lo_con_line}
+# --- Avisos (fase 2, 8/12/2026): el popup dels jocs, programat des del dashboard ---
+AVIS_IDIOMES = ("", "_es", "_en")          # ca, es, en: els sufixos dels camps tit/txt/btn
+AVIS_TEXTOS = (("tit", 80), ("txt", 320), ("btn", 30))   # camp, llargada maxima
+AVIS_DESTINS = ("abansdespres", "ordena", "memory", "contemporanis", "bingo", "personatgedia", "cronograma")
+
+
+def parse_avisos():
+    """[{id, des, fins, regio, emoji, desti, tit, txt, btn, tit_es, …}] en l'ordre del fitxer. Nomes llegeix."""
+    out = []
+    for b in _lo_bodies("avisos"):
+        a = {k: _con_field(b, k) for k in ("id", "des", "fins", "regio", "emoji", "desti")}
+        for suf in AVIS_IDIOMES:
+            for camp, _ in AVIS_TEXTOS:
+                a[camp + suf] = _unescape_js_str(_con_field(b, camp + suf))
+        out.append(a)
+    return out
+
+
+def _lo_avis_line(a):
+    """Nomes els camps que porten alguna cosa. Tot el text passa per _js_str()."""
+    parts = ["id:'%s'" % a["id"], "des:'%s'" % a["des"], "fins:'%s'" % a["fins"]]
+    for k in ("regio", "emoji", "desti"):
+        if a.get(k):
+            parts.append("%s:'%s'" % (k, _js_str(a[k])))
+    for suf in AVIS_IDIOMES:
+        for camp, _ in AVIS_TEXTOS:
+            if a.get(camp + suf):
+                parts.append("%s:'%s'" % (camp + suf, _js_str(a[camp + suf])))
+    return "{" + ",".join(parts) + "}"
+
+
+LO_LINIA = {"pd": _lo_pd_line, "con": _lo_con_line, "avisos": _lo_avis_line}
+LO_ORDRE = {"pd": lambda p: (p["date"], p.get("regio") or ""),
+            "con": lambda p: (p["date"], p.get("regio") or ""),
+            "avisos": lambda a: (a["des"], a["fins"], a["id"])}
 
 
 def _lo_write(key, entries, commit_msg):
@@ -1254,7 +1289,7 @@ def _lo_write(key, entries, commit_msg):
         if llistes[k] is None:   # les altres llistes, sense tocar: es reescriuen des del que diuen
             lin = ["{%s}" % b for b in _lo_bodies(k)]
         else:
-            ents = sorted(llistes[k], key=lambda p: (p["date"], p.get("regio") or ""))
+            ents = sorted(llistes[k], key=LO_ORDRE[k])
             lin = [LO_LINIA[k](e) for e in ents]
         blocs.append("  %s:[%s\n  ]" % (k, "".join("\n    " + l + "," for l in lin)))
     new_src = src[:m.start()] + m.group(1) + "\n" + ",\n".join(blocs) + m.group(3) + src[m.end():]
@@ -1387,6 +1422,59 @@ def con_pinned_del(d):
         return False, "El %s%s no estava clavat" % (ds, _lo_nom_regio(reg))
     gone = next(p for p in pins if (p["date"], p["regio"]) == (ds, reg))
     return _lo_write("con", keep, "Joc: desclava %s del Contemporanis (%s%s)" % (gone["name"], ds, _lo_nom_regio(reg)))
+
+def avis_set(d):
+    """Crea o reescriu un avis (per id). Ho valida tot aqui: el joc es refia del fitxer."""
+    a = {"id": (d.get("id") or "").strip().lower()}
+    if not re.fullmatch(r"[a-z0-9-]{2,40}", a["id"]):
+        return False, "L'id ha de ser de 2 a 40 lletres minuscules, xifres o guionets"
+    for k in ("des", "fins"):
+        a[k] = (d.get(k) or "").strip()
+        try:
+            datetime.strptime(a[k], "%Y-%m-%d")
+        except ValueError:
+            return False, "Data invalida a «%s» (cal AAAA-MM-DD)" % ("Des de" if k == "des" else "Fins a")
+    if a["fins"] < a["des"]:
+        return False, "«Fins a» no pot ser abans de «Des de»"
+    reg = _lo_regio(d.get("regio"))
+    if reg is None:
+        return False, "Regio invalida"
+    a["regio"] = reg
+    a["desti"] = (d.get("desti") or "").strip()
+    if a["desti"] and a["desti"] not in AVIS_DESTINS:
+        return False, "Desti desconegut: %r" % a["desti"]
+    a["emoji"] = (d.get("emoji") or "").strip()[:8]
+    algun = False
+    for suf, nom in zip(AVIS_IDIOMES, ("català", "castellà", "anglès")):
+        for camp, mx in AVIS_TEXTOS:
+            v = re.sub(r"\s+", " ", str(d.get(camp + suf) or "")).strip()
+            if len(v) > mx:
+                return False, "En %s, el %s passa de %d caracters" % (nom, {"tit": "titol", "txt": "text", "btn": "boto"}[camp], mx)
+            a[camp + suf] = v
+        te = [a[c + suf] for c, _ in AVIS_TEXTOS]
+        if any(te):
+            if not (a["tit" + suf] and a["txt" + suf]):
+                return False, "En %s hi falta el titol o el text (o tots dos o cap)" % nom
+            if a["desti"] and not a["btn" + suf]:
+                return False, "En %s hi falta el text del boto (l'avis porta a un lloc)" % nom
+            algun = True
+    if not algun:
+        return False, "Cal el titol i el text en almenys un idioma"
+    entries = [x for x in parse_avisos() if x["id"] != a["id"]]
+    nou = len(entries) == len(parse_avisos())
+    entries.append(a)
+    return _lo_write("avisos", entries, "Avis: %s «%s» (%s – %s)%s" % (
+        "nou" if nou else "canvia", a["id"], a["des"], a["fins"], _lo_nom_regio(reg)))
+
+
+def avis_del(d):
+    aid = (d.get("id") or "").strip()
+    tots = parse_avisos()
+    keep = [x for x in tots if x["id"] != aid]
+    if len(keep) == len(tots):
+        return False, "No hi ha cap avis «%s»" % aid
+    return _lo_write("avisos", keep, "Avis: esborra «%s»" % aid)
+
 
 # --------------------------------------------------------------------------
 # Aniversaris propers (des de PEOPLE)
@@ -2370,6 +2458,16 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"ok": ok, "msg": msg})
             return
 
+        if path == "/api/avisos/set":
+            ok, msg = avis_set(data)
+            self._json(200, {"ok": ok, "msg": msg})
+            return
+
+        if path == "/api/avisos/del":
+            ok, msg = avis_del(data)
+            self._json(200, {"ok": ok, "msg": msg})
+            return
+
         if path == "/api/backlog/add":
             title = data.get("title", "").strip()
             if not title:
@@ -2452,6 +2550,34 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, parse_con_pinned())
             except Exception as e:
                 self._json(500, {"error": str(e)})
+            return
+
+        if path == "/api/avisos":
+            try:
+                self._json(200, parse_avisos())
+            except Exception as e:
+                self._json(500, {"error": str(e)})
+            return
+
+        # /web/…: el web tal com és al disc (no el publicat), per al «Previsualitza» dels avisos, que així
+        # ja llegeix el liveops.js local. Nomes LECTURA, nomes fitxers del web (res que comenci per _ o .,
+        # ni tests/node_modules) i sense sortir del repo.
+        # El joc demana alguns fitxers amb ruta ABSOLUTA (/stats.json, /personatges.js): també es serveixen.
+        if path.startswith("/web/") or path in ("/stats.json", "/personatges.js"):
+            rel = urllib.parse.unquote(path[len("/web/"):] if path.startswith("/web/") else path[1:]) or "joc.html"
+            parts = [p for p in rel.split("/") if p]
+            full = os.path.realpath(os.path.join(REPO, *parts)) if parts else ""
+            tipus = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8",
+                     ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
+                     ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp"}
+            ext = os.path.splitext(full)[1].lower()
+            if (not parts or any(p.startswith((".", "_")) or p in ("tests", "node_modules") for p in parts)
+                    or not full.startswith(os.path.realpath(REPO) + os.sep) or ext not in tipus
+                    or not os.path.isfile(full)):
+                self._send(404, "no", "text/plain; charset=utf-8")
+                return
+            with open(full, "rb") as f:
+                self._send(200, f.read(), tipus[ext])
             return
 
         if path == "/api/anniversaries":

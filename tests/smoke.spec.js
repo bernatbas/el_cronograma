@@ -945,14 +945,15 @@ test.describe('Bingo', () => {
   });
 });
 
-// L'avís de joc nou no surt mai als tests (navigator.webdriver) si no es força amb ?avisnou.
-test('avís de joc nou: amb ?avisnou surt a la portada i el botó porta al joc', async ({ page }) => {
+// Els avisos (LIVEOPS.avisos, liveops.js) no surten mai als tests (navigator.webdriver) si no es forcen amb ?avis=<id>.
+// 'bingo' és el primer avís que hi va haver (ja caducat): forçat, surt igualment, que és com el previsualitza el dashboard.
+test('avís: amb ?avis=bingo surt a la portada i el botó porta al joc', async ({ page }) => {
   await page.goto(JOC);
   await expect(page.locator('.jpop.javis')).toHaveCount(0);
-  await page.goto(JOC + '?avisnou');
+  await page.goto(JOC + '?avis=bingo');
   await dismissRotateHint(page);
   await expect(page.locator('.jpop.javis')).toBeVisible();
-  await page.locator('.javis [data-x="prova"]').click();
+  await page.locator('.javis [data-x="ves"]').click();
   await expect(page).toHaveURL(/#\/bingo$/);
   await expect(page.locator('.jpop')).toHaveCount(0);
 });

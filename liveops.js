@@ -16,6 +16,13 @@
  *        sobre (anys, noms, descripcions) perquè el joc arrenca síncron i no pot anar a Wikidata.
  *        by = any de naixement · dy = any de mort, o null si és viu · approx = codi de data dubtosa.
  *
+ *   avisos  (fase 2, 8/12/2026) Popup als jocs, a la portada o en tancar un resultat. No és un dia sinó un
+ *        tram: des..fins (inclosos, hora local). id = únic, [a-z0-9-] (es recorda com a vist a hb_avis_<id>).
+ *        tit/txt/btn = títol, text i botó en català; _es i _en, en castellà i anglès. Un avís sense títol i
+ *        text en l'idioma de qui juga NO li surt. emoji (opcional; sense, la icona del joc de destí).
+ *        desti = id d'un joc, 'cronograma' o res (llavors sense botó). regio, com a dalt (sense = tothom).
+ *        Si n'hi ha més d'un alhora, surt el primer de la llista. Ordenada per `des`.
+ *
  * ⚠️ Canviar un dia que ja s'ha jugat canvia el repte a qui encara no l'ha fet: el dashboard només
  *    deixa tocar d'avui endavant. Ha de ser publicat ABANS de les 00:00 del dia.
  * ⚠️ És un script CLÀSSIC, com db.js, i es carrega abans de l'script del joc.
@@ -34,5 +41,8 @@ const LIVEOPS={
     {dia:'2026-11-13',qid:'Q464300',name:'Eva Gonzalès',name_es:'Eva Gonzalès',by:1849,dy:1883,desc:'Pintora francesa',desc_es:'Pintora francesa',name_en:'Eva Gonzalès',desc_en:'French painter'},
     {dia:'2026-11-27',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
     {dia:'2026-12-03',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
+  ],
+  avisos:[
+    {id:'bingo',des:'2026-12-04',fins:'2026-12-05',desti:'bingo',tit:'Oju! Ara també pots jugar al Bingo!',txt:'La història avança ràpid i nosaltres intentem estar al dia. Seguim treballant per millorar, perquè aprenguis i demostris el que saps.',btn:'Prova’l',tit_es:'¡Ojo! ¡Ahora también puedes jugar al Bingo!',txt_es:'La historia avanza rápido y nosotros intentamos estar al día. Seguimos trabajando para mejorar, para que aprendas y demuestres lo que sabes.',btn_es:'Pruébalo',tit_en:'Heads up! You can now play Bingo too!',txt_en:'History moves fast and we try to keep up. We keep working to improve, so you can learn and show what you know.',btn_en:'Try it'},
   ]
 };
