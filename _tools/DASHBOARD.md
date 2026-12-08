@@ -42,7 +42,10 @@ Totes tres hi són perquè això escriu al repo i fa commits.
    deixa passar: no ve d'un navegador (curl, un script).
 2. **Només des de `main`.** Els POST que escriuen (`POST_QUE_ESCRIUEN`) es rebutgen amb un 409
    si no ets a la branca `BRANCA_BD`. El selector de branca de la interfície ho ensenya i
-   bloqueja els botons. La BD i els calendaris no s'editen des d'una branca de feina.
+   bloqueja els botons. La BD i el backlog no s'editen des d'una branca de feina.
+   **Excepció (8/12/2026)**: el que només escriu `liveops.js` (`POST_LIVEOPS`: gent fixada, Personatge del
+   dia, avisos) també es deixa des de la branca `liveops` (`BRANQUES_LIVEOPS`), per provar la feina de liveops
+   des del dashboard sense passar per `main`. Ho desat allà arriba a la gent quan la branca es fusiona.
 3. **Els errors arriben a la pantalla.** `do_POST` embolcalla el despatxador i torna
    `{ok:false, msg:"El servidor ha petat: <Error>: <missatge>"}`. El traceback segueix anant al
    log, però el que importa és que el missatge es vegi: el dia que `_wd_year()` tornava tres
@@ -203,8 +206,11 @@ les diferències i en Bernat decideix.
 
 ## Els calendaris dels jocs
 
-Dues pestanyes, un calendari cada una, i **el mateix patró**: clica un dia, cerca qui vols,
-clava'l. Els dies passats no es toquen ni es poden desclavar.
+**Una sola pestanya, «Gent fixada»** (des del 8/12/2026; abans el Personatge del dia en tenia una de pròpia,
+i l'enllaç antic `#personatgedia` hi porta): un selector de joc, un calendari i **el mateix patró**: clica un
+dia, cerca qui vols, clava'l. El Personatge del dia és un joc més (màxim 1, escriu a `/api/pinned/*`, sense
+diagnòstic) i només amb ell surt la llista d'**aniversaris rodons**. Els dies passats no es toquen ni es poden
+desclavar.
 
 | | Personatge del dia | Contemporanis |
 |---|---|---|
