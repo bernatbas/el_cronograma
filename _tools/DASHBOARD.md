@@ -231,7 +231,21 @@ parla amb Wikidata, així que el pin s'ha de portar els anys a sobre. El detall,
 passen per `_js_str()`: una «Joana
 d'Arc» amb apòstrof recte deixaria el joc en blanc.
 
-⚠️ Al Contemporanis es rebutja qui no tingui any de naixement, perquè el joc no en pot
+### Gent fixada (8/12/2026, liveops fase 3): la pestanya que abans era «Contemporanis»
+
+Un selector de **joc** al costat del de regió: Contemporanis, Ordena, Abans o després, Memory, Bingo. Cada dia hi pots
+**afegir gent d'un en un** fins al màxim del joc (`FIX_MAX` a `dash.py` i a `dashboard.html`: 10 · 5 · 5 · 5 · 9) i
+treure'n amb la × (la × de la llista de sota els treu tots). La resta de la partida la fa l'algoritme. Llistes
+`con`, `ord`, `ad`, `mem`, `bin` de `liveops.js`, totes amb la forma de `con` (+ `approx_on` i `tags`, que el Bingo
+necessita si la persona no és a la BD). `/api/conpinned` torna totes, cada entrada amb el seu `joc`.
+
+**Diagnòstic** (la franja verda o groga sota l'editor): el fa **el mateix joc**, no una còpia de l'algoritme.
+`conDiag()` carrega `/web/joc.html?dia=…` (mode prova) en un iframe amagat i en crida el ganxo (`__CON.tema`,
+`__ORD.tema`, `__AD.tema`, `__BINGO.tema`, `__MEM.tema()`, aquest asíncron perquè va a Wikidata). Diu quants
+n'hi caben i, si en queda algú fora, qui i per què. Mai bloqueja: el joc **no peta**, en descarta els mínims i
+les places les omple l'algoritme (regles a `ESTRATEGIA_JOC.md`, «Gent fixada»).
+
+⚠️ Es rebutja qui no tingui any de naixement (menys al Memory), perquè el joc no en pot
 preguntar res. Es talla al navegador i **també** al servidor, perquè la comprovació no depengui
 del formulari.
 

@@ -854,6 +854,48 @@ test.describe('Abans o després?', () => {
 // Es compara per QID i no per nom, perque si l'homenatjat ja es a la nostra BD la ronda
 // fa servir la seva entitat de la BD, amb el nom de la BD i no el del calendari.
 
+// Gent fixada (liveops fase 3, 8/12/2026): fins a 10 al Contemporanis, 5 a l'Ordena i a l'Abans o després, 9 al
+// Bingo. El test s'inventa un dia (no toca liveops.js): hi posa gent de la BD i dos impossibles (mateixos anys, dates
+// dubtoses), i mira que el joc NO peti, que tots els bons hi surtin i que el diagnòstic (.tema) quadri.
+test.describe('Gent fixada', () => {
+  test('cada joc hi posa els fixats i, si no hi caben, en descarta els mínims sense petar', async ({ page }) => {
+    await page.goto(JOC);
+    const r = await page.evaluate(() => {
+      const ds = '2031-06-15';   // lluny: cap dia real
+      const P = HB_DATA.PEOPLE.filter(p => p.wd && !p.approx && typeof p.birth === 'number' && typeof p.death === 'number');
+      const ent = p => ({ dia: ds, qid: p.wd, name: p.name, by: p.birth, dy: p.death });
+      const dolents = [{ dia: ds, qid: 'Q990001', name: 'X', by: 1700, dy: 1750 }, { dia: ds, qid: 'Q990002', name: 'Y', by: 1700, dy: 1750 },
+                       { dia: ds, qid: 'Q990003', name: 'Z', by: 1700, dy: 1750 }];
+      const out = {};
+      LIVEOPS.con = (LIVEOPS.con || []).concat(P.slice(0, 10).map(ent));
+      const rc = window.__CON.round(ds), qc = rc ? rc.flatMap(p => [p.a, p.b]).map(b => b.crono && b.crono.qid) : [];
+      out.con = { ok: !!rc, tema: rc && rc.tema, falten: P.slice(0, 10).filter(p => !qc.includes(p.wd)).length };
+      const lluny = P.filter(p => p.birth > 1850);   // lluny dels 1700–1750 dels dolents
+      LIVEOPS.ord = lluny.slice(0, 2).map(ent).concat(dolents);
+      const ro = window.__ORD.five(ds);
+      out.ord = { ok: !!ro && ro.length === 5, tema: ro && ro.tema };
+      LIVEOPS.ad = P.slice(30, 35).map(ent);
+      const ra = window.__AD.sim(ds), nA = ra.tema.posats.length, qa = LIVEOPS.ad.map(e => e.qid);
+      out.ad = { n: nA, primers: ra.slice(0, nA).every(c => qa.includes(c.wd)) };
+      LIVEOPS.bin = P.filter(p => p.tags && p.tags.length).slice(0, 5).map(ent);
+      const rb = window.__BINGO.gen(ds), qb = LIVEOPS.bin.map(e => e.qid);
+      out.bin = { ok: !!rb, n: rb ? rb.tema.posats.length : 0, primers: !!rb && rb.deck.slice(0, rb.tema.posats.length).every(d => qb.includes(d.p.wd)) };
+      return out;
+    });
+    expect(r.con.ok, 'el Contemporanis amb 10 fixats no ha fet ronda').toBe(true);
+    expect(r.con.falten, 'algun fixat del Contemporanis no hi surt').toBe(0);
+    expect(r.con.tema.descartats).toEqual([]);
+    expect(r.ord.ok, "l'Ordena amb fixats impossibles ha petat").toBe(true);
+    expect(r.ord.tema.posats.length, "a l'Ordena hi caben els 2 bons i 2 dels 3 iguals").toBe(4);
+    expect(r.ord.tema.descartats.map(d => d.motiu)).toEqual(['xoca']);
+    expect(r.ad.n, "a l'Abans o després hi han de cabre gairebé tots").toBeGreaterThanOrEqual(4);
+    expect(r.ad.primers, "a l'Abans o després els fixats són les primeres cartes").toBe(true);
+    expect(r.bin.ok, 'el Bingo amb fixats ha petat').toBe(true);
+    expect(r.bin.n, 'al Bingo no hi ha entrat cap fixat').toBeGreaterThan(0);
+    expect(r.bin.primers, 'al Bingo els fixats surten primer a la baralla').toBe(true);
+  });
+});
+
 test.describe('Contemporanis: dies clavats', () => {
   test('cada dia clavat porta el seu homenatjat a la ronda', async ({ page }) => {
     await page.goto(JOC);

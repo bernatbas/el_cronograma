@@ -37,6 +37,24 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **Un sol component**: menú, ajuda i popups viuen al router; cada joc només declara `nou`/`how` a `GAMES` i, en
     acabar, crida `setResultats(fn)` amb una funció que obre `obreResultat(joc, cap, share)` (contracte al codi).
   - **Bingo**: al final, **cada nom del cartró porta al cronograma d'aquella persona sola** (no hi ha «Veure al cronograma»). Tot el Bingo, a la secció «Joc: Bingo» del final.
+- **Gent fixada** (8/12/2026, liveops fase 3; substitueix el «dia clavat» d'una sola persona del Contemporanis):
+  en Bernat tria a mà, des del dashboard, gent que ha de sortir un dia a un joc; la resta la tria l'algoritme. Decisió
+  seva: el «tema» d'un dia no es defineix per criteris al codi, es fa a mà; i **no es mostra** a qui juga (si cal, un
+  avís). Llistes `con`/`ord`/`ad`/`mem`/`bin` de `liveops.js` (`fixatsDia()` a `joc.html`, regió com els avisos).
+  **Regla comuna: si no hi caben tots, el joc no peta: en descarta els MÍNIMS** (primer els de data aproximada) i
+  les places les omple l'algoritme. Per joc:
+  - **Contemporanis, fins a 10** (`ambFixats`): es proven TOTS els aparellaments entre fixats (amb 10, 9.496) i es
+    queda el que en col·loca més i millor s'ajusta als sí/no del dia; amb ≤5, cadascun va amb algú de la BD.
+  - **Ordena, fins a 5** (`ambFixatsOrd`): una carta per fixat (naixement o mort) triada perquè cap parella sigui
+    irresoluble (`triaCartesFixats`: mateix any o dubtosa a < APX_GAP); la resta, les bandes de sempre al voltant
+    d'un fixat que fa d'àncora.
+  - **Abans o després, fins a 5** (`dailyDeck`): els fixats són les **primeres** cartes (només aquestes les veu tothom).
+  - **Memory, fins a 5**: primer els fixats (si tenen foto a Wikidata), la resta a l'atzar com sempre.
+  - **Bingo, fins a 9** (`aparellaFixats`): entren a la baralla encara que no arribin a `fame`; les caselles es trien
+    afavorint les que els van bé; l'aparellament n'hi posa tants com pot a la solució; i surten **primers** a la
+    baralla. Qui té un dubte en alguna casella del cartró (data o tag que no sabem) no hi pot ser.
+  Els dies **sense** fixats surten idèntics a abans (comprovat amb 200–400 dies per joc). Test: «Gent fixada» a
+  `smoke.spec.js`, amb un dia inventat.
 - **Mode prova `?dia=AAAA-MM-DD`** (8/12/2026, liveops): qualsevol joc tal com sortirà aquell dia (llavor, dies
   clavats, avisos). **Només en local** (`127.0.0.1`/`localhost`, `ES_LOCAL`): a babilinia.com s'ignora, decisió d'en
   Bernat («que no ho pugui veure qualsevol que toqui la URL»). En mode prova `readLS`/`writeLS`/`esborraProg` van a una
