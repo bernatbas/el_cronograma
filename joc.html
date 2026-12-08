@@ -1036,7 +1036,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* La categoria (petita) es queda al mig, on era quan la casella era buida: que no es mogui. El nom (gran) va a baix
      de la fitxa, com el jugador al Football Bingo. Si el nom és tan llarg que la trepitjaria, binNoTrepitja() puja la
      categoria a dalt (.apretat). */
-  .bcell.on .bnm,.bcell.buit .bnm{position:absolute;left:7px;right:7px;bottom:8px;}
+  .bcell.on .bnm,.bcell.buit .bnm{position:absolute;left:7px;right:7px;bottom:14px;}   /* 14 i no 8 (8/12/2026): al mòbil, amb el subratllat del final, semblava enganxat a la vora */
   @media (max-height:560px){ .bcell.on .bnm,.bcell.buit .bnm{bottom:5px;left:5px;right:5px;} }   /* mòbil en horitzontal: caselles de ~75px */
   .bcell.apretat{justify-content:flex-start;padding-top:8px;}
   @media (min-width:861px) and (min-height:701px){   /* escriptori: caselles de ~150px, hi ha lloc per a un nom més gran i més amunt */
@@ -4670,6 +4670,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         let max=0; paraules.forEach(function(w){ sp.textContent=w; max=Math.max(max,sp.getBoundingClientRect().width); });
         sp.remove();
         if(max>av-1) el.style.fontSize=Math.max(10,Math.floor(parseFloat(getComputedStyle(el).fontSize)*(av-1)/max*10)/10)+'px';   // -1: amb decimals, una paraula «justa» encara saltava
+        // El nom d'una casella plena, com a molt 2 línies (8/12/2026): «Miguel de Cervantes Saavedra» en feia 3 i s'enfilava cap a la categoria.
+        if(el.classList.contains('bnm')&&cell.matches('.on,.buit')){
+          for(let k=0;k<12;k++){
+            const fs=parseFloat(getComputedStyle(el).fontSize);
+            if(fs<=10||el.getBoundingClientRect().height<=fs*1.08*2+1) break;
+            el.style.fontSize=Math.max(10,fs-0.5)+'px';
+          }
+        }
       });
       binNoTrepitja();
     }
