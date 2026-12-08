@@ -56,9 +56,9 @@ es recorda qui ja l'ha vist (una clau per avís al `localStorage`).
 > trepitjaria la partida d'avui) i la fase 3 (tema del dia).
 > Nota (08/12/2026): **`?dia=` fet** a `liveops`, només en local (decisió d'en Bernat), amb enllaç a l'editor de cada
 > dia del dashboard. Fase 3: el tema serà una llista de persones triada a mà (res de criteris programàtics), a TOTS
-> els jocs, sense rètol (si cal, un avís). Mínims mesurats (8/12, algoritmes actuals, 40 dies × grup a l'atzar o d'una època): Ordena 8 · Abans o després
-> ~10 (la ratxa màxima és ≈ mida−1) · Contemporanis 15 (10 només surt 1 de cada 3 dies; per sota de 10, mai) · Memory 5
-> (amb foto) · PdD 1 · Bingo 60–80 (vol 20 a la baralla i 3 per casella: amb 30, mai).
+> els jocs, sense rètol (si cal, un avís). **Fet el 08/12/2026** a `liveops`: pestanya «Gent fixada» del dashboard
+> (fins a 10 · 5 · 5 · 5 · 9 per joc i dia; si no hi caben, el joc en descarta els mínims i ho diu el diagnòstic).
+> Detall a `ESTRATEGIA_JOC.md` («Gent fixada»). Pendent: que en Bernat ho validi tot.
 
 ## Guia de benvinguda també a qui arriba per un enllaç
 Idea (04/12/2026): qui obre el cronograma per primer cop des d'un enllaç (`/?col=…`, `?person=…`, o des d'un joc
