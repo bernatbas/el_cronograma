@@ -206,17 +206,19 @@ les diferències i en Bernat decideix.
 
 ## Els calendaris dels jocs
 
-**Una sola pestanya, «Gent fixada»** (des del 8/12/2026; abans el Personatge del dia en tenia una de pròpia,
-i l'enllaç antic `#personatgedia` hi porta): un selector de joc, un calendari i **el mateix patró**: clica un
-dia, cerca qui vols, clava'l. El Personatge del dia és un joc més (màxim 1, escriu a `/api/pinned/*`, sense
-diagnòstic) i només amb ell surt la llista d'**aniversaris rodons**. Els dies passats no es toquen ni es poden
-desclavar.
+**Una sola pestanya, «Gent fixada», pensada per DIES** (8/12/2026; abans el Personatge del dia en tenia una de
+pròpia, i l'enllaç antic `#personatgedia` hi porta). Esquerra: el calendari amb **tots els jocs alhora** (un punt
+blanc per joc amb gent fixada, un punt blau si el dia té un suggeriment). Dreta: el dia obert i res més: els seus
+suggeriments (dies internacionals i aniversaris rodons, valen per a tots els jocs), un cercador i els **sis jocs en
+files** amb la seva gent i el diagnòstic. Es tria una persona (suggeriment o cerca) un cop i es fa «+ Afegeix» als jocs
+que es vulgui; la persona es queda triada. El PdD (màxim 1) escriu a `/api/pinned/*` i no té diagnòstic; la resta, a
+`/api/conpinned/*`. El diagnòstic és un sol iframe del joc per dia, que pregunta el `tema` de cada joc. Els dies
+passats no es toquen ni es poden desclavar.
 
 **Dies internacionals** (8/12/2026): una segona llista de suggeriments, **a part** de la gent (suggereixen un tema,
 no una persona). `/api/dies` → `dies_state()`: Wikidata, «dia internacional» (Q2558684) amb data fixa (P837; els
 mòbils queden fora) i article en **30 Viquipèdies o més** (`DIES_MIN_SL`): ~100 l'any. Cau d'una setmana a
-`_tools/.dies_cache.json` (fora del repo); sense xarxa, el cau vell. El dashboard n'ensenya **només els del mes
-obert al calendari**; clicar-ne un obre aquell dia. Errors de Wikidata es veuen tal qual (el Dia dels Drets Humans hi
+`_tools/.dies_cache.json` (fora del repo); sense xarxa, el cau vell. Surten al dia obert i marcats al calendari. Errors de Wikidata es veuen tal qual (el Dia dels Drets Humans hi
 té el 10 i l'11 de desembre).
 
 | | Personatge del dia | Contemporanis |
