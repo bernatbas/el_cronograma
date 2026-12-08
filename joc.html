@@ -1438,8 +1438,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_companyia_2:v=>'No passa res: '+v.el+'% dels jugadors acaben igual que tu.',
       st_ratxa_1:v=>v.d+' dies seguits! La ratxa mitjana és '+v.r+'.',
       st_ratxa_2:v=>v.d+' dies seguits: més constància que la majoria.',
-      st_record_nou_1:'Nou rècord personal en aquest joc.',
-      st_record_nou_2:'Mai ho havies fet tan bé en aquest joc.',
+      st_record_nou_1:v=>'Nou rècord personal en aquest joc: abans era '+v.b+'.',
+      st_record_nou_2:v=>'Mai ho havies fet tan bé en aquest joc: el teu rècord anterior era '+v.b+'.',
+      st_record_prop_1:v=>'T’has quedat a només '+v.d+' del teu rècord.',
       st_record_igual_1:'Iguales el teu rècord en aquest joc.',
       st_record_teu_1:v=>'El teu rècord en aquest joc és '+v.b+'.',
       st_mitjana_teva_1:'Millor que la teva mitjana en aquest joc.',
@@ -1671,8 +1672,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_companyia_2:v=>'No pasa nada: '+v.el+'% de los jugadores acaban igual que tú.',
       st_ratxa_1:v=>'¡'+v.d+' días seguidos! La racha media es '+v.r+'.',
       st_ratxa_2:v=>v.d+' días seguidos: más constancia que la mayoría.',
-      st_record_nou_1:'Nuevo récord personal en este juego.',
-      st_record_nou_2:'Nunca lo habías hecho tan bien en este juego.',
+      st_record_nou_1:v=>'Nuevo récord personal en este juego: antes era '+v.b+'.',
+      st_record_nou_2:v=>'Nunca lo habías hecho tan bien en este juego: tu récord anterior era '+v.b+'.',
+      st_record_prop_1:v=>'Te has quedado a solo '+v.d+' de tu récord.',
       st_record_igual_1:'Igualas tu récord en este juego.',
       st_record_teu_1:v=>'Tu récord en este juego es '+v.b+'.',
       st_mitjana_teva_1:'Mejor que tu media en este juego.',
@@ -1902,8 +1904,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_companyia_2:v=>'No worries: '+v.el+'% of players end up just like you.',
       st_ratxa_1:v=>v.d+' days in a row! The average streak is '+v.r+'.',
       st_ratxa_2:v=>v.d+' days in a row: more consistent than most.',
-      st_record_nou_1:'New personal best in this game.',
-      st_record_nou_2:'You’ve never done this well in this game.',
+      st_record_nou_1:v=>'New personal best in this game: it used to be '+v.b+'.',
+      st_record_nou_2:v=>'You’ve never done this well in this game: your previous best was '+v.b+'.',
+      st_record_prop_1:v=>'Only '+v.d+' away from your personal best.',
       st_record_igual_1:'You matched your personal best in this game.',
       st_record_teu_1:v=>'Your best in this game is '+v.b+'.',
       st_mitjana_teva_1:'Better than your usual in this game.',
@@ -2491,7 +2494,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Per afegir una manera de dir-ho: una clau més (st_<tipus>_3…) i apujar el número a ST_VARIANTS.
   const STATS_MIN=30;
   const ST_VARIANTS={mitjana:3, costa:2, percentil:2, top:1, perfecte:3, companyia:2, ratxa:2,
-    record_nou:2, record_igual:1, record_teu:1, mitjana_teva:1, partides:1};
+    record_nou:2, record_prop:1, record_igual:1, record_teu:1, mitjana_teva:1, partides:1};
   // Nota de cada joc: si menys és millor (errors del Memory) i quina és la perfecta (null = no n'hi ha).
   // u = la unitat (claus st_u_<u> i st_u1_<u>, plural i singular), per dir «menys de 4 encerts».
   const ST_JOC={abansdespres:{menys:false,perf:null,max:null,u:'encerts'}, ordena:{menys:false,perf:5,max:5,u:'posats'},
@@ -2508,6 +2511,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const n=menys?Math.floor(x):Math.ceil(x); return {n:n,txt:t(menys?'st_mes':'st_menys',{n:n})}; }
   function stQuant(a,u){ return t('st_de',{x:a.txt+' '+t(a.n===1?'st_u1_'+u:'st_u_'+u)}); }
   function stQ(n,u){ return stQuant({n:n,txt:String(n)},u); }
+  function stN(n,u){ return n+' '+t(n===1?'st_u1_'+u:'st_u_'+u); }   // «1 encert», «2 encerts»: sense «de»
   function stEl(p){ return t('st_el',{p:p}); }   // «el 16%», però «l’1%» i «l’11%»
   // Historial PROPI (4/12/2026): {clau: {'AAAA-MM-DD': nota}}, una per dia (la primera partida «de debò» del dia).
   // El desen els jocs en acabar (al costat del track de joc_completat), i el llegeix resStats sense el dia d'avui:
@@ -2537,7 +2541,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(m>=1&&millor(v,m)&&Math.abs(v-m)>=0.5) tipus.push(['mitjana',{m:stQuant(stAprox(m,cfg.menys),cfg.u)}]);
         // «Costa a tothom» només si t'has quedat A PROP: amb un 0/5 sonaria a excusa (en Bernat).
         const aprop=!millor(v,m)&&Math.abs(m-v)<=1.5;
-        if(cfg.max&&m<=cfg.max*0.7&&aprop) tipus.push(['costa',{c:Math.floor(m)+1}]);
+        // «No arriba a 4 posats bé» no té sentit a l'Ordena: amb 4 de bé, el 5è també ho és (en Bernat, 8/12/2026).
+        const cc=Math.floor(m)+1;
+        if(cfg.max&&m<=cfg.max*0.7&&aprop&&!(base==='ordena'&&cc===4)) tipus.push(['costa',{c:stN(cc,cfg.u)}]);
         const d=s.dist; let tot=0; if(d) Object.keys(d).forEach(function(k){ tot+=d[k]; });
         if(d&&tot>=STATS_MIN){
           let pitjor=0, millors=0;
@@ -2563,9 +2569,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const digna=function(x){ return ok?!millor(m,x):(cfg.max?x>=cfg.max/2:(cfg.menys||x>0)); };
         // Progrés (rècord nou, millor que la teva mitjana): a partir de la meitat del màxim, o de mitja mitjana de tothom.
         const progres=function(x){ return cfg.max?x>=cfg.max/2:(ok?(cfg.menys?x<=1.5*m:x>=m/2):(cfg.menys||x>0)); };
-        if(millor(v,best)&&ant.length>=2&&progres(v)) tipus.push(['record_nou',{}]);
+        if(millor(v,best)&&ant.length>=2&&progres(v)) tipus.push(['record_nou',{b:stQ(best,cfg.u)}]);
         else if(v===best&&ant.length>=2&&digna(v)) tipus.push(['record_igual',{}]);
-        else if(millor(best,v)&&digna(best)) tipus.push(['record_teu',{b:stQ(best,cfg.u)}]);
+        else if(millor(best,v)&&digna(best)){
+          // Si t'hi has quedat a prop (1 o 2), es diu així: «a només 1 encert del teu rècord» (en Bernat, 8/12/2026).
+          const dif=Math.abs(best-v);
+          if(dif<=2) tipus.push(['record_prop',{d:stN(dif,cfg.u)}]);
+          else tipus.push(['record_teu',{b:stQ(best,cfg.u)}]);
+        }
         if(ant.length>=3){ const mm=ant.reduce(function(a,b){ return a+b; },0)/ant.length; if(millor(v,mm)&&Math.abs(v-mm)>=0.5&&progres(v)) tipus.push(['mitjana_teva',{}]); }
         if(ant.length+1>=10) tipus.push(['partides',{n:ant.length+1}]);
       }
