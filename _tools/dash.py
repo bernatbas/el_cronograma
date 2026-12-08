@@ -53,6 +53,16 @@ POST_QUE_ESCRIUEN = (
     "/api/backlog/delete", "/api/backlog/annotate",
 )
 
+# Els que NOMES escriuen liveops.js (gent fixada, Personatge del dia, avisos) tambe es poden fer
+# des de la branca `liveops` (8/12/2026): s'hi treballa la feina de liveops abans de portar-la a
+# main, i en Bernat ho ha de poder provar des del seu dashboard. La BD i el backlog, nomes main.
+POST_LIVEOPS = (
+    "/api/pinned/set", "/api/pinned/del",
+    "/api/conpinned/set", "/api/conpinned/del",
+    "/api/avisos/set", "/api/avisos/del",
+)
+BRANQUES_LIVEOPS = (BRANCA_BD, "liveops")
+
 # Endpoints previstos pero encara no implementats. El frontend els demana,
 # rep 501 i ensenya la seccio en mode demo amb el badge de pendent.
 NOT_YET = ()
@@ -2387,7 +2397,7 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path in POST_QUE_ESCRIUEN:
             b = branca_actual()
-            if b != BRANCA_BD:
+            if b != BRANCA_BD and not (path in POST_LIVEOPS and b in BRANQUES_LIVEOPS):
                 self._json(409, {"ok": False, "wrong_branch": True, "branch": b,
                                  "msg": "Ets a «%s». La BD nomes s'edita des de «%s»."
                                         % (b, BRANCA_BD)})
