@@ -241,8 +241,8 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 #avnou{white-space:nowrap;width:auto;padding:0 9px}
 #avlist .num{white-space:nowrap}
 #tab-avisos textarea{resize:vertical;font:inherit;font-size:13px}
-#anniv .row{cursor:pointer}
-#anniv .row:hover{background:var(--soft)}
+#anniv .row,#dies .row:not(.stale){cursor:pointer}
+#anniv .row:hover,#dies .row:not(.stale):hover{background:var(--soft)}
 .rodo{color:var(--terracota);font-weight:700;letter-spacing:.02em}
 .pdactions{display:flex;gap:7px;margin-top:10px}
 .pdactions .del{color:var(--bad);border-color:#EFCFC8}
@@ -602,6 +602,11 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
           </div>
           <div class="calhead"><span class="m">Dies clavats</span></div>
           <div class="rows" id="conpins"><div class="empty">Carregant&hellip;</div></div>
+          <div style="margin-top:12px">
+            <div class="calhead"><span class="m">Dies internacionals</span>
+              <span class="hint sub" id="diesmes" title="Els dies internacionals de Wikidata amb data fixa i article en 30 Viquipèdies o més, del mes que tens obert al calendari. Suggereixen un tema, no una persona: clica'l per obrir aquell dia.">—</span></div>
+            <div class="rows" id="dies"><div class="empty">Carregant…</div></div>
+          </div>
           <div id="annivbox" style="margin-top:12px">
             <div class="calhead"><span class="m">Aniversaris rodons</span>
               <span class="hint sub" title="Qui de la teva BD fa un nombre rodó d'anys —múltiples de 25, de naixement o de mort— durant els propers dotze mesos. Clica'l per clavar-lo aquell dia.">12 mesos</span></div>
@@ -1025,6 +1030,25 @@ function renderAnniv(list){
       + '<span class="txt">'+esc(a.name)+'</span>'
       + '<span class="when">'+(a.century ? '<b class="rodo">'+a.years+'</b>' : a.years)
       + ' anys · '+esc(a.kind)+'</span></div>';
+  }).join("");
+}
+
+/* ---------- dies internacionals (8/12/2026) ----------
+   Una llista a part de la de la gent: suggereixen un TEMA per a un dia, i la gent la tries tu.
+   Surten de Wikidata via /api/dies (cau d'una setmana al servidor) i se n'ensenyen només els del
+   mes que tens obert al calendari, perquè la llista no sigui infinita. */
+let DIES = [];
+function renderDies(){
+  const y = conCursor.getFullYear(), m = pad2(conCursor.getMonth() + 1), avui = iso(new Date());
+  const mes = DIES.filter(function(d){ return d.md.slice(0, 2) === m; });
+  el("diesmes").textContent = conCursor.toLocaleDateString("ca-ES", {month:"long"});
+  if(!mes.length){ el("dies").innerHTML = '<div class="empty">Cap aquest mes.</div>'; return; }
+  el("dies").innerHTML = mes.map(function(d){
+    const ds = y + "-" + d.md, stale = ds < avui;
+    return '<div class="row'+(stale?" stale":"")+'" data-d="'+ds+'" title="'+esc(d.name+" · "+d.qid)+'">'
+      + '<span class="num">'+dmy(ds).slice(0, 5)+'</span>'
+      + '<span class="txt">'+esc(d.name)+'</span>'
+      + '<span class="when">'+d.sl+' Viquipèdies</span></div>';
   }).join("");
 }
 
@@ -1775,6 +1799,7 @@ async function boot(){
   renderAvisos();
 
   carregaGent();
+  api("/dies").then(function(r){ DIES = (r.live && Array.isArray(r.data)) ? r.data : []; renderDies(); });
   el("stamp").textContent = new Date().toLocaleTimeString("ca-ES",{hour:"2-digit",minute:"2-digit"});
   showTab(tabFromHash());
   carregaGA();   // sense await: Google tarda i no ha de frenar la resta
@@ -1788,6 +1813,11 @@ el("anniv").addEventListener("click", function(e){
   if(!row || row.dataset.i === undefined) return;
   const a = ANNIV[+row.dataset.i];
   if(a) conPreload(a);
+});
+el("dies").addEventListener("click", function(e){
+  const row = e.target.closest(".row");
+  if(!row || row.classList.contains("stale")) return;
+  openCon(row.dataset.d);
 });
 /* Des d'un aniversari: obre el dia amb la persona ja carregada i a punt de clavar.
    Si aquell dia ja té homenatge no el trepitgem: mana el que ja hi ha. */
@@ -1839,7 +1869,7 @@ el("conpins").addEventListener("click", function(e){
 // canvis d'any i, amb el dia fixat a 1, no hi ha desbordament de mesos curts.
 function mouMesCon(n){
   conCursor = new Date(conCursor.getFullYear(), conCursor.getMonth() + n, 1);
-  renderConCal();
+  renderConCal(); renderDies();
 }
 el("conprevm").addEventListener("click", function(){ mouMesCon(-1); });
 /* Avisos */

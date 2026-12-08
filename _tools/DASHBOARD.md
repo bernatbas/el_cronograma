@@ -212,6 +212,13 @@ dia, cerca qui vols, clava'l. El Personatge del dia és un joc més (màxim 1, e
 diagnòstic) i només amb ell surt la llista d'**aniversaris rodons**. Els dies passats no es toquen ni es poden
 desclavar.
 
+**Dies internacionals** (8/12/2026): una segona llista de suggeriments, **a part** de la gent (suggereixen un tema,
+no una persona). `/api/dies` → `dies_state()`: Wikidata, «dia internacional» (Q2558684) amb data fixa (P837; els
+mòbils queden fora) i article en **30 Viquipèdies o més** (`DIES_MIN_SL`): ~100 l'any. Cau d'una setmana a
+`_tools/.dies_cache.json` (fora del repo); sense xarxa, el cau vell. El dashboard n'ensenya **només els del mes
+obert al calendari**; clicar-ne un obre aquell dia. Errors de Wikidata es veuen tal qual (el Dia dels Drets Humans hi
+té el 10 i l'11 de desembre).
+
 | | Personatge del dia | Contemporanis |
 |---|---|---|
 | Llista a `liveops.js` | `pd` | `con` |

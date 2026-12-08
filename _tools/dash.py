@@ -1618,6 +1618,67 @@ def anniv_state(window=ANNIV_WINDOW):
 
 
 # --------------------------------------------------------------------------
+# Dies internacionals (suggeriments de dia per a «Gent fixada», 8/12/2026)
+# --------------------------------------------------------------------------
+
+# Una llista a part de la dels aniversaris: un dia internacional no porta cap persona, suggereix un
+# TEMA i la gent la tria en Bernat. Surten de Wikidata: «dia internacional» (Q2558684) amb data fixa
+# (P837 = un dia del calendari; els mobils, tipus «segon diumenge de novembre», queden fora). N'hi ha
+# ~525 i molts son petits: nomes els que tenen article en DIES_MIN_SL Viquipedies o mes (amb 30, ~100
+# a l'any, uns 9 per mes; el mateix criteri d'importancia que els sitelinks de PEOPLE).
+# Cau d'una setmana a disc: canvien poc, i aixi el dashboard no espera Wikidata cada cop que arrenca.
+DIES_CACHE = os.path.join(REPO, "_tools", ".dies_cache.json")
+DIES_TTL = 7 * 86400
+DIES_MIN_SL = 30
+_MESOS_EN = ["January", "February", "March", "April", "May", "June", "July", "August",
+             "September", "October", "November", "December"]
+
+
+def _dies_fetch():
+    q = ("SELECT ?d ?dLabel ?dayEn ?sl WHERE { ?d wdt:P31 wd:Q2558684; wdt:P837 ?day; "
+         "wikibase:sitelinks ?sl . FILTER(?sl >= %d) ?day rdfs:label ?dayEn . FILTER(lang(?dayEn)=\"en\") "
+         "SERVICE wikibase:label { bd:serviceParam wikibase:language \"ca,es,en\". } }" % DIES_MIN_SL)
+    d = _wd_get(WDQS + urllib.parse.quote(q))
+    if d is None:
+        return None
+    out, vist = [], set()
+    for b in (d.get("results") or {}).get("bindings", []):
+        m = re.fullmatch(r"(\w+) (\d{1,2})", b["dayEn"]["value"].strip())
+        if not m or m.group(1) not in _MESOS_EN:
+            continue                                   # dia mobil: no hi ha data fixa
+        md = "%02d-%02d" % (_MESOS_EN.index(m.group(1)) + 1, int(m.group(2)))
+        qid = b["d"]["value"].rsplit("/", 1)[-1]
+        nom = b["dLabel"]["value"]
+        if (qid, md) in vist or re.fullmatch(r"Q\d+", nom):   # sense nom en cap idioma: no diu res
+            continue
+        vist.add((qid, md))
+        out.append({"md": md, "qid": qid, "name": nom, "sl": int(b["sl"]["value"])})
+    out.sort(key=lambda x: (x["md"], -x["sl"]))
+    return out
+
+
+def dies_state():
+    """Tots els dies internacionals de l'any ({md:'MM-DD', qid, name, sl}), del cau o de Wikidata.
+    El dashboard en mostra els del mes que tens obert al calendari."""
+    try:
+        with open(DIES_CACHE, encoding="utf-8") as f:
+            cau = json.load(f)
+    except Exception:
+        cau = {}
+    if cau.get("dies") and time.time() - cau.get("ts", 0) < DIES_TTL and cau.get("min") == DIES_MIN_SL:
+        return cau["dies"]
+    nous = _dies_fetch()
+    if nous is None:
+        return cau.get("dies") or []                   # sense xarxa: el que hi hagi, encara que sigui vell
+    try:
+        with open(DIES_CACHE, "w", encoding="utf-8") as f:
+            json.dump({"ts": time.time(), "min": DIES_MIN_SL, "dies": nous}, f, ensure_ascii=False, indent=1)
+    except Exception:
+        pass
+    return nous
+
+
+# --------------------------------------------------------------------------
 # densitat de contingut per segle
 # --------------------------------------------------------------------------
 
@@ -2623,6 +2684,13 @@ class Handler(BaseHTTPRequestHandler):
                 return
             with open(full, "rb") as f:
                 self._send(200, f.read(), tipus[ext])
+            return
+
+        if path == "/api/dies":
+            try:
+                self._json(200, dies_state())
+            except Exception as e:
+                self._json(500, {"error": str(e)})
             return
 
         if path == "/api/anniversaries":
