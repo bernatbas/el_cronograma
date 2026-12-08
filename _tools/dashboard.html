@@ -369,7 +369,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
     <a href="#general" data-tab="general">General</a>
     <a href="#avisos" data-tab="avisos">Avisos</a>
     <a href="#personatgedia" data-tab="personatgedia">Personatge del dia</a>
-    <a href="#contemporanis" data-tab="contemporanis">Contemporanis</a>
+    <a href="#contemporanis" data-tab="contemporanis">Gent fixada</a>
     <a href="#analytics" data-tab="analytics">Analytics</a>
   </nav>
   <div class="tb-right">
@@ -612,14 +612,17 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
 
   <div class="tabpane" id="tab-contemporanis" hidden>
   <section id="calendari-con">
-    <div class="shead"><h2>Contemporanis</h2>
-      <span class="hint sub" title="Clica un dia per fixar-hi fins a 10 persones: sortiran a les 5 parelles d'aquell dia i la resta la tria l'algoritme. Si no hi caben totes, el joc en descarta les mínimes i t'ho diu aquí. Els dies en blanc no canvien gens.">clica un dia per fixar-hi fins a 10 persones</span>
+    <div class="shead"><h2>Gent fixada</h2>
+      <span class="hint sub" title="Tria el joc i clica un dia per fixar-hi gent: sortirà a la partida d'aquell dia i la resta la tria l'algoritme. Màxim: Contemporanis 10 (5 parelles), Ordena 5, Abans o després 5 (les primeres cartes), Memory 5, Bingo 9 (una per casella). Si no hi caben tots, el joc en descarta els mínims i t'ho diu aquí. Els dies en blanc no canvien gens.">tria el joc i clica un dia per fixar-hi gent</span>
       <span class="hint" id="conhint">—</span></div>
     <div class="card pad">
       <div class="cal2">
         <div>
           <div class="calhead">
             <span class="m" id="concalm">—</span>
+            <select class="regsel" id="conjoc" title="El joc">
+              <option value="con">Contemporanis</option><option value="ord">Ordena la línia</option><option value="ad">Abans o després</option><option value="mem">Memory</option><option value="bin">Bingo</option>
+            </select>
             <select class="regsel" id="conreg" title="Per a qui és el dia clavat. Un clavat de Catalunya o d'Espanya substitueix el de Tothom, només per a qui juga des d'allà.">
               <option value="">Tothom</option><option value="cat">Catalunya</option><option value="es">Espanya</option>
             </select>
@@ -640,7 +643,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
         <div>
           <div class="pdedit" id="conedit" hidden>
             <div class="calhead"><span class="m" id="conday">—</span>
-              <span class="avprev diaprev" data-joc="contemporanis" title="Obre el joc tal com sortirà aquell dia (mode prova: només funciona aquí, no desa res). Fa servir el liveops.js del disc, encara que no hagis fet push.">Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
+              <span class="avprev diaprev" data-joc="fixats" title="Obre el joc tal com sortirà aquell dia (mode prova: només funciona aquí, no desa res). Fa servir el liveops.js del disc, encara que no hagis fet push.">Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
               <span class="nav2"><button class="btn" id="conclose" aria-label="Tanca">✕</button></span></div>
             <div class="rows" id="confix"></div>
             <div class="fields" id="consearch" style="grid-template-columns:1fr auto">
@@ -1273,7 +1276,11 @@ function conMsg(txt){ const m=el("conmsg"); if(!txt){ m.hidden=true; return; } m
 
 // Fins a 10 per dia i regió (liveops fase 3): per dia, una LLISTA en l'ordre del fitxer.
 function pinsDeTots(all, reg){ const o = {}; all.forEach(function(p){ if(regDe(p)===reg) (o[p.date] = o[p.date] || []).push(p); }); return o; }
-const CON_MAX = 10;
+// Màxim per joc (el mateix que FIX_MAX de dash.py) i la ruta del joc a joc.html.
+const FIX_MAX = {con:10, ord:5, ad:5, mem:5, bin:9};
+const FIX_HASH = {con:"contemporanis", ord:"ordena", ad:"abansdespres", mem:"memory", bin:"bingo"};
+let CON_JOC = "con";
+function delJoc(){ return CON_ALL.filter(function(p){ return (p.joc || "con") === CON_JOC; }); }
 function noms(ps){ return ps.map(function(p){ return p.name; }).join(", "); }
 
 function renderConCal(){
@@ -1283,7 +1290,7 @@ function renderConCal(){
   const days = new Date(y, m+1, 0).getDate();
   const todayIso = iso(new Date());
   el("concalm").textContent = first.toLocaleDateString("ca-ES",{month:"long",year:"numeric"});
-  const G = CON_REG ? pinsDeTots(CON_ALL, "") : {};
+  const G = CON_REG ? pinsDeTots(delJoc(), "") : {};
   el("conlglob").hidden = !CON_REG;
 
   let html = "";
@@ -1312,9 +1319,10 @@ function conYears(p){
 
 // Una fila per dia (i regió), amb tots els fixats; la × els treu tots.
 function renderConPins(){
-  if(!CON_ALL.length){ el("conpins").innerHTML = '<div class="empty">Cap dia clavat.</div>'; return; }
+  const tots = delJoc();
+  if(!tots.length){ el("conpins").innerHTML = '<div class="empty">Cap dia amb gent fixada.</div>'; return; }
   const todayIso = iso(new Date()), dies = [], per = {};
-  CON_ALL.forEach(function(p){ const k = p.date+"|"+regDe(p); if(!per[k]){ per[k] = []; dies.push(k); } per[k].push(p); });
+  tots.forEach(function(p){ const k = p.date+"|"+regDe(p); if(!per[k]){ per[k] = []; dies.push(k); } per[k].push(p); });
   el("conpins").innerHTML = dies.map(function(k){
     const ps = per[k], p = ps[0], stale = p.date < todayIso;
     return '<div class="row'+(stale?" stale":"")+'" data-d="'+p.date+'" data-r="'+regDe(p)+'"'+(stale?' title="Ja passat"':'')+'>'
@@ -1335,16 +1343,16 @@ function conCard(name, extra, qid){
 function openCon(ds){
   if(isPast(ds)) return;              // els dies passats ja s'han emes
   CON_SEL = ds; CON_CAND = null;
-  const pins = CON_PINS[ds] || [], ple = pins.length >= CON_MAX;
+  const MAX = FIX_MAX[CON_JOC], pins = CON_PINS[ds] || [], ple = pins.length >= MAX;
   el("conday").innerHTML = esc(pdLabel(ds) + (CON_REG ? " · " + REG_NOM[CON_REG] : ""))
-    + '<span class="conn">'+pins.length+'/'+CON_MAX+'</span>';
+    + '<span class="conn">'+pins.length+'/'+MAX+'</span>';
   el("confix").innerHTML = pins.map(function(p){
     return '<div class="row"><span class="txt">'+esc(p.name)+'</span>'
       + '<span class="when">'+esc(conYears(p))+'</span>'
       + '<button class="btn conrm1" data-q="'+esc(p.qid)+'" title="Treu-lo d’aquest dia">×</button></div>';
   }).join("");
   el("conq").value = "";
-  conMsg(ple ? "Ja n’hi ha 10: les 5 parelles senceres. Per posar-n’hi un altre, treu-ne un." : "");
+  conMsg(ple ? "Ja n’hi ha " + MAX + ", el màxim per a aquest joc. Per posar-n’hi un altre, treu-ne un." : "");
   el("conres").hidden = true;
   el("consearch").hidden = ple;
   el("consave").hidden = ple;
@@ -1371,8 +1379,8 @@ async function conResolve(){
     if(!d.ok){ conMsg(d.msg); el("conres").hidden = true; el("consave").disabled = true; return; }
     // Sense any de naixement el joc no en pot preguntar res: es talla aqui i no al servidor,
     // per no fer-li fer el viatge sabent ja que no pot ser.
-    if(d.birth==null){
-      conMsg(d.name+" no té any de naixement a Wikidata, i «Contemporanis» el necessita.");
+    if(d.birth==null && CON_JOC !== "mem"){
+      conMsg(d.name+" no té any de naixement a Wikidata, i aquest joc el necessita.");
       el("conres").hidden = true; el("consave").disabled = true; return;
     }
     CON_CAND = d;
@@ -1392,7 +1400,7 @@ async function conSave(){
     // els escriu. Si els envies des d'aqui, el dia que el formulari canvii quedaran desparellats.
     const r = await fetch("/api/conpinned/set", {method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({date: ds, regio: CON_REG, qid: CON_CAND.qid})});
+      body:JSON.stringify({joc: CON_JOC, date: ds, regio: CON_REG, qid: CON_CAND.qid})});
     const d = await r.json();
     btn.textContent = label;
     if(!d.ok){ conMsg(d.msg); btn.disabled=false; return; }
@@ -1405,7 +1413,7 @@ async function conRemove(ds, reg, qid){
   if(isPast(ds)) return;
   try{
     const r = await fetch("/api/conpinned/del", {method:"POST",
-      headers:{"Content-Type":"application/json"}, body:JSON.stringify({date: ds, regio: reg || "", qid: qid || ""})});
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify({joc: CON_JOC, date: ds, regio: reg || "", qid: qid || ""})});
     const d = await r.json();
     if(!d.ok){ conMsg(d.msg); return; }
     const obert = (CON_SEL === ds && (reg || "") === CON_REG);
@@ -1419,12 +1427,19 @@ async function conRemove(ds, reg, qid){
 // Idioma: el de la regió (Catalunya ca, Espanya es); per a Tothom, ca, o en si Catalunya ja té fixats propis aquell
 // dia (en català veuríem els de Catalunya, no els de Tothom).
 let CON_DIAG_N = 0;
-const CON_MOTIU = {apx:"data aproximada", sola:"no fa parella vàlida amb ningú", lloc:"no hi cap"};
+const CON_MOTIU = {apx:"data aproximada", sola:"no fa parella vàlida amb ningú", lloc:"no hi cap",
+  xoca:"el mateix any que un altre, o massa a prop", foto:"no té foto a Wikidata", xarxa:"no s’ha pogut consultar Wikidata",
+  dubte:"alguna casella no se sap (data dubtosa o dades que falten)"};
+// Com es pregunta a cada joc (el Memory va a Wikidata: és asíncron).
+const FIX_TEMA = {con:function(w,ds){ return w.__CON.tema(ds); }, ord:function(w,ds){ return w.__ORD.tema(ds); },
+  ad:function(w,ds){ return w.__AD.tema(ds); }, bin:function(w,ds){ return w.__BINGO.tema(ds); }, mem:function(w){ return w.__MEM.tema(); }};
 function conDiag(ds){
   const box = el("condiag"), pins = CON_PINS[ds] || [], n = ++CON_DIAG_N;
+  if(CON_JOC === "mem"){ box.textContent = "Comprovant-ho al joc (va a Wikidata)…"; }
   if(!pins.length){ box.hidden = true; return; }
   box.className = "condiag"; box.textContent = "Comprovant-ho al joc…"; box.hidden = false;
-  const lang = CON_REG === "es" ? "es" : (CON_REG === "cat" ? "ca" : ((pinsDeTots(CON_ALL, "cat")[ds] || []).length ? "en" : "ca"));
+  const joc = CON_JOC;
+  const lang = CON_REG === "es" ? "es" : (CON_REG === "cat" ? "ca" : ((pinsDeTots(delJoc(), "cat")[ds] || []).length ? "en" : "ca"));
   const f = document.createElement("iframe");
   f.hidden = true; f.src = "/web/joc.html?dia=" + ds + "&lang=" + lang;
   const pinta = function(r){
@@ -1432,10 +1447,13 @@ function conDiag(ds){
     if(r === undefined){ box.className = "condiag warn"; box.textContent = "No s’ha pogut comprovar: el joc no ha carregat."; return; }
     if(!r){ box.className = "condiag warn"; box.textContent = r === false ? "El joc no ha pogut fer la ronda d’aquest dia." : "El joc no hi troba cap fixat."; return; }
     const fora = r.descartats || [], posats = (r.posats || []).length;
-    const si = r.si, resp = " Respostes: " + si + " «sí» i " + (5 - si) + " «no»."
-      + (si === 0 ? " ⚠ Totes seran «no»." : (si === 5 ? " ⚠ Totes seran «sí»." : ""));
+    const si = r.si, totsIguals = (joc === "con" && (si === 0 || si === 5));
+    const resp = joc === "con" ? " Respostes: " + si + " «sí» i " + (5 - si) + " «no»."
+      + (si === 0 ? " ⚠ Totes seran «no»." : (si === 5 ? " ⚠ Totes seran «sí»." : ""))
+      : joc === "bin" ? " Surten primer a la baralla; " + r.solucio + " omplen una casella de la solució."
+      : joc === "ad" ? " Són les primeres cartes." : "";
     if(!fora.length){
-      box.className = "condiag " + (si === 0 || si === 5 ? "warn" : "ok");
+      box.className = "condiag " + (totsIguals ? "warn" : "ok");
       box.textContent = (r.fixats === 1 ? "✓ Hi surt." : "✓ Hi caben tots " + r.fixats + ".") + resp;
     } else {
       box.className = "condiag warn";
@@ -1444,7 +1462,11 @@ function conDiag(ds){
         + ". Les seves places les omple l’algoritme." + resp;
     }
   };
-  f.onload = function(){ setTimeout(function(){ let r; try{ r = f.contentWindow.__CON.tema(ds); }catch(e){ r = undefined; } pinta(r); }, 200); };
+  f.onload = function(){ setTimeout(function(){
+    let r; try{ r = FIX_TEMA[joc](f.contentWindow, ds); }catch(e){ r = undefined; }
+    const temps = new Promise(function(res){ setTimeout(function(){ res(undefined); }, 20000); });   // Wikidata (Memory)
+    Promise.race([Promise.resolve(r), temps]).then(pinta, function(){ pinta(undefined); });
+  }, 200); };
   f.onerror = function(){ pinta(undefined); };
   document.body.appendChild(f);
 }
@@ -1960,9 +1982,8 @@ async function boot(){
 
   const conpins = cp.live ? cp.data : (DEMO.conpins || []);
   CON_ALL = conpins;
-  CON_PINS = pinsDeTots(CON_ALL, CON_REG);
-  const futureCon = new Set(CON_ALL.filter(function(p){ return p.date > iso(new Date()); }).map(function(p){ return p.date+"|"+regDe(p); })).size;
-  el("conhint").textContent = futureCon + (futureCon===1 ? " dia clavat endavant" : " dies clavats endavant");
+  CON_PINS = pinsDeTots(delJoc(), CON_REG);
+  conHint();
   renderConCal();
   renderConPins();
 
@@ -2017,10 +2038,19 @@ el("conq").addEventListener("keydown", function(e){ if(e.key==="Enter") conResol
 el("consave").addEventListener("click", conSave);
 el("conrm").addEventListener("click", function(){ if(CON_SEL) conRemove(CON_SEL, CON_REG); });
 function setConReg(r){
-  CON_REG = r || ""; el("conreg").value = CON_REG; CON_PINS = pinsDeTots(CON_ALL, CON_REG);
+  CON_REG = r || ""; el("conreg").value = CON_REG; CON_PINS = pinsDeTots(delJoc(), CON_REG);
   if(CON_SEL) openCon(CON_SEL); else renderConCal();
 }
 el("conreg").addEventListener("change", function(){ setConReg(this.value); });
+el("conjoc").addEventListener("change", function(){
+  CON_JOC = this.value; CON_PINS = pinsDeTots(delJoc(), CON_REG);
+  conHint(); renderConPins();
+  if(CON_SEL) openCon(CON_SEL); else renderConCal();
+});
+function conHint(){
+  const n = new Set(delJoc().filter(function(p){ return p.date > iso(new Date()); }).map(function(p){ return p.date+"|"+regDe(p); })).size;
+  el("conhint").textContent = n + (n===1 ? " dia amb gent fixada endavant" : " dies amb gent fixada endavant");
+}
 el("confix").addEventListener("click", function(e){
   const b = e.target.closest(".conrm1"); if(!b || !CON_SEL) return;
   conRemove(CON_SEL, CON_REG, b.dataset.q);
@@ -2055,8 +2085,8 @@ document.querySelectorAll(".diaprev").forEach(function(sp){
   sp.addEventListener("click", function(e){
     const a = e.target.closest("a[data-l]"); if(!a) return;
     e.preventDefault();
-    const joc = sp.dataset.joc, ds = joc === "personatgedia" ? PD_SEL : CON_SEL; if(!ds) return;
-    window.open("/web/joc.html?dia=" + ds + "&lang=" + a.dataset.l + "#/" + joc, "_blank");
+    const pd = sp.dataset.joc === "personatgedia", ds = pd ? PD_SEL : CON_SEL; if(!ds) return;
+    window.open("/web/joc.html?dia=" + ds + "&lang=" + a.dataset.l + "#/" + (pd ? "personatgedia" : FIX_HASH[CON_JOC]), "_blank");
   });
 });
 

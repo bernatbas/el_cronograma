@@ -2332,13 +2332,69 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     });
     (HB_DATA.PEOPLE||[]).forEach(p=>{
       if(!esDeRegio(p,reg)) return;
-      // Data que no ens crèiem del tot (veure APX_GAP). Des del 29/11/2026 la BD diu QUINA punta
-      // (approx_on: 'naix'/'mort'; sense el camp, totes dues): la carta de la data segura és normal.
-      const apN=!!p.approx&&p.approx_on!=='mort', apM=!!p.approx&&p.approx_on!=='naix';
-      if(typeof p.birth==='number') pool.push({key:'pe:'+p.id+':b',kind:'person',anchor:'naix',name:p.name,curt:p.curt||'',year:p.birth,approx:apN,desc:p.desc,wd:p.wd,wiki:p.wiki});
-      if(typeof p.death==='number') pool.push({key:'pe:'+p.id+':d',kind:'person',anchor:'mort',name:p.name,curt:p.curt||'',year:p.death,approx:apM,desc:p.desc,wd:p.wd,wiki:p.wiki});
+      cartesPersona(p).forEach(c=>pool.push(c));
     });
     return pool;
+  }
+  // Les cartes d'una persona: naixement i/o mort.
+  // Data que no ens crèiem del tot (veure APX_GAP). Des del 29/11/2026 la BD diu QUINA punta
+  // (approx_on: 'naix'/'mort'; sense el camp, totes dues): la carta de la data segura és normal.
+  function cartesPersona(p){
+    const out=[], apN=!!p.approx&&p.approx_on!=='mort', apM=!!p.approx&&p.approx_on!=='naix';
+    if(typeof p.birth==='number') out.push({key:'pe:'+p.id+':b',kind:'person',anchor:'naix',name:p.name,curt:p.curt||'',year:p.birth,approx:apN,desc:p.desc,wd:p.wd,wiki:p.wiki});
+    if(typeof p.death==='number') out.push({key:'pe:'+p.id+':d',kind:'person',anchor:'mort',name:p.name,curt:p.curt||'',year:p.death,approx:apM,desc:p.desc,wd:p.wd,wiki:p.wiki});
+    return out;
+  }
+  // ===== Gent fixada (liveops fase 3, 8/12/2026) =====
+  // Els fixats d'un joc per a un dia: les entrades de liveops.js d'aquell dia per a la regió del joc (com liveopTots),
+  // localitzades, com a molt `max`. Porten les dades a sobre (by, dy, approx, noms…): poden no ser a la BD.
+  function fixatsDia(joc, ds, max){
+    return liveopTots(joc, ds, joc==='mem'?regioAra():regioJoc(joc)).slice(0,max)
+      .map(function(e){ return marcaPseudo(localitza(Object.assign({},e))); })
+      .filter(function(q){ return q && q.qid && (joc==='mem' || typeof q.by==='number'); });   // el Memory no pregunta anys
+  }
+  // La persona de la BD d'un fixat (per QID), encara que sigui local d'una altra regió: l'has triat tu.
+  function personaDeFixat(q){ return (HB_DATA.PEOPLE||[]).find(function(x){ return x.wd===q.qid; })||null; }
+  // Les cartes d'un fixat, amb la forma de buildPool(): les de la BD si hi és (porten curt, wiki…), si no, de l'entrada.
+  // Les que no són a la BD porten `crono` perquè «Veure al cronograma» també les trobi.
+  function cartesDeFixat(q){
+    const p=personaDeFixat(q); if(p) return cartesPersona(p);
+    const cr={qid:q.qid,name:q.name,birth:q.by,death:q.dy==null?null:q.dy,img:null,desc:q.desc||''};
+    return cartesPersona({id:'pin_'+q.qid, wd:q.qid, name:q.name, curt:q.curt||'', birth:q.by, death:q.dy, approx:q.approx, desc:q.desc})
+      .map(function(c){ c.crono=cr; return c; });
+  }
+  function personaDeCarta(c){ return c.key.replace(/:[bd]$/,''); }   // 'pe:<id>' (els esdeveniments, 'ev:<id>')
+  // Tria una carta per fixat (naixement o mort) de manera que cap parella dels triats sigui irresoluble (mateix any,
+  // o data dubtosa a menys d'APX_GAP). Si no hi caben tots, en deixa fora els MÍNIMS, primer els de data aproximada.
+  // pref(q, cartes) = la carta preferida (la que hauria triat la llavor). max = quants en poden entrar com a molt.
+  // Torna {posats:[cartes], fora:[{q, motiu}]}. motiu: 'apx' data aproximada · 'xoca' mateix any (o massa a prop) que un altre.
+  function triaCartesFixats(fx, pref, max){
+    const opc=fx.map(function(q){ const c=cartesDeFixat(q), pf=pref(q,c); return {q:q, cartes:pf?[pf].concat(c.filter(function(x){ return x!==pf; })):c}; });
+    const ok=function(a,b){ return a.year!==b.year && !incertMassaAprop(a,b); };
+    let millor=null;
+    (function recorre(i,triades,nota){
+      if(i===opc.length){
+        const n=triades.filter(Boolean).length; if(n>max) return;
+        const bons=triades.filter(function(c){ return c&&!c.approx; }).length;
+        const t=n*1000+bons*10+nota;
+        if(!millor||t>millor.t) millor={t:t, triades:triades.slice()};
+        return;
+      }
+      opc[i].cartes.forEach(function(c,ci){
+        if(triades.every(function(x){ return !x||ok(x,c); })){ triades.push(c); recorre(i+1,triades,nota+(ci===0?1:0)); triades.pop(); }
+      });
+      triades.push(null); recorre(i+1,triades,nota); triades.pop();
+    })(0,[],0);
+    const posats=[], fora=[];
+    millor.triades.forEach(function(c,i){
+      if(c) posats.push(c);
+      else fora.push({q:opc[i].q, motiu:opc[i].cartes.some(function(x){ return x.approx; })?'apx':'xoca'});
+    });
+    return {posats:posats, fora:fora};
+  }
+  // El diagnòstic que llegeix el dashboard: {fixats, posats:[noms], descartats:[{name, qid, motiu}]}.
+  function temaDiag(fx, posatsNoms, fora){
+    return {fixats:fx.length, posats:posatsNoms, descartats:fora.map(function(f){ return {name:f.q.name, qid:f.q.qid, motiu:f.motiu}; })};
   }
 
   // ── Marge de seguretat quan una data no és fiable ──────────────────────────────
@@ -2364,6 +2420,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Retorna {qid,name,birth,death,img,desc} per a un ítem del pool de tipus 'person', o null si és un event.
   function personFromItem(it){
     if(!it||it.kind!=='person') return null;
+    if(it.crono) return it.crono;   // fixat que no és a la BD (liveops)
     const id=it.key.split(':')[1];
     const p=(HB_DATA.PEOPLE||[]).find(x=>x.id===id);
     if(!p||!p.wd) return null;
@@ -2842,12 +2899,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     // Passeig voraç sembrat: cada següent ítem es tria segons la banda de dificultat desitjada.
     // Tot es deriva del MATEIX rng del dia (ordre de consum fix) => 100% determinista.
-    function buildPath(pool, rng){
+    // inici (opcional): les primeres cartes, ja triades (la gent fixada). Sense, la primera surt a l'atzar com sempre.
+    function buildPath(pool, rng, inici){
       const cfg = AD_CONFIG;
       const rem = pool.slice();
-      if(!rem.length) return [];
-      const path = [ rem.splice(Math.floor(rng()*rem.length),1)[0] ];
-      let step = 0;
+      if(!rem.length) return (inici||[]).slice();
+      const path = (inici&&inici.length) ? inici.slice() : [ rem.splice(Math.floor(rng()*rem.length),1)[0] ];
+      let step = path.length-1;
       while(rem.length){
         step++;
         const ref = path[path.length-1];
@@ -2868,13 +2926,30 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       return path;
     }
 
+    // La baralla del dia. Amb gent fixada (liveops, fins a AD_FIX_MAX): els fixats són les PRIMERES cartes (només
+    // les primeres les veu tothom: com més encertes, més lluny arribes), en un ordre de la llavor, i després el camí de
+    // sempre. Si no hi caben tots (mateix any, dates dubtoses massa a prop), en deixa fora els mínims.
+    const AD_FIX_MAX=5;
+    function dailyDeck(rng, ds){
+      const pool=dailyPool(rng);
+      const fx=fixatsDia('ad', ds||todayStr(), AD_FIX_MAX);
+      if(!fx.length) return buildPath(pool,rng);
+      const pref=function(q,c){ return c.find(function(k){ return pool.some(function(p){ return p.key===k.key; }); })||c[Math.floor(rng()*c.length)]||null; };
+      const tria=triaCartesFixats(fx,pref,AD_FIX_MAX);
+      const fora={}; fx.forEach(function(q){ cartesDeFixat(q).forEach(function(c){ fora[personaDeCarta(c)]=1; }); });
+      const deck=buildPath(pool.filter(function(x){ return !fora[personaDeCarta(x)]; }), rng, seededShuffle(tria.posats,rng));
+      deck.tema=temaDiag(fx, tria.posats.map(function(c){ return c.name; }), tria.fora);
+      return deck;
+    }
+
     // Hook de depuració per a l'script d'anàlisi (no afecta el joc).
     try{ window.__AD = {
       config: AD_CONFIG,
       gap: gap,
       pool: function(ds){ return dailyPool(mulberry32(seedFromStr(ds))); },
       tapa: function(txt){ return tapaAnys(txt); },   // per als tests: la regla de tapar anys
-      sim: function(ds){ const r=mulberry32(seedFromStr(ds)); return buildPath(dailyPool(r), r); }
+      sim: function(ds){ const r=mulberry32(seedFromStr(ds)); return dailyDeck(r, ds); },
+      tema: function(ds){ ds=ds||todayStr(); const d=dailyDeck(mulberry32(seedFromStr(ds)), ds); return d.tema||null; }
     }; }catch(_){}
 
     // Dos cors: plens els que queden, buits els perduts. Es repinta sol a cada render(); en perdre'n
@@ -3118,14 +3193,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         failItems=[]; comodiItem=null;
         const allPool=buildPool(regioJoc('ad')); const byKey={};
         allPool.forEach(function(it){byKey[it.key]=it;});
+        fixatsDia('ad',today,AD_FIX_MAX).forEach(function(q){ cartesDeFixat(q).forEach(function(c){ if(!byKey[c.key]) byKey[c.key]=c; }); });
         if(daily.failKeys) failItems=daily.failKeys.map(function(k){return byKey[k];}).filter(Boolean);
         if(daily.comodiKey) comodiItem=byKey[daily.comodiKey]||null;
         adSeq=daily.seq||'';
         showResult(daily.score,!!daily.perfect,false); return;
       } // ja jugat avui => bloquejat
       const rng=mulberry32(seedFromStr(today));
-      const pool=dailyPool(rng); // cada persona només un cop (naix O mort) segons la llavor del dia
-      deck=buildPath(pool,rng);  // ordena el pool en un camí amb dificultat controlada (g logarítmic)
+      // cada persona només un cop (naix O mort) segons la llavor del dia, en un camí amb dificultat controlada (g logarítmic)
+      deck=dailyDeck(rng,today);
       idx=0; score=0; locked=false; skipUsed=false; current=null; candidate=null;
       lives=VIDES; answered=0; failPairs=[]; failItems=[]; comodiItem=null; adSeq='';
       girPendent=true;   // en obrir el joc, la primera carta de la pregunta es gira
@@ -3448,9 +3524,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     // Tria 5 amb la forma demanada: 3 difícils (a prop de l'àncora, i per tant entre ells), 1 mig, 1 fàcil (lluny).
     // Tot des del MATEIX rng del dia => 100% determinista i igual per a tothom. Anys sempre distints.
-    function pickFive(rng){
+    function pickFive(rng,ds){
       const pool=dailyPool(rng).filter(x=>typeof x.year==='number');
       if(pool.length<5) return null;
+      // Dies amb gent fixada (liveops): fins a 5, la resta com sempre. Sense fixats, el camí de sempre.
+      const fx=fixatsDia('ord', ds||todayStr(), 5);
+      if(fx.length){ const r=ambFixatsOrd(fx,pool,rng); if(r) return r; }
       const usedK=new Set(), usedY=new Set(), presos=[];
       const take=t=>{ usedK.add(t.key); usedY.add(t.year); presos.push(t); return t; };
       const anchor=take(pool[Math.floor(rng()*pool.length)]);
@@ -3471,6 +3550,39 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const five=[anchor,hard1,hard2,mid,easy].filter(Boolean);
       for(const x of pool){ if(five.length>=5) break; if(!usedK.has(x.key)&&!usedY.has(x.year)&&!presos.some(t=>incertMassaAprop(t,x))){ take(x); five.push(x); } }
       return five.length===5?five:null;
+    }
+
+    // Fixats a l'Ordena: tots els que hi caben (cap parella dels cinc pot ser irresoluble), i les places que queden,
+    // amb les bandes de sempre (difícil, difícil, mig, fàcil) al voltant d'un dels fixats que fa d'àncora.
+    function ambFixatsOrd(fx,pool,rng){
+      const pref=function(q,c){ const x=c.find(function(k){ return pool.some(function(p){ return p.key===k.key; }); }); return x||c[Math.floor(rng()*c.length)]||null; };
+      const tria=triaCartesFixats(fx,pref,5);
+      if(!tria.posats.length) return null;
+      const fora={};   // persones fixades: cap altra carta seva (ni de les descartades)
+      fx.forEach(function(q){ cartesDeFixat(q).forEach(function(c){ fora[personaDeCarta(c)]=1; }); });
+      const usedK=new Set(), usedY=new Set(), presos=[];
+      const take=t=>{ usedK.add(t.key); usedY.add(t.year); presos.push(t); return t; };
+      tria.posats.forEach(take);
+      const anchor=presos[Math.floor(rng()*presos.length)];
+      const scored=()=>pool.filter(x=>!fora[personaDeCarta(x)]&&!usedK.has(x.key)&&!usedY.has(x.year)&&!presos.some(t=>incertMassaAprop(t,x))).map(x=>({x,g:gap(anchor,x)})).filter(o=>o.g>1e-9);
+      function pickBand(filterFn, fallbackSort){
+        const list=scored();
+        let band=seededShuffle(list.filter(filterFn),rng);
+        if(!band.length) band=list.slice().sort(fallbackSort);
+        return band.length?band[0].x:null;
+      }
+      const midC=(O.gMidMin+O.gMidMax)/2;
+      const bandes=[
+        ()=>pickBand(o=>o.g<=O.gHardMax,(a,b)=>a.g-b.g),
+        ()=>pickBand(o=>o.g<=O.gHardMax,(a,b)=>a.g-b.g),
+        ()=>pickBand(o=>o.g>=O.gMidMin&&o.g<=O.gMidMax,(a,b)=>Math.abs(a.g-midC)-Math.abs(b.g-midC)),
+        ()=>pickBand(o=>o.g>=O.gEasyMin,(a,b)=>b.g-a.g)
+      ];
+      for(let i=0;i<bandes.length&&presos.length<5;i++){ const x=bandes[i](); if(x) take(x); }
+      for(const x of pool){ if(presos.length>=5) break; if(!fora[personaDeCarta(x)]&&!usedK.has(x.key)&&!usedY.has(x.year)&&!presos.some(t=>incertMassaAprop(t,x))) take(x); }
+      if(presos.length!==5) return null;
+      presos.tema=temaDiag(fx, tria.posats.map(function(c){ return c.name; }), tria.fora);
+      return presos;
     }
 
     function isSorted(o){ for(let i=1;i<o.length;i++){ if(o[i].year<=o[i-1].year) return false; } return true; }
@@ -3598,7 +3710,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function buildAndRender(){
       if(!dataOk()){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
       const rng=mulberry32(seedFromStr('ord:'+todayStr()));
-      const five=pickFive(rng);
+      const five=pickFive(rng,todayStr());
       if(!five){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
       byKey={}; five.forEach(it=>{ byKey[it.key]=it; });
       let o, guard=0; do{ o=shuffle(five.slice()); guard++; }while(isSorted(o)&&guard<25);
@@ -3612,7 +3724,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function renderResolved(daily){
       if(!dataOk()){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
       const rng=mulberry32(seedFromStr('ord:'+todayStr()));
-      const five=pickFive(rng);
+      const five=pickFive(rng,todayStr());
       if(!five){ root.innerHTML='<div class="err">'+t('err_no_data')+'</div>'; return; }
       byKey={}; five.forEach(it=>{ byKey[it.key]=it; });
       let o=null;
@@ -3625,7 +3737,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
 
     // Hook de depuració per als tests (no afecta el joc).
-    try{ window.__ORD={ five:function(ds){ return pickFive(mulberry32(seedFromStr('ord:'+(ds||todayStr())))); } }; }catch(_){}
+    try{ window.__ORD={ five:function(ds){ ds=ds||todayStr(); return pickFive(mulberry32(seedFromStr('ord:'+ds)),ds); }, tema:function(ds){ ds=ds||todayStr(); const r=pickFive(mulberry32(seedFromStr('ord:'+ds)),ds); return r?(r.tema||null):false; } }; }catch(_){}
 
     return {
       mount(container){ root=container; locked=false; gaOrdStarted=false; track('joc_vist',{joc:'ordena'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',ordEsc); const daily=readLS(DAILY_KEY); if(daily && daily.date===todayStr()){ renderResolved(daily); } else { buildAndRender(); } },
@@ -3703,7 +3815,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
 
     // Pool diari: seed 'mem:<date>', batches de 30 fins tenir 5 amb foto
-    let poolPromise=null;
+    let poolPromise=null, temaMem=null;
     function ensurePool(){
       if(poolPromise) return poolPromise;
       poolPromise=(async function(){
@@ -3724,7 +3836,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           // remeses creades alhora, i de tant en tant sortien cinc «Dimitri» (20/11/2026). Els dies d'abans
           // es generen com sempre, perquè el tauler d'un dia no canviï a mitja jornada.
           const barreja=today>='2026-11-21', vistos=new Set();
+          temaMem=null;
           const results=[];
+          // Gent fixada (liveops, fins a 5): primer, i la resta a l'atzar com sempre (la llavor no es toca).
+          // Qui no té foto o nom a Wikidata no hi pot ser: queda fora i la seva plaça l'omple l'atzar.
+          const fx=fixatsDia('mem', today, 5), foraMem=[];
+          if(fx.length){
+            try{
+              const data=await wd({action:'wbgetentities',ids:fx.map(function(q){ return q.qid; }).join('|'),props:'labels|descriptions|claims|sitelinks',languages:wdLangs()});
+              const ents=data.entities||{};
+              fx.forEach(function(q){
+                const e=ents[q.qid], img=e&&e.missing===undefined?imgUrl(e):null, name=e?wdLbl(e.labels):null;
+                if(!img||!name){ foraMem.push({q:q, motiu:'foto'}); return; }
+                vistos.add(q.qid);
+                results.push({qid:q.qid,name:name,img:img,birth:wdYear(e.claims,'P569'),death:wdYear(e.claims,'P570'),wiki:wikiUrl(e),desc:wdLbl(e.descriptions)||''});
+              });
+            }catch(_){ fx.forEach(function(q){ foraMem.push({q:q, motiu:'xarxa'}); }); }
+            temaMem=temaDiag(fx, results.map(function(r){ return r.name; }), foraMem);
+          }
           for(let attempt=0;attempt<6&&results.length<5;attempt++){
             const ids=[];
             if(barreja){
@@ -3738,6 +3867,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
               const ents=data.entities||{};
               for(const qid of ids){
                 if(results.length>=5) break;
+                if(fx.some(function(q){ return q.qid===qid; })) continue;   // un fixat descartat no torna a entrar per l'atzar
                 const e=ents[qid];
                 if(!e||e.missing!==undefined) continue;
                 const img=imgUrl(e); if(!img) continue;
@@ -3973,6 +4103,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     // Inicia la càrrega del pool en background quan es carrega la pàgina
     ensurePool();
+
+    // Diagnòstic per al dashboard (dia = el de la pàgina: amb ?dia=, el de prova). Asíncron: va a Wikidata.
+    try{ window.__MEM={ tema:function(){ return ensurePool().then(function(p){ return p?(temaMem||null):false; }); } }; }catch(_){}
 
     return {
       mount(container){
@@ -4601,24 +4734,70 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       return sol;
     }
 
+    // Persona del Bingo per a un fixat que NO és a la BD (liveops): amb les dades de l'entrada, tags inclosos.
+    function personaFixada(q){
+      const NOW=nowYear(), alive=(q.dy==null), ap=!!q.approx;
+      return {id:'pin_'+q.qid, raw:{}, name:q.name, curt:q.curt||q.name, desc:q.desc||'', wiki:'', wd:q.qid, kind:'person',
+        b:q.by, d:alive?NOW:q.dy, alive:alive, apN:ap&&q.approx_on!=='mort', apM:!alive&&ap&&q.approx_on!=='naix',
+        cats:q.cats||[], gender:q.gender, tags:Array.isArray(q.tags)?q.tags:null, sl:q.sitelinks||0,
+        crono:{qid:q.qid,name:q.name,birth:q.by,death:alive?null:q.dy,img:null,desc:q.desc||''}};
+    }
+    // Aparellament casella ↔ personatge que hi fica TANTS FIXATS COM POT: primer s'aparellen els fixats (des de la
+    // banda de les persones), després s'omplen les caselles que queden amb camins augmentants (des de les caselles).
+    // Un camí augmentant no desaparella mai ningú que ja ho estigui: els fixats col·locats al primer pas hi continuen.
+    function aparellaFixats(perCasella,fixE,E,rng){
+      const N=perCasella.length, owner=new Array(N).fill(-1), cellOf=new Map();
+      const llistes=perCasella.map(function(l){ return seededShuffle(l,rng); });
+      function tryP(e,vist){
+        const f=E[e].fits;
+        for(let k=0;k<f.length;k++){ const c=f[k]; if(vist.has(c)) continue; vist.add(c);
+          if(owner[c]<0||tryP(owner[c],vist)){ owner[c]=e; cellOf.set(e,c); return true; } }
+        return false;
+      }
+      seededShuffle(fixE,rng).forEach(function(e){ tryP(e,new Set()); });
+      function tryC(c,vist){
+        const l=llistes[c];
+        for(let k=0;k<l.length;k++){ const e=l[k]; if(vist.has(e)) continue; vist.add(e);
+          if(!cellOf.has(e)||tryC(cellOf.get(e),vist)){ owner[c]=e; cellOf.set(e,c); return true; } }
+        return false;
+      }
+      const ordre=seededShuffle(perCasella.map(function(_,i){ return i; }),rng);
+      for(let k=0;k<ordre.length;k++) if(owner[ordre[k]]<0 && !tryC(ordre[k],new Set())) return null;
+      return owner;
+    }
+
     // ---- El generador ----
     // Torna {cells:[16 categories], deck:[{p,fits:[caselles]}], sol:[per casella, índex de la baralla]} o null.
+    // Gent fixada (liveops, fins a una per casella): entra a la baralla encara que no arribi a `fame` ni sigui de la regió,
+    // les caselles es trien afavorint les que li van bé, l'aparellament n'hi posa tants com pot a la solució, i surt
+    // la PRIMERA de la baralla (si no, el cartró es podria omplir abans d'arribar-hi). Es proven tots els intents i
+    // es queda el que en col·loca més. Qui té un dubte en alguna casella (data o tag que no sabem) no hi pot ser.
     function genera(ds,cfg){
       const rng=mulberry32(seedFromStr('bingo:'+ds));
       const reg=regioJoc('bin');
       const tots=persones();
-      const pool=tots.filter(function(p){ return esDeRegio(p.raw,reg)&&p.sl>=cfg.fame; });
+      const N=cfg.mida*cfg.mida;   // local: el generador també el fan servir la simulació i la consola amb una altra mida
+      const fx=fixatsDia('bin', ds, N), FX=new Set();
+      fx.forEach(function(q){
+        let p=tots.find(function(x){ return x.wd===q.qid; });
+        if(!p){ p=personaFixada(q); tots.push(p); }
+        p.fixQ=q; FX.add(p);
+      });
+      const pool=tots.filter(function(p){ return FX.has(p) || (esDeRegio(p.raw,reg)&&p.sl>=cfg.fame); });
       if(pool.length<cfg.deck) return null;
       const cats=cataleg(tots);
-      const N=cfg.mida*cfg.mida;   // local: el generador també el fan servir la simulació i la consola amb una altra mida
       cats.forEach(function(c){
         c.r=pool.map(function(p){ return c.ev(p); });
         c.yes=new Set(); c.r.forEach(function(v,i){ if(v==='y') c.yes.add(i); });
       });
+      const fixI=[]; pool.forEach(function(p,i){ if(FX.has(p)) fixI.push(i); });
       const cands=cats.filter(function(c){ return c.yes.size>=cfg.minYes && c.yes.size<=pool.length*cfg.maxYes; });
+      let millor=null;
       for(let tr=0;tr<cfg.tries;tr++){
         // Tria ponderada (Efraimidis–Spirakis) respectant el màxim per família i sense parelles quasi iguals.
-        const ord=cands.map(function(c){ return {c:c,k:Math.pow(rng(),1/((cfg.pes&&cfg.pes[c.fam])||1))}; })
+        // Amb fixats, cada casella pesa més com més fixats hi encaixen.
+        const pesFix=function(c){ if(!fixI.length) return 1; let n=0; fixI.forEach(function(i){ if(c.r[i]==='y') n++; }); return 1+2*n; };
+        const ord=cands.map(function(c){ return {c:c,k:Math.pow(rng(),1/(((cfg.pes&&cfg.pes[c.fam])||1)*pesFix(c)))}; })
           .sort(function(a,b){ return b.k-a.k; }).map(function(o){ return o.c; });
         const tria=[], nf={};
         for(let k=0;k<ord.length&&tria.length<N;k++){
@@ -4639,7 +4818,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const perCasella=cells.map(function(){ return []; });
         E.forEach(function(e,ei){ e.fits.forEach(function(ci){ perCasella[ci].push(ei); }); });
         if(perCasella.some(function(l){ return l.length<Math.max(1,cfg.minCell); })) continue;
-        const sol=aparella(perCasella,rng); if(!sol) continue;
+        const fixE=[]; E.forEach(function(e,ei){ if(FX.has(e.p)) fixE.push(ei); });
+        const sol=fx.length?aparellaFixats(perCasella,fixE,E,rng):aparella(perCasella,rng); if(!sol) continue;
         // Baralla: la solució + reforços (primer els que cobreixen caselles curtes) + paranys.
         const enSol=new Set(sol), cover=new Array(N).fill(0);
         sol.forEach(function(ei){ E[ei].fits.forEach(function(ci){ cover[ci]++; }); });
@@ -4647,6 +4827,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const paranys=resta.filter(function(ei){ return !E[ei].fits.length; }).slice(0,cfg.traps);
         const altres=resta.filter(function(ei){ return E[ei].fits.length>0; });
         const nExtra=Math.max(0,cfg.deck-N-paranys.length), extra=[];
+        // Els fixats que no són a la solució, primer (els que no encaixen enlloc ja són als paranys o hi van ara).
+        fixE.forEach(function(ei){ if(enSol.has(ei)||paranys.indexOf(ei)>=0) return; const k=altres.indexOf(ei); if(k>=0) altres.splice(k,1); extra.push(ei); E[ei].fits.forEach(function(ci){ cover[ci]++; }); });
         while(extra.length<nExtra&&altres.length){
           let best=0, bs=-1;
           for(let k=0;k<altres.length;k++){
@@ -4655,11 +4837,30 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
           }
           const ei=altres.splice(best,1)[0]; extra.push(ei); E[ei].fits.forEach(function(ci){ cover[ci]++; });
         }
-        const ordreBaralla=seededShuffle(sol.concat(extra,paranys),rng);
-        const deck=ordreBaralla.map(function(ei){ return E[ei]; });
-        return {cells:cells, deck:deck, sol:sol.map(function(ei){ return ordreBaralla.indexOf(ei); }), intents:tr+1};
+        let ordreBaralla=seededShuffle(sol.concat(extra,paranys),rng);
+        if(!fx.length){
+          const deck=ordreBaralla.map(function(ei){ return E[ei]; });
+          return {cells:cells, deck:deck, sol:sol.map(function(ei){ return ordreBaralla.indexOf(ei); }), intents:tr+1};
+        }
+        // Amb fixats: ells primer (en l'ordre de la llavor), i la resta com sempre.
+        const enBaralla=fixE.filter(function(ei){ return ordreBaralla.indexOf(ei)>=0; });
+        if(!enBaralla.length&&fixE.length) continue;
+        ordreBaralla=enBaralla.concat(ordreBaralla.filter(function(ei){ return enBaralla.indexOf(ei)<0; }));
+        const nSol=fixE.filter(function(ei){ return enSol.has(ei); }).length;
+        const nota=enBaralla.length*100+nSol;
+        if(!millor||nota>millor.nota){
+          const deck=ordreBaralla.map(function(ei){ return E[ei]; });
+          millor={nota:nota, nSol:nSol, g:{cells:cells, deck:deck, sol:sol.map(function(ei){ return ordreBaralla.indexOf(ei); }), intents:tr+1}, dins:enBaralla.map(function(ei){ return E[ei].p; })};
+          if(enBaralla.length===fx.length&&nSol===Math.min(fx.length,N)) break;
+        }
       }
-      return null;
+      if(!millor) return null;
+      // Diagnòstic per al dashboard: qui no ha entrat a la baralla (sempre un dubte en alguna casella).
+      const dins=new Set(millor.dins);
+      millor.g.tema=temaDiag(fx, millor.dins.map(function(p){ return p.name; }),
+        Array.from(FX).filter(function(p){ return !dins.has(p); }).map(function(p){ return {q:p.fixQ, motiu:'dubte'}; }));
+      millor.g.tema.solucio=millor.nSol;   // quants omplen una casella de la solució (la resta hi poden encaixar o ser paranys)
+      return millor.g;
     }
 
     // ---- Simulació (consola: __BINGO.sim(365) / __BINGO.sim(365,'dificil')) ----
@@ -4963,7 +5164,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function binEsc(e){ if(e.key==='Escape') tancaDesc(); }
 
     // Hook de proves i d'ajust (no afecta el joc).
-    try{ window.__BINGO={ gen:function(ds,preset){ const cfg=JSON.parse(JSON.stringify(BINGO_CFG)); if(typeof preset==='string'&&PRESETS[preset]) Object.assign(cfg,PRESETS[preset]); else if(preset&&typeof preset==='object') Object.assign(cfg,preset); return genera(ds||todayStr(),cfg); }, sim:sim, cfg:BINGO_CFG, presets:PRESETS, v:DAILY_V }; }catch(_){}
+    try{ window.__BINGO={ gen:function(ds,preset){ const cfg=JSON.parse(JSON.stringify(BINGO_CFG)); if(typeof preset==='string'&&PRESETS[preset]) Object.assign(cfg,PRESETS[preset]); else if(preset&&typeof preset==='object') Object.assign(cfg,preset); return genera(ds||todayStr(),cfg); }, sim:sim, tema:function(ds){ const g=genera(ds||todayStr(),JSON.parse(JSON.stringify(BINGO_CFG))); return g?(g.tema||null):false; }, cfg:BINGO_CFG, presets:PRESETS, v:DAILY_V }; }catch(_){}
 
     return {
       mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'bingo'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',binEsc); start(); },

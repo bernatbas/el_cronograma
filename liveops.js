@@ -1,7 +1,7 @@
 /* =============================================================================
  * liveops.js — EL CALENDARI DELS JOCS: què té d'especial cada dia (8/12/2026).
  *
- * L'escriu el DASHBOARD (_tools/dash.py, pestanyes «Personatge del dia» i «Contemporanis»):
+ * L'escriu el DASHBOARD (_tools/dash.py, pestanyes «Personatge del dia» i «Gent fixada»):
  * no cal tocar el codi del joc per clavar un dia. Abans vivia dins de joc.html (PD_PINNED i
  * CON_PINNED). Es pot editar a mà, amb compte amb els apòstrofs (veure CLAUDE.md).
  *
@@ -12,9 +12,14 @@
  *          sortir un cop per regió: una per a tothom i una per a Catalunya, per exemple.
  *
  *   pd   Personatge del dia: qid = qui surt. nota = per a qui edita (nom — motiu), no surt enlloc.
- *   con  Contemporanis: algú que ha de sortir SÍ O SÍ en una de les 5 parelles. Porta les dades a
- *        sobre (anys, noms, descripcions) perquè el joc arrenca síncron i no pot anar a Wikidata.
- *        by = any de naixement · dy = any de mort, o null si és viu · approx = codi de data dubtosa.
+ *   con  Contemporanis: GENT FIXADA (fase 3, 8/12/2026): fins a 10 per dia (5 parelles), una entrada per persona.
+ *        Porta les dades a sobre (anys, noms, descripcions) perquè el joc arrenca síncron i no pot anar a Wikidata.
+ *        by = any de naixement · dy = any de mort, o null si és viu · approx = codi de data dubtosa
+ *        (approx_on = quina punta, com a db.js) · tags = els fets del Bingo (com a db.js).
+ *   ord  Ordena la línia, fins a 5 · ad Abans o després, fins a 5 (són les primeres cartes) · mem Memory, fins a 5
+ *        (només cal el qid: la foto és de Wikidata) · bin Bingo, fins a 9 (una per casella; surten primer a la baralla).
+ *        Mateixa forma que `con`. La resta de la partida la tria l'algoritme, i si no hi caben tots (mateix any, data
+ *        dubtosa, sense foto…) el joc en descarta els MÍNIMS i no peta: el dashboard ho diu en fixar-los.
  *
  *   avisos  (fase 2, 8/12/2026) Popup als jocs, a la portada o en tancar un resultat. No és un dia sinó un
  *        tram: des..fins (inclosos, hora local). id = únic, [a-z0-9-] (es recorda com a vist a hb_avis_<id>).
@@ -41,6 +46,14 @@ const LIVEOPS={
     {dia:'2026-11-13',qid:'Q464300',name:'Eva Gonzalès',name_es:'Eva Gonzalès',by:1849,dy:1883,desc:'Pintora francesa',desc_es:'Pintora francesa',name_en:'Eva Gonzalès',desc_en:'French painter'},
     {dia:'2026-11-27',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
     {dia:'2026-12-03',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
+  ],
+  ord:[
+  ],
+  ad:[
+  ],
+  mem:[
+  ],
+  bin:[
   ],
   avisos:[
     {id:'bingo',des:'2026-12-04',fins:'2026-12-05',desti:'bingo',tit:'Oju! Ara també pots jugar al Bingo!',txt:'La història avança ràpid i nosaltres intentem estar al dia. Seguim treballant per millorar, perquè aprenguis i demostris el que saps.',btn:'Prova’l',tit_es:'¡Ojo! ¡Ahora también puedes jugar al Bingo!',txt_es:'La historia avanza rápido y nosotros intentamos estar al día. Seguimos trabajando para mejorar, para que aprendas y demuestres lo que sabes.',btn_es:'Pruébalo',tit_en:'Heads up! You can now play Bingo too!',txt_en:'History moves fast and we try to keep up. We keep working to improve, so you can learn and show what you know.',btn_en:'Try it'},

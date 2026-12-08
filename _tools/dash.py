@@ -1147,7 +1147,12 @@ def _desc_sync_date(src):
 LIVEOPS_FILE = "liveops.js"
 LO_BLOCK = re.compile(r"(const\s+LIVEOPS\s*=\s*\{)(.*?)(\n\};)", re.DOTALL)
 LO_LINE = re.compile(r"^\s*\{(.+)\}\s*,?\s*$")
-LO_JOCS = ("pd", "con", "avisos")   # l'ordre en que s'escriuen al fitxer
+LO_JOCS = ("pd", "con", "ord", "ad", "mem", "bin", "avisos")   # l'ordre en que s'escriuen al fitxer
+# Gent fixada per joc i dia (liveops fase 3): totes les llistes tenen la forma de `con`. Maxim per dia i regio:
+# el que hi cap a la partida (Contemporanis 5 parelles; Ordena 5 cartes; Abans o despres, les primeres 5;
+# Memory 5 parelles; Bingo, una per casella del 3x3).
+FIX_MAX = {"con": 10, "ord": 5, "ad": 5, "mem": 5, "bin": 9}
+FIX_NOM = {"con": "Contemporanis", "ord": "Ordena la línia", "ad": "Abans o després", "mem": "Memory", "bin": "Bingo"}
 
 
 def _lo_list_re(key):
@@ -1200,11 +1205,16 @@ def parse_pinned():
     return out
 
 
-def parse_con_pinned():
-    """Contemporanis: [{date, regio, qid, name, by, dy, approx, desc, …_es, …_en}]. Nomes llegeix."""
+def _con_tags(body):
+    m = re.search(r"\btags\s*:\s*\[([^\]]*)\]", body)
+    return re.findall(r"'([a-z_]+)'", m.group(1)) if m else []
+
+
+def parse_con_pinned(joc="con"):
+    """Gent fixada d'un joc: [{date, regio, qid, name, by, dy, approx, approx_on, tags, desc, …_es, …_en}]. Nomes llegeix."""
     out = []
-    for b in _lo_bodies("con"):
-        out.append({
+    for b in _lo_bodies(joc):
+        out.append({"joc": joc, "approx_on": _con_field(b, "approx_on"), "tags": _con_tags(b),
             "date": _con_field(b, "dia"), "regio": _con_field(b, "regio"),
             "qid": _con_field(b, "qid"), "name": _con_field(b, "name"),
             "by": _con_num(b, "by"), "dy": _con_num(b, "dy"),
@@ -1230,14 +1240,19 @@ def _lo_con_line(e):
     extra = ""
     if e.get("approx"):
         extra += ",approx:'%s'" % _js_str(e["approx"])
+        if e.get("approx_on") in ("naix", "mort"):
+            extra += ",approx_on:'%s'" % e["approx_on"]
+    if e.get("tags"):   # els fets del Bingo (nobel, monarca, mort_*, naix_*): el joc els necessita si no es a la BD
+        extra += ",tags:[%s]" % ",".join("'%s'" % t for t in sorted(set(e["tags"])) if t in TAGS_VALORS)
     if e.get("desc"):
         extra += ",desc:'%s'" % _js_str(e["desc"])
     # Castella i angles, com a PEOPLE: sempre presents, buits si no n'hi ha
     extra += ",desc_es:'%s'" % _js_str(e.get("desc_es"))
     extra += ",name_en:'%s',desc_en:'%s'" % (_js_str(e.get("name_en") or e["name"]), _js_str(e.get("desc_en")))
-    return "{dia:'%s'%s,qid:'%s',name:'%s',name_es:'%s',by:%d,dy:%s%s}" % (
+    by = "null" if e.get("by") is None else str(int(e["by"]))   # el Memory no necessita anys
+    return "{dia:'%s'%s,qid:'%s',name:'%s',name_es:'%s',by:%s,dy:%s%s}" % (
         e["date"], reg, e["qid"], _js_str(e["name"]), _js_str(e.get("name_es") or e["name"]),
-        int(e["by"]), dy, extra)
+        by, dy, extra)
 
 
 # --- Avisos (fase 2, 8/12/2026): el popup dels jocs, programat des del dashboard ---
@@ -1271,10 +1286,12 @@ def _lo_avis_line(a):
     return "{" + ",".join(parts) + "}"
 
 
-LO_LINIA = {"pd": _lo_pd_line, "con": _lo_con_line, "avisos": _lo_avis_line}
+LO_LINIA = {"pd": _lo_pd_line, "avisos": _lo_avis_line}
 LO_ORDRE = {"pd": lambda p: (p["date"], p.get("regio") or ""),
-            "con": lambda p: (p["date"], p.get("regio") or ""),
             "avisos": lambda a: (a["des"], a["fins"], a["id"])}
+for _j in FIX_MAX:   # sort() es estable: dins d'un dia, l'ordre en que es van afegir
+    LO_LINIA[_j] = _lo_con_line
+    LO_ORDRE[_j] = lambda p: (p["date"], p.get("regio") or "")
 
 
 def _lo_write(key, entries, commit_msg):
@@ -1374,11 +1391,8 @@ def pd_state():
     }
 
 
-CON_FIX_MAX = 10   # Contemporanis: 5 parelles = 10 places (liveops fase 3). El joc tambe en llegeix com a molt 10.
-
-
 def con_pinned_set(d):
-    """AFEGEIX algu als fixats d'un dia del Contemporanis (fins a CON_FIX_MAX per dia i regio). {date, regio, qid}.
+    """AFEGEIX algu als fixats d'un dia d'un joc (fins a FIX_MAX[joc] per dia i regio). {joc, date, regio, qid}.
     Si no hi caben tots a les parelles, el joc en descarta els minims i els omple l'algoritme: aqui no es valida
     (el diagnostic el fa el mateix joc, des del dashboard, amb ?dia=).
 
@@ -1386,6 +1400,9 @@ def con_pinned_set(d):
     a [1] DATA. Si depengues del formulari, l'`approx` quedaria a mitges i el guard
     d'APX_GAP del joc seria fals.
     """
+    joc = d.get("joc") or "con"
+    if joc not in FIX_MAX:
+        return False, "Joc desconegut"
     ds, reg, err = _lo_dia(d)
     if err:
         return False, err
@@ -1400,41 +1417,45 @@ def con_pinned_set(d):
     r = resolve_person(qid, allow_existing=True)
     if not r.get("ok"):
         return False, r.get("msg") or "No he pogut resoldre %s" % qid
-    if r.get("birth") is None:
-        return False, ("%s no te any de naixement a Wikidata, i «Contemporanis» el necessita "
-                       "per poder preguntar res: no es pot clavar." % (r.get("name") or qid))
+    if r.get("birth") is None and joc != "mem":
+        return False, ("%s no te any de naixement a Wikidata, i «%s» el necessita "
+                       "per poder preguntar res: no es pot fixar." % (r.get("name") or qid, FIX_NOM[joc]))
 
-    entries = parse_con_pinned()
+    entries = parse_con_pinned(joc)
     dia = [p for p in entries if (p["date"], p["regio"]) == (ds, reg)]
     if any(p["qid"] == qid for p in dia):
         return False, "%s ja hi és, el %s%s" % (r.get("name") or qid, ds, _lo_nom_regio(reg))
-    if len(dia) >= CON_FIX_MAX:
-        return False, "El %s%s ja en té %d, el màxim (5 parelles)" % (ds, _lo_nom_regio(reg), CON_FIX_MAX)
+    if len(dia) >= FIX_MAX[joc]:
+        return False, "El %s%s ja en té %d, el màxim per a «%s»" % (ds, _lo_nom_regio(reg), FIX_MAX[joc], FIX_NOM[joc])
     entries.append({"date": ds, "regio": reg, "qid": qid, "name": r.get("name") or qid,
                     "by": r["birth"], "dy": r.get("death"),
-                    "approx": r.get("approx") or "", "desc": r.get("desc") or "",
+                    "approx": r.get("approx") or "", "approx_on": r.get("approx_on") or "",
+                    "tags": r.get("tags") or [], "desc": r.get("desc") or "",
                     "name_es": r.get("name_es") or "", "desc_es": r.get("desc_es") or "",
                     "name_en": r.get("name_en") or "", "desc_en": r.get("desc_en") or ""})
-    return _lo_write("con", entries, "Joc: fixa %s al Contemporanis del %s%s"
-                     % (r.get("name") or qid, ds, _lo_nom_regio(reg)))
+    return _lo_write(joc, entries, "Joc: fixa %s a «%s» el %s%s"
+                     % (r.get("name") or qid, FIX_NOM[joc], ds, _lo_nom_regio(reg)))
 
 
 def con_pinned_del(d):
-    """Treu fixats d'un dia del Contemporanis. {date, regio, qid?}: amb qid, nomes aquell; sense, tots els del dia."""
+    """Treu fixats d'un dia d'un joc. {joc, date, regio, qid?}: amb qid, nomes aquell; sense, tots els del dia."""
+    joc = d.get("joc") or "con"
+    if joc not in FIX_MAX:
+        return False, "Joc desconegut"
     ds, reg, err = _lo_dia(d)
     if err:
         return False, err
     if ds < date.today().isoformat():
         return False, "El %s ja ha passat: l'historic no es desfa" % ds
     qid = (d.get("qid") or "").strip().upper()
-    pins = parse_con_pinned()
+    pins = parse_con_pinned(joc)
     treu = lambda p: (p["date"], p["regio"]) == (ds, reg) and (not qid or p["qid"] == qid)
     keep = [p for p in pins if not treu(p)]
     gone = [p for p in pins if treu(p)]
     if not gone:
         return False, "El %s%s no hi tenia ningú fixat" % (ds, _lo_nom_regio(reg))
     noms = gone[0]["name"] if len(gone) == 1 else "%d fixats" % len(gone)
-    return _lo_write("con", keep, "Joc: treu %s del Contemporanis (%s%s)" % (noms, ds, _lo_nom_regio(reg)))
+    return _lo_write(joc, keep, "Joc: treu %s de «%s» (%s%s)" % (noms, FIX_NOM[joc], ds, _lo_nom_regio(reg)))
 
 def avis_set(d):
     """Crea o reescriu un avis (per id). Ho valida tot aqui: el joc es refia del fitxer."""
@@ -2560,7 +2581,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/conpinned":
             try:
-                self._json(200, parse_con_pinned())
+                # Tots els jocs amb gent fixada, cada entrada amb el seu «joc» (el dashboard filtra)
+                self._json(200, [p for j in FIX_MAX for p in parse_con_pinned(j)])
             except Exception as e:
                 self._json(500, {"error": str(e)})
             return
