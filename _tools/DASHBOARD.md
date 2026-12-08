@@ -161,6 +161,10 @@ Dues coses les calcula el servidor i no el formulari, a posta:
   lloc de naixement P19 → P131*/P17), **avisa** al camp. `db_add_person` només accepta `cat`, `es` o
   totes dues (`REGIO_VALORS`). La revisió de la BD refresca `sitelinks` i no toca mai `regio`.
 
+- **Nom curt** (8/12/2026): un camp per idioma (`curt`, `curt_es`, `curt_en`), **buit per defecte i a posta**.
+  És el nom que surt a les caselles del Bingo («Cervantes»). No s'omple sol: cap regla l'encerta (veure
+  `curt` a `CLAUDE.md`). Es posa en revisions periòdiques dels noms llargs, i només si cal.
+
 `db_add_person()` torna a validar-ho tot pel seu compte (QID, id, anys, categories) i, després
 d'escriure, comprova que l'array segueixi quadrant. No es refia del cos de la petició.
 

@@ -2078,10 +2078,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Germans i no objectes {ca,es} a posta: el dashboard llegeix db.js amb regex de camps plans
   // (name:'...'), i un objecte n'hauria trencat la meitat. Un germa BUIT ('') vol dir «no n'hi
   // ha» i guanya igualment: millor sense descripcio que en catala dins d'una pagina en castella.
-  function localitza(o){ if(!o||LANG===I18N_DEFAULT) return o; ['name','desc','wiki'].forEach(function(k){ const v=o[k+'_'+LANG]; if(v!=null) o[k]=v; }); return o; }
+  // `curt` (8/12/2026): nom curt per als jocs amb poc espai, triat a mà. Fora del català, el `curt_xx`; si no n'hi ha, cap
+  // (es fa servir el nom ja traduït: un «Felip II» en castellà seria pitjor que «Felipe II de España» sencer).
+  function localitza(o){ if(!o||LANG===I18N_DEFAULT) return o; ['name','desc','wiki'].forEach(function(k){ const v=o[k+'_'+LANG]; if(v!=null) o[k]=v; }); if(o.curt!=null||o['curt_'+LANG]!=null) o.curt=o['curt_'+LANG]||''; return o; }
   // ?lang=xx: el contingut de db.js surt entre ⟪ ⟫, com el que passa per L() al cronograma. Aixi el
   // test de pseudotraduccio veu si un nom dels jocs ve de les dades (i per tant es tradueix) o no.
-  function marcaPseudo(o){ if(I18N_PSEUDO&&o){ if(o.name) o.name='⟪'+o.name+'⟫'; if(o.desc) o.desc='⟪'+o.desc+'⟫'; } return o; }
+  function marcaPseudo(o){ if(I18N_PSEUDO&&o){ if(o.name) o.name='⟪'+o.name+'⟫'; if(o.curt) o.curt='⟪'+o.curt+'⟫'; if(o.desc) o.desc='⟪'+o.desc+'⟫'; } return o; }
   if(window.HB_DATA){ (HB_DATA.PEOPLE||[]).forEach(function(o){ marcaPseudo(localitza(o)); }); (HB_DATA.EVENTS||[]).forEach(function(o){ marcaPseudo(localitza(o)); }); }
 
   // --- Catàleg de jocs ---
@@ -4324,7 +4326,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       (HB_DATA.PEOPLE||[]).forEach(function(p){
         if(typeof p.birth!=='number') return;
         const alive=(typeof p.death!=='number');
-        out.push({id:p.id, raw:p, name:p.name, desc:p.desc, wiki:p.wiki, wd:p.wd, kind:'person',
+        out.push({id:p.id, raw:p, name:p.name, curt:p.curt||p.name, desc:p.desc, wiki:p.wiki, wd:p.wd, kind:'person',
           b:p.birth, d:alive?NOW:p.death, alive:alive,
           apN:!!p.approx&&p.approx_on!=='mort', apM:!alive&&!!p.approx&&p.approx_on!=='naix',
           cats:p.cats||[], gender:p.gender, tags:Array.isArray(p.tags)?p.tags:null, sl:p.sitelinks||0,
@@ -4563,7 +4565,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const c=G.cells[ci], L=c.lab(), pl=placed[ci];
       let nm='';
       const kq=pl>=0?pl:(final?sugg[ci]:-1);
-      if(kq>=0) nm='<span class="bnm">'+esc(G.deck[kq].p.name)+'</span>';
+      if(kq>=0) nm='<span class="bnm">'+esc(G.deck[kq].p.curt||G.deck[kq].p.name)+'</span>';   // nom curt (db.js `curt`): a la casella no hi cap «Miguel de Cervantes Saavedra»
       const alt=(Math.floor(ci/M)+ci%M)%2?' alt':'';   // escaquer
       // Al final, cada nom porta al cronograma d'aquella persona (si en té fitxa).
       const viaCrono=final&&kq>=0&&G.deck[kq].p.crono;

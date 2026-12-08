@@ -692,6 +692,10 @@ def person_literal(d):
         "name:'%s'" % _js_str(d.get("name")),
         # Castella: SEMPRE presents (buits si no n'hi ha), aixi el check del CI pot exigir-los.
         "name_es:'%s'" % _js_str(d.get("name_es") or d.get("name")),
+        # Nom curt per als jocs amb poc espai (8/12/2026). Opcional i triat a mà: sense el camp, el nom sencer.
+        ("curt:'%s'" % _js_str(d["curt"].strip())) if (d.get("curt") or "").strip() else None,
+        ("curt_es:'%s'" % _js_str(d["curt_es"].strip())) if (d.get("curt_es") or "").strip() else None,
+        ("curt_en:'%s'" % _js_str(d["curt_en"].strip())) if (d.get("curt_en") or "").strip() else None,
         "birth:%d" % int(d["birth"]),
         "death:%s" % ("null" if death in (None, "") else int(death)),
         "cats:[%s]" % cats,

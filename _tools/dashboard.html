@@ -422,9 +422,13 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       </div>
       <div id="dwarn"></div>
 
-      <div class="fields dgrid" style="grid-template-columns:2fr 1fr">
+      <!-- Nom curt (8/12/2026): buit per defecte, a posta. No hi ha cap regla que l'endevini (Ramón y Cajal,
+           Goya, Erasme de Rotterdam): es tria a mà, entenent cada personatge, en revisions periòdiques. -->
+      <div class="fields dgrid" style="grid-template-columns:2fr 1fr 1fr">
         <div class="f"><label for="dnom">Nom <b>*</b><button type="button" class="wm" id="w-dnom" hidden aria-label="Mostra l\'avís">⚠</button></label>
           <input type="text" id="dnom"><div class="wmsg" id="m-dnom" hidden></div></div>
+        <div class="f"><label for="dcurt">Nom curt<button type="button" class="wm" id="w-dcurt" hidden aria-label="Mostra l\'avís">⚠</button></label>
+          <input type="text" id="dcurt" placeholder="buit = el nom sencer" title="Per als jocs amb poc espai (el Bingo). Només per als noms llargs, triat a mà: «Cervantes», «Leibniz»."><div class="wmsg" id="m-dcurt" hidden></div></div>
         <div class="f"><label for="dqid">Q-id de Wikidata<button type="button" class="wm" id="w-dqid" hidden aria-label="Mostra l\'avís">⚠</button></label>
           <input type="text" id="dqid" style="font-family:var(--mono)"><div class="wmsg" id="m-dqid" hidden></div></div>
       </div>
@@ -476,9 +480,11 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
            Castella: s'omple sol de Wikidata (veure _es_fields a dash.py). Es pot corregir. -->
       <fieldset class="lang">
         <legend><span class="lcode">ES</span>Castellà <span class="lhint">s’omple sol de Wikidata</span></legend>
-        <div class="fields dgrid" style="grid-template-columns:1fr 2fr">
+        <div class="fields dgrid" style="grid-template-columns:1fr 1fr 2fr">
           <div class="f"><label for="dnom_es">Nom<button type="button" class="wm" id="w-dnom_es" hidden aria-label="Mostra l\'avís">⚠</button></label>
             <input type="text" id="dnom_es"><div class="wmsg" id="m-dnom_es" hidden></div></div>
+          <div class="f"><label for="dcurt_es">Nom curt<button type="button" class="wm" id="w-dcurt_es" hidden aria-label="Mostra l\'avís">⚠</button></label>
+          <input type="text" id="dcurt_es" placeholder="buit = el nom sencer" title="Per als jocs amb poc espai (el Bingo). Només per als noms llargs, triat a mà: «Cervantes», «Leibniz»."><div class="wmsg" id="m-dcurt_es" hidden></div></div>
           <div class="f"><label for="dwiki_es">Enllaç a la Viquipèdia<button type="button" class="wm" id="w-dwiki_es" hidden aria-label="Mostra l\'avís">⚠</button></label>
             <input type="text" id="dwiki_es"><div class="wmsg" id="m-dwiki_es" hidden></div></div>
         </div>
@@ -489,9 +495,11 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       </fieldset>
       <fieldset class="lang">
         <legend><span class="lcode">EN</span>Anglès <span class="lhint">s’omple sol de Wikidata</span></legend>
-        <div class="fields dgrid" style="grid-template-columns:1fr 2fr">
+        <div class="fields dgrid" style="grid-template-columns:1fr 1fr 2fr">
           <div class="f"><label for="dnom_en">Nom<button type="button" class="wm" id="w-dnom_en" hidden aria-label="Mostra l\'avís">⚠</button></label>
             <input type="text" id="dnom_en"><div class="wmsg" id="m-dnom_en" hidden></div></div>
+          <div class="f"><label for="dcurt_en">Nom curt<button type="button" class="wm" id="w-dcurt_en" hidden aria-label="Mostra l\'avís">⚠</button></label>
+          <input type="text" id="dcurt_en" placeholder="buit = el nom sencer" title="Per als jocs amb poc espai (el Bingo). Només per als noms llargs, triat a mà: «Cervantes», «Leibniz»."><div class="wmsg" id="m-dcurt_en" hidden></div></div>
           <div class="f"><label for="dwiki_en">Enllaç a la Viquipèdia<button type="button" class="wm" id="w-dwiki_en" hidden aria-label="Mostra l\'avís">⚠</button></label>
             <input type="text" id="dwiki_en"><div class="wmsg" id="m-dwiki_en" hidden></div></div>
         </div>
@@ -1301,7 +1309,7 @@ function renderDensity(list){
 }
 
 /* ---------- editor (previsualització en viu) ---------- */
-const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es","dnom_en","dwiki_en","ddesc_en","dsitelinks"];
+const DF = ["did","dnom","dqid","dbirth","ddeath","dcat","dwiki","ddesc","dnom_es","dwiki_es","ddesc_es","dnom_en","dwiki_en","ddesc_en","dsitelinks","dcurt","dcurt_es","dcurt_en"];
 // Regió local: caselles (multiselecció, coincidència exacta al web). Cap = per a tothom.
 function regioVal(){ return Array.prototype.map.call(document.querySelectorAll('#dregio input:checked'),function(c){ return c.value; }).join(","); }
 function regioBuida(){ document.querySelectorAll('#dregio input').forEach(function(c){ c.checked=false; }); }
@@ -1409,6 +1417,7 @@ async function dbCommit(){
         cats:cat?[cat]:[], wiki:dval("dwiki"), desc:dval("ddesc"), approx:DAPPROX, approx_on:DAPPROX_ON,
         name_es:dval("dnom_es"), wiki_es:dval("dwiki_es"), desc_es:dval("ddesc_es"),
         name_en:dval("dnom_en"), wiki_en:dval("dwiki_en"), desc_en:dval("ddesc_en"),
+        curt:dval("dcurt"), curt_es:dval("dcurt_es"), curt_en:dval("dcurt_en"),
         regio:regioVal(), sitelinks:dval("dsitelinks")})});
     const d = await r.json();
     if(!d.ok){ showError(d.msg); btn.textContent="Afegeix a la BD i committeja"; renderPreview(); return; }

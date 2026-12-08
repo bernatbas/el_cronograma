@@ -18,7 +18,8 @@ Ordres:
       Resol cada Q-id amb resolve_person() del dashboard i desa el resultat (per revisar-lo i corregir-lo).
   python3 _tools/bd.py afegeix FITXER.json [--dry] [--missatge "text del commit"]
       Afegeix les persones d'un fitxer de `resol` (o una llista [{qid, ...correccions}]). Cada element pot
-      sobreescriure camps: id, name, name_es, cats, desc, desc_es, regio ('cat', 'es', 'cat,es'), imp.
+      sobreescriure camps: id, name, name_es, cats, desc, desc_es, regio ('cat', 'es', 'cat,es'), imp,
+      curt/curt_es/curt_en (nom curt per al Bingo; només si en Bernat l'ha triat, veure CLAUDE.md).
   python3 _tools/bd.py tags [--dry]
       Torna a calcular de Wikidata el camp `tags` de TOTA la BD (Nobel, monarca, manera de morir, continent
       de naixement; veure _tags_of a dash.py) i el desa. Les altes noves ja el porten sol.
