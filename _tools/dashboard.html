@@ -243,6 +243,9 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .day .pds{position:absolute;bottom:4px;display:flex;gap:2px}
 .day .pds i{width:4px;height:4px;border-radius:50%;background:#fff;opacity:.9}
 .day .sg{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.day .av{position:absolute;top:0;left:7px;right:7px;height:3px;border-radius:0 0 2px 2px;background:var(--warn)}
+.consug .sug.av{background:var(--warn-bg)}
+.consug .sug.av:hover{border-color:var(--warn)}
 .consug{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
 .consug .sug{display:flex;align-items:baseline;gap:8px;font:inherit;font-size:12.5px;text-align:left;padding:6px 10px;border-radius:6px;background:var(--blueSoft);color:var(--text);border:1px solid transparent}
 .consug button.sug{cursor:pointer}
@@ -593,6 +596,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
           <div class="legend">
             <span><i style="background:var(--terracota)"></i>Gent fixada (un punt per joc)</span>
             <span><i style="background:var(--blue);border-radius:50%"></i>Aniversari rodó</span>
+            <span><i style="background:var(--warn)"></i>Avís</span>
             <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--border-strong)"></i>Avui</span>
             <span id="conlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Només Tothom</span>
           </div>
@@ -1076,7 +1080,7 @@ function renderConCal(){
     const ds = y+"-"+pad2(m+1)+"-"+pad2(d);
     const ps = fixDia(ds, CON_REG), glob = CON_REG ? fixDia(ds, "") : [];
     const jocs = JOCS.filter(function(j){ return deJoc(ps, j[0]).length; });
-    const sg = suggDia(ds), nsg = sg.dies.length + sg.pers.length;
+    const sg = suggDia(ds), nsg = sg.dies.length + sg.pers.length, avs = avDe(ds);
     const cls = ["day"];
     if(jocs.length) cls.push("pin");
     else if(glob.length) cls.push("glob");
@@ -1086,9 +1090,11 @@ function renderConCal(){
     const tip = [dmy(ds)]
       .concat(jocs.map(function(j){ return j[1]+": "+noms(deJoc(ps, j[0])); }))
       .concat(!jocs.length && glob.length ? ["Tothom: "+noms(glob)] : [])
+      .concat(avs.map(function(a){ return "Avís: "+avTitol(a); }))
       .concat(sg.dies.map(function(x){ return "◦ "+x.name; }))
       .concat(sg.pers.map(function(a){ return "◦ "+a.name+" ("+a.years+" anys · "+a.kind+")"; }));
     html += '<span class="'+cls.join(" ")+'" data-d="'+ds+'" title="'+esc(tip.join("\n"))+'">'+d
+         + (avs.length ? '<span class="av"></span>' : "")
          + (nsg ? '<span class="sg"></span>' : "")
          + (jocs.length ? '<span class="pds">'+jocs.map(function(){ return "<i></i>"; }).join("")+'</span>' : "")
          + '</span>';
@@ -1096,10 +1102,17 @@ function renderConCal(){
   el("concal").innerHTML = html;
 }
 
+// Coordinació amb Avisos: si aquell dia hi ha un avís (p. ex. el Dia Mundial del Gos), surt a dalt de tot, i clicar-lo
+// l'obre a la seva pestanya. Així la gent fixada es pot triar d'acord amb el tema de l'avís.
+function avTitol(a){ return (a.emoji ? a.emoji + " " : "") + (a.tit || a.tit_es || a.tit_en || a.id); }
 function renderSug(ds){
-  const s = suggDia(ds);
-  el("consug").hidden = !s.dies.length && !s.pers.length;
-  el("consug").innerHTML = s.dies.map(function(d){
+  const s = suggDia(ds), avs = avDe(ds);
+  el("consug").hidden = !s.dies.length && !s.pers.length && !avs.length;
+  el("consug").innerHTML = avs.map(function(a){
+      return '<button class="sug av" data-av="'+esc(a.id)+'" title="Obre l’avís «'+esc(a.id)+'»"><span class="sgk">Avís'
+        + (a.des !== a.fins ? ' · ' + dmy(a.des).slice(0, 5) + '–' + dmy(a.fins).slice(0, 5) : '') + '</span>'
+        + esc(avTitol(a)) + regTag(a) + '</button>';
+    }).join("") + s.dies.map(function(d){
       return '<div class="sug" title="'+esc(d.qid+" · "+d.sl+" Viquipèdies")+'"><span class="sgk">Dia internacional</span>'+esc(d.name)+'</div>';
     }).join("") + s.pers.map(function(a, i){
       return '<button class="sug" data-i="'+ANNIV.indexOf(a)+'" title="Tria’l per afegir-lo als jocs"><span class="sgk">'+a.years+' anys · '+esc(a.kind)+'</span>'+esc(a.name)+'</button>';
@@ -1343,7 +1356,7 @@ function avOmple(a){
   el("avtitol").textContent = a ? "Avís «"+a.id+"»" : "Avís nou";
   el("avdel").hidden = !a; el("avprev").hidden = !a;
   el("avdesa").textContent = a ? "Desa els canvis" : "Desa i committeja";
-  avMsg(""); renderAvisos(); renderAvDies();
+  avMsg(""); renderAvisos(); renderAvDies(); renderConCal();
 }
 async function avDesa(){
   const d = {};
@@ -1819,6 +1832,8 @@ async function boot(){
 
   AVISOS = av.live ? av.data : [];
   renderAvisos(); renderAvDies();
+  if(CON_SEL) renderSug(CON_SEL);
+  renderConCal();                  // les marques d'avís del calendari de Gent fixada
 
   carregaGent();
   api("/dies").then(function(r){    // sense esperar: el primer cop va a Wikidata
@@ -1843,6 +1858,11 @@ el("congo").addEventListener("click", conResolve);
 el("conq").addEventListener("keydown", function(e){ if(e.key==="Enter") conResolve(); });
 el("consug").addEventListener("click", function(e){
   const b = e.target.closest("button.sug"); if(!b) return;
+  if(b.dataset.av){
+    const a = AVISOS.find(function(x){ return x.id === b.dataset.av; });
+    if(a){ location.hash = "#avisos"; avOmple(a); }
+    return;
+  }
   const a = ANNIV[+b.dataset.i]; if(!a) return;
   triaCand({qid:a.qid, name:a.name, desc:a.desc, teAny:true, extra: a.years + " anys de " + a.kind});
 });

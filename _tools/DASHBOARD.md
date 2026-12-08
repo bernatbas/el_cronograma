@@ -208,7 +208,8 @@ les diferències i en Bernat decideix.
 
 **Una sola pestanya, «Gent fixada», pensada per DIES** (8/12/2026; abans el Personatge del dia en tenia una de
 pròpia, i l'enllaç antic `#personatgedia` hi porta). Esquerra: el calendari amb **tots els jocs alhora** (un punt
-blanc per joc amb gent fixada, un punt blau si el dia té un aniversari rodó). Dreta: el dia obert i res més: els seus
+blanc per joc amb gent fixada, un punt blau si el dia té un aniversari rodó, una ratlla daurada a dalt si hi
+ha un **avís**: per coordinar-los, l'avís surt a dalt de tot del dia obert i clicar-lo l'obre a Avisos). Dreta: el dia obert i res més: els seus
 suggeriments de gent (aniversaris rodons, valen per a tots els jocs), un cercador i els **sis jocs en
 files** amb la seva gent i el diagnòstic. Es tria una persona (suggeriment o cerca) un cop i es fa «+ Afegeix» als jocs
 que es vulgui; la persona es queda triada. El PdD (màxim 1) escriu a `/api/pinned/*` i no té diagnòstic; la resta, a
