@@ -1031,11 +1031,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .bcell .br{font-size:10px;font-weight:600;color:var(--text2);}
   /* Casella plena (8/12/2026, com el Football Bingo): el color és una FITXA amb les puntes arrodonides dins de la casella
      (::before), i no tota la casella: així es marca la separació. La casella conserva el fons de l'escaquer. */
-  .bcell.on,.bcell.buit{isolation:isolate;justify-content:flex-start;gap:0;padding-top:9px;}
+  .bcell.on,.bcell.buit{isolation:isolate;}
   .bcell.on::before,.bcell.buit::before{content:'';position:absolute;inset:3px;border-radius:7px;background:var(--tile);z-index:-1;}
-  /* Categoria a dalt, petita; el nom al mig de l'espai que queda: ben separats encara que no hi hagi dibuix. */
-  .bcell.on .bnm,.bcell.buit .bnm{margin:auto 0;padding-bottom:3px;}
-  .bcell.on .bsum,.bcell.buit .bsum{opacity:.85;}
+  /* La categoria es queda on era (al mig, igual que buida: que no es mogui) i el nom va a baix de la fitxa, com el
+     jugador al Football Bingo. Si no hi caben tots dos, binEncaixa() treu l'interval d'anys (.apretat) i, si encara
+     no n'hi ha prou, puja la categoria (.apretat2). */
+  .game.bin .binboard .bcell.on .bnm,.game.bin .binboard .bcell.buit .bnm{position:absolute;left:7px;right:7px;bottom:7px;font-size:13px;line-height:1.05;color:var(--nmc);}
+  .bcell.on{--nmc:#155F32;} .bcell.on.cmd{--nmc:#6E5416;} .bcell.buit{--nmc:#7E1F14;}
+  @media (max-height:560px){ .game.bin .binboard .bcell.on .bnm,.game.bin .binboard .bcell.buit .bnm{font-size:11.5px;bottom:5px;left:5px;right:5px;} }   /* mòbil en horitzontal: caselles de ~75px */
+  .bcell.apretat .br{display:none;}
+  .bcell.apretat2{justify-content:flex-start;padding-top:6px;}
   .bcell.on{--tile:#9FDDB4;cursor:default;}
   .bcell.on.alt{--tile:#8FD5A7;}
   .bcell.on.cmd{--tile:#F2D88A;} .bcell.on.cmd.alt{--tile:#ECCF78;}   /* encertades amb el comodí: daurat, com el botó */
@@ -1051,7 +1056,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      les veïnes) i s'encongeix fins al seu lloc; el nom puja just darrere. */
   .bcell.nou{overflow:visible;z-index:2;}
   .bcell.nou::before{animation:binpop .4s cubic-bezier(.2,.8,.3,1.15) both;}
-  .bcell.nou .bsum,.bcell.nou .bnm{animation:binin .3s .12s ease-out both;}
+  .bcell.nou .bnm{animation:binin .3s .12s ease-out both;}
   @keyframes binpop{0%{transform:scale(1.28);opacity:.55;}100%{transform:scale(1);opacity:1;}}
   @keyframes binin{0%{transform:translateY(6px);opacity:0;}100%{transform:none;}}
   .bcell{--nobg:#FBEAE7;}
@@ -1084,7 +1089,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .bincrono{background:none;border:1px solid var(--border-strong);border-radius:var(--r-pill);font:inherit;font-size:13px;font-weight:600;color:var(--text);padding:5px 14px;cursor:pointer;}
   @media (hover:hover){ .bincrono:hover{background:var(--surface);} }
   .binprova{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A6A1E;background:#FBEFCF;border-radius:var(--r-pill);padding:2px 9px;}
-  @media (prefers-reduced-motion:reduce){ .bcell.nou::before,.bcell.nou .bsum,.bcell.nou .bnm,.bcell.flash-no{animation:none!important;} .binmenys{animation-duration:1.6s;animation-timing-function:steps(1,end);} }
+  @media (prefers-reduced-motion:reduce){ .bcell.nou::before,.bcell.nou .bnm,.bcell.flash-no{animation:none!important;} .binmenys{animation-duration:1.6s;animation-timing-function:steps(1,end);} }
   @media (min-height:701px) and (min-width:361px){
     .game.bin.m3 .bcell .bv,.game.bin.m3 .bcell .bnm{font-size:17px;}
     .game.bin.m3 .bcell .bk{font-size:10.5px;}
@@ -1193,6 +1198,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .bcell .bsum{color:#BDF2CF;}
     .bcell.buit{--tile:#7A2B22;} .bcell.buit.alt{--tile:#6E261E;}
     .bcell.buit .bsum,.bcell.buit .bnm{color:#FFD7D0;}
+    .bcell.on{--nmc:#BDF2CF;} .bcell.on.cmd{--nmc:#F6E3A6;} .bcell.buit{--nmc:#FFD7D0;}
     .bcell{--nobg:rgba(196,58,44,.28);}
     .endbtn.sec{color:#F0A493;box-shadow:inset 0 0 0 1.5px rgba(240,164,147,.55);}
     .binprova{background:rgba(199,154,58,.16);color:#E8C373;}
@@ -4381,7 +4387,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       add('naix:ac','naix',function(){ return {k:t('bin_k_naix'),v:t('bin_ac')}; },function(p){ return dins(p.b,p.apN,-Infinity,-1); });
       [40,50].forEach(function(n){ add('edat:<'+n,'edat',function(){ return {k:t('bin_k_mort'),v:t('bin_abans_anys',{n:n})}; },function(p){ return morAbans(p,n); }); });
       [80].forEach(function(n){ add('edat:>'+n,'edat',function(){ return {k:t('bin_k_viure'),v:t('bin_mes_anys',{n:n})}; },function(p){ return mesDe(p,n); }); });
-      FETS.forEach(function(f){ add('fet:'+f[0],'fet',function(){ return {k:t('bin_k_viure'),v:t('bin_fet_'+f[0]),r:f[0]==='2000'?'':(f[1]===f[2]?String(f[1]):f[1]+'–'+f[2])}; },function(p){ return viuDurant(p,f[1],f[2]); }); });
+      // Els fets van sense l'any (8/12/2026, en Bernat): saber quan va ser és part del repte.
+      FETS.forEach(function(f){ add('fet:'+f[0],'fet',function(){ return {k:t('bin_k_viure'),v:t('bin_fet_'+f[0])}; },function(p){ return viuDurant(p,f[1],f[2]); }); });
       REFS.forEach(function(id){
         const R=tots.find(function(p){ return p.id===id; }); if(!R) return;
         add('amb:'+id,'amb',function(){ return {k:t('bin_k_amb'),v:R.name}; },function(p){ return coincideix(p,R); });
@@ -4550,8 +4557,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Al final, cada nom porta al cronograma d'aquella persona (si en té fitxa).
       const viaCrono=final&&kq>=0&&G.deck[kq].p.crono;
       return '<'+(final&&!viaCrono?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on'+(pl===wk?' cmd':''):(final?' buit':''))+'" data-c="'+ci+'"'+(viaCrono?' data-k="'+kq+'"':'')+'>'
-        +(nm?'<span class="bsum">'+esc((L.k?L.k+' · ':'')+L.v)+'</span>'
-            :(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':''))
+        +(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':'')
         +nm+'</'+(final&&!viaCrono?'div':'button')+'>';
     }
     // Com el Football Bingo (4/12/2026): una franja amb el personatge (nom, comodí; a la dreta «Passa» i quants en
@@ -4651,7 +4657,20 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         el.appendChild(sp);
         let max=0; paraules.forEach(function(w){ sp.textContent=w; max=Math.max(max,sp.getBoundingClientRect().width); });
         sp.remove();
-        if(max>av-1) el.style.fontSize=Math.max(10,Math.floor(parseFloat(getComputedStyle(el).fontSize)*(av-1)/max*10)/10)+'px';   // -1: amb decimals, una paraula «justa» encara saltava
+        if(max>av-1 && !el.classList.contains('bnm')) el.style.fontSize=Math.max(10,Math.floor(parseFloat(getComputedStyle(el).fontSize)*(av-1)/max*10)/10)+'px';   // -1: amb decimals, una paraula «justa» encara saltava
+      });
+      binNoTrepitja();
+    }
+    // Casella plena: el nom (a baix) no pot trepitjar la categoria (al mig).
+    function binNoTrepitja(){
+      if(!root) return;
+      root.querySelectorAll('.bcell.on,.bcell.buit').forEach(function(c){
+        const nm=c.querySelector('.bnm'); if(!nm) return;
+        c.classList.remove('apretat','apretat2');
+        const xoca=function(){ const cat=c.querySelectorAll('.bk,.bv,.br'); let baix=0;
+          cat.forEach(function(e){ if(e.offsetParent) baix=Math.max(baix,e.getBoundingClientRect().bottom); });
+          return baix>nm.getBoundingClientRect().top-2; };
+        if(xoca()){ c.classList.add('apretat'); if(xoca()) c.classList.add('apretat2'); }
       });
     }
     let encTimer=0;
