@@ -54,8 +54,8 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   - **Contra tu mateix** (`hb_hist`, des del 4/12/2026: una nota per joc i dia): nou rècord, iguales el rècord, el
     teu rècord és X, millor que la teva mitjana, N partides. No necessita `stats.json`.
     Des del 8/12/2026: el nou rècord diu quin era l'anterior («abans era de 15 encerts»), i si t'has quedat a 1 o 2 del
-    rècord, «t'has quedat a només 1 encert del teu rècord» en comptes de «el teu rècord és X». «Costa a tothom» porta la
-    unitat («no arriba a 4 encerts») i a l'Ordena no surt quan seria «4 posats bé», que no es pot fer (amb 4 de bé, el 5è també).
+    rècord, «a només 1 encert del teu rècord» en comptes de «el teu rècord és X». «Costa a tothom» porta la
+    unitat («no arriba a 4 encerts»). **Frases curtes**: una línia al peu, res de frases llargues (en Bernat) i a l'Ordena no surt quan seria «4 posats bé», que no es pot fer (amb 4 de bé, el 5è també).
   - Descartat (en Bernat): «aquest és el joc que més costa de tots».
   - **Revisió de casos** (4/12/2026, banc de proves amb totes les notes × historials × ratxes): cap «millor que el
     100%» (tope 99) ni «millor que el 50%» (mínim 60); rècords només amb nota digna (cap «iguales el teu rècord» amb
