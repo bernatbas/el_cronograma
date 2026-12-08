@@ -1033,14 +1033,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      (::before), i no tota la casella: així es marca la separació. La casella conserva el fons de l'escaquer. */
   .bcell.on,.bcell.buit{isolation:isolate;}
   .bcell.on::before,.bcell.buit::before{content:'';position:absolute;inset:3px;border-radius:7px;background:var(--tile);z-index:-1;}
-  /* La categoria es queda on era (al mig, igual que buida: que no es mogui) i el nom va a baix de la fitxa, com el
-     jugador al Football Bingo. Si no hi caben tots dos, binEncaixa() treu l'interval d'anys (.apretat) i, si encara
-     no n'hi ha prou, puja la categoria (.apretat2). */
-  .game.bin .binboard .bcell.on .bnm,.game.bin .binboard .bcell.buit .bnm{position:absolute;left:7px;right:7px;bottom:7px;font-size:13px;line-height:1.05;color:var(--nmc);}
-  .bcell.on{--nmc:#155F32;} .bcell.on.cmd{--nmc:#6E5416;} .bcell.buit{--nmc:#7E1F14;}
-  @media (max-height:560px){ .game.bin .binboard .bcell.on .bnm,.game.bin .binboard .bcell.buit .bnm{font-size:11.5px;bottom:5px;left:5px;right:5px;} }   /* mòbil en horitzontal: caselles de ~75px */
-  .bcell.apretat .br{display:none;}
-  .bcell.apretat2{justify-content:flex-start;padding-top:6px;}
+  /* La categoria (petita) es queda al mig, on era quan la casella era buida: que no es mogui. El nom (gran) va a baix
+     de la fitxa, com el jugador al Football Bingo. Si el nom és tan llarg que la trepitjaria, binNoTrepitja() puja la
+     categoria a dalt (.apretat). */
+  .bcell.on .bnm,.bcell.buit .bnm{position:absolute;left:7px;right:7px;bottom:8px;}
+  @media (max-height:560px){ .bcell.on .bnm,.bcell.buit .bnm{bottom:5px;left:5px;right:5px;} }   /* mòbil en horitzontal: caselles de ~75px */
+  .bcell.apretat{justify-content:flex-start;padding-top:8px;}
   .bcell.on{--tile:#9FDDB4;cursor:default;}
   .bcell.on.alt{--tile:#8FD5A7;}
   .bcell.on.cmd{--tile:#F2D88A;} .bcell.on.cmd.alt{--tile:#ECCF78;}   /* encertades amb el comodí: daurat, com el botó */
@@ -1198,7 +1196,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .bcell .bsum{color:#BDF2CF;}
     .bcell.buit{--tile:#7A2B22;} .bcell.buit.alt{--tile:#6E261E;}
     .bcell.buit .bsum,.bcell.buit .bnm{color:#FFD7D0;}
-    .bcell.on{--nmc:#BDF2CF;} .bcell.on.cmd{--nmc:#F6E3A6;} .bcell.buit{--nmc:#FFD7D0;}
     .bcell{--nobg:rgba(196,58,44,.28);}
     .endbtn.sec{color:#F0A493;box-shadow:inset 0 0 0 1.5px rgba(240,164,147,.55);}
     .binprova{background:rgba(199,154,58,.16);color:#E8C373;}
@@ -4557,7 +4554,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Al final, cada nom porta al cronograma d'aquella persona (si en té fitxa).
       const viaCrono=final&&kq>=0&&G.deck[kq].p.crono;
       return '<'+(final&&!viaCrono?'div':'button type="button"')+' class="bcell'+alt+(pl>=0?' on'+(pl===wk?' cmd':''):(final?' buit':''))+'" data-c="'+ci+'"'+(viaCrono?' data-k="'+kq+'"':'')+'>'
-        +(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':'')
+        +(nm?'<span class="bsum">'+esc((L.k?L.k+' · ':'')+L.v)+'</span>'
+            :(L.k?'<span class="bk">'+esc(L.k)+'</span>':'')+'<span class="bv">'+esc(L.v)+'</span>'+(L.r?'<span class="br">'+esc(L.r)+'</span>':''))
         +nm+'</'+(final&&!viaCrono?'div':'button')+'>';
     }
     // Com el Football Bingo (4/12/2026): una franja amb el personatge (nom, comodí; a la dreta «Passa» i quants en
@@ -4657,7 +4655,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         el.appendChild(sp);
         let max=0; paraules.forEach(function(w){ sp.textContent=w; max=Math.max(max,sp.getBoundingClientRect().width); });
         sp.remove();
-        if(max>av-1 && !el.classList.contains('bnm')) el.style.fontSize=Math.max(10,Math.floor(parseFloat(getComputedStyle(el).fontSize)*(av-1)/max*10)/10)+'px';   // -1: amb decimals, una paraula «justa» encara saltava
+        if(max>av-1) el.style.fontSize=Math.max(10,Math.floor(parseFloat(getComputedStyle(el).fontSize)*(av-1)/max*10)/10)+'px';   // -1: amb decimals, una paraula «justa» encara saltava
       });
       binNoTrepitja();
     }
@@ -4666,11 +4664,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(!root) return;
       root.querySelectorAll('.bcell.on,.bcell.buit').forEach(function(c){
         const nm=c.querySelector('.bnm'); if(!nm) return;
-        c.classList.remove('apretat','apretat2');
-        const xoca=function(){ const cat=c.querySelectorAll('.bk,.bv,.br'); let baix=0;
-          cat.forEach(function(e){ if(e.offsetParent) baix=Math.max(baix,e.getBoundingClientRect().bottom); });
-          return baix>nm.getBoundingClientRect().top-2; };
-        if(xoca()){ c.classList.add('apretat'); if(xoca()) c.classList.add('apretat2'); }
+        const cat=c.querySelector('.bsum'); if(!cat) return;
+        c.classList.remove('apretat');
+        if(cat.getBoundingClientRect().bottom>nm.getBoundingClientRect().top-4) c.classList.add('apretat');
       });
     }
     let encTimer=0;
