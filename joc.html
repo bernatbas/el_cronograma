@@ -2162,6 +2162,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
     return glob;
   }
+  // TOTES les entrades d'un dia (liveops fase 3: fins a 10 fixats al Contemporanis). Mateixa regla: si la regió
+  // de qui juga en té alguna, MANEN totes les seves i les de tothom no hi compten; si no, les de tothom.
+  function liveopTots(joc, ds, reg){
+    const L=(typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS[joc])||[], glob=[], loc=[];
+    for(let i=0;i<L.length;i++){
+      const e=L[i]; if(!e||e.dia!==ds) continue;
+      if(!e.regio) glob.push(e);
+      else if(reg&&String(e.regio).split(',').indexOf(reg)>=0) loc.push(e);
+    }
+    return loc.length?loc:glob;
+  }
   // L'índex de personatges (personatges.js → window.HB_PERSONATGES, ~820 KB), que només fan servir el
   // Personatge del dia i el Memory. Abans era un <script> normal a la capçalera i la pàgina dels jocs
   // esperava a baixar-lo sencer abans de pintar res (29/11/2026). Es demana UN cop; si falla, llista buida
@@ -4031,16 +4042,19 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     //   approx:true si la data no es fiable a l'any (veure APX_GAP); per a figures actuals, no cal
     // El calendari ara és liveop('con',…), a liveops.js: {dia, regio?, qid, name, by, dy, approx?, desc, …_es, …_en}.
     // Entitat jugable a partir d'una entrada del calendari, amb la mateixa forma que les de beings().
-    function pinnedBeing(ds){
-      // localitza: name_es/desc_es al seu lloc si la pagina va en castella (com HB_DATA). Sobre una
-      // COPIA: el calendari es consulta cada dia i no s'ha de quedar modificat.
-      const e=liveop('con',ds,regioJoc('con'));
-      const q=e&&marcaPseudo(localitza(Object.assign({},e))); if(!q||typeof q.by!=='number') return null;
-      const NOW=nowYear(), viu=(q.dy==null);
-      return {uid:'pin:'+q.qid, type:'person', kind:'person', desc:q.desc||'', id:'pin_'+q.qid, name:q.name, by:q.by, dy:viu?NOW:q.dy,
-        alive:viu, approx:!!q.approx, apxN:!!q.approx, apxM:!!q.approx,
-        crono:{qid:q.qid,name:q.name,birth:q.by,death:viu?null:q.dy,img:null,desc:q.desc||''}};
+    // Fins a 10 per dia (fase 3, 8/12/2026): tots els del dia per a la regió del joc, en l'ordre del fitxer.
+    function pinnedBeings(ds){
+      return liveopTots('con',ds,regioJoc('con')).slice(0,CON_FIX_MAX).map(function(e){
+        // localitza: name_es/desc_es al seu lloc si la pagina va en castella (com HB_DATA). Sobre una
+        // COPIA: el calendari es consulta cada dia i no s'ha de quedar modificat.
+        const q=marcaPseudo(localitza(Object.assign({},e))); if(!q||typeof q.by!=='number') return null;
+        const NOW=nowYear(), viu=(q.dy==null);
+        return {uid:'pin:'+q.qid, type:'person', kind:'person', desc:q.desc||'', id:'pin_'+q.qid, name:q.name, by:q.by, dy:viu?NOW:q.dy,
+          alive:viu, approx:!!q.approx, apxN:!!q.approx, apxM:!!q.approx,
+          crono:{qid:q.qid,name:q.name,birth:q.by,death:viu?null:q.dy,img:null,desc:q.desc||''}};
+      }).filter(Boolean);
     }
+    const CON_FIX_MAX=10;   // 5 parelles = 10 places
 
     // Entitats jugables: persones amb naixement conegut + esdeveniments amb any.
     function beings(ds){
@@ -4060,9 +4074,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         out.push({uid:'ev:'+e.id, type:'event', kind:'event', desc:e.desc, id:e.id, name:e.name, by:e.year, dy:e.year,
           crono:{kind:'event',id:e.id,name:e.name,year:e.year}});
       });
-      // L'homenatjat del dia, si n'hi ha i no el tenim ja a la BD (no el volem duplicat).
-      const pin=pinnedBeing(ds);
-      if(pin && !out.some(function(b){ return b.crono && b.crono.qid===pin.crono.qid; })) out.push(pin);
+      // Els fixats del dia que no tenim ja a la BD (no els volem duplicats).
+      pinnedBeings(ds).forEach(function(pin){
+        if(!out.some(function(b){ return b.crono && b.crono.qid===pin.crono.qid; })) out.push(pin);
+      });
       return out;
     }
 
@@ -4104,6 +4119,117 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function gcalc(a,b){ return Math.abs(Math.log(ageOf(midYear(a))/ageOf(midYear(b)))); }
     function diffOf(g){ return g<=CON_HARD_MAX ? 'hard' : (g>=CON_EASY_MIN ? 'easy' : 'med'); }
 
+    // ===== Gent fixada (liveops fase 3, 8/12/2026): fins a 10, la resta l'omple l'algoritme =====
+    // Es busca per QID: si el fixat JA és a la BD, beings() no l'ha duplicat i porta l'uid de la BD ('pe:…').
+    function fixatsDe(items,ds){
+      const vist={}, out=[];
+      pinnedBeings(ds).forEach(function(pin){
+        const e=items.find(function(b){ return b.crono && b.crono.qid===pin.crono.qid; });
+        if(e && !vist[e.uid]){ vist[e.uid]=1; out.push(e); }
+      });
+      return out;
+    }
+    // REGLA: el màxim de fixats possible a les 5 parelles; si no hi caben tots, NO PETA: en descarta els mínims
+    // (primer els de data aproximada, després els que tenen menys parelles possibles) i les places que queden les
+    // omple l'algoritme de sempre. Amb ≤5 fixats, cadascun va amb algú de la BD (parelles difícils, com sempre);
+    // amb més, n'hi ha d'anar alguns entre ells: es proven TOTS els aparellaments (amb 10, 9.496; res) i es queda el
+    // que en col·loca més i millor s'ajusta als «sí/no» del dia (wantYes), amb com a molt 1 «no» fàcil.
+    // Torna la ronda amb .tema = {fixats, posats, descartats:[{name, qid, motiu}]}: el diagnòstic que llegeix el
+    // dashboard (motiu: 'apx' data aproximada · 'sola' no fa parella amb ningú · 'lloc' no hi cap).
+    function ambFixats(fix,L,wantYes,rng){
+      const F={}; fix.forEach(function(f){ F[f.uid]=1; });
+      const entre={}, socis={};   // parelles fixat-fixat (per clau) · parelles possibles amb gent de la BD
+      fix.forEach(function(f){ socis[f.uid]=0; });
+      ['SY','SH','SM','SE'].forEach(function(k){
+        L[k].forEach(function(p){
+          const fa=F[p.a.uid], fb=F[p.b.uid];
+          if(fa&&fb) entre[p.a.uid+'|'+p.b.uid]=entre[p.b.uid+'|'+p.a.uid]={p:p,k:k};
+          else if(fa) socis[p.a.uid]++; else if(fb) socis[p.b.uid]++;
+        });
+      });
+      const Y=wantYes.filter(Boolean).length;
+      const apx=function(f){ return !!(f.apxN||f.apxM); };
+      const ordre=seededShuffle(fix,rng);   // empats: decideix la llavor, igual per a tothom
+      let millor=null;
+      function avalua(M){
+        // Els solters amb parella possible, els més fàcils de col·locar primer: si no hi caben tots, cauen els altres.
+        const dins={}; M.forEach(function(m){ dins[m.p.a.uid]=dins[m.p.b.uid]=1; });
+        const sols=ordre.filter(function(f){ return !dins[f.uid] && socis[f.uid]>0; })
+          .sort(function(a,b){ return (apx(a)-apx(b)) || (b.socis-a.socis); });
+        const lloc=Math.max(0,5-M.length), posaSols=sols.slice(0,lloc);
+        const posats=2*M.length+posaSols.length;
+        let yes=0, no=0, facils=0, dificils=0;
+        M.forEach(function(m){ if(m.k==='SY') yes++; else { no++; if(m.k==='SE') facils++; if(m.k==='SH') dificils++; } });
+        const desquadre=Math.max(0,yes-Y)+Math.max(0,no-(5-Y))+Math.max(0,facils-1);
+        const fora=fix.filter(function(f){ return !dins[f.uid] && posaSols.indexOf(f)<0; });
+        const foraBons=fora.filter(function(f){ return !apx(f); }).length;
+        const nota=posats*100000-desquadre*1000-foraBons*10+dificils;
+        if(!millor || nota>millor.nota) millor={nota:nota, M:M.slice(), sols:posaSols, fora:fora};
+      }
+      ordre.forEach(function(f){ f.socis=socis[f.uid]; });
+      (function recorre(i,M,usat){
+        if(M.length>5) return;
+        if(i===ordre.length){ avalua(M); return; }
+        const f=ordre[i];
+        if(usat[f.uid]){ recorre(i+1,M,usat); return; }
+        recorre(i+1,M,usat);   // f no va amb cap altre fixat
+        for(let j=i+1;j<ordre.length;j++){
+          const g=ordre[j]; if(usat[g.uid]) continue;
+          const e=entre[f.uid+'|'+g.uid]; if(!e) continue;
+          usat[f.uid]=usat[g.uid]=1; M.push(e);
+          recorre(i+1,M,usat);
+          M.pop(); delete usat[f.uid]; delete usat[g.uid];
+        }
+      })(0,[],{});
+      // Muntatge: 1) les parelles fixat-fixat; 2) cada solter amb algú de la BD (sí o no segons el que falti);
+      // 3) la resta, l'algoritme de sempre. Els descartats no surten (ni com a parella d'un altre).
+      const out=[], usats=new Set();
+      // take() porta el seu propi «used»: s'hi marquen a mà les entitats que ja tenen lloc.
+      const marca=function(p){ out.push(p); usats.add(p.a.uid); usats.add(p.b.uid); };
+      millor.M.forEach(function(m){ L[m.k].__k=L[m.k].__k||new Set(); L[m.k].__k.add(L[m.k].indexOf(m.p)); marca(m.p); });
+      let yes=out.filter(function(p){ return p.coincide; }).length, facils=millor.M.filter(function(m){ return m.k==='SE'; }).length;
+      const bloc=function(p,lliure){ return (usats.has(p.a.uid)||usats.has(p.b.uid)) || (F[p.a.uid]&&p.a.uid!==lliure) || (F[p.b.uid]&&p.b.uid!==lliure); };
+      function parellaDe(f,volSi){
+        const llistes=volSi?['SY','SH','SM','SE']:(facils<1?['SH','SM','SE','SY']:['SH','SM','SY','SE']);
+        for(let li=0;li<llistes.length;li++){
+          const k=llistes[li], A=L[k]; A.__k=A.__k||new Set();
+          for(let i=0;i<A.length;i++){
+            if(A.__k.has(i)) continue; const p=A[i];
+            if(p.a.uid!==f.uid && p.b.uid!==f.uid) continue;
+            if(bloc(p,f.uid)) continue;
+            A.__k.add(i); if(k==='SE') facils++; if(p.coincide) yes++; return p;
+          }
+        }
+        return null;
+      }
+      const noPosats=[];
+      millor.sols.forEach(function(f){ const p=parellaDe(f, yes<Y); if(p) marca(p); else noPosats.push(f); });
+      // La resta de places: l'algoritme de sempre, sense fixats (take() fa servir el seu `used`: s'hi posen tots).
+      const fill=function(volSi){
+        const ordreL=volSi?['SY','SH','SM','SE']:['SH','SM','SY','SE'];
+        for(let li=0;li<ordreL.length;li++){
+          const A=L[ordreL[li]]; A.__k=A.__k||new Set();
+          for(let i=0;i<A.length;i++){
+            if(A.__k.has(i)) continue; const p=A[i];
+            if(bloc(p,null)) continue;
+            if(ordreL[li]==='SE'){ if(facils>=1) continue; facils++; }
+            A.__k.add(i); if(p.coincide) yes++; return p;
+          }
+        }
+        return null;
+      };
+      for(let i=out.length;i<5;i++){ const p=fill(yes<Y); if(!p) break; marca(p); }
+      if(out.length<5) return null;
+      const ronda=seededShuffle(out,rng);
+      const fora=millor.fora.concat(noPosats);
+      ronda.tema={
+        fixats:fix.length, si:ronda.filter(function(p){ return p.coincide; }).length,
+        posats:fix.filter(function(f){ return usats.has(f.uid) && fora.indexOf(f)<0; }).map(function(f){ return f.name; }),
+        descartats:fora.map(function(f){ return {name:f.name, qid:(f.crono&&f.crono.qid)||'', motiu:apx(f)?'apx':(f.socis>0?'lloc':'sola')}; })
+      };
+      return ronda;
+    }
+
     // Ronda del dia (5 parelles) 100% determinista des del rng del dia:
     //  - coincidència ~50% PROBABILÍSTICA (no quota fixa) => no predictible
     //  - dels "no": com a molt 1 fàcil per ronda; la resta difícils/mitjans (prioritzant difícils)
@@ -4135,22 +4261,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         return null;
       }
       function takeNo(allowReuse,must){ let p=take(SH,allowReuse,must)||take(SM,allowReuse,must); if(!p && easyUsed<1){ p=take(SE,allowReuse,must); if(p) easyUsed++; } return p; }
-      // L'homenatjat es reserva ABANS del bucle. Si es deixes al seu torn, una altra parella
-      // ja podria haver-lo gastat («used») i el dia clavat no serviria de res.
-      const pin=pinnedBeing(ds);
-      // Es busca per QID, no per uid: si l'homenatjat JA es a la nostra BD, beings() no l'ha
-      // duplicat i la seva entitat porta l'uid de la BD ('pe:...'), no el del pin ('pin:...').
-      // Sense aixo, clavar algu que ja tenim era un no-op silencios.
-      const pinEnt=pin?items.find(function(b){ return b.crono && b.crono.qid===pin.crono.qid; }):null;
-      const pinSlot=pinEnt?Math.floor(rng()*5):-1;
-      let pinPair=null;
-      if(pinEnt) pinPair = wantYes[pinSlot]
-        ? (take(SY,false,pinEnt.uid)||takeNo(false,pinEnt.uid))
-        : (takeNo(false,pinEnt.uid)||take(SY,false,pinEnt.uid));
+      // Dies amb gent fixada (liveops): un altre camí, que prova tots els repartiments. Sense fixats, el de sempre
+      // (i la llavor es consumeix igual que abans: els dies normals no canvien gens).
+      const fix=fixatsDe(items,ds);
+      if(fix.length){
+        const r=ambFixats(fix,{SY:SY,SH:SH,SM:SM,SE:SE},wantYes,rng);
+        if(r) return r;
+        [SY,SH,SM,SE].forEach(function(A){ delete A.__k; });   // no hi ha hagut manera: el dia va com sempre, sense fixats
+      }
       for(let i=0;i<5;i++){
-        // Si l'homenatjat no te cap parella jugable, pinPair es null i el torn va com sempre:
-        // un homenatge impossible no ha de deixar el dia sense ronda (mateix criteri que el Personatge del dia).
-        if(i===pinSlot && pinPair){ out.push(pinPair); continue; }
         let p=null;
         if(wantYes[i]){ p=take(SY,false); if(!p) p=takeNo(false); }
         else { p=takeNo(false); if(!p) p=take(SY,false); }
@@ -4312,7 +4431,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
 
     // Hook de depuració per als tests (no afecta el joc).
-    try{ window.__CON={ round:function(ds){ ds=ds||todayStr(); return buildRound(mulberry32(seedFromStr('con:'+ds)),ds); }, pin:function(ds){ return liveop('con',ds,regioJoc('con')); }, dies:function(){ return ((typeof LIVEOPS!=='undefined'&&LIVEOPS.con)||[]).map(function(e){ return e.dia; }); } }; }catch(_){}
+    try{ window.__CON={ round:function(ds){ ds=ds||todayStr(); return buildRound(mulberry32(seedFromStr('con:'+ds)),ds); }, pin:function(ds){ return liveop('con',ds,regioJoc('con')); }, fixats:function(ds){ return liveopTots('con',ds||todayStr(),regioJoc('con')); }, tema:function(ds){ ds=ds||todayStr(); const r=buildRound(mulberry32(seedFromStr('con:'+ds)),ds); return r?(r.tema||null):false; }, dies:function(){ return ((typeof LIVEOPS!=='undefined'&&LIVEOPS.con)||[]).map(function(e){ return e.dia; }); } }; }catch(_){}
 
     return {
       mount(container){ root=container; gaStarted=false; track('joc_vist',{joc:'contemporanis'}); document.addEventListener('pointerdown',foraDesc,true); document.addEventListener('keydown',conEsc); start(); },

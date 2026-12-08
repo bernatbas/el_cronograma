@@ -1374,8 +1374,13 @@ def pd_state():
     }
 
 
+CON_FIX_MAX = 10   # Contemporanis: 5 parelles = 10 places (liveops fase 3). El joc tambe en llegeix com a molt 10.
+
+
 def con_pinned_set(d):
-    """Clava (o reassigna) un dia del Contemporanis. {date, regio, qid}.
+    """AFEGEIX algu als fixats d'un dia del Contemporanis (fins a CON_FIX_MAX per dia i regio). {date, regio, qid}.
+    Si no hi caben tots a les parelles, el joc en descarta els minims i els omple l'algoritme: aqui no es valida
+    (el diagnostic el fa el mateix joc, des del dashboard, amb ?dia=).
 
     Els anys i l'`approx` NO els envia el navegador: es resolen aqui des de Wikidata, com
     a [1] DATA. Si depengues del formulari, l'`approx` quedaria a mitges i el guard
@@ -1399,29 +1404,37 @@ def con_pinned_set(d):
         return False, ("%s no te any de naixement a Wikidata, i «Contemporanis» el necessita "
                        "per poder preguntar res: no es pot clavar." % (r.get("name") or qid))
 
-    entries = [p for p in parse_con_pinned() if (p["date"], p["regio"]) != (ds, reg)]
+    entries = parse_con_pinned()
+    dia = [p for p in entries if (p["date"], p["regio"]) == (ds, reg)]
+    if any(p["qid"] == qid for p in dia):
+        return False, "%s ja hi és, el %s%s" % (r.get("name") or qid, ds, _lo_nom_regio(reg))
+    if len(dia) >= CON_FIX_MAX:
+        return False, "El %s%s ja en té %d, el màxim (5 parelles)" % (ds, _lo_nom_regio(reg), CON_FIX_MAX)
     entries.append({"date": ds, "regio": reg, "qid": qid, "name": r.get("name") or qid,
                     "by": r["birth"], "dy": r.get("death"),
                     "approx": r.get("approx") or "", "desc": r.get("desc") or "",
                     "name_es": r.get("name_es") or "", "desc_es": r.get("desc_es") or "",
                     "name_en": r.get("name_en") or "", "desc_en": r.get("desc_en") or ""})
-    return _lo_write("con", entries, "Joc: clava %s al Contemporanis del %s%s"
+    return _lo_write("con", entries, "Joc: fixa %s al Contemporanis del %s%s"
                      % (r.get("name") or qid, ds, _lo_nom_regio(reg)))
 
 
 def con_pinned_del(d):
-    """Treu un dia clavat del Contemporanis. {date, regio}."""
+    """Treu fixats d'un dia del Contemporanis. {date, regio, qid?}: amb qid, nomes aquell; sense, tots els del dia."""
     ds, reg, err = _lo_dia(d)
     if err:
         return False, err
     if ds < date.today().isoformat():
         return False, "El %s ja ha passat: l'historic no es desfa" % ds
+    qid = (d.get("qid") or "").strip().upper()
     pins = parse_con_pinned()
-    keep = [p for p in pins if (p["date"], p["regio"]) != (ds, reg)]
-    if len(keep) == len(pins):
-        return False, "El %s%s no estava clavat" % (ds, _lo_nom_regio(reg))
-    gone = next(p for p in pins if (p["date"], p["regio"]) == (ds, reg))
-    return _lo_write("con", keep, "Joc: desclava %s del Contemporanis (%s%s)" % (gone["name"], ds, _lo_nom_regio(reg)))
+    treu = lambda p: (p["date"], p["regio"]) == (ds, reg) and (not qid or p["qid"] == qid)
+    keep = [p for p in pins if not treu(p)]
+    gone = [p for p in pins if treu(p)]
+    if not gone:
+        return False, "El %s%s no hi tenia ningú fixat" % (ds, _lo_nom_regio(reg))
+    noms = gone[0]["name"] if len(gone) == 1 else "%d fixats" % len(gone)
+    return _lo_write("con", keep, "Joc: treu %s del Contemporanis (%s%s)" % (noms, ds, _lo_nom_regio(reg)))
 
 def avis_set(d):
     """Crea o reescriu un avis (per id). Ho valida tot aqui: el joc es refia del fitxer."""
