@@ -222,7 +222,9 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .condiag.ok{background:var(--ok-bg);color:var(--ok);border-left-color:var(--ok)}
 .condiag.warn{background:var(--warn-bg);color:var(--warn);border-left-color:var(--warn)}
 /* Avisos */
-#avlist .row{cursor:pointer}
+#avlist .row,#avdies .row{cursor:pointer}
+#avdies .row:hover{background:var(--soft)}
+#avdies .when.ja{color:var(--ok)}
 #avlist .row:hover{background:var(--soft)}
 #avlist .row.on{box-shadow:inset 3px 0 0 var(--blue)}
 #avlist .row.passat{opacity:.55}
@@ -571,7 +573,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
   <div class="tabpane" id="tab-contemporanis" hidden>
   <section id="calendari-con">
     <div class="shead"><h2>Gent fixada</h2>
-      <span class="hint sub" title="Clica un dia: hi veuràs els suggeriments d'aquell dia i els sis jocs. Tria o cerca una persona i afegeix-la als jocs que vulguis; la resta de la partida la tria l'algoritme. Màxim: Personatge del dia 1, Contemporanis 10 (5 parelles), Ordena 5, Abans o després 5 (les primeres cartes), Memory 5, Bingo 9 (una per casella). Si no hi caben tots, el joc en descarta els mínims i t'ho diu. Els dies en blanc no canvien gens.">clica un dia per fixar-hi gent</span>
+      <span class="hint sub" title="Clica un dia: hi veuràs els aniversaris rodons d'aquell dia i els sis jocs. Tria o cerca una persona i afegeix-la als jocs que vulguis; la resta de la partida la tria l'algoritme. Màxim: Personatge del dia 1, Contemporanis 10 (5 parelles), Ordena 5, Abans o després 5 (les primeres cartes), Memory 5, Bingo 9 (una per casella). Si no hi caben tots, el joc en descarta els mínims i t'ho diu. Els dies en blanc no canvien gens.">clica un dia per fixar-hi gent</span>
       <span class="hint" id="conhint">—</span></div>
     <div class="card pad">
       <div class="cal2">
@@ -590,7 +592,7 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
           <div class="grid" id="concal"></div>
           <div class="legend">
             <span><i style="background:var(--terracota)"></i>Gent fixada (un punt per joc)</span>
-            <span><i style="background:var(--blue);border-radius:50%"></i>Suggeriment</span>
+            <span><i style="background:var(--blue);border-radius:50%"></i>Aniversari rodó</span>
             <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--border-strong)"></i>Avui</span>
             <span id="conlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Només Tothom</span>
           </div>
@@ -682,6 +684,9 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
         <div>
           <div class="calhead"><span class="m">Tots els avisos</span></div>
           <div class="rows" id="avlist"><div class="empty">Carregant&hellip;</div></div>
+          <div class="calhead" style="margin-top:16px"><span class="m">Dies internacionals</span>
+            <span class="hint sub" title="Suggeriments per a un avís: els dies internacionals de Wikidata amb data fixa i article en 30 Viquipèdies o més, dels propers 60 dies. Clica'n un per començar un avís nou aquell dia (posa les dates i l'id; el text l'escrius tu).">propers 60 dies</span></div>
+          <div class="rows" id="avdies"><div class="empty">Carregant&hellip;</div></div>
         </div>
       </div>
     </div>
@@ -1037,17 +1042,15 @@ let CON_REG = "";                // "" tothom · "cat" · "es"
 let CON_SEL = null;              // dia obert
 let CON_CAND = null;             // persona triada (suggeriment o cerca), pendent d'afegir: {qid,name,desc,teAny,extra}
 let ANNIV = [];                  // aniversaris rodons dels propers 12 mesos (/api/anniversaries)
-let DIES = [];                   // dies internacionals de l'any (/api/dies), {md:'MM-DD', qid, name, sl}
 let DIAG = {};                   // el diagnòstic del dia obert, per joc (sobreviu als repintats)
 
 function conMsg(txt){ const m=el("conmsg"); if(!txt){ m.hidden=true; return; } m.textContent=txt; m.hidden=false; }
 function fixDia(ds, reg){ return CON_ALL.filter(function(p){ return p.date === ds && regDe(p) === reg; }); }
 function deJoc(ps, j){ return ps.filter(function(p){ return (p.joc || "con") === j; }); }
 function noms(ps){ return ps.map(function(p){ return p.name; }).join(", "); }
-function suggDia(ds){
-  return {dies: DIES.filter(function(d){ return d.md === ds.slice(5); }),
-          pers: ANNIV.filter(function(a){ return a.date === ds; })};
-}
+// Els suggeriments de Gent fixada són NOMÉS de gent (aniversaris rodons). Els dies internacionals són un tema, i
+// un tema es comunica amb un avís: viuen a la pestanya Avisos (decisió d'en Bernat, 8/12/2026).
+function suggDia(ds){ return {dies: [], pers: ANNIV.filter(function(a){ return a.date === ds; })}; }
 function conYears(p){
   if(p.joc === "pd") return (p.note || "").split("—").slice(1).join("—").trim();
   if(p.by==null) return "";
@@ -1277,6 +1280,49 @@ function avMsg(txt, ok){
   m.textContent = txt; m.hidden = false;
   m.style.cssText = ok ? "background:#E3F4E8;color:#1E7A3E;border-left-color:#1E7A3E" : "";
 }
+/* Dies internacionals com a suggeriment d'avís (8/12/2026). Surten de /api/dies (Wikidata, cau d'una setmana al
+   servidor); se n'ensenyen els dels propers AV_DIES_N dies. Clicar-ne un comença un avís nou: posa les dates (aquell
+   dia) i un id; el títol i el text, no (són la veu del producte i els escriu en Bernat). */
+let DIES = [];                   // dies internacionals de l'any, {md:'MM-DD', qid, name, sl}
+const AV_DIES_N = 60;
+function avDiesPropers(){
+  const avui = new Date(), t = iso(avui), lim = iso(new Date(avui.getFullYear(), avui.getMonth(), avui.getDate() + AV_DIES_N));
+  const out = [];
+  DIES.forEach(function(d){
+    [avui.getFullYear(), avui.getFullYear() + 1].forEach(function(y){
+      const ds = y + "-" + d.md; if(ds >= t && ds <= lim) out.push({ds:ds, d:d});
+    });
+  });
+  return out.sort(function(a, b){ return a.ds < b.ds ? -1 : a.ds > b.ds ? 1 : b.d.sl - a.d.sl; });
+}
+function avDe(ds){ return AVISOS.filter(function(a){ return a.des <= ds && ds <= a.fins; }); }
+function renderAvDies(){
+  const ll = avDiesPropers();
+  if(!ll.length){ el("avdies").innerHTML = '<div class="empty">Cap els propers ' + AV_DIES_N + ' dies.</div>'; return; }
+  el("avdies").innerHTML = ll.map(function(x){
+    const ja = avDe(x.ds);
+    return '<div class="row" data-d="'+x.ds+'" data-q="'+esc(x.d.qid)+'" title="'+esc(x.d.name+" · "+x.d.qid+" · "+x.d.sl+" Viquipèdies")+'">'
+      + '<span class="num">'+dmy(x.ds).slice(0, 5)+'</span>'
+      + '<span class="txt">'+esc(x.d.name)+'</span>'
+      + (ja.length ? '<span class="when ja" title="'+esc(ja.map(function(a){ return a.id; }).join(", "))+'">✓ amb avís</span>'
+                   : '<span class="when">'+x.d.sl+' Viquipèdies</span>')
+      + '</div>';
+  }).join("");
+}
+function avSlug(nom, ds){
+  const b = nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  // Sense el «dia internacional de…» de davant (tots el porten) i tallant per paraula, no a mitja paraula.
+  const c = b.replace(/^(dia|jornada)(-(internacional|mundial|europeu|europea))?(-(de|del|dels|de-la|de-les|per-a|per-la|contra|la|les|l))*-/, "") || b;
+  const t = c.length <= 35 ? c : c.slice(0, 35).replace(/-[^-]*$/, "");
+  return t + "-" + ds.slice(0, 4);
+}
+function avDesDia(ds, nom){
+  avOmple(null);
+  el("avid").value = avSlug(nom, ds); el("avdes").value = ds; el("avfins").value = ds;
+  el("avtitol").textContent = "Avís nou · " + nom;
+  el("avtit").focus();
+}
+
 function renderAvisos(){
   const n = AVISOS.filter(function(a){ return avEstat(a) !== "passat"; }).length;
   el("avhint").textContent = n + (n===1 ? " actiu o programat" : " actius o programats");
@@ -1297,7 +1343,7 @@ function avOmple(a){
   el("avtitol").textContent = a ? "Avís «"+a.id+"»" : "Avís nou";
   el("avdel").hidden = !a; el("avprev").hidden = !a;
   el("avdesa").textContent = a ? "Desa els canvis" : "Desa i committeja";
-  avMsg(""); renderAvisos();
+  avMsg(""); renderAvisos(); renderAvDies();
 }
 async function avDesa(){
   const d = {};
@@ -1772,13 +1818,12 @@ async function boot(){
   if(CON_SEL) openCon(CON_SEL, true); else renderConCal();
 
   AVISOS = av.live ? av.data : [];
-  renderAvisos();
+  renderAvisos(); renderAvDies();
 
   carregaGent();
   api("/dies").then(function(r){    // sense esperar: el primer cop va a Wikidata
     DIES = (r.live && Array.isArray(r.data)) ? r.data : [];
-    if(CON_SEL) renderSug(CON_SEL);
-    renderConCal();
+    renderAvDies();
   });
   el("stamp").textContent = new Date().toLocaleTimeString("ca-ES",{hour:"2-digit",minute:"2-digit"});
   showTab(tabFromHash());
@@ -1826,6 +1871,11 @@ document.querySelector(".diaprev").addEventListener("click", function(e){
 });
 /* Avisos */
 /* Avisos */
+el("avdies").addEventListener("click", function(e){
+  const row = e.target.closest(".row"); if(!row) return;
+  const d = DIES.find(function(x){ return x.qid === row.dataset.q; });
+  if(d) avDesDia(row.dataset.d, d.name);
+});
 el("avnou").addEventListener("click", function(){ avOmple(null); el("avid").focus(); });
 el("avdesa").addEventListener("click", avDesa);
 el("avdel").addEventListener("click", avElimina);
