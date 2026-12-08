@@ -217,10 +217,6 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .pdmsg{margin-top:9px;font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:6px;background:var(--bad-bg);color:var(--bad);border-left:3px solid var(--bad)}
 .rows .row.stale{opacity:.55;cursor:default}
 /* Contemporanis: fins a 10 fixats per dia (liveops fase 3) i el diagnòstic que fa el mateix joc */
-#confix{margin-top:9px;border:1px solid var(--border);border-radius:6px;background:var(--canvas)}
-#confix:empty{display:none}
-#confix .row{padding:6px 10px}
-#confix .row:last-child{border-bottom:0}
 .conn{font-size:11.5px;color:var(--text3);font-weight:400;margin-left:6px}
 .condiag{margin-top:10px;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:6px;background:var(--surface);color:var(--text2);border-left:3px solid var(--border-strong)}
 .condiag.ok{background:var(--ok-bg);color:var(--ok);border-left-color:var(--ok)}
@@ -241,8 +237,28 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 #avnou{white-space:nowrap;width:auto;padding:0 9px}
 #avlist .num{white-space:nowrap}
 #tab-avisos textarea{resize:vertical;font:inherit;font-size:13px}
-#anniv .row,#dies .row:not(.stale){cursor:pointer}
-#anniv .row:hover,#dies .row:not(.stale):hover{background:var(--soft)}
+/* Gent fixada (8/12/2026): calendari de tots els jocs, i el dia obert a la dreta */
+.day .pds{position:absolute;bottom:4px;display:flex;gap:2px}
+.day .pds i{width:4px;height:4px;border-radius:50%;background:#fff;opacity:.9}
+.day .sg{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.consug{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.consug .sug{display:flex;align-items:baseline;gap:8px;font:inherit;font-size:12.5px;text-align:left;padding:6px 10px;border-radius:6px;background:var(--blueSoft);color:var(--text);border:1px solid transparent}
+.consug button.sug{cursor:pointer}
+.consug button.sug:hover{border-color:var(--blue)}
+.consug .sgk{font-size:11px;color:var(--text2);flex:0 0 auto}
+#conres .btn{margin-left:4px;padding:2px 7px}
+#conjocs{margin-top:12px;border:1px solid var(--border);border-radius:var(--r)}
+.cjoc{padding:9px 12px;border-bottom:1px solid var(--border)}
+.cjoc:last-child{border-bottom:0}
+.cjh{display:flex;align-items:center;gap:6px;font-size:13px;min-height:26px}
+.cjh .conn{margin-left:0}
+.cjh .cadd{margin-left:auto;padding:3px 10px;font-size:12px}
+.cjp{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cjp .chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:2px 4px 2px 9px;border-radius:999px;background:var(--surface)}
+.cjp .chip button{border:0;background:transparent;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}
+.cjp .chip button:hover{color:var(--bad)}
+.cjp.glob{font-size:12px;color:var(--text3)}
+.cjoc .condiag{margin-top:7px;padding:5px 9px;font-size:12px}
 .rodo{color:var(--terracota);font-weight:700;letter-spacing:.02em}
 .pdactions{display:flex;gap:7px;margin-top:10px}
 .pdactions .del{color:var(--bad);border-color:#EFCFC8}
@@ -555,17 +571,14 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
   <div class="tabpane" id="tab-contemporanis" hidden>
   <section id="calendari-con">
     <div class="shead"><h2>Gent fixada</h2>
-      <span class="hint sub" title="Tria el joc i clica un dia per fixar-hi gent: sortirà a la partida d'aquell dia i la resta la tria l'algoritme. Màxim: Personatge del dia 1, Contemporanis 10 (5 parelles), Ordena 5, Abans o després 5 (les primeres cartes), Memory 5, Bingo 9 (una per casella). Si no hi caben tots, el joc en descarta els mínims i t'ho diu aquí. Els dies en blanc no canvien gens.">tria el joc i clica un dia per fixar-hi gent</span>
+      <span class="hint sub" title="Clica un dia: hi veuràs els suggeriments d'aquell dia i els sis jocs. Tria o cerca una persona i afegeix-la als jocs que vulguis; la resta de la partida la tria l'algoritme. Màxim: Personatge del dia 1, Contemporanis 10 (5 parelles), Ordena 5, Abans o després 5 (les primeres cartes), Memory 5, Bingo 9 (una per casella). Si no hi caben tots, el joc en descarta els mínims i t'ho diu. Els dies en blanc no canvien gens.">clica un dia per fixar-hi gent</span>
       <span class="hint" id="conhint">—</span></div>
     <div class="card pad">
       <div class="cal2">
         <div>
           <div class="calhead">
             <span class="m" id="concalm">—</span>
-            <select class="regsel" id="conjoc" title="El joc">
-              <option value="pd">Personatge del dia</option><option value="con">Contemporanis</option><option value="ord">Ordena la línia</option><option value="ad">Abans o després</option><option value="mem">Memory</option><option value="bin">Bingo</option>
-            </select>
-            <select class="regsel" id="conreg" title="Per a qui és el dia clavat. Un clavat de Catalunya o d'Espanya substitueix el de Tothom, només per a qui juga des d'allà.">
+            <select class="regsel" id="conreg" title="Per a qui és la gent fixada. La d'un joc a Catalunya o a Espanya substitueix la de Tothom d'aquell joc, només per a qui juga des d'allà.">
               <option value="">Tothom</option><option value="cat">Catalunya</option><option value="es">Espanya</option>
             </select>
             <span class="nav2">
@@ -576,41 +589,26 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
           <div class="dow"><span>dl</span><span>dt</span><span>dc</span><span>dj</span><span>dv</span><span>ds</span><span>dg</span></div>
           <div class="grid" id="concal"></div>
           <div class="legend">
-            <span><i style="background:var(--terracota)"></i>Clavat</span>
-            <span><i style="background:var(--surface)"></i>Aleatori</span>
+            <span><i style="background:var(--terracota)"></i>Gent fixada (un punt per joc)</span>
+            <span><i style="background:var(--blue);border-radius:50%"></i>Suggeriment</span>
             <span><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--border-strong)"></i>Avui</span>
-            <span id="conlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Clavat per a Tothom</span>
+            <span id="conlglob" hidden><i style="background:transparent;box-shadow:inset 0 0 0 1.5px var(--terracota)"></i>Només Tothom</span>
           </div>
-          <div class="pdedit" id="conedit" style="margin-top:14px" hidden>
+        </div>
+        <div>
+          <div class="empty" id="conbuit">Clica un dia del calendari.</div>
+          <div id="conedit" hidden>
             <div class="calhead"><span class="m" id="conday">—</span>
-              <span class="avprev diaprev" data-joc="fixats" title="Obre el joc tal com sortirà aquell dia (mode prova: només funciona aquí, no desa res). Fa servir el liveops.js del disc, encara que no hagis fet push.">Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
+              <span class="avprev diaprev" title="Obre els jocs tal com sortiran aquell dia (mode prova: només funciona aquí, no desa res). Fa servir el liveops.js del disc, encara que no hagis fet push.">Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
               <span class="nav2"><button class="btn" id="conclose" aria-label="Tanca">✕</button></span></div>
-            <div class="rows" id="confix"></div>
+            <div class="consug" id="consug" hidden></div>
             <div class="fields" id="consearch" style="grid-template-columns:1fr auto">
               <input type="text" id="conq" placeholder="Enllaç, QID o nom">
-              <button class="btn primary" id="congo">Cerca</button>
+              <button class="btn" id="congo">Cerca</button>
             </div>
             <div class="pdres" id="conres" hidden></div>
             <div class="pdmsg" id="conmsg" hidden></div>
-            <div class="pdactions">
-              <button class="btn primary" id="consave" disabled>Afegeix</button>
-              <button class="btn del" id="conrm" hidden>Treu-los tots</button>
-            </div>
-            <div class="condiag" id="condiag" hidden></div>
-          </div>
-          <div class="calhead" style="margin-top:14px"><span class="m">Dies clavats</span></div>
-          <div class="rows" id="conpins"><div class="empty">Carregant&hellip;</div></div>
-        </div>
-        <div><!-- suggeriments: dies i personatges, dues llistes separades -->
-          <div>
-            <div class="calhead"><span class="m">Dies internacionals</span>
-              <span class="hint sub" id="diesmes" title="Els dies internacionals de Wikidata amb data fixa i article en 30 Viquipèdies o més, del mes que tens obert al calendari. Suggereixen un tema, no una persona: clica'l per obrir aquell dia.">—</span></div>
-            <div class="rows" id="dies"><div class="empty">Carregant…</div></div>
-          </div>
-          <div id="annivbox" style="margin-top:12px">
-            <div class="calhead"><span class="m">Aniversaris rodons</span>
-              <span class="hint sub" title="Qui de la teva BD fa un nombre rodó d'anys —múltiples de 25, de naixement o de mort— durant els propers dotze mesos. Clica'l per clavar-lo aquell dia.">12 mesos</span></div>
-            <div class="rows" id="anniv"><div class="empty">Carregant…</div></div>
+            <div id="conjocs"></div>
           </div>
         </div>
       </div>
@@ -1012,46 +1010,6 @@ const REG_CURT = {cat:"CAT", es:"ES"};
 function regDe(p){ return p.regio || ""; }
 function regTag(p){ return regDe(p) ? '<span class="reg" title="Només '+esc(REG_NOM[regDe(p)])+'">'+REG_CURT[regDe(p)]+'</span>' : ""; }
 
-/* ---------- aniversaris rodons (Personatge del dia) ----------
-   Nomes hi surt qui ja es a la BD, i nomes els multiples de 25. Com que aixo els
-   fa escassos, la finestra es de dotze mesos: un centenari es planifica amb
-   temps. Clicar-ne un l'obre ja carregat al seu dia. */
-let ANNIV = [];
-
-function renderAnniv(list){
-  ANNIV = list || [];
-  if(!ANNIV.length){
-    el("anniv").innerHTML = '<div class="empty">Cap aniversari rodó els propers dotze mesos.</div>';
-    return;
-  }
-  el("anniv").innerHTML = ANNIV.map(function(a, i){
-    return '<div class="row" data-i="'+i+'" title="'+esc(a.name+" · "+dmy(a.date))+'">'
-      + '<span class="num">'+dmy(a.date)+'</span>'      // la finestra creua l'any: cal veure'l
-      + '<span class="txt">'+esc(a.name)+'</span>'
-      + '<span class="when">'+(a.century ? '<b class="rodo">'+a.years+'</b>' : a.years)
-      + ' anys · '+esc(a.kind)+'</span></div>';
-  }).join("");
-}
-
-/* ---------- dies internacionals (8/12/2026) ----------
-   Una llista a part de la de la gent: suggereixen un TEMA per a un dia, i la gent la tries tu.
-   Surten de Wikidata via /api/dies (cau d'una setmana al servidor) i se n'ensenyen només els del
-   mes que tens obert al calendari, perquè la llista no sigui infinita. */
-let DIES = [];
-function renderDies(){
-  const y = conCursor.getFullYear(), m = pad2(conCursor.getMonth() + 1), avui = iso(new Date());
-  const mes = DIES.filter(function(d){ return d.md.slice(0, 2) === m; });
-  el("diesmes").textContent = conCursor.toLocaleDateString("ca-ES", {month:"long"});
-  if(!mes.length){ el("dies").innerHTML = '<div class="empty">Cap aquest mes.</div>'; return; }
-  el("dies").innerHTML = mes.map(function(d){
-    const ds = y + "-" + d.md, stale = ds < avui;
-    return '<div class="row'+(stale?" stale":"")+'" data-d="'+ds+'" title="'+esc(d.name+" · "+d.qid)+'">'
-      + '<span class="num">'+dmy(ds).slice(0, 5)+'</span>'
-      + '<span class="txt">'+esc(d.name)+'</span>'
-      + '<span class="when">'+d.sl+' Viquipèdies</span></div>';
-  }).join("");
-}
-
 function pdLabel(ds){
   const p = ds.split("-");
   return new Date(+p[0], +p[1]-1, +p[2])
@@ -1060,31 +1018,46 @@ function pdLabel(ds){
 
 function isPast(ds){ return ds < iso(new Date()); }
 
-/* ---------- Gent fixada: un sol calendari per a tots els jocs ----------
-   Des del 8/12/2026 també el Personatge del dia (abans tenia tab pròpia): és un joc més, amb
-   màxim 1. Diferències del PdD, i són només tres: escriu a /api/pinned/* (la llista `pd`, amb
-   `note` en comptes d'anys), no li cal any de naixement i té la llista d'aniversaris rodons. */
-// ⚠️ Sempre el dia 1. Amb el dia real, setMonth() desborda als mesos curts: des del
-// 31 d'agost, «mes següent» intenta el 31 de setembre i JS ho tira a l'1 d'octubre,
-// saltant-se el setembre. Va passar de veritat: un homenatge clavat un mes mes tard.
+/* ---------- Gent fixada (8/12/2026): pensat per DIES, no per jocs ----------
+   Esquerra: el calendari amb TOTS els jocs alhora (un punt per joc amb gent fixada, i un punt blau si el dia té
+   un suggeriment). Dreta: el dia obert i res més: els seus suggeriments (dies internacionals i aniversaris rodons,
+   que valen per a tots els jocs), un cercador i els sis jocs en files. Tries o cerques una persona UN cop i
+   l'afegeixes als jocs que vulguis. El Personatge del dia escriu a /api/pinned/* (llista `pd`, amb `note` en
+   comptes d'anys); la resta, a /api/conpinned/* amb el seu `joc`.
+   ⚠️ Sempre el dia 1 al cursor: amb el dia real, setMonth() desborda als mesos curts (del 31 d'agost, «mes
+   següent» saltava al 1 d'octubre). Va passar de veritat: un homenatge clavat un mes més tard. */
+const JOCS = [["pd","Personatge del dia"], ["con","Contemporanis"], ["ord","Ordena la línia"],
+  ["ad","Abans o després"], ["mem","Memory"], ["bin","Bingo"]];
+const FIX_MAX = {pd:1, con:10, ord:5, ad:5, mem:5, bin:9};    // el mateix que FIX_MAX de dash.py (+ el PdD)
+const SENSE_ANY = {pd:true, mem:true};                         // els que no necessiten any de naixement
 let conCursor = new Date();
 conCursor.setDate(1);
-let CON_PINS = {};               // els de la regio triada, per dia
-let CON_ALL = [];                // tots, de totes les regions
+let CON_ALL = [];                // tota la gent fixada: {joc, date, regio, qid, name…}
 let CON_REG = "";                // "" tothom · "cat" · "es"
-let CON_SEL = null;              // dia obert a l'editor
-let CON_CAND = null;             // persona resolta, pendent de clavar
+let CON_SEL = null;              // dia obert
+let CON_CAND = null;             // persona triada (suggeriment o cerca), pendent d'afegir: {qid,name,desc,teAny,extra}
+let ANNIV = [];                  // aniversaris rodons dels propers 12 mesos (/api/anniversaries)
+let DIES = [];                   // dies internacionals de l'any (/api/dies), {md:'MM-DD', qid, name, sl}
+let DIAG = {};                   // el diagnòstic del dia obert, per joc (sobreviu als repintats)
 
 function conMsg(txt){ const m=el("conmsg"); if(!txt){ m.hidden=true; return; } m.textContent=txt; m.hidden=false; }
-
-// Fins a 10 per dia i regió (liveops fase 3): per dia, una LLISTA en l'ordre del fitxer.
-function pinsDeTots(all, reg){ const o = {}; all.forEach(function(p){ if(regDe(p)===reg) (o[p.date] = o[p.date] || []).push(p); }); return o; }
-// Màxim per joc (el mateix que FIX_MAX de dash.py) i la ruta del joc a joc.html.
-const FIX_MAX = {pd:1, con:10, ord:5, ad:5, mem:5, bin:9};
-const FIX_HASH = {pd:"personatgedia", con:"contemporanis", ord:"ordena", ad:"abansdespres", mem:"memory", bin:"bingo"};
-let CON_JOC = "pd";
-function delJoc(){ return CON_ALL.filter(function(p){ return (p.joc || "con") === CON_JOC; }); }
+function fixDia(ds, reg){ return CON_ALL.filter(function(p){ return p.date === ds && regDe(p) === reg; }); }
+function deJoc(ps, j){ return ps.filter(function(p){ return (p.joc || "con") === j; }); }
 function noms(ps){ return ps.map(function(p){ return p.name; }).join(", "); }
+function suggDia(ds){
+  return {dies: DIES.filter(function(d){ return d.md === ds.slice(5); }),
+          pers: ANNIV.filter(function(a){ return a.date === ds; })};
+}
+function conYears(p){
+  if(p.joc === "pd") return (p.note || "").split("—").slice(1).join("—").trim();
+  if(p.by==null) return "";
+  return (p.by<0 ? (-p.by)+" aC" : p.by) + "–" + (p.dy==null ? "avui" : (p.dy<0 ? (-p.dy)+" aC" : p.dy));
+}
+function conHint(){
+  const t = iso(new Date());
+  const n = new Set(CON_ALL.filter(function(p){ return p.date > t; }).map(function(p){ return p.date+"|"+regDe(p); })).size;
+  el("conhint").textContent = n + (n===1 ? " dia amb gent fixada endavant" : " dies amb gent fixada endavant");
+}
 
 function renderConCal(){
   const y = conCursor.getFullYear(), m = conCursor.getMonth();
@@ -1093,83 +1066,96 @@ function renderConCal(){
   const days = new Date(y, m+1, 0).getDate();
   const todayIso = iso(new Date());
   el("concalm").textContent = first.toLocaleDateString("ca-ES",{month:"long",year:"numeric"});
-  const G = CON_REG ? pinsDeTots(delJoc(), "") : {};
   el("conlglob").hidden = !CON_REG;
-
   let html = "";
   for(let i=0;i<shift;i++) html += '<span class="day out"></span>';
   for(let d=1; d<=days; d++){
     const ds = y+"-"+pad2(m+1)+"-"+pad2(d);
+    const ps = fixDia(ds, CON_REG), glob = CON_REG ? fixDia(ds, "") : [];
+    const jocs = JOCS.filter(function(j){ return deJoc(ps, j[0]).length; });
+    const sg = suggDia(ds), nsg = sg.dies.length + sg.pers.length;
     const cls = ["day"];
-    const p = CON_PINS[ds];
-    if(p) cls.push("pin");
-    else if(G[ds]) cls.push("glob");
+    if(jocs.length) cls.push("pin");
+    else if(glob.length) cls.push("glob");
     if(ds === todayIso) cls.push("today");
     else if(ds < todayIso) cls.push("past");
     if(ds === CON_SEL) cls.push("sel");
-    const tip = (p ? noms(p) : "Aleatori") + (ds < todayIso ? " · ja passat" : "")
-      + (!p && G[ds] ? " · Tothom: "+noms(G[ds]) : "");
-    html += '<span class="'+cls.join(" ")+'" data-d="'+ds+'" title="'+esc(dmy(ds)+" · "+tip)+'">'+d
-         + (p ? '<span class="pd"></span>' : "") + '</span>';
+    const tip = [dmy(ds)]
+      .concat(jocs.map(function(j){ return j[1]+": "+noms(deJoc(ps, j[0])); }))
+      .concat(!jocs.length && glob.length ? ["Tothom: "+noms(glob)] : [])
+      .concat(sg.dies.map(function(x){ return "◦ "+x.name; }))
+      .concat(sg.pers.map(function(a){ return "◦ "+a.name+" ("+a.years+" anys · "+a.kind+")"; }));
+    html += '<span class="'+cls.join(" ")+'" data-d="'+ds+'" title="'+esc(tip.join("\n"))+'">'+d
+         + (nsg ? '<span class="sg"></span>' : "")
+         + (jocs.length ? '<span class="pds">'+jocs.map(function(){ return "<i></i>"; }).join("")+'</span>' : "")
+         + '</span>';
   }
   el("concal").innerHTML = html;
 }
 
-function conYears(p){
-  if(p.joc === "pd") return (p.note || "").split("—").slice(1).join("—").trim();
-  if(p.by==null) return "";
-  return (p.by<0 ? (-p.by)+" aC" : p.by) + "–" + (p.dy==null ? "avui" : (p.dy<0 ? (-p.dy)+" aC" : p.dy));
+function renderSug(ds){
+  const s = suggDia(ds);
+  el("consug").hidden = !s.dies.length && !s.pers.length;
+  el("consug").innerHTML = s.dies.map(function(d){
+      return '<div class="sug" title="'+esc(d.qid+" · "+d.sl+" Viquipèdies")+'"><span class="sgk">Dia internacional</span>'+esc(d.name)+'</div>';
+    }).join("") + s.pers.map(function(a, i){
+      return '<button class="sug" data-i="'+ANNIV.indexOf(a)+'" title="Tria’l per afegir-lo als jocs"><span class="sgk">'+a.years+' anys · '+esc(a.kind)+'</span>'+esc(a.name)+'</button>';
+    }).join("");
 }
 
-// Una fila per dia (i regió), amb tots els fixats; la × els treu tots.
-function renderConPins(){
-  const tots = delJoc();
-  if(!tots.length){ el("conpins").innerHTML = '<div class="empty">Cap dia amb gent fixada.</div>'; return; }
-  const todayIso = iso(new Date()), dies = [], per = {};
-  tots.forEach(function(p){ const k = p.date+"|"+regDe(p); if(!per[k]){ per[k] = []; dies.push(k); } per[k].push(p); });
-  el("conpins").innerHTML = dies.map(function(k){
-    const ps = per[k], p = ps[0], stale = p.date < todayIso;
-    return '<div class="row'+(stale?" stale":"")+'" data-d="'+p.date+'" data-r="'+regDe(p)+'"'+(stale?' title="Ja passat"':'')+'>'
-      + '<span class="num">'+dmy(p.date)+'</span>'
-      + '<span class="txt">'+esc(noms(ps))+'</span>' + regTag(p)
-      + '<span class="when">'+(ps.length>1 ? ps.length+" fixats" : esc(conYears(p)))+'</span>'
-      + (stale ? '' : '<button class="btn conrm1" title="Treu els fixats del '+dmy(p.date)+'">×</button>')
+function renderCand(){
+  const c = CON_CAND;
+  if(!c){ el("conres").hidden = true; return; }
+  el("conres").innerHTML = '<b>'+esc(c.name)+'</b><span class="yr">'+esc(c.extra||"")+'</span>'
+    + '<span class="q">'+esc(c.qid)+'</span><button class="btn" id="concandx" aria-label="Treu-lo" title="Treu-lo">✕</button>';
+  el("conres").hidden = false;
+}
+
+// Els sis jocs: qui hi ha (la × el treu) i, si hi ha una persona triada, «+ Afegeix».
+function renderJocs(ds){
+  const ps = fixDia(ds, CON_REG), glob = CON_REG ? fixDia(ds, "") : [], c = CON_CAND;
+  el("conjocs").innerHTML = JOCS.map(function(j){
+    const k = j[0], MAX = FIX_MAX[k], mine = deJoc(ps, k), g = mine.length ? [] : deJoc(glob, k);
+    let add = "";
+    if(c){
+      const why = mine.some(function(p){ return p.qid === c.qid; }) ? "Ja hi és"
+        : mine.length >= MAX ? "Ja n’hi ha " + MAX + ", el màxim. Treu-ne un per posar-n’hi un altre."
+        : (!c.teAny && !SENSE_ANY[k]) ? "No té any de naixement a Wikidata, i aquest joc el necessita" : "";
+      add = '<button class="btn primary cadd" data-j="'+k+'"'+(why ? ' disabled title="'+esc(why)+'"' : '')+'>+ Afegeix</button>';
+    }
+    const dg = DIAG[k];
+    return '<div class="cjoc"><div class="cjh"><b>'+esc(j[1])+'</b><span class="conn">'+mine.length+'/'+MAX+'</span>'+add+'</div>'
+      + (mine.length ? '<div class="cjp">'+mine.map(function(p){
+          return '<span class="chip" title="'+esc(conYears(p))+'">'+esc(p.name)
+            + '<button class="conrm1" data-j="'+k+'" data-q="'+esc(p.qid)+'" aria-label="Treu-lo" title="Treu-lo d’aquest joc">×</button></span>';
+        }).join("")+'</div>' : "")
+      + (g.length ? '<div class="cjp glob" title="'+esc(REG_NOM[CON_REG])+' no en té de propis: hi surten els de Tothom">Tothom: '+esc(noms(g))+'</div>' : "")
+      + (dg ? '<div class="condiag '+dg.cls+'">'+esc(dg.txt)+'</div>' : "")
       + '</div>';
   }).join("");
 }
 
-function conCard(name, extra, qid){
-  el("conres").innerHTML = '<b>'+esc(name)+'</b><span class="yr">'+esc(extra||"")+'</span>'
-    + '<span class="q">'+esc(qid)+'</span>';
-  el("conres").hidden = false;
-}
-
-function openCon(ds){
+// keep: conserva la persona triada (per afegir-la a un altre joc just després).
+function openCon(ds, keep){
   if(isPast(ds)) return;              // els dies passats ja s'han emes
-  CON_SEL = ds; CON_CAND = null;
-  const MAX = FIX_MAX[CON_JOC], pins = CON_PINS[ds] || [], ple = pins.length >= MAX;
-  el("conday").innerHTML = esc(pdLabel(ds) + (CON_REG ? " · " + REG_NOM[CON_REG] : ""))
-    + '<span class="conn">'+pins.length+'/'+MAX+'</span>';
-  el("confix").innerHTML = pins.map(function(p){
-    return '<div class="row"><span class="txt">'+esc(p.name)+'</span>'
-      + '<span class="when">'+esc(conYears(p))+'</span>'
-      + '<button class="btn conrm1" data-q="'+esc(p.qid)+'" title="Treu-lo d’aquest dia">×</button></div>';
-  }).join("");
-  el("conq").value = "";
-  conMsg(ple ? "Ja n’hi ha " + MAX + ", el màxim per a aquest joc. Per posar-n’hi un altre, treu-ne un." : "");
-  el("conres").hidden = true;
-  el("consearch").hidden = ple;
-  el("consave").hidden = ple;
-  el("consave").disabled = true;
-  el("conrm").hidden = !pins.length;
-  el("conrm").textContent = MAX === 1 ? "Treu-lo" : "Treu-los tots";
-  el("conedit").hidden = false;
+  const canvi = ds !== CON_SEL;
+  CON_SEL = ds;
+  if(!keep){ CON_CAND = null; el("conq").value = ""; conMsg(""); }
+  el("conday").textContent = pdLabel(ds) + (CON_REG ? " · " + REG_NOM[CON_REG] : "");
+  DIAG = {};
+  renderSug(ds); renderCand(); renderJocs(ds);
+  el("conbuit").hidden = true; el("conedit").hidden = false;
   renderConCal();
   conDiag(ds);
-  if(!ple) el("conq").focus();
+  if(canvi && !keep) el("conq").focus();
 }
 
-function closeCon(){ el("conedit").hidden = true; CON_SEL = null; CON_CAND = null; CON_DIAG_N++; renderConCal(); }
+function closeCon(){
+  el("conedit").hidden = true; el("conbuit").hidden = false;
+  CON_SEL = null; CON_CAND = null; DIAG = {}; CON_DIAG_N++; renderConCal();
+}
+
+function triaCand(c){ CON_CAND = c; conMsg(""); renderCand(); if(CON_SEL) renderJocs(CON_SEL); }
 
 async function conResolve(){
   const q = el("conq").value.trim();
@@ -1181,63 +1167,55 @@ async function conResolve(){
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({q:q, allow_existing:true})});
     const d = await r.json();
-    if(!d.ok){ conMsg(d.msg); el("conres").hidden = true; el("consave").disabled = true; return; }
-    // Sense any de naixement el joc no en pot preguntar res: es talla aqui i no al servidor,
-    // per no fer-li fer el viatge sabent ja que no pot ser.
-    if(d.birth==null && CON_JOC !== "mem" && CON_JOC !== "pd"){
-      conMsg(d.name+" no té any de naixement a Wikidata, i aquest joc el necessita.");
-      el("conres").hidden = true; el("consave").disabled = true; return;
-    }
-    CON_CAND = d;
-    conCard(d.name, conYears({by:d.birth, dy:d.death}), d.qid);
-    if(d.approx) conMsg("Data poc fiable (" + d.approx + "): el joc ja evitarà emparellar-lo amb algú massa a prop.");
-    el("consave").disabled = false;
+    if(!d.ok){ conMsg(d.msg); return; }
+    triaCand({qid:d.qid, name:d.name, desc:d.desc || "", teAny: d.birth != null,
+              extra: conYears({by:d.birth, dy:d.death})});
+    if(d.approx) conMsg("Data poc fiable (" + d.approx + "): els jocs ja eviten emparellar-lo amb algú massa a prop.");
   } catch(e){ conMsg("No s'ha pogut connectar al servidor."); }
   finally { btn.disabled = false; btn.textContent = "Cerca"; }
 }
 
-async function conSave(){
-  if(!CON_SEL || !CON_CAND) return;
-  const ds = CON_SEL, btn = el("consave"); const label = btn.textContent;
-  btn.disabled = true; btn.textContent = "Escrivint…";
-  try{
-    // Nomes {date,qid}: els anys i l'approx els torna a resoldre el servidor, que es qui
-    // els escriu. Si els envies des d'aqui, el dia que el formulari canvii quedaran desparellats.
-    const r = CON_JOC === "pd"
-      ? await fetch("/api/pinned/set", {method:"POST", headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({date: ds, regio: CON_REG, qid: CON_CAND.qid, name: CON_CAND.name,
-            note: CON_CAND.name + (CON_CAND.desc ? " — " + CON_CAND.desc : "")})})
-      : await fetch("/api/conpinned/set", {method:"POST",
-          headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({joc: CON_JOC, date: ds, regio: CON_REG, qid: CON_CAND.qid})});
-    const d = await r.json();
-    btn.textContent = label;
-    if(!d.ok){ conMsg(d.msg); btn.disabled=false; return; }
-    await boot(); openCon(ds);        // l'editor es queda obert: se n'hi solen posar uns quants seguits
-  } catch(e){ conMsg("No s'ha pogut connectar al servidor."); btn.disabled=false; btn.textContent=label; }
+async function conPost(url, body){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+  return r.json();
+}
+// Després d'escriure: només la gent fixada i l'estat de git (no tot el boot, que repinta mig dashboard).
+async function recarregaFix(){
+  const [pn, cp] = await Promise.all([api("/pinned"), api("/conpinned")]);
+  if(pn.live && cp.live) CON_ALL = cp.data.concat(pn.data.map(function(p){ return Object.assign({joc:"pd"}, p); }));
+  conHint();
+  api("/status").then(function(st){ if(st.live) renderStats(st.data, true); });
 }
 
-// Sense qid, tots els del dia.
-async function conRemove(ds, reg, qid){
+async function conAdd(j, btn){
+  const ds = CON_SEL, c = CON_CAND; if(!ds || !c) return;
+  btn.disabled = true; btn.textContent = "Escrivint…"; conMsg("");
+  try{
+    // Al Contemporanis i companyia només {joc,date,qid}: els anys i l'approx els resol el servidor, que és qui els escriu.
+    const d = j === "pd"
+      ? await conPost("/api/pinned/set", {date: ds, regio: CON_REG, qid: c.qid, name: c.name,
+          note: c.name + (c.desc ? " — " + c.desc : "")})
+      : await conPost("/api/conpinned/set", {joc: j, date: ds, regio: CON_REG, qid: c.qid});
+    if(!d.ok){ conMsg(d.msg); renderJocs(ds); return; }
+    await recarregaFix(); openCon(ds, true);     // la persona es queda triada: sovint va a més d'un joc
+  } catch(e){ conMsg("No s'ha pogut connectar al servidor."); renderJocs(ds); }
+}
+
+async function conRemove(ds, j, qid){
   if(isPast(ds)) return;
   try{
-    const r = CON_JOC === "pd"     // un sol clavat per dia: treure'l és treure el dia
-      ? await fetch("/api/pinned/del", {method:"POST",
-          headers:{"Content-Type":"application/json"}, body:JSON.stringify({date: ds, regio: reg || ""})})
-      : await fetch("/api/conpinned/del", {method:"POST",
-          headers:{"Content-Type":"application/json"}, body:JSON.stringify({joc: CON_JOC, date: ds, regio: reg || "", qid: qid || ""})});
-    const d = await r.json();
+    const d = j === "pd"     // un sol clavat per dia: treure'l és treure el dia
+      ? await conPost("/api/pinned/del", {date: ds, regio: CON_REG})
+      : await conPost("/api/conpinned/del", {joc: j, date: ds, regio: CON_REG, qid: qid || ""});
     if(!d.ok){ conMsg(d.msg); return; }
-    const obert = (CON_SEL === ds && (reg || "") === CON_REG);
-    await boot();
-    if(obert && qid) openCon(ds); else closeCon();
+    await recarregaFix(); openCon(ds, true);
   } catch(e){ conMsg("No s'ha pogut connectar al servidor."); }
 }
 
-// Diagnòstic: ho diu EL JOC, no una còpia de l'algoritme. Carrega el joc d'aquell dia en mode prova (?dia=, només
-// funciona en local) dins d'un iframe amagat i li pregunta __CON.tema(dia): qui hi cap i qui ha hagut de treure.
-// Idioma: el de la regió (Catalunya ca, Espanya es); per a Tothom, ca, o en si Catalunya ja té fixats propis aquell
-// dia (en català veuríem els de Catalunya, no els de Tothom).
+// Diagnòstic: ho diu EL JOC, no una còpia de l'algoritme. Un sol iframe amagat amb el joc d'aquell dia en mode
+// prova (?dia=, només en local), i a cada joc amb gent fixada se li pregunta el seu tema(dia): qui hi cap i qui ha
+// hagut de treure. El PdD no en té (una persona, res a encaixar). Idioma: el de la regió (Catalunya ca, Espanya es);
+// per a Tothom, ca, o en si Catalunya ja té fixats propis aquell dia (en català veuríem els de Catalunya).
 let CON_DIAG_N = 0;
 const CON_MOTIU = {apx:"data aproximada", sola:"no fa parella vàlida amb ningú", lloc:"no hi cap",
   xoca:"el mateix any que un altre, o massa a prop", foto:"no té foto a Wikidata", xarxa:"no s’ha pogut consultar Wikidata",
@@ -1245,41 +1223,44 @@ const CON_MOTIU = {apx:"data aproximada", sola:"no fa parella vàlida amb ningú
 // Com es pregunta a cada joc (el Memory va a Wikidata: és asíncron).
 const FIX_TEMA = {con:function(w,ds){ return w.__CON.tema(ds); }, ord:function(w,ds){ return w.__ORD.tema(ds); },
   ad:function(w,ds){ return w.__AD.tema(ds); }, bin:function(w,ds){ return w.__BINGO.tema(ds); }, mem:function(w){ return w.__MEM.tema(); }};
+function diagText(k, r){
+  if(r === undefined) return {cls:"warn", txt:"No s’ha pogut comprovar: el joc no ha carregat."};
+  if(!r) return {cls:"warn", txt: r === false ? "El joc no ha pogut fer la partida d’aquest dia." : "El joc no hi troba cap fixat."};
+  const fora = r.descartats || [], posats = (r.posats || []).length, si = r.si;
+  const totsIguals = (k === "con" && (si === 0 || si === 5));
+  const resp = k === "con" ? " Respostes: " + si + " «sí» i " + (5 - si) + " «no»."
+      + (si === 0 ? " ⚠ Totes seran «no»." : (si === 5 ? " ⚠ Totes seran «sí»." : ""))
+    : k === "bin" ? " Surten primer a la baralla; " + r.solucio + " omplen una casella de la solució."
+    : k === "ad" ? " Són les primeres cartes." : "";
+  if(!fora.length) return {cls: totsIguals ? "warn" : "ok",
+    txt: (r.fixats === 1 ? "✓ Hi surt." : "✓ Hi caben tots " + r.fixats + ".") + resp};
+  return {cls:"warn", txt:"⚠ N’hi caben " + posats + " de " + r.fixats + ". Fora: "
+    + fora.map(function(x){ return x.name + " (" + (CON_MOTIU[x.motiu] || x.motiu) + ")"; }).join(", ")
+    + ". Les seves places les omple l’algoritme." + resp};
+}
 function conDiag(ds){
-  const box = el("condiag"), pins = CON_PINS[ds] || [], n = ++CON_DIAG_N;
-  if(CON_JOC === "mem"){ box.textContent = "Comprovant-ho al joc (va a Wikidata)…"; }
-  if(!pins.length || CON_JOC === "pd"){ box.hidden = true; return; }
-  box.className = "condiag"; box.textContent = "Comprovant-ho al joc…"; box.hidden = false;
-  const joc = CON_JOC;
-  const lang = CON_REG === "es" ? "es" : (CON_REG === "cat" ? "ca" : ((pinsDeTots(delJoc(), "cat")[ds] || []).length ? "en" : "ca"));
+  const n = ++CON_DIAG_N, ps = fixDia(ds, CON_REG), glob = CON_REG ? fixDia(ds, "") : [];
+  const jocs = Object.keys(FIX_TEMA).filter(function(k){ return deJoc(ps, k).length || deJoc(glob, k).length; });
+  if(!jocs.length) return;
+  jocs.forEach(function(k){ DIAG[k] = {cls:"", txt: k === "mem" ? "Comprovant-ho al joc (va a Wikidata)…" : "Comprovant-ho al joc…"}; });
+  renderJocs(ds);
+  const lang = CON_REG === "es" ? "es" : (CON_REG === "cat" ? "ca" : (fixDia(ds, "cat").length ? "en" : "ca"));
   const f = document.createElement("iframe");
   f.hidden = true; f.src = "/web/joc.html?dia=" + ds + "&lang=" + lang;
-  const pinta = function(r){
-    f.remove(); if(n !== CON_DIAG_N) return;
-    if(r === undefined){ box.className = "condiag warn"; box.textContent = "No s’ha pogut comprovar: el joc no ha carregat."; return; }
-    if(!r){ box.className = "condiag warn"; box.textContent = r === false ? "El joc no ha pogut fer la ronda d’aquest dia." : "El joc no hi troba cap fixat."; return; }
-    const fora = r.descartats || [], posats = (r.posats || []).length;
-    const si = r.si, totsIguals = (joc === "con" && (si === 0 || si === 5));
-    const resp = joc === "con" ? " Respostes: " + si + " «sí» i " + (5 - si) + " «no»."
-      + (si === 0 ? " ⚠ Totes seran «no»." : (si === 5 ? " ⚠ Totes seran «sí»." : ""))
-      : joc === "bin" ? " Surten primer a la baralla; " + r.solucio + " omplen una casella de la solució."
-      : joc === "ad" ? " Són les primeres cartes." : "";
-    if(!fora.length){
-      box.className = "condiag " + (totsIguals ? "warn" : "ok");
-      box.textContent = (r.fixats === 1 ? "✓ Hi surt." : "✓ Hi caben tots " + r.fixats + ".") + resp;
-    } else {
-      box.className = "condiag warn";
-      box.textContent = "⚠ N’hi caben " + posats + " de " + r.fixats + ". Fora: "
-        + fora.map(function(x){ return x.name + " (" + (CON_MOTIU[x.motiu] || x.motiu) + ")"; }).join(", ")
-        + ". Les seves places les omple l’algoritme." + resp;
-    }
+  let pendents = jocs.length;
+  const pinta = function(k, r){
+    if(--pendents <= 0) f.remove();
+    if(n !== CON_DIAG_N) return;
+    DIAG[k] = diagText(k, r); renderJocs(ds);
   };
   f.onload = function(){ setTimeout(function(){
-    let r; try{ r = FIX_TEMA[joc](f.contentWindow, ds); }catch(e){ r = undefined; }
-    const temps = new Promise(function(res){ setTimeout(function(){ res(undefined); }, 20000); });   // Wikidata (Memory)
-    Promise.race([Promise.resolve(r), temps]).then(pinta, function(){ pinta(undefined); });
+    jocs.forEach(function(k){
+      let r; try{ r = FIX_TEMA[k](f.contentWindow, ds); }catch(e){ r = undefined; }
+      const temps = new Promise(function(res){ setTimeout(function(){ res(undefined); }, 20000); });   // Wikidata (Memory)
+      Promise.race([Promise.resolve(r), temps]).then(function(x){ pinta(k, x); }, function(){ pinta(k, undefined); });
+    });
   }, 200); };
-  f.onerror = function(){ pinta(undefined); };
+  f.onerror = function(){ jocs.forEach(function(k){ pinta(k, undefined); }); };
   document.body.appendChild(f);
 }
 
@@ -1783,23 +1764,22 @@ async function boot(){
   renderLint(lt.live ? lt.data : DEMO.lint);
   renderDensity(dn.live ? dn.data : DEMO.density);
 
-  renderAnniv(an.live ? an.data : DEMO.anniv);
-
+  ANNIV = (an.live ? an.data : DEMO.anniv) || [];
   // El Personatge del dia ve d'un altre endpoint (/api/pinned): s'hi posa joc:"pd" i va a la mateixa llista.
   const pdpins = (pn.live ? pn.data : DEMO.pins).map(function(p){ return Object.assign({joc:"pd"}, p); });
-  const conpins = cp.live ? cp.data : (DEMO.conpins || []);
-  CON_ALL = conpins.concat(pdpins);
-  el("annivbox").hidden = CON_JOC !== "pd";
-  CON_PINS = pinsDeTots(delJoc(), CON_REG);
+  CON_ALL = (cp.live ? cp.data : (DEMO.conpins || [])).concat(pdpins);
   conHint();
-  renderConCal();
-  renderConPins();
+  if(CON_SEL) openCon(CON_SEL, true); else renderConCal();
 
   AVISOS = av.live ? av.data : [];
   renderAvisos();
 
   carregaGent();
-  api("/dies").then(function(r){ DIES = (r.live && Array.isArray(r.data)) ? r.data : []; renderDies(); });
+  api("/dies").then(function(r){    // sense esperar: el primer cop va a Wikidata
+    DIES = (r.live && Array.isArray(r.data)) ? r.data : [];
+    if(CON_SEL) renderSug(CON_SEL);
+    renderConCal();
+  });
   el("stamp").textContent = new Date().toLocaleTimeString("ca-ES",{hour:"2-digit",minute:"2-digit"});
   showTab(tabFromHash());
   carregaGA();   // sense await: Google tarda i no ha de frenar la resta
@@ -1807,29 +1787,7 @@ async function boot(){
 
 el("refresh").addEventListener("click", boot);
 
-/* aniversaris: clicar-ne un obre el seu dia amb la persona ja carregada */
-el("anniv").addEventListener("click", function(e){
-  const row = e.target.closest(".row");
-  if(!row || row.dataset.i === undefined) return;
-  const a = ANNIV[+row.dataset.i];
-  if(a) conPreload(a);
-});
-el("dies").addEventListener("click", function(e){
-  const row = e.target.closest(".row");
-  if(!row || row.classList.contains("stale")) return;
-  openCon(row.dataset.d);
-});
-/* Des d'un aniversari: obre el dia amb la persona ja carregada i a punt de clavar.
-   Si aquell dia ja té homenatge no el trepitgem: mana el que ja hi ha. */
-function conPreload(a){
-  openCon(a.date);
-  if((CON_PINS[a.date] || []).length) return;
-  CON_CAND = {qid:a.qid, name:a.name, desc:a.desc};
-  conCard(a.name, a.years + " anys de " + a.kind, a.qid);
-  el("consave").disabled = false;
-}
-
-/* Gent fixada: clicar un dia obre l'editor d'aquell dia */
+/* Gent fixada */
 el("concal").addEventListener("click", function(e){
   const d = e.target.closest(".day");
   if(!d || d.classList.contains("out") || d.classList.contains("past") || !d.dataset.d) return;
@@ -1838,40 +1796,35 @@ el("concal").addEventListener("click", function(e){
 el("conclose").addEventListener("click", closeCon);
 el("congo").addEventListener("click", conResolve);
 el("conq").addEventListener("keydown", function(e){ if(e.key==="Enter") conResolve(); });
-el("consave").addEventListener("click", conSave);
-el("conrm").addEventListener("click", function(){ if(CON_SEL) conRemove(CON_SEL, CON_REG); });
-function setConReg(r){
-  CON_REG = r || ""; el("conreg").value = CON_REG; CON_PINS = pinsDeTots(delJoc(), CON_REG);
-  if(CON_SEL) openCon(CON_SEL); else renderConCal();
-}
-el("conreg").addEventListener("change", function(){ setConReg(this.value); });
-el("conjoc").addEventListener("change", function(){
-  CON_JOC = this.value; CON_PINS = pinsDeTots(delJoc(), CON_REG);
-  el("annivbox").hidden = CON_JOC !== "pd";
-  conHint(); renderConPins();
-  if(CON_SEL) openCon(CON_SEL); else renderConCal();
+el("consug").addEventListener("click", function(e){
+  const b = e.target.closest("button.sug"); if(!b) return;
+  const a = ANNIV[+b.dataset.i]; if(!a) return;
+  triaCand({qid:a.qid, name:a.name, desc:a.desc, teAny:true, extra: a.years + " anys de " + a.kind});
 });
-function conHint(){
-  const n = new Set(delJoc().filter(function(p){ return p.date > iso(new Date()); }).map(function(p){ return p.date+"|"+regDe(p); })).size;
-  el("conhint").textContent = n + (n===1 ? " dia amb gent fixada endavant" : " dies amb gent fixada endavant");
-}
-el("confix").addEventListener("click", function(e){
-  const b = e.target.closest(".conrm1"); if(!b || !CON_SEL) return;
-  conRemove(CON_SEL, CON_REG, b.dataset.q);
+el("conres").addEventListener("click", function(e){ if(e.target.closest("#concandx")) triaCand(null); });
+el("conjocs").addEventListener("click", function(e){
+  const add = e.target.closest(".cadd"); if(add && !add.disabled){ conAdd(add.dataset.j, add); return; }
+  const rm = e.target.closest(".conrm1"); if(rm && CON_SEL) conRemove(CON_SEL, rm.dataset.j, rm.dataset.q);
 });
-el("conpins").addEventListener("click", function(e){
-  const row = e.target.closest(".row");
-  if(!row || !row.dataset.d || row.classList.contains("stale")) return;
-  if(e.target.classList.contains("conrm1")){ e.stopPropagation(); conRemove(row.dataset.d, row.dataset.r); return; }
-  CON_SEL = null; setConReg(row.dataset.r); openCon(row.dataset.d);
+el("conreg").addEventListener("change", function(){
+  CON_REG = this.value || "";
+  if(CON_SEL) openCon(CON_SEL, true); else renderConCal();
 });
 // Es reconstrueix la data en lloc de fer setMonth(): el constructor normalitza els
 // canvis d'any i, amb el dia fixat a 1, no hi ha desbordament de mesos curts.
 function mouMesCon(n){
   conCursor = new Date(conCursor.getFullYear(), conCursor.getMonth() + n, 1);
-  renderConCal(); renderDies();
+  renderConCal();
 }
 el("conprevm").addEventListener("click", function(){ mouMesCon(-1); });
+el("connextm").addEventListener("click", function(){ mouMesCon(1); });
+/* ?dia= (mode prova del joc, només en local): els jocs d'aquell dia, des del hub */
+document.querySelector(".diaprev").addEventListener("click", function(e){
+  const a = e.target.closest("a[data-l]"); if(!a) return;
+  e.preventDefault();
+  if(CON_SEL) window.open("/web/joc.html?dia=" + CON_SEL + "&lang=" + a.dataset.l, "_blank");
+});
+/* Avisos */
 /* Avisos */
 el("avnou").addEventListener("click", function(){ avOmple(null); el("avid").focus(); });
 el("avdesa").addEventListener("click", avDesa);
@@ -1884,16 +1837,6 @@ el("avprev").addEventListener("click", function(e){
   const a = e.target.closest("a[data-l]"); if(!a || !AV_SEL) return;
   e.preventDefault();
   window.open("/web/joc.html?avis=" + encodeURIComponent(AV_SEL) + "&lang=" + a.dataset.l, "_blank");
-});
-el("connextm").addEventListener("click", function(){ mouMesCon(1); });
-/* ?dia= (mode prova del joc, només en local): veure un dia clavat tal com sortirà */
-document.querySelectorAll(".diaprev").forEach(function(sp){
-  sp.addEventListener("click", function(e){
-    const a = e.target.closest("a[data-l]"); if(!a) return;
-    e.preventDefault();
-    if(!CON_SEL) return;
-    window.open("/web/joc.html?dia=" + CON_SEL + "&lang=" + a.dataset.l + "#/" + FIX_HASH[CON_JOC], "_blank");
-  });
 });
 
 /* delegació de clics del backlog (expand / tancar / eliminar / nota) */
