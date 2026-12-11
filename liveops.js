@@ -47,6 +47,7 @@ const LIVEOPS={
     {dia:'2026-11-27',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
     {dia:'2026-12-03',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
     {dia:'2026-12-24',qid:'Q302',name:'Jesús de Natzaret',name_es:'Jesús de Nazaret',by:-5,dy:30,approx:'aprox_disputada',tags:['mort_executat','naix_asia'],desc:'Figura central del cristianisme i profeta a l’Islam',desc_es:'Predicador judío del siglo I y principal figura del cristianismo',name_en:'Jesus Christ',desc_en:'Central figure of Christianity'},
+    {dia:'2026-12-24',qid:'Q1405',name:'August',name_es:'Augusto',by:-63,dy:14,tags:['monarca','mort_natural','naix_europa'],desc:'Emperador romà del 27 aC al 14 dC',desc_es:'Primer emperador romano',name_en:'Augustus',desc_en:'First emperor of the Roman Empire and founder of the Julio-Claudian dynasty'},
   ],
   ord:[
   ],
