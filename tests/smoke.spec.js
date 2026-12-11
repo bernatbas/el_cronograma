@@ -894,6 +894,28 @@ test.describe('Gent fixada', () => {
     expect(r.bin.n, 'al Bingo no hi ha entrat cap fixat').toBeGreaterThan(0);
     expect(r.bin.primers, 'al Bingo els fixats surten primer a la baralla').toBe(true);
   });
+
+  test("Contemporanis amb eix: les 5 parelles van contra l'eix, encara que tingui data dubtosa", async ({ page }) => {
+    await page.goto(JOC);
+    const r = await page.evaluate(() => {
+      const ds = '2031-06-16';   // lluny: cap dia real
+      const E = HB_DATA.PEOPLE.find(p => p.wd && p.approx && typeof p.birth === 'number' && typeof p.death === 'number');
+      const P = HB_DATA.PEOPLE.filter(p => p.wd && !p.approx && typeof p.birth === 'number' && typeof p.death === 'number'
+        && Math.min(p.death, E.death) - Math.max(p.birth, E.birth) !== 0);
+      // 3 a prop de l'eix (on el marge de 60 anys les hauria excloses) i l'algoritme n'omple 2
+      const prop = P.filter(p => Math.abs(p.birth - E.birth) < 120 && p.wd !== E.wd).slice(0, 3);
+      LIVEOPS.con = [{ dia: ds, qid: E.wd, name: E.name, by: E.birth, dy: E.death, approx: E.approx, eix: 1 }]
+        .concat(prop.map(p => ({ dia: ds, qid: p.wd, name: p.name, by: p.birth, dy: p.death })));
+      const ro = window.__CON.round(ds);
+      return { n: prop.length, ok: !!ro && ro.length === 5, totsEix: !!ro && ro.every(p => p.a.crono && p.a.crono.qid === E.wd),
+               posats: ro && ro.tema.posats.length, eix: ro && ro.tema.eix, nom: E.name };
+    });
+    expect(r.n, 'la BD no té prou gent a prop de l\'eix per provar-ho').toBe(3);
+    expect(r.ok, 'el Contemporanis amb eix no ha fet ronda').toBe(true);
+    expect(r.totsEix, "alguna parella no porta l'eix a l'esquerra").toBe(true);
+    expect(r.posats, "l'eix i els 3 fixats hi han de ser tots").toBe(4);
+    expect(r.eix).toBe(r.nom);
+  });
 });
 
 test.describe('Contemporanis: dies clavats', () => {

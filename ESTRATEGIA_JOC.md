@@ -55,6 +55,12 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
     baralla. Qui té un dubte en alguna casella del cartró (data o tag que no sabem) no hi pot ser.
   Els dies **sense** fixats surten idèntics a abans (comprovat amb 200–400 dies per joc). Test: «Gent fixada» a
   `smoke.spec.js`, amb un dia inventat.
+- **Eix del dia al Contemporanis** (11/12/2026): una de les persones fixades es pot marcar com a **eix** (estrella
+  al dashboard, `eix:1` a liveops.js) i llavors les 5 parelles van **totes contra ella** («Jesús contra tothom»),
+  amb l'eix sempre a l'esquerra. Els altres fixats van primer (com a molt 5) i la resta l'omple l'algoritme
+  (`ambEix`). Les parelles fixades contra l'eix **no** passen pel marge d'`APX_GAP`: les ha triat una persona. El
+  diagnòstic avisa de cada una que depèn d'una data dubtosa, amb el marge en anys. Si no surten 5 parelles, el dia
+  va com un dia amb fixats normal. Test: «Contemporanis amb eix» a `smoke.spec.js`.
 - **Mode prova `?dia=AAAA-MM-DD`** (8/12/2026, liveops): qualsevol joc tal com sortirà aquell dia (llavor, dies
   clavats, avisos). **Només en local** (`127.0.0.1`/`localhost`, `ES_LOCAL`): a babilinia.com s'ignora, decisió d'en
   Bernat («que no ho pugui veure qualsevol que toqui la URL»). En mode prova `readLS`/`writeLS`/`esborraProg` van a una
