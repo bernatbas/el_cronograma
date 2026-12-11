@@ -46,6 +46,7 @@ const LIVEOPS={
     {dia:'2026-11-13',qid:'Q464300',name:'Eva Gonzalès',name_es:'Eva Gonzalès',by:1849,dy:1883,desc:'Pintora francesa',desc_es:'Pintora francesa',name_en:'Eva Gonzalès',desc_en:'French painter'},
     {dia:'2026-11-27',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
     {dia:'2026-12-03',qid:'Q969423',name:'Keylor Navas',name_es:'Keylor Navas',by:1986,dy:null,desc:'Futbolista costa-riqueny',desc_es:'Futbolista costarricense',name_en:'Keylor Navas',desc_en:'Costa Rican footballer'},
+    {dia:'2026-12-24',qid:'Q302',name:'Jesús de Natzaret',name_es:'Jesús de Nazaret',by:-5,dy:30,approx:'aprox_disputada',tags:['mort_executat','naix_asia'],desc:'Figura central del cristianisme i profeta a l’Islam',desc_es:'Predicador judío del siglo I y principal figura del cristianismo',name_en:'Jesus Christ',desc_en:'Central figure of Christianity'},
   ],
   ord:[
   ],
