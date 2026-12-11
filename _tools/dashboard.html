@@ -1725,7 +1725,7 @@ function renderGA(d){
     return {l:esc(x.nom||x.qid)+(x.camp&&x.camp!=="(not set)"?'<small>'+esc(CAMP_NOM[x.camp]||x.camp)+'</small>':''), n:x.n}; }), "Ningú n’ha reportat cap");
   el("gaguia").innerHTML = gaLlista([{l:"L’han vista", n:d.crono.guia_oberta},{l:"L’han tancat", n:d.crono.guia_tancada}]) +
     (d.crono.guia_pas.length
-      ? '<div class="gsub" style="margin-top:12px">La tanquen al pas<span class="hint">usuaris</span></div>'+gaLlista(d.crono.guia_pas.map(function(x){ return {l:"Pas "+esc(x.pas), n:x.n}; }))
+      ? '<div class="gsub" style="margin-top:12px">La tanquen al pas<span class="hint">usuaris</span></div>'+gaLlista(d.crono.guia_pas.map(function(x){ return {l:"Pas "+esc(String(+x.pas + 1))+" de 6", n:x.n};   // guiaPas compta des de 0 }))
       : '<div class="gnote">El pas on la tanquen es compta des del 29/11/2026: encara no n’hi ha cap.</div>');
 
   // Cada joc té la seva mètrica: la que diu com de difícil va ser el repte del dia.
