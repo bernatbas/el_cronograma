@@ -47,7 +47,7 @@ BRANCA_BD = "main"
 POST_QUE_ESCRIUEN = (
     "/api/db/add", "/api/db/review-apply", "/api/db/regio",
     "/api/pinned/set", "/api/pinned/del",
-    "/api/conpinned/set", "/api/conpinned/del",
+    "/api/conpinned/set", "/api/conpinned/del", "/api/conpinned/eix",
     "/api/avisos/set", "/api/avisos/del",
     "/api/backlog/add", "/api/backlog/close",
     "/api/backlog/delete", "/api/backlog/annotate",
@@ -58,7 +58,7 @@ POST_QUE_ESCRIUEN = (
 # main, i en Bernat ho ha de poder provar des del seu dashboard. La BD i el backlog, nomes main.
 POST_LIVEOPS = (
     "/api/pinned/set", "/api/pinned/del",
-    "/api/conpinned/set", "/api/conpinned/del",
+    "/api/conpinned/set", "/api/conpinned/del", "/api/conpinned/eix",
     "/api/avisos/set", "/api/avisos/del",
 )
 BRANQUES_LIVEOPS = (BRANCA_BD, "liveops")
@@ -1225,6 +1225,7 @@ def parse_con_pinned(joc="con"):
     out = []
     for b in _lo_bodies(joc):
         out.append({"joc": joc, "approx_on": _con_field(b, "approx_on"), "tags": _con_tags(b),
+            "eix": bool(re.search(r"\beix\s*:\s*(1|true)\b", b)),
             "date": _con_field(b, "dia"), "regio": _con_field(b, "regio"),
             "qid": _con_field(b, "qid"), "name": _con_field(b, "name"),
             "by": _con_num(b, "by"), "dy": _con_num(b, "dy"),
@@ -1247,7 +1248,7 @@ def _lo_con_line(e):
     cadena i deixaria el joc en blanc."""
     reg = (",regio:'%s'" % e["regio"]) if e.get("regio") else ""
     dy = "null" if e.get("dy") is None else str(int(e["dy"]))
-    extra = ""
+    extra = ",eix:1" if e.get("eix") else ""   # Contemporanis: totes les parelles del dia contra aquesta persona
     if e.get("approx"):
         extra += ",approx:'%s'" % _js_str(e["approx"])
         if e.get("approx_on") in ("naix", "mort"):
@@ -1445,6 +1446,29 @@ def con_pinned_set(d):
                     "name_en": r.get("name_en") or "", "desc_en": r.get("desc_en") or ""})
     return _lo_write(joc, entries, "Joc: fixa %s a «%s» el %s%s"
                      % (r.get("name") or qid, FIX_NOM[joc], ds, _lo_nom_regio(reg)))
+
+
+def con_pinned_eix(d):
+    """Contemporanis (11/12/2026): fa (o desfà) l'EIX d'un dia, la persona contra qui van les 5 parelles.
+    {date, regio, qid}: un sol eix per dia i regio; marcar-ne un desmarca l'altre. Tornar a marcar el mateix
+    el desfà (el dia torna a ser de parelles barrejades)."""
+    ds, reg, err = _lo_dia(d)
+    if err:
+        return False, err
+    if ds < date.today().isoformat():
+        return False, "El %s ja ha passat: els dies emesos no es toquen" % ds
+    qid = (d.get("qid") or "").strip().upper()
+    pins = parse_con_pinned("con")
+    dia = [p for p in pins if (p["date"], p["regio"]) == (ds, reg)]
+    tria = next((p for p in dia if p["qid"] == qid), None)
+    if not tria:
+        return False, "%s no és fixat al Contemporanis el %s%s" % (qid, ds, _lo_nom_regio(reg))
+    treu = tria.get("eix")
+    for p in dia:
+        p["eix"] = (p is tria) and not treu
+    if treu:
+        return _lo_write("con", pins, "Joc: el %s%s el Contemporanis ja no té eix" % (ds, _lo_nom_regio(reg)))
+    return _lo_write("con", pins, "Joc: %s, eix del Contemporanis el %s%s" % (tria["name"], ds, _lo_nom_regio(reg)))
 
 
 def con_pinned_del(d):
@@ -2555,6 +2579,11 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/conpinned/set":
             ok, msg = con_pinned_set(data)
+            self._json(200, {"ok": ok, "msg": msg})
+            return
+
+        if path == "/api/conpinned/eix":
+            ok, msg = con_pinned_eix(data)
             self._json(200, {"ok": ok, "msg": msg})
             return
 

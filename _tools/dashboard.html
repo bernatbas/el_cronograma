@@ -265,6 +265,9 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .cjp .chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;padding:2px 4px 2px 9px;border-radius:999px;background:var(--surface)}
 .cjp .chip button{border:0;background:transparent;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}
 .cjp .chip button:hover{color:var(--bad)}
+.cjp .chip button.coneix{padding:0 3px 0 0;font-size:13px}
+.cjp .chip button.coneix:hover,.cjp .chip button.coneix.on{color:var(--warn)}
+.cjp .chip.eix{background:var(--warn-bg);font-weight:600}
 .cjp.glob{font-size:12px;color:var(--text3)}
 .cjoc .condiag{margin-top:7px;padding:5px 9px;font-size:12px}
 .rodo{color:var(--terracota);font-weight:700;letter-spacing:.02em}
@@ -1159,7 +1162,11 @@ function renderJocs(ds){
     const dg = DIAG[k];
     return '<div class="cjoc"><div class="cjh"><b>'+esc(j[1])+'</b><span class="conn">'+mine.length+'/'+MAX+'</span>'+add+'</div>'
       + (mine.length ? '<div class="cjp">'+mine.map(function(p){
-          return '<span class="chip" title="'+esc(conYears(p))+'">'+esc(p.name)
+          // Contemporanis: l'estrella fa (o desfà) l'EIX, la persona contra qui van les 5 parelles del dia.
+          const etip = p.eix ? "Eix del dia: les 5 parelles van contra " + p.name + ". Torna-la a clicar per treure-li."
+                             : "Fes-la l’eix del dia: les 5 parelles, totes contra aquesta persona";
+          const eix = k === "con" ? '<button class="coneix'+(p.eix?" on":"")+'" data-q="'+esc(p.qid)+'" aria-label="Eix" title="'+esc(etip)+'">'+(p.eix?"★":"☆")+'</button>' : "";
+          return '<span class="chip'+(p.eix?" eix":"")+'" title="'+esc(conYears(p))+'">'+eix+esc(p.name)
             + '<button class="conrm1" data-j="'+k+'" data-q="'+esc(p.qid)+'" aria-label="Treu-lo" title="Treu-lo d’aquest joc">×</button></span>';
         }).join("")+'</div>' : "")
       + (g.length ? '<div class="cjp glob" title="'+esc(REG_NOM[CON_REG])+' no en té de propis: hi surten els de Tothom">Tothom: '+esc(noms(g))+'</div>' : "")
@@ -1234,6 +1241,14 @@ async function conAdd(j, btn){
   } catch(e){ conMsg("No s'ha pogut connectar al servidor."); renderJocs(ds); }
 }
 
+async function conEix(ds, qid){
+  try{
+    const d = await conPost("/api/conpinned/eix", {date: ds, regio: CON_REG, qid: qid});
+    if(!d.ok){ conMsg(d.msg); return; }
+    await recarregaFix(); openCon(ds, true);
+  } catch(e){ conMsg("No s'ha pogut connectar al servidor."); }
+}
+
 async function conRemove(ds, j, qid){
   if(isPast(ds)) return;
   try{
@@ -1265,11 +1280,16 @@ function diagText(k, r){
       + (si === 0 ? " ⚠ Totes seran «no»." : (si === 5 ? " ⚠ Totes seran «sí»." : ""))
     : k === "bin" ? " Surten primer a la baralla; " + r.solucio + " omplen una casella de la solució."
     : k === "ad" ? " Són les primeres cartes." : "";
-  if(!fora.length) return {cls: totsIguals ? "warn" : "ok",
-    txt: (r.fixats === 1 ? "✓ Hi surt." : "✓ Hi caben tots " + r.fixats + ".") + resp};
-  return {cls:"warn", txt:"⚠ N’hi caben " + posats + " de " + r.fixats + ". Fora: "
+  // Eix del dia (Contemporanis): les parelles fixades contra l'eix no passen pel marge de les dates dubtoses; aquí
+  // s'avisa de cada una en què la resposta depèn d'una data dubtosa, amb el marge, perquè decideixis.
+  const eix = r.eix ? "Eix: " + r.eix + " (les 5 parelles van contra " + r.eix + "). " : "";
+  const dub = (r.dubtes || []).length ? " ⚠ Resposta que depèn d’una data dubtosa: "
+    + r.dubtes.map(function(x){ return x.name + " (marge de " + x.marge + " anys)"; }).join(", ") + "." : "";
+  if(!fora.length) return {cls: (totsIguals || dub) ? "warn" : "ok",
+    txt: eix + (r.fixats === 1 ? "✓ Hi surt." : "✓ Hi caben tots " + r.fixats + ".") + resp + dub};
+  return {cls:"warn", txt: eix + "⚠ N’hi caben " + posats + " de " + r.fixats + ". Fora: "
     + fora.map(function(x){ return x.name + " (" + (CON_MOTIU[x.motiu] || x.motiu) + ")"; }).join(", ")
-    + ". Les seves places les omple l’algoritme." + resp};
+    + ". Les seves places les omple l’algoritme." + resp + dub};
 }
 function conDiag(ds){
   const n = ++CON_DIAG_N, ps = fixDia(ds, CON_REG), glob = CON_REG ? fixDia(ds, "") : [];
@@ -1895,6 +1915,7 @@ el("anniv").addEventListener("click", function(e){
 el("conres").addEventListener("click", function(e){ if(e.target.closest("#concandx")) triaCand(null); });
 el("conjocs").addEventListener("click", function(e){
   const add = e.target.closest(".cadd"); if(add && !add.disabled){ conAdd(add.dataset.j, add); return; }
+  const ex = e.target.closest(".coneix"); if(ex && CON_SEL){ conEix(CON_SEL, ex.dataset.q); return; }
   const rm = e.target.closest(".conrm1"); if(rm && CON_SEL) conRemove(CON_SEL, rm.dataset.j, rm.dataset.q);
 });
 el("conreg").addEventListener("change", function(){

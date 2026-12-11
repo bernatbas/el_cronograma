@@ -4363,6 +4363,67 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       return ronda;
     }
 
+    // ===== Eix del dia (11/12/2026): les 5 parelles, totes contra UNA persona («Jesús contra tothom») =====
+    // El marca en Bernat al dashboard (eix:1 a la llista `con` de liveops.js). Els altres fixats del dia hi van primer
+    // (com a molt 5) i, si en falten, l'algoritme omple amb gent de la BD. Les parelles fixades les ha triat una
+    // persona: el marge d'APX_GAP (data dubtosa a menys de 60 anys) NO les exclou, però el diagnòstic les avisa
+    // (tema.dubtes, amb el marge en anys) perquè decideixi ell. Les que omple l'algoritme sí que el respecten.
+    // L'eix va sempre a l'esquerra. Si no surten 5 parelles, null: el dia va com un dia amb fixats normal.
+    function eixDe(fix,ds){
+      const e=liveopTots('con',ds,regioJoc('con')).find(function(x){ return x.eix; });
+      return e ? (fix.find(function(b){ return b.crono && b.crono.qid===e.qid; })||null) : null;
+    }
+    function ambEix(E,fix,items,wantYes,rng){
+      const qidDe=function(b){ return (b.crono&&b.crono.qid)||''; };
+      const fesParella=function(b,c){ const p={a:E, b:b, coincide:c.status==='yes'}; if(!p.coincide){ p.gap=c.gap; p.g=gcalc(E,b); } return p; };
+      // Com classify(), però sense el marge de les dates dubtoses (només entre persones; amb un esdeveniment, classify).
+      const lliure=function(b){
+        if(E.type!=='person'||b.type!=='person') return classify(E,b);
+        const ov=Math.min(E.dy,b.dy)-Math.max(E.by,b.by);
+        if(ov===0) return {status:'excl'};
+        return ov>=1 ? {status:'yes', marge:ov} : {status:'no', gap:-ov, marge:ov};
+      };
+      const out=[], fora=[], dubtes=[];
+      fix.forEach(function(f){
+        if(f.uid===E.uid) return;
+        if(out.length>=5){ fora.push({name:f.name, qid:qidDe(f), motiu:'lloc'}); return; }
+        const c=lliure(f);
+        if(c.status==='excl'){ fora.push({name:f.name, qid:qidDe(f), motiu:'xoca'}); return; }
+        if(c.marge!=null && incertAmbigu(E,f,c.marge)) dubtes.push({name:f.name, qid:qidDe(f), marge:Math.abs(c.marge)});
+        out.push(fesParella(f,c));
+      });
+      if(out.length<5){
+        const F=new Set(fix.map(function(f){ return f.uid; })), SY=[], SH=[], SM=[], SE=[];
+        items.forEach(function(b){
+          if(F.has(b.uid)) return;
+          const c=classify(E,b); if(c.status==='excl') return;
+          const p=fesParella(b,c);
+          if(p.coincide) SY.push(p); else { const d=diffOf(p.g); (d==='easy'?SE:(d==='med'?SM:SH)).push(p); }
+        });
+        const L={SY:seededShuffle(SY,rng), SH:seededShuffle(SH,rng), SM:seededShuffle(SM,rng), SE:seededShuffle(SE,rng)};
+        const Y=wantYes.filter(Boolean).length, treu=function(k){ return L[k].length ? L[k].shift() : null; };
+        let yes=out.filter(function(p){ return p.coincide; }).length;
+        let facils=out.filter(function(p){ return !p.coincide && diffOf(p.g)==='easy'; }).length;
+        while(out.length<5){
+          let p=(yes<Y) ? treu('SY') : null;
+          if(!p) p=treu('SH')||treu('SM')||(facils<1?treu('SE'):null);
+          if(!p) p=treu('SY')||treu('SE');
+          if(!p) break;
+          if(p.coincide) yes++; else if(diffOf(p.g)==='easy') facils++;
+          out.push(p);
+        }
+      }
+      if(out.length<5) return null;
+      const ronda=seededShuffle(out,rng);
+      const dins=new Set(ronda.map(function(p){ return p.b.uid; }));
+      ronda.tema={
+        eix:E.name, fixats:fix.length, si:ronda.filter(function(p){ return p.coincide; }).length,
+        posats:[E.name].concat(fix.filter(function(f){ return dins.has(f.uid); }).map(function(f){ return f.name; })),
+        descartats:fora, dubtes:dubtes
+      };
+      return ronda;
+    }
+
     // Ronda del dia (5 parelles) 100% determinista des del rng del dia:
     //  - coincidència ~50% PROBABILÍSTICA (no quota fixa) => no predictible
     //  - dels "no": com a molt 1 fàcil per ronda; la resta difícils/mitjans (prioritzant difícils)
@@ -4397,6 +4458,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Dies amb gent fixada (liveops): un altre camí, que prova tots els repartiments. Sense fixats, el de sempre
       // (i la llavor es consumeix igual que abans: els dies normals no canvien gens).
       const fix=fixatsDe(items,ds);
+      const E=fix.length ? eixDe(fix,ds) : null;
+      if(E){ const r=ambEix(E,fix,items,wantYes,rng); if(r) return r; }
       if(fix.length){
         const r=ambFixats(fix,{SY:SY,SH:SH,SM:SM,SE:SE},wantYes,rng);
         if(r) return r;
