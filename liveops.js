@@ -51,6 +51,7 @@ const LIVEOPS={
     {dia:'2026-12-24',qid:'Q1409',name:'Calígula',name_es:'Calígula',by:12,dy:41,tags:['monarca','mort_assassinat','naix_europa'],desc:'Emperador romà del 37 al 41',desc_es:'Emperador romano',name_en:'Caligula',desc_en:'Third Roman emperor'},
     {dia:'2026-12-24',qid:'Q1048',name:'Juli Cèsar',name_es:'Julio César',by:-100,dy:-44,tags:['mort_assassinat'],desc:'Dictador romà de 49 a 44 aC',desc_es:'Político y militar romano del siglo I a. C.',name_en:'Julius Caesar',desc_en:'Roman general and dictator'},
     {dia:'2026-12-24',qid:'Q635',name:'Cleòpatra',name_es:'Cleopatra',by:-69,dy:-30,tags:['monarca','mort_suicidi','naix_africa'],desc:'Reina del Regne Ptolemaic d’Egipte del 51 al 30 aEC',desc_es:'Faraona del Antiguo Egipto',name_en:'Cleopatra',desc_en:'Queen of Ptolemaic Kingdom of Egypt from 51 to 30 BCE'},
+    {dia:'2026-12-24',qid:'Q1413',name:'Neró',name_es:'Nerón',by:37,dy:68,tags:['monarca','naix_europa'],desc:'Emperador romà del 54 al 68',desc_es:'Emperador romano',name_en:'Nero',desc_en:'Fifth and last Roman Emperor of Julio-Claudian dynasty'},
   ],
   ord:[
   ],
