@@ -49,6 +49,7 @@ const LIVEOPS={
     {dia:'2026-12-24',qid:'Q302',name:'Jesús de Natzaret',name_es:'Jesús de Nazaret',by:-5,dy:30,approx:'aprox_disputada',tags:['mort_executat','naix_asia'],desc:'Figura central del cristianisme i profeta a l’Islam',desc_es:'Predicador judío del siglo I y principal figura del cristianismo',name_en:'Jesus Christ',desc_en:'Central figure of Christianity'},
     {dia:'2026-12-24',qid:'Q1405',name:'August',name_es:'Augusto',by:-63,dy:14,tags:['monarca','mort_natural','naix_europa'],desc:'Emperador romà del 27 aC al 14 dC',desc_es:'Primer emperador romano',name_en:'Augustus',desc_en:'First emperor of the Roman Empire and founder of the Julio-Claudian dynasty'},
     {dia:'2026-12-24',qid:'Q1409',name:'Calígula',name_es:'Calígula',by:12,dy:41,tags:['monarca','mort_assassinat','naix_europa'],desc:'Emperador romà del 37 al 41',desc_es:'Emperador romano',name_en:'Caligula',desc_en:'Third Roman emperor'},
+    {dia:'2026-12-24',qid:'Q1048',name:'Juli Cèsar',name_es:'Julio César',by:-100,dy:-44,tags:['mort_assassinat'],desc:'Dictador romà de 49 a 44 aC',desc_es:'Político y militar romano del siglo I a. C.',name_en:'Julius Caesar',desc_en:'Roman general and dictator'},
   ],
   ord:[
   ],
