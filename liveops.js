@@ -61,6 +61,7 @@ const LIVEOPS={
     {dia:'2026-12-24',qid:'Q44269',name:'Nicolau de Mira',name_es:'Nicolás de Bari',by:250,dy:350,approx:'aprox_disputada',desc:'Bisbe paleocristià de Pàtara a Anatòlia',desc_es:'Santo católico',name_en:'Saint Nicholas',desc_en:'4th-century Christian bishop and saint'},
     {dia:'2026-12-24',qid:'Q1035',name:'Charles Robert Darwin',name_es:'Charles Darwin',by:1809,dy:1882,tags:['naix_europa'],desc:'Naturalista i biòleg anglès',desc_es:'Naturalista inglés',name_en:'Charles Darwin',desc_en:'English naturalist and biologist'},
     {dia:'2026-12-24',qid:'Q81438',name:'Walt Whitman',name_es:'Walt Whitman',by:1819,dy:1892,tags:['mort_natural','naix_america'],desc:'Poeta estatunidenc',desc_es:'Poeta, enfermero voluntario, ensayista, periodista y humanista estadounidense',name_en:'Walt Whitman',desc_en:'American poet, essayist and journalist'},
+    {dia:'2026-12-24',qid:'Q7243',name:'Lev Tolstoi',name_es:'León Tolstói',by:1828,dy:1910,tags:['mort_natural','naix_europa'],desc:'Escriptor rus',desc_es:'Escritor ruso',name_en:'Leo Tolstoy',desc_en:'Russian author'},
   ],
   bin:[
   ],
