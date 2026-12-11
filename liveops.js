@@ -59,6 +59,7 @@ const LIVEOPS={
   ],
   mem:[
     {dia:'2026-12-24',qid:'Q44269',name:'Nicolau de Mira',name_es:'Nicolás de Bari',by:250,dy:350,approx:'aprox_disputada',desc:'Bisbe paleocristià de Pàtara a Anatòlia',desc_es:'Santo católico',name_en:'Saint Nicholas',desc_en:'4th-century Christian bishop and saint'},
+    {dia:'2026-12-24',qid:'Q1035',name:'Charles Robert Darwin',name_es:'Charles Darwin',by:1809,dy:1882,tags:['naix_europa'],desc:'Naturalista i biòleg anglès',desc_es:'Naturalista inglés',name_en:'Charles Darwin',desc_en:'English naturalist and biologist'},
   ],
   bin:[
   ],
