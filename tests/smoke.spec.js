@@ -1082,6 +1082,28 @@ test('Guia: sis passos amb fletxes i la X la tanca per sempre', async ({ page })
   expect(await page.evaluate(() => localStorage.getItem('historiabasica.guia'))).toBe('vista');
 });
 
+// La guia queda PENDENT fins que s'obre de debò (11/12/2026): una primera visita que entra per un enllaç de
+// col·lecció no la mostra, però la visita següent sí (i la de després, ja no).
+test('Guia: si la primera visita no la mostra, surt a la següent', async ({ page }) => {
+  await page.route(WIKIDATA, route => route.fulfill({ status: 200, body: '{"results":{"bindings":[]}}', contentType: 'application/json' }));
+  // el beforeEach la marca com a vista: aquí, la primera càrrega ha de ser una primera visita de debò
+  await page.addInitScript(() => {
+    try { if (!sessionStorage.getItem('t_guia')) { sessionStorage.setItem('t_guia', '1');
+      localStorage.removeItem('historiabasica.guia'); localStorage.removeItem('historiabasica.state.v1'); } } catch (e) {}
+  });
+  await page.goto(INDEX + '?col=eticauned');
+  test.skip(await isCoarse(page), 'al mòbil la guia espera l\'avís de girar el mòbil');
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.guia.on')).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('historiabasica.guia'))).toBe('pendent');
+  await page.goto(INDEX);
+  await expect(page.locator('.guia.on')).toBeVisible({ timeout: 5000 });
+  expect(await page.evaluate(() => localStorage.getItem('historiabasica.guia'))).toBe('vista');
+  await page.goto(INDEX);
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.guia.on')).toHaveCount(0);
+});
+
 // ─── Compartir col·leccions (?col=) ─────────────────────────────────────────
 // L'enllaç que es comparteix és /?col=<id>. Ha d'activar la col·lecció, deixar l'adreça neta (si no,
 // en recarregar la tornaria a activar/desactivar) i no posar-hi la guia de benvinguda.

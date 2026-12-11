@@ -4610,6 +4610,7 @@ function guiaObre(){
     });
   }
   if(typeof gtag!=='undefined')gtag('event','guia_oberta');
+  try{localStorage.setItem(GUIA_LS,'vista');}catch(ex){}   // vista en OBRIR-la: qui la tanca a mig camí no la torna a tenir
   guiaCol0=null;guiaVes(0);cancelAnimationFrame(guiaRaf);guiaColoca();
 }
 // En vertical surt primer l'avís de girar el mòbil: la guia l'espera (mai se solapen) i arrenca quan
@@ -4638,9 +4639,17 @@ function guiaIdioma(lg){
 }
 // Primera visita = res desat encara. S'ha de llegir ABANS del boot, que desa l'estat de seguida.
 // O bé s'acaba de canviar l'idioma des de la benvinguda (la marca només val un cop).
+// PENDENT (11/12/2026): a la primera visita es marca 'pendent' de seguida, i només passa a 'vista' quan la guia
+// s'obre de debò (guiaObre). Abans, una primera visita que no l'obria (entrar per ?col= o des d'un joc, o tancar
+// la pàgina amb l'avís de girar el mòbil encara a sobre) se la menjava per sempre: el boot ja havia desat l'estat.
 const GUIA_PRIMERA=(function(){
   try{ if(sessionStorage.getItem('hb_guia_reobre')){sessionStorage.removeItem('hb_guia_reobre');return true;} }catch(ex){}
-  try{return !localStorage.getItem(LS_KEY)&&!localStorage.getItem(GUIA_LS);}catch(ex){return false;}
+  try{
+    const g=localStorage.getItem(GUIA_LS);
+    if(g==='pendent')return true;
+    if(!localStorage.getItem(LS_KEY)&&!g){localStorage.setItem(GUIA_LS,'pendent');return true;}
+    return false;
+  }catch(ex){return false;}
 })();
 
 // ============================================================
