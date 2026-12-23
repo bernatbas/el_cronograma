@@ -1422,6 +1422,7 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
   Es va descartar un popup: tallava la partida. I un daurat fix al nom: amb la targeta, sobrava.
   Es desa a `hb_caca_<id>` (`{t:[QIDs], fi:celebrat}`). La celebració espera que no hi hagi cap altre popup obert.
 - **GA4** (decisió d'en Bernat, 24/12/2026): un sol event, en arribar a `n`: el **`joc_completat`** dels jocs, amb
-  `joc` = l'id de la caça (`nadal-2026`) i `mode:'metajoc'`. Així no cal donar d'alta cap dimensió. Res per troballa.
+  `joc:'metajoc'`, igual per a totes les caces (no són diàries ni cal distingir-les). No cal donar d'alta res, i
+  no surt al dashboard (que només llista els jocs diaris). Res per troballa.
 - Amb `navigator.webdriver` (tests) no hi ha caça: la barra canviaria el layout dels tests.
 - Els dies de caça la barra suma ~44px d'alçada: decidit que aquells dies l'scroll no importa.

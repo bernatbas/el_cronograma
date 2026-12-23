@@ -2697,7 +2697,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const nom=cacaNom(e); setTimeout(function(){ cacaTargeta(q,nom); },700);   // surt quan l'emoji arriba a la casella
     if(k>=n&&!cacaEst.fi){
       cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600);
-      track('joc_completat',{joc:CACA.id,mode:'metajoc'});   // GA: un sol event, el mateix dels jocs (no cal donar d'alta res)
+      track('joc_completat',{joc:'metajoc'});   // GA: un sol event, el dels jocs; totes les caces juntes (no cal donar d'alta res)
     }
   }
   // La targeta (sota la barra): qui és, amb una frase. `trobat` = l'etiqueta de dalt (opcional); `desc` = {QID: frase}

@@ -96,6 +96,9 @@ LIVEOPS.caca=[
   // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 15)
   // · Bingo: Rafael Nadal (carta 9), Noel-Baker (carta 16).
   {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',n:5,
+   tit:'Has trobat 5 Nadals!',txt:'Ets un caçador de Nadals de primera. Bones festes!',btn:'Gràcies!',
+   tit_es:'¡Has encontrado 5 Nadal!',txt_es:'Eres un cazador de Navidades de primera. ¡Felices fiestas!',btn_es:'¡Gracias!',
+   tit_en:'You found 5 Christmases!',txt_en:'You’re a first-class Christmas hunter. Happy holidays!',btn_en:'Thanks!',
    q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856'],
    // Frases de la targeta (validades per en Bernat el 23/12/2026)
    desc:{Q28558:'Actriu i cantant mexicana, estrella de les telenovel·les.',
