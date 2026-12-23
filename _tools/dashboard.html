@@ -386,6 +386,32 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
 .gjoc .chart{height:96px;margin-top:14px}
 .gerr{padding:12px 14px;border-radius:var(--r);background:var(--bad-bg);color:var(--bad);font-size:12.5px}
 .gerr code{font-family:var(--mono);font-size:11.5px}
+
+/* ===== MODE FOSC (23/12/2026) =====
+   Automatic, com el web: segueix el sistema (prefers-color-scheme), sense boto. Tokens com els de l'index;
+   l'estat (ok/avis/error) en tints translucids, i a sota els colors que eren fixos per a fons blanc. */
+:root{color-scheme:light dark}
+@media (prefers-color-scheme:dark){
+  :root{
+    --text:#E7E5E1; --text2:#A29E97; --text3:#7E7A73;
+    --canvas:#1C1C1B; --soft:#161615; --surface:#2D2C2A;
+    --border:#3A3936; --border-strong:#575550;
+    --ok:#6CC59A; --ok-bg:rgba(108,197,154,.13);
+    --warn:#E0B060; --warn-bg:rgba(224,176,96,.13);
+    --bad:#EE8A7C; --bad-bg:rgba(238,138,124,.13);
+    --blue:#5BA6EE; --blueSoft:#1D3247;
+  }
+  a{color:#E8907C}
+  .shead #branch.bad{color:var(--bad);border-color:var(--bad);background:var(--bad-bg)}
+  .shead .branchwarn,#dsyncres .e{color:var(--bad)}
+  .pend,.stat.warn,.gsave{border-color:rgba(224,176,96,.35)}
+  .stat.ok,.qbtn.ok{border-color:rgba(108,197,154,.35)}
+  .stat.bad,.qbtn.del:hover:not(:disabled),.pdactions .del,.banner.off{border-color:rgba(238,138,124,.35)}
+  .avest.actiu{background:var(--ok-bg);color:var(--ok)}
+  .banner code{background:rgba(255,255,255,.08)}
+  .bars .b:hover::after,.gtip{background:#3A3936;color:#F2F0EC}
+  #avmsg[style*="E3F4E8"]{background:var(--ok-bg)!important;color:var(--ok)!important;border-left-color:var(--ok)!important}
+}
 </style>
 </head>
 <body>
