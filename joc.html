@@ -371,12 +371,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @keyframes cacaring{0%{opacity:0;transform:scale(1.06);}15%{opacity:1;transform:scale(1);}70%{opacity:1;}100%{opacity:0;}}
   .mem-card.cacanom{animation:cacanommem 2.2s ease-out;border-radius:var(--r-card);}   /* al Memory (foto, sense nom): contorn per fora */
   @keyframes cacanommem{0%{outline:3px solid rgba(224,176,96,0);outline-offset:8px;}15%{outline:3px solid rgba(224,176,96,1);outline-offset:3px;}75%{outline:3px solid rgba(224,176,96,.9);outline-offset:3px;}100%{outline:3px solid rgba(224,176,96,0);outline-offset:3px;}}
-  #cacabar.amunt{z-index:1001;}   /* mentre surt la targeta, la barra va per sobre del vel dels popups (el resultat de l'Ordena s'obre alhora) */
+  #cacabar.amunt{z-index:1001;}
+  /* Tots trobats (els 7, no només els n de la barra): l'arbre es torna daurat. Secret per als tafaners. */
+  #cacabar.or .cslot.ple{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 4px rgba(224,176,96,.8));}
+  #cacabar.or.ara .cslot.ple{animation:cacaor 1.2s ease-out both;}
+  #cacabar.or.ara .cslot.ple:nth-child(2){animation-delay:.12s;} #cacabar.or.ara .cslot.ple:nth-child(3){animation-delay:.24s;}
+  #cacabar.or.ara .cslot.ple:nth-child(4){animation-delay:.36s;} #cacabar.or.ara .cslot.ple:nth-child(5){animation-delay:.48s;}
+  @keyframes cacaor{0%{transform:scale(1);}35%{transform:scale(1.35) rotate(-8deg);}100%{transform:scale(1);}}
+  /* Confeti de la celebració */
+  .cacaconf{position:fixed;top:-12px;z-index:1003;width:8px;height:13px;border-radius:2px;pointer-events:none;animation:cacaconf linear forwards;}
+  @keyframes cacaconf{to{transform:translate(var(--dx),108vh) rotate(var(--rt));}}
+  /* El premi: l'emoji de la caça al costat del títol de la portada, mentre duren les festes */
+  .cacapremi{display:inline-block;margin-left:8px;font-size:.8em;vertical-align:.06em;cursor:default;}
+  .cacapremi.or{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 4px rgba(224,176,96,.8));}   /* mentre surt la targeta, la barra va per sobre del vel dels popups (el resultat de l'Ordena s'obre alhora) */
   .cacafly{position:fixed;z-index:1002;font-size:30px;line-height:1;pointer-events:none;transition:transform .85s cubic-bezier(.5,-.3,.3,1),opacity .85s;}
   .jcaca .pinvemoji{font-size:44px;}
   @media (max-height:560px){ .cacabar{padding-top:4px;} .cacain{padding:3px 10px;} .cslot{font-size:18px;width:24px;} }
   @media (prefers-color-scheme:dark){ .cslot{filter:grayscale(1) brightness(0) invert(1);} .cslot.ple{filter:none;} }
-  @media (prefers-reduced-motion:reduce){ .cslot.nou,.cacaflash,.cacanom{animation:none;} .cacafly{display:none;} .cacaring{animation:none;opacity:0;} }
+  @media (prefers-reduced-motion:reduce){ .cslot.nou,.cacaflash,.cacanom,#cacabar.or.ara .cslot.ple{animation:none;} .cacaconf{display:none;} .cacafly{display:none;} .cacaring{animation:none;opacity:0;} }
   .gamenav{flex:0 0 auto;width:100%;max-width:720px;margin:0 auto;padding:14px 18px 0;box-sizing:border-box;}
   .gamenav[hidden]{display:none;}
   body.enjoc main{padding-top:12px;}   /* la barra ja fa d'aire a dalt */
@@ -2572,7 +2584,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   const ICO_ANT='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 3.8 6 9l5.2 5.2"/></svg>';
   const ICO_DESP='<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 3.8 12 9l-5.2 5.2"/></svg>';
   function obrePopup(cls,inner){
+    const trepitjaCaca=cls!=='jcaca'&&!!document.querySelector('.jpop.jcaca');   // un altre popup (el resultat d'un joc) es menjaria la celebració
     tancaPopup();
+    if(trepitjaCaca) setTimeout(function(){ cacaCelebra(true); },600);          // torna a sortir quan tanquis aquest
     const ov=document.createElement('div'); ov.className='pinvov jpop '+(cls||'');
     ov.innerHTML='<div class="pinvmodal" role="dialog" aria-modal="true"><button class="pinvx" type="button" aria-label="'+t('close')+'">✕</button>'+inner+'</div>';
     document.body.appendChild(ov);
@@ -2646,7 +2660,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       });
       return cacaPinta(nova);
     }
-    cin.innerHTML=h; cin.setAttribute('aria-label',t('caca_aria',{n:k,total:n}));   // només les caselles: el missatge (si n'hi ha) no es toca
+    cin.innerHTML=h; cin.setAttribute('aria-label',t('caca_aria',{n:k,total:n}));
+    bar.classList.toggle('or',cacaEst.t.length>=CACA.q.length);   // els ha trobat tots: daurat   // només les caselles: el missatge (si n'hi ha) no es toca
   }
   function cacaProgrMira(){ if(cacaRaf) return; cacaRaf=requestAnimationFrame(function(){ cacaRaf=0; cacaMira(); }); }
   // Visible = a la pantalla i de cara: ni del revés (.dors), ni una carta del Memory sense girar, ni a mida zero.
@@ -2683,7 +2698,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
     // L'emoji surt del nom i vola fins a la seva casella; la casella s'omple quan hi arriba.
     const slots=document.querySelectorAll('#cacabar .cslot'), dest=slots[Math.min(k,n)-1];
-    const omple=function(){ cacaPinta(k<=n?k-1:-1); };
+    const omple=function(){
+      cacaPinta(k<=n?k-1:-1);
+      if(k>=CACA.q.length){ const b=document.getElementById('cacabar'); b.classList.add('ara'); setTimeout(function(){ b.classList.remove('ara'); },2200); }
+    };
     if(dest&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
       const a=nm.getBoundingClientRect(), b=dest.getBoundingClientRect(), f=document.createElement('span');
       f.className='cacafly'; f.textContent=CACA.emoji||'⭐';
@@ -2696,7 +2714,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     } else omple();
     const nom=cacaNom(e); setTimeout(function(){ cacaTargeta(q,nom); },700);   // surt quan l'emoji arriba a la casella
     if(k>=n&&!cacaEst.fi){
-      cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600);
+      cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,2600);
       track('joc_completat',{joc:'metajoc'});   // GA: un sol event, el dels jocs; totes les caces juntes (no cal donar d'alta res)
     }
   }
@@ -2716,14 +2734,42 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     clearTimeout(cacaMsgT); cacaMsgT=setTimeout(amaga,4800);
   }
   // La celebració espera que no hi hagi cap altre popup (el resultat d'un joc, un avís…).
-  function cacaCelebra(){
-    if(document.querySelector('.jpop')) return setTimeout(cacaCelebra,600);
-    const tit=avisTxt(CACA,'tit'), txt=avisTxt(CACA,'txt'), btn=avisTxt(CACA,'btn'); if(!tit&&!txt) return;
+  function cacaCelebra(repetida){
+    if(document.querySelector('.jpop')) return setTimeout(function(){ cacaCelebra(repetida); },600);
+    const tit=avisTxt(CACA,'tit'), txt=avisTxt(CACA,'txt'), btn=avisTxt(CACA,'btn'), cmp=avisTxt(CACA,'compartir'); if(!tit&&!txt) return;
     const ov=obrePopup('jcaca','<div class="pinvemoji" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</div>'
       +(tit?'<div class="pinvtitle">'+escA(tit)+'</div>':'')
       +(txt?'<p class="pinvtext">'+escA(txt).replace(/\n/g,'<br>')+'</p>':'')
-      +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
+      +((btn||cmp)?'<div class="endbtns">'+(cmp?'<button class="endbtn" type="button" data-x="comp">'+ICO_COMP+'<span class="lbl">'+t('share_lbl')+'</span></button>':'')
+        +(btn?'<button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button>':'')+'</div>':''));
     const b=ov.querySelector('[data-x="ves"]'); if(b) b.addEventListener('click',tancaPopup);
+    // Compartir: el text de la caça, una fila d'emojis (els de la barra) i l'enllaç als jocs
+    const bc=ov.querySelector('[data-x="comp"]');
+    if(bc) bc.addEventListener('click',function(){ comparteix(cmp+'\n'+Array(cacaN()+1).join(CACA.emoji||'⭐')+'\nbabilinia.com/joc.html',bc); });
+    if(!repetida) cacaConfeti();
+  }
+  function cacaConfeti(){
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cols=['#C0392B','#2E8B57','#E0B060','#F4D58D','#B8503C','#3E7CB1'];
+    for(let i=0;i<90;i++){
+      const c=document.createElement('span'); c.className='cacaconf';
+      c.style.left=(Math.random()*100)+'vw'; c.style.background=cols[i%cols.length];
+      c.style.setProperty('--dx',(Math.random()*160-80)+'px'); c.style.setProperty('--rt',(Math.random()*900-450)+'deg');
+      c.style.animationDuration=(2.6+Math.random()*2)+'s'; c.style.animationDelay=(Math.random()*.9)+'s';
+      document.body.appendChild(c); setTimeout(function(){ c.remove(); },6000);
+    }
+  }
+  // El premi: qui ha completat una caça porta l'emoji al costat del títol de la portada fins a `premi_fins`
+  // (les festes). Daurat si els va trobar tots. On posar-lo, provisional (decisió pendent d'en Bernat).
+  function cacaPremiHTML(){
+    const L=(typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.caca)||[], avui=todayStr();
+    for(const c of L){
+      if(!c||!c.id||!c.des||avui<c.des||avui>(c.premi_fins||c.fins)) continue;
+      const s=readLS('hb_caca_'+c.id); if(!s||!s.fi) continue;
+      const tots=Array.isArray(s.t)&&c.q&&s.t.length>=c.q.length, tt=avisTxt(c,'premi')||'';
+      return '<span class="cacapremi'+(tots?' or':'')+'" role="img"'+(tt?' aria-label="'+escA(tt)+'" title="'+escA(tt)+'"':' aria-hidden="true"')+'>'+escA(c.emoji||'⭐')+'</span>';
+    }
+    return '';
   }
   function avisos(){ return (typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.avisos)||[]; }
   let AVIS_PROVA=null;  // l'avís forçat amb ?avis=
@@ -5486,7 +5532,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const badge = gameBadge(g);
       cards+=`<button class="gamecard" data-id="${g.id}"><span class="ic">${g.ic}</span><span class="t">${t(g.titleKey)}</span>${badge}</button>`;   // sense descripcio (16/11/2026): no aportava i feia scroll al mobil; els d_* segueixen al diccionari
     });
-    const header=`<div class="hubhead"><h1 class="hubh1">${t('hub_title')}</h1><div class="hubmeta">${compteHTML('hubcd')}</div></div>`;
+    const header=`<div class="hubhead"><h1 class="hubh1">${t('hub_title')}${cacaPremiHTML()}</h1><div class="hubmeta">${compteHTML('hubcd')}</div></div>`;
     app.innerHTML=`${header}<div class="menu">${cards}</div>`;
     startHubCd();
     setTimeout(function(){ if(!location.hash.replace(/^#\/?/,'')&&!document.querySelector('.jpop')) avisNou(); },400);
