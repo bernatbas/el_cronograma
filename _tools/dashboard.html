@@ -1985,7 +1985,8 @@ el("avprev").addEventListener("click", function(e){
   const a = e.target.closest("a[data-l]"); if(!a || !AV_SEL) return;
   e.preventDefault();
   const av = AVISOS.find(function(x){ return x.id === AV_SEL; }) || {};
-  window.open("/web/joc.html?avis=" + encodeURIComponent(AV_SEL) + "&lang=" + a.dataset.l + (av.joc ? "#/" + av.joc : ""), "_blank");
+  // &dia: el joc tal com serà el primer dia de l'avís (dies clavats inclosos), no el d'avui
+  window.open("/web/joc.html?avis=" + encodeURIComponent(AV_SEL) + "&lang=" + a.dataset.l + (av.des ? "&dia=" + av.des : "") + (av.joc ? "#/" + av.joc : ""), "_blank");
 });
 // Avís dins d'un joc: el botó només el tanca, així que «El botó porta a» no hi pinta res.
 function avJocSync(){ const j = !!el("avjoc").value; el("avdesti").disabled = j; if(j) el("avdesti").value = ""; }
