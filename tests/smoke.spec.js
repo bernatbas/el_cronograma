@@ -938,7 +938,9 @@ test.describe('Contemporanis: dies clavats', () => {
   test('un dia sense clavar no canvia, i la ronda és determinista', async ({ page }) => {
     await page.goto(JOC);
     const r = await page.evaluate(() => {
-      const lliure = '2026-12-25';            // no es al calendari; si algun dia hi es, canvia'l
+      // el primer dia sense ningú clavat a partir del 2031 (abans era el 25/12/2026 a mà, i es va clavar per Nadal)
+      const dies = window.__CON.dies(); let d = new Date(Date.UTC(2031, 0, 1)), lliure;
+      while (dies.includes(lliure = d.toISOString().slice(0, 10))) d.setUTCDate(d.getUTCDate() + 1);
       const key = x => x.map(p => p.a.name + '|' + p.b.name).join('//');
       const a = window.__CON.round(lliure), b = window.__CON.round(lliure);
       return { hiEs: window.__CON.dies().includes(lliure), a: a && key(a), b: b && key(b) };
