@@ -2542,6 +2542,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     return ov;
   }
   function tancaPopup(){ document.querySelectorAll('.jpop').forEach(function(x){ x.remove(); }); }
+  // La carta que es gira en obrir un joc (Abans o després, Contemporanis) espera, del revés, que no hi hagi cap popup
+  // (l'avís del joc, «Com s'hi juga»…): si n'hi havia, es gira mig segon després de tancar-lo, perquè es vegi (23/12/2026).
+  function sensePopup(fn){
+    let espera=false;
+    (function mira(){
+      if(document.querySelector('.jpop')){ espera=true; return setTimeout(mira,150); }
+      if(espera) setTimeout(fn,500); else fn();
+    })();
+  }
   // L'usuari tanca un popup (✕, fons o Escape). Si era el del resultat, toca l'avís del dia, si n'hi ha (veure avisNou).
   function tancaPerUsuari(){
     const eraRes=!!document.querySelector('.jpop.jres'), eraAvis=!!document.querySelector('.jpop.javis');
@@ -3058,7 +3067,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const c=root.querySelector('#candslot .itemcard');
         if(c){
           if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) c.classList.remove('dors');
-          else setTimeout(function(){ if(!c.isConnected) return; c.classList.add('gira'); setTimeout(function(){ c.classList.remove('dors','gira'); },170); },800);   // 0,8 s de dors abans de girar (01/12/2026)
+          else setTimeout(function(){ sensePopup(function(){ if(!c.isConnected) return; c.classList.add('gira'); setTimeout(function(){ c.classList.remove('dors','gira'); },170); }); },800);   // 0,8 s de dors abans de girar (01/12/2026)
         }
       }
       setNavStat(adStat());
@@ -4562,7 +4571,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         conGir=false;
         const cs=[].slice.call(root.querySelectorAll('.concards .itemcard.dors'));
         if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) cs.forEach(function(c){ c.classList.remove('dors'); });
-        else setTimeout(function(){ cs.forEach(function(c){ if(c.isConnected) c.classList.add('gira'); }); setTimeout(function(){ cs.forEach(function(c){ c.classList.remove('dors','gira'); }); },170); },800);
+        else setTimeout(function(){ sensePopup(function(){ cs.forEach(function(c){ if(c.isConnected) c.classList.add('gira'); }); setTimeout(function(){ cs.forEach(function(c){ c.classList.remove('dors','gira'); }); },170); }); },800);
       }
       setNavStat('<div class="conprog">'+dots()+'</div>');
     }
