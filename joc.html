@@ -365,7 +365,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @keyframes cacanom{0%{transform:scale(1);background:rgba(224,176,96,0);}15%{transform:scale(1.14);background:rgba(224,176,96,.7);}35%{transform:scale(1);}75%{background:rgba(224,176,96,.45);}100%{background:rgba(224,176,96,0);}}
   .mem-card.cacanom{animation:cacanommem 2.2s ease-out;border-radius:var(--r-card);}   /* al Memory (foto, sense nom): contorn per fora */
   @keyframes cacanommem{0%{outline:3px solid rgba(224,176,96,0);outline-offset:8px;}15%{outline:3px solid rgba(224,176,96,1);outline-offset:3px;}75%{outline:3px solid rgba(224,176,96,.9);outline-offset:3px;}100%{outline:3px solid rgba(224,176,96,0);outline-offset:3px;}}
-  .cacafly{position:fixed;z-index:200;font-size:30px;line-height:1;pointer-events:none;transition:transform .85s cubic-bezier(.5,-.3,.3,1),opacity .85s;}
+  #cacabar.amunt{z-index:1001;}   /* mentre surt la targeta, la barra va per sobre del vel dels popups (el resultat de l'Ordena s'obre alhora) */
+  .cacafly{position:fixed;z-index:1002;font-size:30px;line-height:1;pointer-events:none;transition:transform .85s cubic-bezier(.5,-.3,.3,1),opacity .85s;}
   .jcaca .pinvemoji{font-size:44px;}
   @media (max-height:560px){ .cacabar{padding-top:4px;} .cacain{padding:3px 10px;} .cslot{font-size:18px;width:24px;} }
   @media (prefers-color-scheme:dark){ .cslot{filter:grayscale(1) brightness(0) invert(1);} .cslot.ple{filter:none;} }
@@ -2683,9 +2684,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     if(m) setTimeout(function(){
       m.innerHTML='<span class="cme" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span><div>'+(et?'<div class="cmt">'+escA(et)+'</div>':'')
         +'<div class="cmn">'+escA(nom)+'</div>'+(ds?'<div class="cmd">'+escA(ds)+'</div>':'')+'</div>';
-      m.onclick=function(){ clearTimeout(cacaMsgT); m.classList.remove('on'); };
-      requestAnimationFrame(function(){ m.classList.add('on'); });
-      clearTimeout(cacaMsgT); cacaMsgT=setTimeout(function(){ m.classList.remove('on'); },4800);
+      const bar=document.getElementById('cacabar'), amaga=function(){ m.classList.remove('on'); setTimeout(function(){ if(!m.classList.contains('on')) bar.classList.remove('amunt'); },350); };
+      m.onclick=function(){ clearTimeout(cacaMsgT); amaga(); };
+      bar.classList.add('amunt'); requestAnimationFrame(function(){ m.classList.add('on'); });
+      clearTimeout(cacaMsgT); cacaMsgT=setTimeout(amaga,4800);
     },700);
     track('caca_trobat',{caca:CACA.id,qid:q,n:k});
     if(k>=n&&!cacaEst.fi){ cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600); }
