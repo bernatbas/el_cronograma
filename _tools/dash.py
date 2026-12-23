@@ -836,7 +836,7 @@ def _unescape_js_str(raw):
                     continue
                 except ValueError:
                     pass
-            result.append(nxt)
+            result.append("\n" if nxt == "n" else nxt)
             i += 2
         else:
             result.append(raw[i])
@@ -1297,7 +1297,9 @@ def _lo_avis_line(a):
     for suf in AVIS_IDIOMES:
         for camp, _ in AVIS_TEXTOS:
             if a.get(camp + suf):
-                parts.append("%s:'%s'" % (camp + suf, _js_str(a[camp + suf])))
+                # el text pot portar salts de linia (23/12/2026): van com a \n dins la string
+                v = _js_str(a[camp + suf].replace("\n", "\ue000")).replace("\ue000", "\\n")
+                parts.append("%s:'%s'" % (camp + suf, v))
     return "{" + ",".join(parts) + "}"
 
 
@@ -1525,7 +1527,11 @@ def avis_set(d):
     algun = False
     for suf, nom in zip(AVIS_IDIOMES, ("català", "castellà", "anglès")):
         for camp, mx in AVIS_TEXTOS:
-            v = re.sub(r"\s+", " ", str(d.get(camp + suf) or "")).strip()
+            v = str(d.get(camp + suf) or "")
+            if camp == "txt":   # el text conserva els salts de linia (com a molt una linia en blanc seguida)
+                v = re.sub(r"\n{3,}", "\n\n", "\n".join(re.sub(r"[ \t\r]+", " ", l).strip() for l in v.split("\n"))).strip()
+            else:
+                v = re.sub(r"\s+", " ", v).strip()
             if len(v) > mx:
                 return False, "En %s, el %s passa de %d caracters" % (nom, {"tit": "titol", "txt": "text", "btn": "boto"}[camp], mx)
             a[camp + suf] = v

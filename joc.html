@@ -2610,7 +2610,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const btn=a.desti?avisTxt(a,'btn'):'';
     const ov=obrePopup('javis',(emoji?'<div class="pinvemoji" aria-hidden="true">'+escA(emoji)+'</div>':'')
       +'<div class="pinvtitle">'+escA(avisTxt(a,'tit'))+'</div>'
-      +'<p class="pinvtext">'+escA(avisTxt(a,'txt'))+'</p>'
+      +'<p class="pinvtext">'+escA(avisTxt(a,'txt')).replace(/\n/g,'<br>')+'</p>'
       +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
     avisObert=a;
     const b=ov.querySelector('[data-x="ves"]');
@@ -2629,7 +2629,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const emoji=a.emoji||g.ic||'', btn=avisTxt(a,'btn');
     const ov=obrePopup('javis',(emoji?'<div class="pinvemoji" aria-hidden="true">'+escA(emoji)+'</div>':'')
       +'<div class="pinvtitle">'+escA(avisTxt(a,'tit'))+'</div>'
-      +'<p class="pinvtext">'+escA(avisTxt(a,'txt'))+'</p>'
+      +'<p class="pinvtext">'+escA(avisTxt(a,'txt')).replace(/\n/g,'<br>')+'</p>'
       +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
     avisObert=a;
     const b=ov.querySelector('[data-x="ves"]');
