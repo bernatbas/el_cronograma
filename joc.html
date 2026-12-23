@@ -342,6 +342,22 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
      .cta de cada joc i del landscape no els toquen. */
   .endbtns{display:flex;justify-content:center;gap:8px;flex-wrap:nowrap;max-width:100%;margin:0 auto;}
   /* Barra de joc (navJocHTML): nom · marcador. El nom cedeix (…) abans que res. */
+  /* ===== Caça (metajoc, 23/12/2026): barra de troballes sota la topbar. Veure ESTRATEGIA_JOC.md, «Caça». ===== */
+  .cacabar{flex:0 0 auto;display:flex;justify-content:center;padding:8px 12px 0;position:relative;z-index:15;}
+  .cacamsg{position:absolute;top:calc(100% + 6px);left:50%;transform:translate(-50%,-4px);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
+    padding:7px 14px;border-radius:var(--r-pill);background:var(--text);color:var(--canvas);font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;}
+  .cacamsg.on{opacity:1;transform:translate(-50%,0);}
+  .cacain{display:flex;gap:6px;padding:5px 12px;border-radius:var(--r-pill);background:var(--soft);border:1px solid var(--border);}
+  .cslot{font-size:22px;line-height:1;width:28px;text-align:center;filter:grayscale(1) brightness(0);opacity:.18;transition:filter .5s,opacity .5s;}
+  .cslot.ple{filter:none;opacity:1;}
+  .cslot.nou{animation:cacapop 1.1s cubic-bezier(.2,1.6,.4,1);}
+  @keyframes cacapop{0%{transform:scale(.4) rotate(-12deg);}45%{transform:scale(1.7) rotate(8deg);}100%{transform:scale(1) rotate(0);}}
+  .cacaflash{animation:cacaflash 1.4s ease-out;}
+  @keyframes cacaflash{0%{box-shadow:0 0 0 0 rgba(224,176,96,.9);}100%{box-shadow:0 0 0 16px rgba(224,176,96,0);}}
+  .jcaca .pinvemoji{font-size:44px;}
+  @media (max-height:560px){ .cacabar{padding-top:4px;} .cacain{padding:3px 10px;} .cslot{font-size:18px;width:24px;} }
+  @media (prefers-color-scheme:dark){ .cslot{filter:grayscale(1) brightness(0) invert(1);} .cslot.ple{filter:none;} }
+  @media (prefers-reduced-motion:reduce){ .cslot.nou,.cacaflash{animation:none;} }
   .gamenav{flex:0 0 auto;width:100%;max-width:720px;margin:0 auto;padding:14px 18px 0;box-sizing:border-box;}
   .gamenav[hidden]{display:none;}
   body.enjoc main{padding-top:12px;}   /* la barra ja fa d'aire a dalt */
@@ -1233,6 +1249,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     </div>
   </div>
 </header>
+<div class="cacabar" id="cacabar" hidden></div>
 <div class="gamenav" id="gamenav" hidden></div>
 <main id="app"></main>
 <nav class="gmenu" id="gmenu" hidden></nav>
@@ -1348,6 +1365,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       d_bingo:'Omple el cartró: posa cada personatge a la casella on encaixa.',
       bin_skip:'Passa',
       bin_wild:'Comodí',
+      caca_aria:'Troballes: {n} de {total}',
       bin_wild_t:'Comodí: posa aquest personatge a totes les caselles on encaixa (un cop per partida)',
       bin_left_aria:'Personatges que queden',
       bin_left: v => v.n===1?'en queda 1':'en queden '+v.n,
@@ -1580,6 +1598,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       d_bingo:'Completa el cartón: pon cada personaje en la casilla donde encaja.',
       bin_skip:'Pasa',
       bin_wild:'Comodín',
+      caca_aria:'Hallazgos: {n} de {total}',
       bin_wild_t:'Comodín: pone este personaje en todas las casillas donde encaja (una vez por partida)',
       bin_left_aria:'Personajes que quedan',
       bin_left: v => v.n===1?'queda 1':'quedan '+v.n,
@@ -1809,6 +1828,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       d_bingo:'Fill the card: put each person in the square where they fit.',
       bin_skip:'Skip',
       bin_wild:'Wildcard',
+      caca_aria:'Found: {n} of {total}',
       bin_wild_t:'Wildcard: puts this person in every square they fit (once per game)',
       bin_left_aria:'People left',
       bin_left: v => v.n+' left',
@@ -2572,6 +2592,75 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // es menjaria els clics.
   const AVIS_FORCA=(location.search.match(/[?&]avis=([a-z0-9-]+)/)||[])[1]||null;
   let avisObert=null;   // l'avís que hi ha a la pantalla ara mateix
+  // ===== CAÇA (metajoc, 23/12/2026) — veure ESTRATEGIA_JOC.md, «Caça» =====
+  // LIVEOPS.caca = [{id, des, fins, emoji, n, q:[QIDs], trobat/_es/_en, tit/txt/btn(+_es/_en)}]. Un dia de caça, sota la
+  // topbar hi ha `n` siluetes de l'emoji. Cada persona de `q` que SURT A LA VISTA en qualsevol joc (carta girada, parella,
+  // Memory destapat, el del Bingo, el Personatge del dia) n'omple una. En arribar a `n`, popup de celebració (tit/txt/btn).
+  // Les persones s'amaguen fixant-les als jocs (gent fixada de liveops.js): la caça només diu QUINS QIDs compten.
+  // Cada joc marca les seves persones amb data-q="<QID>"; aquí es mira què hi ha visible (MutationObserver sobre #app).
+  // Es desa a hb_caca_<id> ({t:[QIDs trobats], fi:celebrat}). En mode prova (?dia) va a memòria, com tot.
+  let CACA=null, cacaEst=null, cacaRaf=0, cacaMsgT=0;
+  function cacaActiva(){
+    if(navigator.webdriver) return null;   // els tests no han de topar amb la barra ni amb els popups
+    const L=(typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.caca)||[], avui=todayStr();
+    return L.find(function(c){ return c&&c.id&&c.des&&c.fins&&avui>=c.des&&avui<=c.fins&&c.q&&c.q.length; })||null;
+  }
+  function cacaN(){ return CACA.n||5; }
+  function cacaInicia(){
+    const bar=document.getElementById('cacabar'); CACA=cacaActiva();
+    if(!CACA||!bar){ if(bar) bar.hidden=true; return; }
+    const s=readLS('hb_caca_'+CACA.id); cacaEst=(s&&Array.isArray(s.t))?s:{t:[],fi:false};
+    cacaPinta(-1); bar.hidden=false;
+    new MutationObserver(cacaProgrMira).observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
+    window.addEventListener('resize',cacaProgrMira);
+    cacaProgrMira();
+  }
+  function cacaPinta(nova){
+    const n=cacaN(), k=Math.min(cacaEst.t.length,n); let h='';
+    for(let i=0;i<n;i++) h+='<span class="cslot'+(i<k?' ple':'')+(i===nova?' nou':'')+'" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span>';
+    document.getElementById('cacabar').innerHTML='<div class="cacain" role="img" aria-label="'+escA(t('caca_aria',{n:k,total:n}))+'">'+h+'</div><div class="cacamsg" role="status"></div>';
+  }
+  function cacaProgrMira(){ if(cacaRaf) return; cacaRaf=requestAnimationFrame(function(){ cacaRaf=0; cacaMira(); }); }
+  // Visible = a la pantalla i de cara: ni del revés (.dors), ni una carta del Memory sense girar, ni a mida zero.
+  function cacaVisible(e){
+    if(e.closest('.dors')) return false;
+    const mc=e.closest('.mem-card'); if(mc&&!mc.classList.contains('flipped')&&!mc.classList.contains('matched')) return false;
+    const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false;
+    return r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;
+  }
+  function cacaMira(){
+    if(!CACA) return;
+    document.querySelectorAll('#app [data-q]').forEach(function(e){
+      const q=e.getAttribute('data-q');
+      if(!q||CACA.q.indexOf(q)<0||cacaEst.t.indexOf(q)>=0||!cacaVisible(e)) return;
+      cacaTroba(q,e);
+    });
+  }
+  function cacaNom(e){
+    const x=e.querySelector('.nm,.onm,.pname,.mem-name'); if(x) return x.textContent.trim();
+    const im=e.querySelector('img[alt]'); return im?im.alt:'';
+  }
+  function cacaTroba(q,e){
+    cacaEst.t.push(q); writeLS('hb_caca_'+CACA.id,cacaEst);
+    const k=cacaEst.t.length, n=cacaN();
+    clearTimeout(cacaMsgT); cacaPinta(k<=n?k-1:-1);
+    e.classList.add('cacaflash'); setTimeout(function(){ e.classList.remove('cacaflash'); },1500);
+    const msg=avisTxt(CACA,'trobat'), m=document.querySelector('#cacabar .cacamsg');   // el missatge, sota la barra (el toast quedava sota els botons dels jocs)
+    if(msg&&m){ m.textContent=msg.replace('{nom}',cacaNom(e)); requestAnimationFrame(function(){ m.classList.add('on'); }); cacaMsgT=setTimeout(function(){ m.classList.remove('on'); },2600); }
+    track('caca_trobat',{caca:CACA.id,qid:q,n:k});
+    if(k>=n&&!cacaEst.fi){ cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600); }
+  }
+  // La celebració espera que no hi hagi cap altre popup (el resultat d'un joc, un avís…).
+  function cacaCelebra(){
+    if(document.querySelector('.jpop')) return setTimeout(cacaCelebra,600);
+    const tit=avisTxt(CACA,'tit'), txt=avisTxt(CACA,'txt'), btn=avisTxt(CACA,'btn'); if(!tit&&!txt) return;
+    track('caca_completa',{caca:CACA.id});
+    const ov=obrePopup('jcaca','<div class="pinvemoji" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</div>'
+      +(tit?'<div class="pinvtitle">'+escA(tit)+'</div>':'')
+      +(txt?'<p class="pinvtext">'+escA(txt).replace(/\n/g,'<br>')+'</p>':'')
+      +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
+    const b=ov.querySelector('[data-x="ves"]'); if(b) b.addEventListener('click',tancaPopup);
+  }
   function avisos(){ return (typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.avisos)||[]; }
   let AVIS_PROVA=null;  // l'avís forçat amb ?avis=
   // El text ve de liveops.js (l'escriu el dashboard): s'escapa sencer, no porta HTML.
@@ -2867,7 +2956,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const yrInner = opts.reveal ? fmtYear(it.year) : '<span class="q">?</span>';
       const yrCls = 'yr'+(opts.flip?' reveal':'');
       const nmAttr = ' data-desc="1" role="button" tabindex="0"';   // sempre: sense descripció, el globus ho diu
-      return `<div class="${cls}">${meta(it)}<div class="nm"${nmAttr}>${it.name}</div><div class="${yrCls}">${yrInner}</div></div>`;
+      const qAttr = it.wd ? ` data-q="${it.wd}"` : '';   // caça (metajoc)
+      return `<div class="${cls}"${qAttr}>${meta(it)}<div class="nm"${nmAttr}>${it.name}</div><div class="${yrCls}">${yrInner}</div></div>`;
     }
 
     // El globus de la pista (obreDesc, tapaAnys…) és COMÚ als jocs: viu abans de buildPool.
@@ -3477,7 +3567,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function renderPerson(p){
       track('personatge_dia_descobert',{});
       root.innerHTML='';
-      const w=el('div','pwrap'), card=el('div','pcard');
+      const w=el('div','pwrap'), card=el('div','pcard'); if(p.qid) card.setAttribute('data-q',p.qid);   // caça (metajoc)
       if(p.img){ const im=el('img','pimg'); im.src=p.img; im.alt=p.name; im.addEventListener('error',function(){ const ph=el('div','pimg ph','👤'); if(im.parentNode) im.parentNode.replaceChild(ph,im); }); card.appendChild(im); }
       else { card.appendChild(el('div','pimg ph','👤')); }
       const body=el('div','pbody');
@@ -3633,7 +3723,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function isSorted(o){ for(let i=1;i<o.length;i++){ if(o[i].year<=o[i-1].year) return false; } return true; }
     // Meta nomes per a persones (naixement/mort); els esdeveniments no porten cap etiqueta.
     function meta(it){ if(it.kind==='event') return ''; return it.anchor==='naix'?t('meta_birth'):t('meta_death'); }
-    function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm" data-desc="1">'+(it.curt||it.name)+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
+    function rowHTML(it){ const m=meta(it); const metaHTML=m?'<div class="ometa">'+m+'</div>':''; return '<div class="orditem" data-key="'+it.key+'"'+(it.wd?' data-q="'+it.wd+'"':'')+'><span class="ogrip" aria-hidden="true">⠿</span><div class="omain">'+metaHTML+'<div class="onm" data-desc="1">'+(it.curt||it.name)+'</div></div><div class="oyr"><span class="q">?</span></div></div>'; }
 
     function render(){
       root.innerHTML='<div class="ordwrap"><div class="ordbar"><span>'+t('oldest')+'</span></div><div class="ordlist"></div><div class="ordbar ordbot"><span>'+t('newest')+'</span></div><div class="ordfoot"><button class="cta" id="ordsubmit">'+t('ord_submit')+'</button></div></div>';
@@ -3971,7 +4061,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const front=isName
           ?'<div class="mem-name"><span>'+esc(p.name)+'</span></div>'
           :'<img class="mem-img" src="'+esc(p.img)+'" alt="'+esc(p.name)+'">';
-        return '<div class="mem-card'+(isMatched?' matched':'')+(isFlipped?' flipped':'')+'" data-idx="'+gridIdx+'" data-person="'+personIdx+'">'
+        return '<div class="mem-card'+(isMatched?' matched':'')+(isFlipped?' flipped':'')+'" data-idx="'+gridIdx+'" data-person="'+personIdx+'"'+(p.qid?' data-q="'+p.qid+'"':'')+'>'
           +'<div class="mem-inner">'
           +'<div class="mem-face mem-back"><div class="mem-back-icon">🏛</div></div>'
           +'<div class="mem-face mem-front">'+front+'</div>'
@@ -4536,7 +4626,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function card(b, reveal, flash, ysz, dors){
       const yr=reveal?yearsLabel(b):'<span class="q">?</span>';
       const cls='itemcard con'+(flash?(' '+flash):'')+(dors?' dors':'');
-      return '<div class="'+cls+'"><div class="nm" data-desc="1" role="button" tabindex="0" data-u="'+b.uid+'">'+(b.curt||b.name)+'</div><div class="yr'+(reveal?' reveal':'')+(ysz||'')+'">'+yr+'</div></div>';
+      const qq=b.crono&&b.crono.qid;   // caça (metajoc)
+      return '<div class="'+cls+'"'+(qq?' data-q="'+qq+'"':'')+'><div class="nm" data-desc="1" role="button" tabindex="0" data-u="'+b.uid+'">'+(b.curt||b.name)+'</div><div class="yr'+(reveal?' reveal':'')+(ysz||'')+'">'+yr+'</div></div>';
     }
     // Pista (01/12/2026): tocar el nom obre el globus comú (obreDesc), com a l'«Abans o després?» i l'«Ordena»:
     // resum de la Viquipèdia per a les persones, amb anys i segles tapats mentre la resposta és «?».
@@ -5060,7 +5151,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const ICO_SALTA='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 2.5v11l8-5.5z" fill="currentColor"/><rect x="12" y="2.5" width="2" height="11" rx=".6" fill="currentColor"/></svg>';
     function headHTML(cur){
       return '<div class="binhead">'
-        +'<div class="binwho"><div class="binnmw"><span class="binnw"><span class="binn" aria-label="'+t('bin_left_aria')+'">'+queden()+'</span></span>'
+        +'<div class="binwho"'+(cur.p.wd?' data-q="'+cur.p.wd+'"':'')+'><div class="binnmw"><span class="binnw"><span class="binn" aria-label="'+t('bin_left_aria')+'">'+queden()+'</span></span>'
           +'<div class="nm" data-desc="1" role="button" tabindex="0">'+esc(cur.p.curt||cur.p.name)+'</div></div>'
           +'<button class="endbtn clar binwild" type="button" title="'+t('bin_wild_t')+'"'+(wild?'':' disabled')+'>🃏 '+t('bin_wild')+'</button></div>'
         +'<div class="binskipw"><button class="binskip" type="button">'+t('bin_skip')+ICO_SALTA+'</button>'
@@ -5359,6 +5450,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     renderMenu();
   }
 
+  cacaInicia();   // caça (metajoc): la barra, si avui n'hi ha (abans del router: el primer joc ja es mira)
   window.addEventListener('hashchange',router);
   applyI18nStatic();
   router();

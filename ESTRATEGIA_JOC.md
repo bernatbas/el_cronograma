@@ -1372,3 +1372,45 @@ Fora del pool: qui no té Q-id. El Bingo és de personatges: no hi ha esdevenime
 2. **Caselles que es trepitgen** («Va néixer al segle XX» i «Coincideix amb Einstein» són gairebé la mateixa): el
    generador no les posa juntes al mateix cartró (`overlap`, `maxFam`).
 3. **Edat**: les persones amb data dubtosa queden fora de les caselles d'edat. Hi ha prou gent igualment.
+
+## Caça: metajoc d'amagar persones pels jocs (23/12/2026)
+
+Un dia (o uns dies) de caça, sota la topbar dels jocs surt una barra amb `n` siluetes d'un emoji (🎄 per Nadal). Hi ha
+unes quantes persones amagades pels jocs; cada cop que en **veus** una, s'omple una silueta. En arribar a `n`, popup de
+celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha (pot haver-n'hi més que caselles: per Nadal
+2026, 7 amagades per a 5 caselles). Primera: **25/12/2026, «els Nadal»** (gent que es diu Nadal en diferents idiomes).
+
+### Com es munta una caça (la recepta)
+
+1. **Tria les persones** (QIDs de Wikidata, amb dates fiables si han d'anar a jocs cronològics).
+2. **Amaga-les** fixant-les als jocs del dia com qualsevol gent fixada (dashboard, pestanya «Contingut»). La caça NO
+   amaga res: només diu quins QIDs compten. Per fer-ho difícil: a l'Abans o després amb `pos` alta (veure «pos» a
+   `liveops.js`), al Memory (s'ha de girar la carta), al Bingo (surt només quan te'l canten).
+3. **Configura-la** a `liveops.js`, a `LIVEOPS.caca` (a baix de tot, FORA del bloc `const LIVEOPS={…}`: el dashboard
+   reescriu aquell bloc sencer i se la menjaria). S'edita a mà:
+   ```js
+   LIVEOPS.caca=[
+     {id:'nadal-2026', des:'2026-12-25', fins:'2026-12-25', emoji:'🎄', n:5, q:['Q10132', …],
+      trobat:'🎄 Has trobat {nom}!', trobat_es:'…', trobat_en:'…',
+      tit:'…', txt:'…', btn:'…', tit_es:'…', …},
+   ];
+   ```
+   `trobat` = el missatge en trobar-ne un (`{nom}` = qui), `tit/txt/btn` = la celebració. Sense text en un idioma, en
+   aquell idioma no surt (com els avisos). Els textos són d'en Bernat.
+4. **Explica-ho** amb un avís a la portada dels jocs (dashboard, Avisos), aquell dia.
+5. **Prova-ho** en local amb `?dia=AAAA-MM-DD` (mode prova: res es desa al navegador).
+
+### Com funciona (joc.html, bloc «CAÇA»)
+
+- `cacaInicia()` (abans del router): si avui hi ha caça, pinta la barra (`#cacabar`) i engega un `MutationObserver`
+  sobre `#app`. A cada canvi, `cacaMira()` busca els elements `[data-q]` **visibles**: ni dins d'una carta del revés
+  (`.dors`), ni una carta del Memory sense girar, ni a mida zero, i dins la pantalla.
+- **Cada joc marca les persones amb `data-q="<QID>"`**: les cartes de l'Abans o després (`it.wd`), les files de l'Ordena,
+  les cartes del Contemporanis (`crono.qid`), les cartes del Memory (`p.qid`), la persona del Bingo (`.binwho`) i la fitxa
+  del Personatge del dia. **Un joc nou ha de posar `data-q` a les persones que pinta**, i ja entra a les caces.
+- En trobar-ne una: la silueta s'omple amb una animació, la carta fa un flaix, i el missatge `trobat` surt sota la barra.
+  Es desa a `hb_caca_<id>` (`{t:[QIDs], fi:celebrat}`). La celebració espera que no hi hagi cap altre popup obert.
+- **GA4**: `caca_trobat` `{caca, qid, n}` i `caca_completa` `{caca}`. Per desglossar-los, cal donar d'alta `caca`,
+  `qid` i `n` com a dimensions personalitzades (no són retroactives).
+- Amb `navigator.webdriver` (tests) no hi ha caça: la barra canviaria el layout dels tests.
+- Els dies de caça la barra suma ~44px d'alçada: decidit que aquells dies l'scroll no importa.

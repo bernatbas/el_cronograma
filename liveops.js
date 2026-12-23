@@ -77,3 +77,11 @@ const LIVEOPS={
     {id:'prenadal-2026-pdd',des:'2026-12-24',fins:'2026-12-24',emoji:'🎬',joc:'personatgedia',tit:'Adéu, Clint',txt:'No és nadalenc, però aquesta setmana ens ha deixat Clint Eastwood i avui li volíem guardar el seu espai.',btn:'Descobreix',tit_es:'Adiós, Clint',txt_es:'No es navideño, pero esta semana nos ha dejado Clint Eastwood y hoy queríamos guardarle su espacio.',btn_es:'Descubre',tit_en:'Goodbye, Clint',txt_en:'It’s not Christmassy, but Clint Eastwood passed away this week and today we wanted to save him a spot.',btn_en:'Discover'},
   ]
 };
+
+// ===== CAÇA (metajoc, 23/12/2026) =====
+// Fora del bloc de dalt A POSTA: el dashboard reescriu `const LIVEOPS={…}` sencer i se la menjaria. S'edita a mà.
+// Com muntar-ne una: ESTRATEGIA_JOC.md, «Caça». Camps: id, des, fins (AAAA-MM-DD), emoji, n (caselles de la barra),
+// q (QIDs que compten: s'amaguen fixant-los als jocs com qualsevol gent fixada), trobat (missatge, {nom} = qui),
+// tit / txt / btn (popup de celebració en arribar a n). Textos amb germans _es i _en.
+LIVEOPS.caca=[
+];
