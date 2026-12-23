@@ -214,6 +214,9 @@ section{margin-bottom:26px;scroll-margin-top:66px}
 .pdres b{font-size:13px}
 .pdres .q{font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:auto;flex:0 0 auto}
 .pdres .yr{color:var(--text2);font-variant-numeric:tabular-nums}
+.avconf{margin-top:9px;font-size:12.5px;line-height:1.45;padding:9px 11px;border-radius:6px;background:var(--warn-bg);color:var(--text);border-left:3px solid var(--warn)}
+.avconf b{font-weight:600}
+.avconfb{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .pdmsg{margin-top:9px;font-size:12.5px;line-height:1.4;padding:7px 10px;border-radius:6px;background:var(--bad-bg);color:var(--bad);border-left:3px solid var(--bad)}
 .rows .row.stale{opacity:.55;cursor:default}
 /* Contemporanis: fins a 10 fixats per dia (liveops fase 3) i el diagnòstic que fa el mateix joc */
@@ -719,6 +722,14 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
         </div>
       </fieldset>
           <div class="pdmsg" id="avmsg" hidden></div>
+          <div class="avconf" id="avconf" hidden>
+            <div id="avconftxt"></div>
+            <div class="avconfb">
+              <button class="btn" id="avconfsegueix">Segueix editant</button>
+              <button class="btn primary" id="avconfsobre">Sobreescriu</button>
+              <button class="btn" id="avconfdescarta">Descarta aquest</button>
+            </div>
+          </div>
           <div class="pdactions">
             <button class="btn primary" id="avdesa">Desa i committeja</button>
             <span class="avprev" id="avprev" hidden>Previsualitza: <a href="#" data-l="ca">CA</a> · <a href="#" data-l="es">ES</a> · <a href="#" data-l="en">EN</a></span>
@@ -1424,11 +1435,47 @@ function avOmple(a){
   el("avtitol").textContent = a ? "Avís «"+a.id+"»" : "Avís nou";
   el("avdel").hidden = !a; el("avprev").hidden = !a; avJocSync();
   el("avdesa").textContent = a ? "Desa els canvis" : "Desa i committeja";
-  avMsg(""); renderAvisos(); renderAvDies(); renderConCal();
+  avMsg(""); avConfAmaga(); renderAvisos(); renderAvDies(); renderConCal();
 }
+/* Conflicte (23/12/2026): un altre avís al mateix lloc («On surt»), amb dates i regió que se solapen. Al joc només
+   en surt UN (el primer de la llista), així que desar-ne un segon sol ser un error: abans de desar es pregunta. */
+function avRegs(r){ return r ? String(r).split(",") : null; }   // null = tothom
+function avConflictes(d){
+  const rd = avRegs(d.regio);
+  return AVISOS.filter(function(a){
+    if(a.id === d.id || (a.joc || "") !== (d.joc || "")) return false;
+    if(!(d.des <= a.fins && a.des <= d.fins)) return false;
+    const ra = avRegs(a.regio);
+    return !rd || !ra || rd.some(function(x){ return ra.indexOf(x) >= 0; });
+  });
+}
+function avConfAmaga(){ el("avconf").hidden = true; }
+let AV_CONF_PENDENT = null;
 async function avDesa(){
   const d = {};
   AV_IDS.forEach(function(id){ d[id.replace(/^av/, "").replace(/^reg$/, "regio")] = el(id).value.trim(); });
+  const cf = d.des && d.fins ? avConflictes(d) : [];
+  if(cf.length){
+    const lloc = d.joc ? "dins de «" + (el("avjoc").selectedOptions[0] || {}).textContent.replace(/^Dins (de |del |d')/, "") + "»" : "a la portada dels jocs";
+    el("avconftxt").innerHTML = "⚠️ Ja hi ha " + (cf.length > 1 ? cf.length + " avisos" : "un avís") + " " + esc(lloc) + " aquests dies: "
+      + cf.map(function(a){ return "<b>«" + esc(a.tit || a.tit_es || a.tit_en || a.id) + "»</b> (" + esc(dmy(a.des).slice(0,5) + (a.fins !== a.des ? "–" + dmy(a.fins).slice(0,5) : "")) + ")"; }).join(", ")
+      + ". Al joc només en sortiria un.";
+    AV_CONF_PENDENT = {d: d, ids: cf.map(function(a){ return a.id; })};
+    avMsg(""); el("avconf").hidden = false; return;
+  }
+  return avDesaAra(d);
+}
+async function avSobreescriu(){
+  const p = AV_CONF_PENDENT; if(!p) return; AV_CONF_PENDENT = null; avConfAmaga();
+  for(const id of p.ids){
+    try{
+      const r = await fetch("/api/avisos/del", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({id: id})});
+      const j = await r.json(); if(!j.ok){ avMsg(j.msg); return; }
+    } catch(e){ avMsg("No s'ha pogut connectar al servidor."); return; }
+  }
+  return avDesaAra(p.d);
+}
+async function avDesaAra(d){
   const btn = el("avdesa"), label = btn.textContent;
   btn.disabled = true; btn.textContent = "Escrivint…";
   try{
@@ -1976,6 +2023,12 @@ el("avdies").addEventListener("click", function(e){
 });
 el("avnou").addEventListener("click", function(){ avOmple(null); el("avid").focus(); });
 el("avdesa").addEventListener("click", avDesa);
+el("avconfsegueix").addEventListener("click", function(){ AV_CONF_PENDENT = null; avConfAmaga(); });
+el("avconfsobre").addEventListener("click", avSobreescriu);
+el("avconfdescarta").addEventListener("click", function(){   // torna a com estava desat (o buida, si era nou)
+  AV_CONF_PENDENT = null; avConfAmaga();
+  avOmple(AV_SEL ? AVISOS.find(function(a){ return a.id === AV_SEL; }) || null : null);
+});
 el("avdel").addEventListener("click", avElimina);
 el("avlist").addEventListener("click", function(e){
   const row = e.target.closest(".row"); if(!row) return;
@@ -1992,12 +2045,16 @@ el("avprev").addEventListener("click", function(e){
 function avJocSync(){ const j = !!el("avjoc").value; el("avdesti").disabled = j; if(j) el("avdesti").value = ""; }
 // Dins d'un joc el botó és obligatori i gairebé sempre diu el mateix: s'omple sol (es pot canviar). Si tornes a la
 // portada, es treu si encara és el de per defecte (a la portada, sense destí, no hi ha botó).
+// Al Personatge del dia no s'hi juga: «Descobreix», com l'etiqueta de la seva targeta a la portada dels jocs.
 const AV_BTN_DEF = {avbtn:"Juga", avbtn_es:"Juega", avbtn_en:"Play"};
+const AV_BTN_PDD = {avbtn:"Descobreix", avbtn_es:"Descubre", avbtn_en:"Discover"};
 el("avjoc").addEventListener("change", function(){
   avJocSync();
+  const j = el("avjoc").value, def = j === "personatgedia" ? AV_BTN_PDD : AV_BTN_DEF;
   Object.keys(AV_BTN_DEF).forEach(function(id){
-    if(el("avjoc").value){ if(!el(id).value.trim()) el(id).value = AV_BTN_DEF[id]; }
-    else if(el(id).value.trim() === AV_BTN_DEF[id]) el(id).value = "";
+    const v = el(id).value.trim(), eraDef = !v || v === AV_BTN_DEF[id] || v === AV_BTN_PDD[id];
+    if(j){ if(eraDef) el(id).value = def[id]; }
+    else if(eraDef) el(id).value = "";
   });
 });
 

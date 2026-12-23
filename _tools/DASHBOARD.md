@@ -292,6 +292,9 @@ per `id`; l'id no es canvia un cop desat, que és com el joc recorda qui ja l'ha
   joc fins que l'has jugat, el botó només el tanca i «El botó porta a» es desactiva. Previsualitza l'obre dins del joc.
 - **Salts de línia** al text (23/12/2026): es desen com a `\n` i el joc els pinta com a `<br>` (el títol, d'una línia).
   Dins d'un joc, el botó s'omple sol amb «Juga» / «Juega» / «Play» (es pot canviar).
+- **Conflicte** (23/12/2026): si ja hi ha un altre avís al mateix lloc («On surt»), amb dates i regió que se solapen,
+  abans de desar surt un avís amb «Segueix editant / Sobreescriu (esborra l'altre) / Descarta aquest». Al joc només
+  en surt un. Botó per defecte al Personatge del dia: «Descobreix / Descubre / Discover».
 - `avis_set()` ho valida tot (id, dates, regió, destí, títol+text per idioma, botó si porta a algun lloc, llargades)
   i guarda el text pla per `_js_str()`; el joc l'escapa sencer.
 - **Previsualitza** (CA · ES · EN) obre `/web/joc.html?avis=<id>&lang=xx`: el dashboard serveix el web **tal com
