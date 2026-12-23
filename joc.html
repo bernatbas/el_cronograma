@@ -2580,7 +2580,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // AVÍS DINS D'UN JOC (23/12/2026): amb `joc`, l'avís no surt a la portada sinó en ENTRAR en aquell joc (avisJoc), i
   // cada cop que l'obres aquell dia fins que l'hagis jugat (doneToday): no es marca com a vist. El botó només el tanca.
   // `ctx` = l'id del joc on acabes d'entrar, o res (portada / resultat): cada avís només surt al seu lloc.
-  function avisToca(ctx){
+  // jugat: si s'havia jugat ABANS d'entrar (el router ho mira abans de muntar). Cal passar-l'hi: el Personatge del dia
+  // compta com a jugat només d'obrir-lo, i als 300ms de l'avís ja diria que sí (23/12/2026).
+  function avisToca(ctx,jugat){
     const L=avisos();
     if(AVIS_FORCA){ AVIS_PROVA=L.find(function(a){ return a&&a.id===AVIS_FORCA; })||null;
       return AVIS_PROVA&&(AVIS_PROVA.joc||'')===(ctx||'')?AVIS_PROVA:null; }
@@ -2592,7 +2594,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(avui<a.des||avui>a.fins) continue;
       if(a.regio&&(!reg||String(a.regio).split(',').indexOf(reg)<0)) continue;
       if(!avisTxt(a,'tit')||!avisTxt(a,'txt')) continue;
-      if(a.joc?doneToday(a.joc):readLS('hb_avis_'+a.id)) continue;
+      if(a.joc?(jugat!=null?jugat:doneToday(a.joc)):readLS('hb_avis_'+a.id)) continue;
       return a;
     }
     return null;
@@ -2624,7 +2626,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // `jugat` es mira ABANS de muntar el joc: el Personatge del dia es dona per fet només d'obrir-lo.
   function avisJoc(id,jugat){
     if(jugat&&!AVIS_FORCA) return;
-    const a=avisToca(id); if(!a) return;
+    const a=avisToca(id,!!jugat); if(!a) return;
     const g=GAMES.find(function(x){ return x.id===id; })||{};
     const emoji=a.emoji||g.ic||'', btn=avisTxt(a,'btn');
     const ov=obrePopup('javis',(emoji?'<div class="pinvemoji" aria-hidden="true">'+escA(emoji)+'</div>':'')
