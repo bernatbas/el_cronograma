@@ -1384,8 +1384,10 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 
 1. **Tria les persones** (QIDs de Wikidata, amb dates fiables si han d'anar a jocs cronològics).
 2. **Amaga-les** fixant-les als jocs del dia com qualsevol gent fixada (dashboard, pestanya «Contingut»). La caça NO
-   amaga res: només diu quins QIDs compten. Per fer-ho difícil: a l'Abans o després amb `pos` alta (veure «pos» a
-   `liveops.js`), al Memory (s'ha de girar la carta), al Bingo (surt només quan te'l canten).
+   amaga res: només diu quins QIDs compten. Per fer-ho difícil: `pos:N` (la carta N) a l'Abans o després i al Bingo
+   (sense `pos`, el Bingo els canta PRIMERS i l'Abans o després els posa a les primeres cartes), o al Memory (s'ha de
+   girar la carta). `pos` s'escriu a mà a `liveops.js` (el dashboard el conserva, però no el deixa editar).
+   Fàcils: Personatge del dia i Ordena (es veuen d'entrada). Comptar quants en dona jugar «normal»: que no arribin a `n`.
 3. **Configura-la** a `liveops.js`, a `LIVEOPS.caca` (a baix de tot, FORA del bloc `const LIVEOPS={…}`: el dashboard
    reescriu aquell bloc sencer i se la menjaria). S'edita a mà:
    ```js

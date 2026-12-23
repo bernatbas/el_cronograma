@@ -1445,7 +1445,7 @@ def con_pinned_set(d):
     if len(dia) >= FIX_MAX[joc]:
         return False, "El %s%s ja en té %d, el màxim per a «%s»" % (ds, _lo_nom_regio(reg), FIX_MAX[joc], FIX_NOM[joc])
     entries.append({"date": ds, "regio": reg, "qid": qid, "name": r.get("name") or qid,
-                    "pos": int(d.get("pos") or 0) if joc == "ad" else 0,
+                    "pos": int(d.get("pos") or 0) if joc in ("ad", "bin") else 0,
                     "by": r["birth"], "dy": r.get("death"),
                     "approx": r.get("approx") or "", "approx_on": r.get("approx_on") or "",
                     "tags": r.get("tags") or [], "desc": r.get("desc") or "",

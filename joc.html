@@ -5045,6 +5045,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         const enBaralla=fixE.filter(function(ei){ return ordreBaralla.indexOf(ei)>=0; });
         if(!enBaralla.length&&fixE.length) continue;
         ordreBaralla=enBaralla.concat(ordreBaralla.filter(function(ei){ return enBaralla.indexOf(ei)<0; }));
+        // Un fixat amb `pos` (liveops.js) va a la carta N en comptes del principi (23/12/2026, la caça de Nadal: amagar-lo
+        // més avall). Només canvia l'ordre: la solució (sol) es recalcula a sota amb indexOf.
+        const ambPos=[];   // primer es treuen tots, i després es posen de la carta més baixa a la més alta (si no, es desplacen)
+        enBaralla.forEach(function(ei){
+          const pp=E[ei].p, qd=pp.wd||String(pp.id||'').replace(/^pin_/,''), q=fx.find(function(x){ return x.qid===qd; });
+          if(q&&q.pos>1){ ambPos.push({ei:ei,pos:q.pos}); ordreBaralla.splice(ordreBaralla.indexOf(ei),1); }
+        });
+        ambPos.sort(function(a,b){ return a.pos-b.pos; }).forEach(function(x){ ordreBaralla.splice(Math.min(x.pos-1,ordreBaralla.length),0,x.ei); });
         const nSol=fixE.filter(function(ei){ return enSol.has(ei); }).length;
         const nota=enBaralla.length*100+nSol;
         if(!millor||nota>millor.nota){
