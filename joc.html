@@ -350,6 +350,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     border:1px solid rgba(224,176,96,.7);box-shadow:0 8px 26px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;cursor:pointer;}
   .cacamsg.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
   .cacamsg .cme{font-size:28px;line-height:1;flex:0 0 auto;}
+  .cacamsg{padding-right:34px;}
+  .cacamsg .cmx{position:absolute;top:4px;right:4px;background:none;border:none;font-size:15px;line-height:1;color:var(--text2);cursor:pointer;padding:6px;border-radius:6px;}
+  .cacamsg .cmx:hover{background:var(--surface);color:var(--text);}
   .cacamsg .cmt{font-size:11.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;}
   .cacamsg .cmn{font-family:'Oswald','Roboto Condensed','Arial Narrow',sans-serif;font-size:19px;font-weight:600;line-height:1.15;}
   .cacamsg .cmd{font-size:13px;line-height:1.35;color:var(--text2);margin-top:1px;}
@@ -2696,7 +2699,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     nom=nom||(pb&&(pb.curt||pb.name))||'';
     const et=(avisTxt(CACA,'trobat')||'').replace('{nom}',nom), dm=avisTxt(CACA,'desc')||{}, ds=dm[q]||(pb&&pb.desc)||'';
     m.innerHTML='<span class="cme" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span><div>'+(et?'<div class="cmt">'+escA(et)+'</div>':'')
-      +'<div class="cmn">'+escA(nom)+'</div>'+(ds?'<div class="cmd">'+escA(ds)+'</div>':'')+'</div>';
+      +'<div class="cmn">'+escA(nom)+'</div>'+(ds?'<div class="cmd">'+escA(ds)+'</div>':'')+'</div>'
+      +'<button type="button" class="cmx" aria-label="'+escA(t('close'))+'">✕</button>';
     const bar=document.getElementById('cacabar'), amaga=function(){ m.classList.remove('on'); setTimeout(function(){ if(!m.classList.contains('on')) bar.classList.remove('amunt'); },350); };
     m.onclick=function(){ clearTimeout(cacaMsgT); amaga(); };
     bar.classList.add('amunt'); requestAnimationFrame(function(){ m.classList.add('on'); });
