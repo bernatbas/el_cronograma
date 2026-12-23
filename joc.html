@@ -344,9 +344,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* Barra de joc (navJocHTML): nom · marcador. El nom cedeix (…) abans que res. */
   /* ===== Caça (metajoc, 23/12/2026): barra de troballes sota la topbar. Veure ESTRATEGIA_JOC.md, «Caça». ===== */
   .cacabar{flex:0 0 auto;display:flex;justify-content:center;padding:8px 12px 0;position:relative;z-index:15;}
-  .cacamsg{position:absolute;top:calc(100% + 6px);left:50%;transform:translate(-50%,-4px);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;
-    padding:7px 14px;border-radius:var(--r-pill);background:var(--text);color:var(--canvas);font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;}
-  .cacamsg.on{opacity:1;transform:translate(-50%,0);}
+  /* La targeta de qui has trobat (no bloqueja el joc: es tanca sola, o tocant-la). */
+  .cacamsg{position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);width:max-content;max-width:min(380px,calc(100vw - 24px));box-sizing:border-box;
+    display:flex;gap:11px;align-items:center;padding:10px 14px;border-radius:var(--r-card);background:var(--canvas);color:var(--text);
+    border:1px solid rgba(224,176,96,.7);box-shadow:0 8px 26px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;cursor:pointer;}
+  .cacamsg.on{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
+  .cacamsg .cme{font-size:28px;line-height:1;flex:0 0 auto;}
+  .cacamsg .cmt{font-size:11.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;}
+  .cacamsg .cmn{font-family:'Oswald','Roboto Condensed','Arial Narrow',sans-serif;font-size:19px;font-weight:600;line-height:1.15;}
+  .cacamsg .cmd{font-size:13px;line-height:1.35;color:var(--text2);margin-top:1px;}
   .cacain{display:flex;gap:6px;padding:5px 12px;border-radius:var(--r-pill);background:var(--soft);border:1px solid var(--border);}
   .cslot{font-size:22px;line-height:1;width:28px;text-align:center;filter:grayscale(1) brightness(0);opacity:.18;transition:filter .5s,opacity .5s;}
   .cslot.ple{filter:none;opacity:1;}
@@ -354,11 +360,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @keyframes cacapop{0%{transform:scale(.4) rotate(-12deg);}45%{transform:scale(1.7) rotate(8deg);}100%{transform:scale(1) rotate(0);}}
   .cacaflash{animation:cacaflash 1.4s ease-out;}
   @keyframes cacaflash{0%{box-shadow:0 0 0 0 rgba(224,176,96,.9);}100%{box-shadow:0 0 0 16px rgba(224,176,96,0);}}
-  /* El nom de qui t'ha sumat: s'encén (cacanom) i després es queda marcat en daurat (cacaja) mentre és a la pantalla. */
-  .cacaja{background:rgba(224,176,96,.24);box-shadow:0 0 0 2px rgba(224,176,96,.6);border-radius:6px;}
-  .mem-card.cacaja{background:none;box-shadow:none;outline:3px solid rgba(224,176,96,.95);outline-offset:3px;border-radius:var(--r-card);}   /* al Memory (foto, sense nom): contorn per fora */
-  .cacanom{animation:cacanom 1.8s ease-out;}
-  @keyframes cacanom{0%{transform:scale(1);background:rgba(224,176,96,0);}18%{transform:scale(1.14);background:rgba(224,176,96,.65);}40%{transform:scale(1);}100%{background:rgba(224,176,96,.24);}}
+  /* El nom de qui t'ha sumat s'encén un moment (cacanom): «és aquest». Qui és, ho diu la targeta (.cacamsg). */
+  .cacanom{animation:cacanom 2.2s ease-out;border-radius:6px;}
+  @keyframes cacanom{0%{transform:scale(1);background:rgba(224,176,96,0);}15%{transform:scale(1.14);background:rgba(224,176,96,.7);}35%{transform:scale(1);}75%{background:rgba(224,176,96,.45);}100%{background:rgba(224,176,96,0);}}
+  .mem-card.cacanom{animation:cacanommem 2.2s ease-out;border-radius:var(--r-card);}   /* al Memory (foto, sense nom): contorn per fora */
+  @keyframes cacanommem{0%{outline:3px solid rgba(224,176,96,0);outline-offset:8px;}15%{outline:3px solid rgba(224,176,96,1);outline-offset:3px;}75%{outline:3px solid rgba(224,176,96,.9);outline-offset:3px;}100%{outline:3px solid rgba(224,176,96,0);outline-offset:3px;}}
   .cacafly{position:fixed;z-index:200;font-size:30px;line-height:1;pointer-events:none;transition:transform .85s cubic-bezier(.5,-.3,.3,1),opacity .85s;}
   .jcaca .pinvemoji{font-size:44px;}
   @media (max-height:560px){ .cacabar{padding-top:4px;} .cacain{padding:3px 10px;} .cslot{font-size:18px;width:24px;} }
@@ -2642,7 +2648,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     document.querySelectorAll('#app [data-q]').forEach(function(e){
       const q=e.getAttribute('data-q');
       if(!q||CACA.q.indexOf(q)<0||!cacaVisible(e)) return;
-      if(cacaEst.t.indexOf(q)>=0){ const nm=cacaNomEl(e); if(!nm.classList.contains('cacaja')) nm.classList.add('cacaja'); return; }   // ja trobat: queda marcat
+      if(cacaEst.t.indexOf(q)>=0) return;
       cacaTroba(q,e);
     });
   }
@@ -2655,7 +2661,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     cacaEst.t.push(q); writeLS('hb_caca_'+CACA.id,cacaEst);
     const k=cacaEst.t.length, n=cacaN();
     clearTimeout(cacaMsgT);
-    const nm=cacaNomEl(e); nm.classList.add('cacanom','cacaja'); setTimeout(function(){ nm.classList.remove('cacanom'); },1900);
+    const nm=cacaNomEl(e); nm.classList.add('cacanom'); setTimeout(function(){ nm.classList.remove('cacanom'); },2300);
     e.classList.add('cacaflash'); setTimeout(function(){ e.classList.remove('cacaflash'); },1500);
     // L'emoji surt del nom i vola fins a la seva casella; la casella s'omple quan hi arriba.
     const slots=document.querySelectorAll('#cacabar .cslot'), dest=slots[Math.min(k,n)-1];
@@ -2670,8 +2676,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       }); });
       setTimeout(function(){ f.remove(); omple(); },880);
     } else omple();
-    const msg=avisTxt(CACA,'trobat'), m=document.querySelector('#cacabar .cacamsg');   // el missatge, sota la barra (el toast quedava sota els botons dels jocs)
-    if(msg&&m){ m.textContent=msg.replace('{nom}',cacaNom(e)); requestAnimationFrame(function(){ m.classList.add('on'); }); cacaMsgT=setTimeout(function(){ m.classList.remove('on'); },2600); }
+    // La targeta (sota la barra): qui és, amb una frase. `trobat` = l'etiqueta de dalt (opcional); `desc` = {QID: frase}
+    // per idioma (desc_es, desc_en). Sense frase pròpia, la de la BD. Surt quan l'emoji arriba a la casella.
+    const m=document.querySelector('#cacabar .cacamsg'), nom=cacaNom(e), et=(avisTxt(CACA,'trobat')||'').replace('{nom}',nom);
+    const dm=avisTxt(CACA,'desc')||{}, pb=(HB_DATA.PEOPLE||[]).find(function(x){ return x.wd===q; }), ds=dm[q]||(pb&&pb.desc)||'';
+    if(m) setTimeout(function(){
+      m.innerHTML='<span class="cme" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span><div>'+(et?'<div class="cmt">'+escA(et)+'</div>':'')
+        +'<div class="cmn">'+escA(nom)+'</div>'+(ds?'<div class="cmd">'+escA(ds)+'</div>':'')+'</div>';
+      m.onclick=function(){ clearTimeout(cacaMsgT); m.classList.remove('on'); };
+      requestAnimationFrame(function(){ m.classList.add('on'); });
+      clearTimeout(cacaMsgT); cacaMsgT=setTimeout(function(){ m.classList.remove('on'); },4800);
+    },700);
     track('caca_trobat',{caca:CACA.id,qid:q,n:k});
     if(k>=n&&!cacaEst.fi){ cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600); }
   }

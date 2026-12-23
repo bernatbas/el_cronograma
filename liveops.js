@@ -96,5 +96,27 @@ LIVEOPS.caca=[
   // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 15)
   // · Bingo: Rafael Nadal (carta 9), Noel-Baker (carta 16).
   {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',n:5,
-   q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856']},
+   q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856'],
+   // Esborrany de les frases de la targeta (23/12/2026): pendent que en Bernat les revisi
+   desc:{Q28558:'Actriu i cantant mexicana, estrella de les telenovel·les.',
+     Q3056247:'Actor britànic de cinema i televisió.',
+     Q167281:'Davanter italià, golejador llegendari de l’Udinese.',
+     Q16222582:'Cirurgiana francesa, pionera de la cirurgia estètica i feminista.',
+     Q311200:'Defensa mallorquí del Dream Team del Barça, i oncle de Rafa Nadal.',
+     Q10132:'Tennista mallorquí, guanyador de 14 Roland Garros.',
+     Q211856:'Atleta olímpic i diplomàtic britànic, premi Nobel de la Pau el 1959.'},
+   desc_es:{Q28558:'Actriz y cantante mexicana, estrella de las telenovelas.',
+     Q3056247:'Actor británico de cine y televisión.',
+     Q167281:'Delantero italiano, goleador legendario del Udinese.',
+     Q16222582:'Cirujana francesa, pionera de la cirugía estética y feminista.',
+     Q311200:'Defensa mallorquín del Dream Team del Barça y tío de Rafa Nadal.',
+     Q10132:'Tenista mallorquín, ganador de 14 Roland Garros.',
+     Q211856:'Atleta olímpico y diplomático británico, premio Nobel de la Paz en 1959.'},
+   desc_en:{Q28558:'Mexican actress and singer, a telenovela star.',
+     Q3056247:'British film and television actor.',
+     Q167281:'Italian striker, Udinese’s legendary goalscorer.',
+     Q16222582:'French surgeon, a pioneer of cosmetic surgery and a feminist.',
+     Q311200:'Mallorcan defender in Barça’s Dream Team, and Rafa Nadal’s uncle.',
+     Q10132:'Mallorcan tennis player, winner of 14 French Opens.',
+     Q211856:'British Olympic athlete and diplomat, Nobel Peace Prize winner in 1959.'}},
 ];

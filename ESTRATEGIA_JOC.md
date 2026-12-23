@@ -1397,7 +1397,8 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
       tit:'…', txt:'…', btn:'…', tit_es:'…', …},
    ];
    ```
-   `trobat` = el missatge en trobar-ne un (`{nom}` = qui), `tit/txt/btn` = la celebració. Sense text en un idioma, en
+   `desc` = la frase de cada persona a la targeta, `trobat` = etiqueta opcional de la targeta (`{nom}` = qui),
+   `tit/txt/btn` = la celebració. Sense text en un idioma, en
    aquell idioma no surt (com els avisos). Els textos són d'en Bernat.
 4. **Explica-ho** amb un avís a la portada dels jocs (dashboard, Avisos), aquell dia.
 5. **Prova-ho** en local amb `?dia=AAAA-MM-DD` (mode prova: res es desa al navegador).
@@ -1413,8 +1414,10 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 - **Quan compta** (decisió d'en Bernat, 23/12/2026): en veure'l, al girar la carta, EXCEPTE al **Memory** (només en
   encertar la parella: `.mem-card.matched`) i a l'**Ordena** (només un cop enviat, encertat o no: l'any ja no és «?»).
 - **L'animació**: el nom de qui t'ha sumat s'encén (`.cacanom`), l'emoji surt volant del nom fins a la casella (`.cacafly`)
-  i la casella s'omple en arribar-hi. El nom queda marcat en daurat (`.cacaja`) mentre és a la pantalla; al Memory, que
-  és una foto, la carta porta un contorn daurat. El missatge `trobat` surt sota la barra.
+  i la casella s'omple en arribar-hi (al Memory, que és una foto, la carta fa un contorn daurat). Llavors, sota la barra,
+  una **targeta que no bloqueja** (es tanca sola als ~5 s o tocant-la): l'emoji, el nom i **una frase de qui és**
+  (`desc:{QID:'…'}`, amb `desc_es`/`desc_en`; sense frase pròpia, la de la BD). `trobat` = etiqueta opcional a dalt.
+  Es va descartar un popup: tallava la partida. I un daurat fix al nom: amb la targeta, sobrava.
   Es desa a `hb_caca_<id>` (`{t:[QIDs], fi:celebrat}`). La celebració espera que no hi hagi cap altre popup obert.
 - **GA4**: `caca_trobat` `{caca, qid, n}` i `caca_completa` `{caca}`. Per desglossar-los, cal donar d'alta `caca`,
   `qid` i `n` com a dimensions personalitzades (no són retroactives).
