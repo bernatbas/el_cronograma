@@ -61,6 +61,7 @@ const LIVEOPS={
   ],
   ad:[
     {dia:'2026-12-24',qid:'Q214957',name:'Thomas Nast',name_es:'Thomas Nast',by:1840,dy:1902,pos:14,tags:['mort_natural','naix_europa'],desc_es:'Caricaturista estadounidense',name_en:'Thomas Nast',desc_en:'American cartoonist'},
+    {dia:'2026-12-25',qid:'Q16222582',name:'Suzanne Noël',name_es:'Suzanne Noël',by:1878,dy:1954,pos:5,tags:['naix_europa'],desc_es:'Cirujana plástica francesa',name_en:'Suzanne Noël',desc_en:'French plastic surgeon'},
   ],
   mem:[
     {dia:'2026-12-24',qid:'Q44269',name:'Nicolau de Mira',name_es:'Nicolás de Bari',by:250,dy:350,approx:'aprox_disputada',desc:'Bisbe paleocristià de Pàtara a Anatòlia',desc_es:'Santo católico',name_en:'Saint Nicholas',desc_en:'4th-century Christian bishop and saint'},
