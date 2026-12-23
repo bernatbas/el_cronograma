@@ -97,7 +97,7 @@ LIVEOPS.caca=[
   // · Bingo: Rafael Nadal (carta 9), Noel-Baker (carta 16).
   {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',n:5,
    q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856'],
-   // Esborrany de les frases de la targeta (23/12/2026): pendent que en Bernat les revisi
+   // Frases de la targeta (validades per en Bernat el 23/12/2026)
    desc:{Q28558:'Actriu i cantant mexicana, estrella de les telenovel·les.',
      Q3056247:'Actor britànic de cinema i televisió.',
      Q167281:'Davanter italià, golejador llegendari de l’Udinese.',
