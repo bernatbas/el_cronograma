@@ -83,7 +83,7 @@ const LIVEOPS={
     {id:'prenadal-2026-contemporanis',des:'2026-12-24',fins:'2026-12-24',emoji:'✞',joc:'contemporanis',tit:'Jesucrist',txt:'Falten poques hores per al naixement de Jesucrist. Saps amb qui va coincidir en vida?\n(I sí, Jesús va néixer cap a l’any 4 aC.)',btn:'Juga',tit_es:'Jesucristo',txt_es:'Faltan pocas horas para el nacimiento de Jesucristo. ¿Sabes con quién coincidió en vida?\n(Y sí, Jesús nació hacia el año 4 a. C.)',btn_es:'Juega',tit_en:'Jesus Christ',txt_en:'We are a few hours away from the birth of Jesus Christ. Do you know who lived at the same time as him?\n(And yes, Jesus was born around 4 BC.)',btn_en:'Play'},
     {id:'prenadal-2026-memory',des:'2026-12-24',fins:'2026-12-24',emoji:'🎅🏽',joc:'memory',tit:'Pare Noel',txt:'Pots distingir el verdader Pare Noel dels impostors?',btn:'Juga',tit_es:'Santa Claus',txt_es:'¿Puedes distinguir al verdadero Santa Claus de los impostores?',btn_es:'Juega',tit_en:'Santa Claus',txt_en:'Can you distinguish the real Santa Claus from the impostors?',btn_en:'Play'},
     {id:'prenadal-2026-pdd',des:'2026-12-24',fins:'2026-12-24',emoji:'🎬',joc:'personatgedia',tit:'Adéu, Clint',txt:'No és nadalenc, però aquesta setmana ens ha deixat Clint Eastwood i avui li volíem guardar el seu espai.',btn:'Descobreix',tit_es:'Adiós, Clint',txt_es:'No es navideño, pero esta semana nos ha dejado Clint Eastwood y hoy queríamos guardarle su espacio.',btn_es:'Descubre',tit_en:'Goodbye, Clint',txt_en:'It’s not Christmassy, but Clint Eastwood passed away this week and today we wanted to save him a spot.',btn_en:'Discover'},
-    {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',tit:'Bon Nadal! Hi ha Nadals amagats',txt:'Avui, pels jocs s’hi amaguen persones que es diuen Nadal: Nadal, Noël, Natale, Christmas… Cada cop que en vegis un, s’encendrà un arbre a dalt.\nEn trobaràs 5?',tit_es:'¡Feliz Navidad! Hay Nadal escondidos',txt_es:'Hoy, por los juegos se esconden personas que se llaman Navidad: Nadal, Noël, Natale, Christmas… Cada vez que veas una, se encenderá un árbol arriba.\n¿Encontrarás 5?',tit_en:'Merry Christmas! Hidden Christmases',txt_en:'Today, people named Christmas are hiding in the games: Nadal, Noël, Natale, Christmas… Every time you spot one, a tree lights up at the top.\nCan you find 5?'},
+    {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',tit:'Completa el Nadal!',txt:'Hi ha molts Nadals amagats pels jocs: Nadal, Noël, Natale, Christmas… Cada cop que en trobis un, s’encendrà un arbre a dalt.\nCompleta el Nadal abans que s’acabi el dia!',tit_es:'¡Completa la Navidad!',txt_es:'Hay muchos Nadal escondidos por los juegos: Nadal, Noël, Natale, Christmas… Cada vez que encuentres uno, se encenderá un árbol arriba.\n¡Completa la Navidad antes de que acabe el día!',tit_en:'Complete Christmas!',txt_en:'Lots of Christmases are hiding in the games: Nadal, Noël, Natale, Christmas… Every time you find one, a tree lights up at the top.\nComplete Christmas before the day is over!'},
   ]
 };
 
@@ -91,15 +91,20 @@ const LIVEOPS={
 // Fora del bloc de dalt A POSTA: el dashboard reescriu `const LIVEOPS={…}` sencer i se la menjaria. S'edita a mà.
 // Com muntar-ne una: ESTRATEGIA_JOC.md, «Caça». Camps: id, des, fins (AAAA-MM-DD), emoji, n (caselles de la barra),
 // q (QIDs que compten: s'amaguen fixant-los als jocs com qualsevol gent fixada), trobat (missatge, {nom} = qui),
-// tit / txt / btn (popup de celebració en arribar a n). Textos amb germans _es i _en.
+// tit / txt / btn (popup de celebració en arribar a n), compartir (text del botó Comparteix), premi_fins + premi (l’emoji
+// al costat del títol de la portada fins aquell dia, i el seu globus), desc ({QID: frase} de la targeta). Textos amb germans _es i _en.
 LIVEOPS.caca=[
   // Nadal 2026: gent que es diu «Nadal» en diferents idiomes, 7 amagats per a 5 caselles. On és cadascú (gent fixada del 25):
   // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 15)
   // · Bingo: Rafael Nadal (carta 9), Noel-Baker (carta 16).
   {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',n:5,
-   tit:'Has trobat 5 Nadals!',txt:'Ets un caçador de Nadals de primera. Bones festes!',btn:'Gràcies!',
-   tit_es:'¡Has encontrado 5 Nadal!',txt_es:'Eres un cazador de Navidades de primera. ¡Felices fiestas!',btn_es:'¡Gracias!',
-   tit_en:'You found 5 Christmases!',txt_en:'You’re a first-class Christmas hunter. Happy holidays!',btn_en:'Thanks!',
+   premi_fins:'2027-01-06',   // el 🎄 de premi a la portada, fins a Reis
+   tit:'Has completat el Nadal!',txt:'Has trobat 5 Nadals amagats pels jocs. L’arbre t’acompanyarà totes les festes. Bon Nadal!',btn:'Gràcies!',
+   compartir:'He completat el Nadal a Babilinia!',premi:'Has completat el Nadal',
+   tit_es:'¡Has completado la Navidad!',txt_es:'Has encontrado 5 Nadal escondidos por los juegos. El árbol te acompañará todas las fiestas. ¡Feliz Navidad!',btn_es:'¡Gracias!',
+   compartir_es:'¡He completado la Navidad en Babilinia!',premi_es:'Has completado la Navidad',
+   tit_en:'You completed Christmas!',txt_en:'You found 5 Christmases hidden in the games. The tree will stay with you all through the holidays. Merry Christmas!',btn_en:'Thanks!',
+   compartir_en:'I completed Christmas on Babilinia!',premi_en:'You completed Christmas',
    q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856'],
    // Frases de la targeta (validades per en Bernat el 23/12/2026)
    desc:{Q28558:'Actriu i cantant mexicana, estrella de les telenovel·les.',
