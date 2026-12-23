@@ -73,6 +73,7 @@ const LIVEOPS={
     {dia:'2026-12-25',qid:'Q167281',name:'Antonio Di Natale',name_es:'Antonio Di Natale',by:1977,dy:null,tags:['naix_europa'],desc:'Futbolista italià',desc_es:'Futbolista italiano',name_en:'Antonio Di Natale',desc_en:'Italian association football player'},
   ],
   bin:[
+    {dia:'2026-12-25',qid:'Q10132',name:'Rafael Nadal i Parera',name_es:'Rafael Nadal',by:1986,dy:null,tags:['naix_europa'],desc:'Tennista mallorquí',desc_es:'Tenista español',name_en:'Rafael Nadal',desc_en:'Spanish tennis player'},
   ],
   avisos:[
     {id:'bingo',des:'2026-12-04',fins:'2026-12-05',desti:'bingo',tit:'Oju! Ara també pots jugar al Bingo!',txt:'La història avança ràpid i nosaltres intentem estar al dia. Seguim treballant per millorar, perquè aprenguis i demostris el que saps.',btn:'Prova’l',tit_es:'¡Ojo! ¡Ahora también puedes jugar al Bingo!',txt_es:'La historia avanza rápido y nosotros intentamos estar al día. Seguimos trabajando para mejorar, para que aprendas y demuestres lo que sabes.',btn_es:'Pruébalo',tit_en:'Heads up! You can now play Bingo too!',txt_en:'History moves fast and we try to keep up. We keep working to improve, so you can learn and show what you know.',btn_en:'Try it'},
