@@ -2695,8 +2695,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       setTimeout(function(){ f.remove(); omple(); },880);
     } else omple();
     const nom=cacaNom(e); setTimeout(function(){ cacaTargeta(q,nom); },700);   // surt quan l'emoji arriba a la casella
-    track('caca_trobat',{caca:CACA.id,qid:q,n:k});
-    if(k>=n&&!cacaEst.fi){ cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600); }
+    if(k>=n&&!cacaEst.fi){
+      cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600);
+      track('joc_completat',{joc:CACA.id,mode:'metajoc'});   // GA: un sol event, el mateix dels jocs (no cal donar d'alta res)
+    }
   }
   // La targeta (sota la barra): qui és, amb una frase. `trobat` = l'etiqueta de dalt (opcional); `desc` = {QID: frase}
   // per idioma (desc_es, desc_en). Sense frase pròpia, la de la BD. També surt en clicar una casella plena.
@@ -2717,7 +2719,6 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function cacaCelebra(){
     if(document.querySelector('.jpop')) return setTimeout(cacaCelebra,600);
     const tit=avisTxt(CACA,'tit'), txt=avisTxt(CACA,'txt'), btn=avisTxt(CACA,'btn'); if(!tit&&!txt) return;
-    track('caca_completa',{caca:CACA.id});
     const ov=obrePopup('jcaca','<div class="pinvemoji" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</div>'
       +(tit?'<div class="pinvtitle">'+escA(tit)+'</div>':'')
       +(txt?'<p class="pinvtext">'+escA(txt).replace(/\n/g,'<br>')+'</p>':'')
