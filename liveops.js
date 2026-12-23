@@ -56,6 +56,7 @@ const LIVEOPS={
     {dia:'2026-12-24',qid:'Q1413',name:'Neró',name_es:'Nerón',by:37,dy:68,tags:['monarca','naix_europa'],desc:'Emperador romà del 54 al 68',desc_es:'Emperador romano',name_en:'Nero',desc_en:'Fifth and last Roman Emperor of Julio-Claudian dynasty'},
   ],
   ord:[
+    {dia:'2026-12-25',qid:'Q28558',name:'Patricia Navidad',name_es:'Patricia Navidad',by:1973,dy:null,tags:['naix_america'],desc:'Actriu i cantant mexicana',desc_es:'Actriz y cantante mexicana',name_en:'Patricia Navidad',desc_en:'Mexican actress and singer'},
   ],
   ad:[
     {dia:'2026-12-24',qid:'Q214957',name:'Thomas Nast',name_es:'Thomas Nast',by:1840,dy:1902,pos:14,tags:['mort_natural','naix_europa'],desc_es:'Caricaturista estadounidense',name_en:'Thomas Nast',desc_en:'American cartoonist'},
