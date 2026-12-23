@@ -288,6 +288,8 @@ Pestanya «Avisos»: el popup dels jocs, entre dues dates. Escriu la llista `avi
 per `id`; l'id no es canvia un cop desat, que és com el joc recorda qui ja l'ha vist). Regles al joc: veure
 `ESTRATEGIA_JOC.md` («Avisos des del dashboard»). Un avís sense títol i text en un idioma no surt en aquell idioma.
 
+- **«On surt»** (23/12/2026): la portada dels jocs, o **dins d'un joc** (camp `joc`): llavors surt en entrar en aquell
+  joc fins que l'has jugat, el botó només el tanca i «El botó porta a» es desactiva. Previsualitza l'obre dins del joc.
 - `avis_set()` ho valida tot (id, dates, regió, destí, títol+text per idioma, botó si porta a algun lloc, llargades)
   i guarda el text pla per `_js_str()`; el joc l'escapa sencer.
 - **Previsualitza** (CA · ES · EN) obre `/web/joc.html?avis=<id>&lang=xx`: el dashboard serveix el web **tal com

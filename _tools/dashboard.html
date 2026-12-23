@@ -647,7 +647,12 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
             <div class="f"><label for="avdes">Des de <b>*</b></label><input type="date" id="avdes"></div>
             <div class="f"><label for="avfins">Fins a <b>*</b></label><input type="date" id="avfins"></div>
           </div>
-          <div class="fields dgrid" style="grid-template-columns:1fr 2fr 1fr">
+          <div class="fields dgrid" style="grid-template-columns:1fr 1fr 1fr 1fr">
+            <div class="f"><label for="avjoc">On surt</label><select id="avjoc" title="A la portada dels jocs (i en tancar un resultat), o en ENTRAR en un joc concret: llavors surt cada cop que l'obres aquell dia, fins que l'hagis jugat, i el botó només el tanca.">
+              <option value="">Portada dels jocs</option>
+              <option value="ordena">Dins d’Ordena la línia</option><option value="abansdespres">Dins d’Abans o després?</option>
+              <option value="memory">Dins del Memory</option><option value="contemporanis">Dins de Contemporanis?</option>
+              <option value="bingo">Dins del Bingo</option><option value="personatgedia">Dins del Personatge del dia</option></select></div>
             <div class="f"><label for="avreg">Per a</label><select id="avreg"><option value="">Tothom</option><option value="cat">Catalunya</option><option value="es">Espanya</option></select></div>
             <div class="f"><label for="avdesti">El botó porta a</label><select id="avdesti">
               <option value="">Cap lloc (sense botó)</option>
@@ -1322,7 +1327,7 @@ function conDiag(ds){
    per aquest mateix servidor (/web/, el que hi ha al disc) amb ?avis=<id>: per això cal haver-lo DESAT abans. */
 let AVISOS = [];
 let AV_SEL = null;               // id de l'avís obert al formulari (null = nou)
-const AV_IDS = ["avid","avdes","avfins","avreg","avdesti","avemoji",
+const AV_IDS = ["avid","avdes","avfins","avreg","avjoc","avdesti","avemoji",
   "avtit","avtxt","avbtn","avtit_es","avtxt_es","avbtn_es","avtit_en","avtxt_en","avbtn_en"];
 function avEstat(a){ const t = iso(new Date()); return a.fins < t ? "passat" : (a.des > t ? "programat" : "actiu"); }
 function avMsg(txt, ok){
@@ -1382,7 +1387,7 @@ function renderAvisos(){
     const llengues = [["", "CA"], ["_es", "ES"], ["_en", "EN"]].filter(function(x){ return a["tit"+x[0]]; }).map(function(x){ return x[1]; }).join(" ");
     return '<div class="row '+e+(a.id===AV_SEL?" on":"")+'" data-id="'+esc(a.id)+'" title="'+esc(a.id+" · "+llengues)+'">'
       + '<span class="num" title="'+esc(dmy(a.des)+" – "+dmy(a.fins))+'">'+dmy(a.des).slice(0,5)+(a.fins!==a.des ? "–"+dmy(a.fins).slice(0,5) : "")+'</span>'
-      + '<span class="txt">'+esc((a.emoji ? a.emoji+" " : "")+tit)+'</span>' + regTag(a)
+      + '<span class="txt">'+esc((a.emoji ? a.emoji+" " : "")+tit)+'</span>' + (a.joc ? '<span class="when" title="Surt en entrar en aquest joc">'+esc(a.joc)+'</span>' : "") + regTag(a)
       + '<span class="avest '+e+'">'+e+'</span></div>';
   }).join("");
 }
@@ -1391,7 +1396,7 @@ function avOmple(a){
   AV_IDS.forEach(function(id){ const k = id.replace(/^av/, "").replace(/^reg$/, "regio"); el(id).value = a ? (a[k] || "") : ""; });
   el("avid").readOnly = !!a;
   el("avtitol").textContent = a ? "Avís «"+a.id+"»" : "Avís nou";
-  el("avdel").hidden = !a; el("avprev").hidden = !a;
+  el("avdel").hidden = !a; el("avprev").hidden = !a; avJocSync();
   el("avdesa").textContent = a ? "Desa els canvis" : "Desa i committeja";
   avMsg(""); renderAvisos(); renderAvDies(); renderConCal();
 }
@@ -1725,7 +1730,7 @@ function renderGA(d){
     return {l:esc(x.nom||x.qid)+(x.camp&&x.camp!=="(not set)"?'<small>'+esc(CAMP_NOM[x.camp]||x.camp)+'</small>':''), n:x.n}; }), "Ningú n’ha reportat cap");
   el("gaguia").innerHTML = gaLlista([{l:"L’han vista", n:d.crono.guia_oberta},{l:"L’han tancat", n:d.crono.guia_tancada}]) +
     (d.crono.guia_pas.length
-      ? '<div class="gsub" style="margin-top:12px">La tanquen al pas<span class="hint">usuaris</span></div>'+gaLlista(d.crono.guia_pas.map(function(x){ return {l:"Pas "+esc(String(+x.pas + 1))+" de 6", n:x.n};   // guiaPas compta des de 0 }))
+      ? '<div class="gsub" style="margin-top:12px">La tanquen al pas<span class="hint">usuaris</span></div>'+gaLlista(d.crono.guia_pas.map(function(x){ return {l:"Pas "+esc(String(+x.pas + 1))+" de 6", n:x.n}; /* guiaPas compta des de 0 */ }))
       : '<div class="gnote">El pas on la tanquen es compta des del 29/11/2026: encara no n’hi ha cap.</div>');
 
   // Cada joc té la seva mètrica: la que diu com de difícil va ser el repte del dia.
@@ -1953,8 +1958,12 @@ el("avlist").addEventListener("click", function(e){
 el("avprev").addEventListener("click", function(e){
   const a = e.target.closest("a[data-l]"); if(!a || !AV_SEL) return;
   e.preventDefault();
-  window.open("/web/joc.html?avis=" + encodeURIComponent(AV_SEL) + "&lang=" + a.dataset.l, "_blank");
+  const av = AVISOS.find(function(x){ return x.id === AV_SEL; }) || {};
+  window.open("/web/joc.html?avis=" + encodeURIComponent(AV_SEL) + "&lang=" + a.dataset.l + (av.joc ? "#/" + av.joc : ""), "_blank");
 });
+// Avís dins d'un joc: el botó només el tanca, així que «El botó porta a» no hi pinta res.
+function avJocSync(){ const j = !!el("avjoc").value; el("avdesti").disabled = j; if(j) el("avdesti").value = ""; }
+el("avjoc").addEventListener("change", avJocSync);
 
 /* delegació de clics del backlog (expand / tancar / eliminar / nota) */
 el("queue").addEventListener("click", function(e){

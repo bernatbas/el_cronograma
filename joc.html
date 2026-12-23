@@ -2568,24 +2568,29 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // El text ve de liveops.js (l'escriu el dashboard): s'escapa sencer, no porta HTML.
   function escA(v){ return String(v==null?'':v).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function avisTxt(a,k){ const v=LANG===I18N_DEFAULT?a[k]:a[k+'_'+LANG]; return v||(a===AVIS_PROVA?(a[k]||''):''); }
-  function avisToca(){
+  // AVÍS DINS D'UN JOC (23/12/2026): amb `joc`, l'avís no surt a la portada sinó en ENTRAR en aquell joc (avisJoc), i
+  // cada cop que l'obres aquell dia fins que l'hagis jugat (doneToday): no es marca com a vist. El botó només el tanca.
+  // `ctx` = l'id del joc on acabes d'entrar, o res (portada / resultat): cada avís només surt al seu lloc.
+  function avisToca(ctx){
     const L=avisos();
-    if(AVIS_FORCA){ AVIS_PROVA=L.find(function(a){ return a&&a.id===AVIS_FORCA; })||null; return AVIS_PROVA; }
+    if(AVIS_FORCA){ AVIS_PROVA=L.find(function(a){ return a&&a.id===AVIS_FORCA; })||null;
+      return AVIS_PROVA&&(AVIS_PROVA.joc||'')===(ctx||'')?AVIS_PROVA:null; }
     if(navigator.webdriver) return null;
     const avui=todayStr(), reg=regioAra();
     for(let i=0;i<L.length;i++){
       const a=L[i]; if(!a||!a.id||!a.des||!a.fins) continue;
+      if((a.joc||'')!==(ctx||'')) continue;
       if(avui<a.des||avui>a.fins) continue;
       if(a.regio&&(!reg||String(a.regio).split(',').indexOf(reg)<0)) continue;
       if(!avisTxt(a,'tit')||!avisTxt(a,'txt')) continue;
-      if(readLS('hb_avis_'+a.id)) continue;
+      if(a.joc?doneToday(a.joc):readLS('hb_avis_'+a.id)) continue;
       return a;
     }
     return null;
   }
   function avisVist(accio){
     const a=avisObert; if(!a) return; avisObert=null;
-    if(a!==AVIS_PROVA) writeLS('hb_avis_'+a.id,{date:todayStr(),accio:accio});
+    if(a!==AVIS_PROVA&&!a.joc) writeLS('hb_avis_'+a.id,{date:todayStr(),accio:accio});
     track('avis',{avis:a.id,accio:accio});
   }
   function avisNou(){
@@ -2604,6 +2609,22 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       avisVist('boto'); tancaPopup();
       if(a.desti==='cronograma') location.href='/index.html'; else location.hash='#/'+a.desti;
     });
+    track('avis',{avis:a.id,accio:'vist'});
+  }
+  // En entrar en un joc: el seu avís, si n'hi ha. ✕ i el botó fan el mateix: tancar-lo i deixar-te jugar.
+  // `jugat` es mira ABANS de muntar el joc: el Personatge del dia es dona per fet només d'obrir-lo.
+  function avisJoc(id,jugat){
+    if(jugat&&!AVIS_FORCA) return;
+    const a=avisToca(id); if(!a) return;
+    const g=GAMES.find(function(x){ return x.id===id; })||{};
+    const emoji=a.emoji||g.ic||'', btn=avisTxt(a,'btn');
+    const ov=obrePopup('javis',(emoji?'<div class="pinvemoji" aria-hidden="true">'+escA(emoji)+'</div>':'')
+      +'<div class="pinvtitle">'+escA(avisTxt(a,'tit'))+'</div>'
+      +'<p class="pinvtext">'+escA(avisTxt(a,'txt'))+'</p>'
+      +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
+    avisObert=a;
+    const b=ov.querySelector('[data-x="ves"]');
+    if(b) b.addEventListener('click',function(){ avisVist('boto'); tancaPopup(); });
     track('avis',{avis:a.id,accio:'vist'});
   }
   // A la portada, en tancar un avís que porta a un joc: la targeta del joc fa pampallugues un moment (la senyala).
@@ -5303,7 +5324,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(mod){
           app.innerHTML=''; activeModule=mod; muntaNav(g.id);
           if(g.nou){ app.classList.add('nou'); gmenuEl.hidden=false; pintaMenuJoc(g.id); }
+          const jugat=doneToday(g.id);
           mod.mount(app);
+          setTimeout(function(){ if(location.hash==='#/'+g.id&&!document.querySelector('.jpop')) avisJoc(g.id,jugat); },300);
           return;
         }
       }

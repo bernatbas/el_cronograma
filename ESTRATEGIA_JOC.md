@@ -78,6 +78,11 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
   (el primer de la llista que toqui). `?avis=<id>` el força (sense mirar dates, regió ni vist; si no té text en
   l'idioma, en català): és el «Previsualitza» del dashboard. Text sempre escapat (`escA`), sense HTML. GA: event
   `avis` amb `{avis, accio}` (`vist`, `boto`, `tanca`). L'avís del Bingo ara és l'entrada `bingo` (ja passada).
+  **Avís dins d'un joc** (23/12/2026, per al Nadal temàtic): amb el camp `joc` (dashboard: «On surt»), l'avís NO surt
+  a la portada ni en tancar un resultat, sinó en **entrar en aquell joc** (`avisJoc`, des del router), i **cada cop que
+  l'obres aquell dia fins que l'hagis jugat** (`doneToday`, mirat ABANS de muntar el joc: el Personatge del dia es dona
+  per fet només d'obrir-lo). No es marca com a vist. ✕ i el botó fan el mateix: tancar-lo i deixar-te jugar (el botó
+  és obligatori, `desti` no s'hi fa servir). Pot conviure amb un avís de portada el mateix dia.
 - **Avís de joc nou** (4/12/2026, `AVIS_NOU` a `joc.html`; **ja no existeix**, veure el punt de dalt): popup UN sol cop per navegador, o a la portada dels jocs
   (en tancar-lo, la targeta del joc nou fa pampallugues) o mig segon després de tancar el resultat d'un altre joc,
   el que arribi primer. Només a qui no té cap partida del joc nou desada i fins a `AVIS_NOU.fins` (el Bingo: 4 i 5 de

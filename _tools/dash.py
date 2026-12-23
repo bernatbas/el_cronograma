@@ -1270,13 +1270,14 @@ def _lo_con_line(e):
 AVIS_IDIOMES = ("", "_es", "_en")          # ca, es, en: els sufixos dels camps tit/txt/btn
 AVIS_TEXTOS = (("tit", 80), ("txt", 320), ("btn", 30))   # camp, llargada maxima
 AVIS_DESTINS = ("abansdespres", "ordena", "memory", "contemporanis", "bingo", "personatgedia", "cronograma")
+AVIS_JOCS = AVIS_DESTINS[:-1]   # `joc` (23/12/2026): l'avís surt en ENTRAR en aquell joc, no a la portada
 
 
 def parse_avisos():
     """[{id, des, fins, regio, emoji, desti, tit, txt, btn, tit_es, …}] en l'ordre del fitxer. Nomes llegeix."""
     out = []
     for b in _lo_bodies("avisos"):
-        a = {k: _con_field(b, k) for k in ("id", "des", "fins", "regio", "emoji", "desti")}
+        a = {k: _con_field(b, k) for k in ("id", "des", "fins", "regio", "emoji", "desti", "joc")}
         for suf in AVIS_IDIOMES:
             for camp, _ in AVIS_TEXTOS:
                 a[camp + suf] = _unescape_js_str(_con_field(b, camp + suf))
@@ -1287,7 +1288,7 @@ def parse_avisos():
 def _lo_avis_line(a):
     """Nomes els camps que porten alguna cosa. Tot el text passa per _js_str()."""
     parts = ["id:'%s'" % a["id"], "des:'%s'" % a["des"], "fins:'%s'" % a["fins"]]
-    for k in ("regio", "emoji", "desti"):
+    for k in ("regio", "emoji", "desti", "joc"):
         if a.get(k):
             parts.append("%s:'%s'" % (k, _js_str(a[k])))
     for suf in AVIS_IDIOMES:
@@ -1511,6 +1512,11 @@ def avis_set(d):
     a["desti"] = (d.get("desti") or "").strip()
     if a["desti"] and a["desti"] not in AVIS_DESTINS:
         return False, "Desti desconegut: %r" % a["desti"]
+    a["joc"] = (d.get("joc") or "").strip()
+    if a["joc"] and a["joc"] not in AVIS_JOCS:
+        return False, "Joc desconegut: %r" % a["joc"]
+    if a["joc"]:
+        a["desti"] = ""   # dins d'un joc, el boto nomes tanca l'avis (i ja ets al joc)
     a["emoji"] = (d.get("emoji") or "").strip()[:8]
     algun = False
     for suf, nom in zip(AVIS_IDIOMES, ("català", "castellà", "anglès")):
@@ -1523,8 +1529,8 @@ def avis_set(d):
         if any(te):
             if not (a["tit" + suf] and a["txt" + suf]):
                 return False, "En %s hi falta el titol o el text (o tots dos o cap)" % nom
-            if a["desti"] and not a["btn" + suf]:
-                return False, "En %s hi falta el text del boto (l'avis porta a un lloc)" % nom
+            if (a["desti"] or a["joc"]) and not a["btn" + suf]:
+                return False, "En %s hi falta el text del boto" % nom
             algun = True
     if not algun:
         return False, "Cal el titol i el text en almenys un idioma"
