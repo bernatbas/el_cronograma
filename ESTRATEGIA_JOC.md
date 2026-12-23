@@ -1410,7 +1410,11 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 - **Cada joc marca les persones amb `data-q="<QID>"`**: les cartes de l'Abans o després (`it.wd`), les files de l'Ordena,
   les cartes del Contemporanis (`crono.qid`), les cartes del Memory (`p.qid`), la persona del Bingo (`.binwho`) i la fitxa
   del Personatge del dia. **Un joc nou ha de posar `data-q` a les persones que pinta**, i ja entra a les caces.
-- En trobar-ne una: la silueta s'omple amb una animació, la carta fa un flaix, i el missatge `trobat` surt sota la barra.
+- **Quan compta** (decisió d'en Bernat, 23/12/2026): en veure'l, al girar la carta, EXCEPTE al **Memory** (només en
+  encertar la parella: `.mem-card.matched`) i a l'**Ordena** (només un cop enviat, encertat o no: l'any ja no és «?»).
+- **L'animació**: el nom de qui t'ha sumat s'encén (`.cacanom`), l'emoji surt volant del nom fins a la casella (`.cacafly`)
+  i la casella s'omple en arribar-hi. El nom queda marcat en daurat (`.cacaja`) mentre és a la pantalla; al Memory, que
+  és una foto, la carta porta un contorn daurat. El missatge `trobat` surt sota la barra.
   Es desa a `hb_caca_<id>` (`{t:[QIDs], fi:celebrat}`). La celebració espera que no hi hagi cap altre popup obert.
 - **GA4**: `caca_trobat` `{caca, qid, n}` i `caca_completa` `{caca}`. Per desglossar-los, cal donar d'alta `caca`,
   `qid` i `n` com a dimensions personalitzades (no són retroactives).

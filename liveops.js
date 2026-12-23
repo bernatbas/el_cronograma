@@ -62,7 +62,7 @@ const LIVEOPS={
   ad:[
     {dia:'2026-12-24',qid:'Q214957',name:'Thomas Nast',name_es:'Thomas Nast',by:1840,dy:1902,pos:14,tags:['mort_natural','naix_europa'],desc_es:'Caricaturista estadounidense',name_en:'Thomas Nast',desc_en:'American cartoonist'},
     {dia:'2026-12-25',qid:'Q16222582',name:'Suzanne Noël',name_es:'Suzanne Noël',by:1878,dy:1954,pos:5,tags:['naix_europa'],desc_es:'Cirujana plástica francesa',name_en:'Suzanne Noël',desc_en:'French plastic surgeon'},
-    {dia:'2026-12-25',qid:'Q311200',name:'Miquel Àngel Nadal Homar',name_es:'Miguel Ángel Nadal',by:1966,dy:null,pos:11,tags:['naix_europa'],desc:'Futbolista mallorquí',desc_es:'Futbolista español',name_en:'Miguel Ángel Nadal',desc_en:'Spanish footballer'},
+    {dia:'2026-12-25',qid:'Q311200',name:'Miquel Àngel Nadal Homar',name_es:'Miguel Ángel Nadal',by:1966,dy:null,pos:15,tags:['naix_europa'],desc:'Futbolista mallorquí',desc_es:'Futbolista español',name_en:'Miguel Ángel Nadal',desc_en:'Spanish footballer'},
   ],
   mem:[
     {dia:'2026-12-24',qid:'Q44269',name:'Nicolau de Mira',name_es:'Nicolás de Bari',by:250,dy:350,approx:'aprox_disputada',desc:'Bisbe paleocristià de Pàtara a Anatòlia',desc_es:'Santo católico',name_en:'Saint Nicholas',desc_en:'4th-century Christian bishop and saint'},
@@ -93,8 +93,8 @@ const LIVEOPS={
 // tit / txt / btn (popup de celebració en arribar a n). Textos amb germans _es i _en.
 LIVEOPS.caca=[
   // Nadal 2026: gent que es diu «Nadal» en diferents idiomes, 7 amagats per a 5 caselles. On és cadascú (gent fixada del 25):
-  // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 11)
-  // · Bingo: Rafael Nadal, Noel-Baker.
+  // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 15)
+  // · Bingo: Rafael Nadal (carta 9), Noel-Baker (carta 16).
   {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',n:5,
    q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856']},
 ];

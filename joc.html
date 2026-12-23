@@ -354,10 +354,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @keyframes cacapop{0%{transform:scale(.4) rotate(-12deg);}45%{transform:scale(1.7) rotate(8deg);}100%{transform:scale(1) rotate(0);}}
   .cacaflash{animation:cacaflash 1.4s ease-out;}
   @keyframes cacaflash{0%{box-shadow:0 0 0 0 rgba(224,176,96,.9);}100%{box-shadow:0 0 0 16px rgba(224,176,96,0);}}
+  /* El nom de qui t'ha sumat: s'encén (cacanom) i després es queda marcat en daurat (cacaja) mentre és a la pantalla. */
+  .cacaja{background:rgba(224,176,96,.24);box-shadow:0 0 0 2px rgba(224,176,96,.6);border-radius:6px;}
+  .mem-card.cacaja{background:none;box-shadow:none;outline:3px solid rgba(224,176,96,.95);outline-offset:3px;border-radius:var(--r-card);}   /* al Memory (foto, sense nom): contorn per fora */
+  .cacanom{animation:cacanom 1.8s ease-out;}
+  @keyframes cacanom{0%{transform:scale(1);background:rgba(224,176,96,0);}18%{transform:scale(1.14);background:rgba(224,176,96,.65);}40%{transform:scale(1);}100%{background:rgba(224,176,96,.24);}}
+  .cacafly{position:fixed;z-index:200;font-size:30px;line-height:1;pointer-events:none;transition:transform .85s cubic-bezier(.5,-.3,.3,1),opacity .85s;}
   .jcaca .pinvemoji{font-size:44px;}
   @media (max-height:560px){ .cacabar{padding-top:4px;} .cacain{padding:3px 10px;} .cslot{font-size:18px;width:24px;} }
   @media (prefers-color-scheme:dark){ .cslot{filter:grayscale(1) brightness(0) invert(1);} .cslot.ple{filter:none;} }
-  @media (prefers-reduced-motion:reduce){ .cslot.nou,.cacaflash{animation:none;} }
+  @media (prefers-reduced-motion:reduce){ .cslot.nou,.cacaflash,.cacanom{animation:none;} .cacafly{display:none;} }
   .gamenav{flex:0 0 auto;width:100%;max-width:720px;margin:0 auto;padding:14px 18px 0;box-sizing:border-box;}
   .gamenav[hidden]{display:none;}
   body.enjoc main{padding-top:12px;}   /* la barra ja fa d'aire a dalt */
@@ -2618,13 +2624,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function cacaPinta(nova){
     const n=cacaN(), k=Math.min(cacaEst.t.length,n); let h='';
     for(let i=0;i<n;i++) h+='<span class="cslot'+(i<k?' ple':'')+(i===nova?' nou':'')+'" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span>';
-    document.getElementById('cacabar').innerHTML='<div class="cacain" role="img" aria-label="'+escA(t('caca_aria',{n:k,total:n}))+'">'+h+'</div><div class="cacamsg" role="status"></div>';
+    const bar=document.getElementById('cacabar'), cin=bar.querySelector('.cacain');
+    if(!cin){ bar.innerHTML='<div class="cacain" role="img"></div><div class="cacamsg" role="status"></div>'; return cacaPinta(nova); }
+    cin.innerHTML=h; cin.setAttribute('aria-label',t('caca_aria',{n:k,total:n}));   // només les caselles: el missatge (si n'hi ha) no es toca
   }
   function cacaProgrMira(){ if(cacaRaf) return; cacaRaf=requestAnimationFrame(function(){ cacaRaf=0; cacaMira(); }); }
   // Visible = a la pantalla i de cara: ni del revés (.dors), ni una carta del Memory sense girar, ni a mida zero.
   function cacaVisible(e){
     if(e.closest('.dors')) return false;
-    const mc=e.closest('.mem-card'); if(mc&&!mc.classList.contains('flipped')&&!mc.classList.contains('matched')) return false;
+    const mc=e.closest('.mem-card'); if(mc&&!mc.classList.contains('matched')) return false;   // Memory: només en encertar la parella
+    if(e.classList.contains('orditem')&&e.querySelector('.oyr .q')) return false;              // Ordena: només un cop enviat (encertat o no)
     const r=e.getBoundingClientRect(); if(r.width<2||r.height<2) return false;
     return r.bottom>0&&r.right>0&&r.top<innerHeight&&r.left<innerWidth;
   }
@@ -2632,10 +2641,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     if(!CACA) return;
     document.querySelectorAll('#app [data-q]').forEach(function(e){
       const q=e.getAttribute('data-q');
-      if(!q||CACA.q.indexOf(q)<0||cacaEst.t.indexOf(q)>=0||!cacaVisible(e)) return;
+      if(!q||CACA.q.indexOf(q)<0||!cacaVisible(e)) return;
+      if(cacaEst.t.indexOf(q)>=0){ const nm=cacaNomEl(e); if(!nm.classList.contains('cacaja')) nm.classList.add('cacaja'); return; }   // ja trobat: queda marcat
       cacaTroba(q,e);
     });
   }
+  function cacaNomEl(e){ return e.querySelector('.nm,.onm,.pname,.mem-name')||e; }
   function cacaNom(e){
     const x=e.querySelector('.nm,.onm,.pname,.mem-name'); if(x) return x.textContent.trim();
     const im=e.querySelector('img[alt]'); return im?im.alt:'';
@@ -2643,8 +2654,22 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function cacaTroba(q,e){
     cacaEst.t.push(q); writeLS('hb_caca_'+CACA.id,cacaEst);
     const k=cacaEst.t.length, n=cacaN();
-    clearTimeout(cacaMsgT); cacaPinta(k<=n?k-1:-1);
+    clearTimeout(cacaMsgT);
+    const nm=cacaNomEl(e); nm.classList.add('cacanom','cacaja'); setTimeout(function(){ nm.classList.remove('cacanom'); },1900);
     e.classList.add('cacaflash'); setTimeout(function(){ e.classList.remove('cacaflash'); },1500);
+    // L'emoji surt del nom i vola fins a la seva casella; la casella s'omple quan hi arriba.
+    const slots=document.querySelectorAll('#cacabar .cslot'), dest=slots[Math.min(k,n)-1];
+    const omple=function(){ cacaPinta(k<=n?k-1:-1); };
+    if(dest&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      const a=nm.getBoundingClientRect(), b=dest.getBoundingClientRect(), f=document.createElement('span');
+      f.className='cacafly'; f.textContent=CACA.emoji||'⭐';
+      f.style.left=(a.left+a.width/2-15)+'px'; f.style.top=(a.top+a.height/2-15)+'px';
+      document.body.appendChild(f);
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        f.style.transform='translate('+((b.left+b.width/2)-(a.left+a.width/2))+'px,'+((b.top+b.height/2)-(a.top+a.height/2))+'px) scale(.75)';
+      }); });
+      setTimeout(function(){ f.remove(); omple(); },880);
+    } else omple();
     const msg=avisTxt(CACA,'trobat'), m=document.querySelector('#cacabar .cacamsg');   // el missatge, sota la barra (el toast quedava sota els botons dels jocs)
     if(msg&&m){ m.textContent=msg.replace('{nom}',cacaNom(e)); requestAnimationFrame(function(){ m.classList.add('on'); }); cacaMsgT=setTimeout(function(){ m.classList.remove('on'); },2600); }
     track('caca_trobat',{caca:CACA.id,qid:q,n:k});
