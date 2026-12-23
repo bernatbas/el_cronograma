@@ -1417,6 +1417,7 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
   i la casella s'omple en arribar-hi (al Memory, que és una foto, la carta fa un contorn daurat). Llavors, sota la barra,
   una **targeta que no bloqueja** (es tanca sola als ~5 s o tocant-la): l'emoji, el nom i **una frase de qui és**
   (`desc:{QID:'…'}`, amb `desc_es`/`desc_en`; sense frase pròpia, la de la BD). `trobat` = etiqueta opcional a dalt.
+  **Clicar una casella plena** torna a ensenyar la targeta de qui la va omplir (el nom es desa amb la troballa, `nm`).
   Es va descartar un popup: tallava la partida. I un daurat fix al nom: amb la targeta, sobrava.
   Es desa a `hb_caca_<id>` (`{t:[QIDs], fi:celebrat}`). La celebració espera que no hi hagi cap altre popup obert.
 - **GA4**: `caca_trobat` `{caca, qid, n}` i `caca_completa` `{caca}`. Per desglossar-los, cal donar d'alta `caca`,

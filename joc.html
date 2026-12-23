@@ -355,7 +355,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .cacamsg .cmd{font-size:13px;line-height:1.35;color:var(--text2);margin-top:1px;}
   .cacain{display:flex;gap:6px;padding:5px 12px;border-radius:var(--r-pill);background:var(--soft);border:1px solid var(--border);}
   .cslot{font-size:22px;line-height:1;width:28px;text-align:center;filter:grayscale(1) brightness(0);opacity:.18;transition:filter .5s,opacity .5s;}
-  .cslot.ple{filter:none;opacity:1;}
+  .cslot.ple{filter:none;opacity:1;cursor:pointer;}   /* clicar-ne una torna a ensenyar la targeta de qui la va omplir */
   .cslot.nou{animation:cacapop 1.1s cubic-bezier(.2,1.6,.4,1);}
   @keyframes cacapop{0%{transform:scale(.4) rotate(-12deg);}45%{transform:scale(1.7) rotate(8deg);}100%{transform:scale(1) rotate(0);}}
   .cacaflash{animation:cacaflash 1.4s ease-out;}
@@ -2632,7 +2632,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const n=cacaN(), k=Math.min(cacaEst.t.length,n); let h='';
     for(let i=0;i<n;i++) h+='<span class="cslot'+(i<k?' ple':'')+(i===nova?' nou':'')+'" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span>';
     const bar=document.getElementById('cacabar'), cin=bar.querySelector('.cacain');
-    if(!cin){ bar.innerHTML='<div class="cacain" role="img"></div><div class="cacamsg" role="status"></div>'; return cacaPinta(nova); }
+    if(!cin){
+      bar.innerHTML='<div class="cacain" role="img"></div><div class="cacamsg" role="status"></div>';
+      bar.querySelector('.cacain').addEventListener('click',function(ev){   // clicar una casella plena: qui la va omplir
+        const sl=ev.target.closest('.cslot.ple'); if(!sl) return;
+        const i=Array.prototype.indexOf.call(this.children,sl), q=cacaEst.t[i]; if(q) cacaTargeta(q,(cacaEst.nm||{})[q]);
+      });
+      return cacaPinta(nova);
+    }
     cin.innerHTML=h; cin.setAttribute('aria-label',t('caca_aria',{n:k,total:n}));   // només les caselles: el missatge (si n'hi ha) no es toca
   }
   function cacaProgrMira(){ if(cacaRaf) return; cacaRaf=requestAnimationFrame(function(){ cacaRaf=0; cacaMira(); }); }
@@ -2659,7 +2666,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const im=e.querySelector('img[alt]'); return im?im.alt:'';
   }
   function cacaTroba(q,e){
-    cacaEst.t.push(q); writeLS('hb_caca_'+CACA.id,cacaEst);
+    cacaEst.t.push(q); (cacaEst.nm=cacaEst.nm||{})[q]=cacaNom(e); writeLS('hb_caca_'+CACA.id,cacaEst);   // el nom, per tornar a ensenyar la targeta
     const k=cacaEst.t.length, n=cacaN();
     clearTimeout(cacaMsgT);
     const nm=cacaNomEl(e); nm.classList.add('cacanom'); setTimeout(function(){ nm.classList.remove('cacanom'); },2300);
@@ -2677,20 +2684,23 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       }); });
       setTimeout(function(){ f.remove(); omple(); },880);
     } else omple();
-    // La targeta (sota la barra): qui és, amb una frase. `trobat` = l'etiqueta de dalt (opcional); `desc` = {QID: frase}
-    // per idioma (desc_es, desc_en). Sense frase pròpia, la de la BD. Surt quan l'emoji arriba a la casella.
-    const m=document.querySelector('#cacabar .cacamsg'), nom=cacaNom(e), et=(avisTxt(CACA,'trobat')||'').replace('{nom}',nom);
-    const dm=avisTxt(CACA,'desc')||{}, pb=(HB_DATA.PEOPLE||[]).find(function(x){ return x.wd===q; }), ds=dm[q]||(pb&&pb.desc)||'';
-    if(m) setTimeout(function(){
-      m.innerHTML='<span class="cme" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span><div>'+(et?'<div class="cmt">'+escA(et)+'</div>':'')
-        +'<div class="cmn">'+escA(nom)+'</div>'+(ds?'<div class="cmd">'+escA(ds)+'</div>':'')+'</div>';
-      const bar=document.getElementById('cacabar'), amaga=function(){ m.classList.remove('on'); setTimeout(function(){ if(!m.classList.contains('on')) bar.classList.remove('amunt'); },350); };
-      m.onclick=function(){ clearTimeout(cacaMsgT); amaga(); };
-      bar.classList.add('amunt'); requestAnimationFrame(function(){ m.classList.add('on'); });
-      clearTimeout(cacaMsgT); cacaMsgT=setTimeout(amaga,4800);
-    },700);
+    const nom=cacaNom(e); setTimeout(function(){ cacaTargeta(q,nom); },700);   // surt quan l'emoji arriba a la casella
     track('caca_trobat',{caca:CACA.id,qid:q,n:k});
     if(k>=n&&!cacaEst.fi){ cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,1600); }
+  }
+  // La targeta (sota la barra): qui és, amb una frase. `trobat` = l'etiqueta de dalt (opcional); `desc` = {QID: frase}
+  // per idioma (desc_es, desc_en). Sense frase pròpia, la de la BD. També surt en clicar una casella plena.
+  function cacaTargeta(q,nom){
+    const m=document.querySelector('#cacabar .cacamsg'); if(!m) return;
+    const pb=(HB_DATA.PEOPLE||[]).find(function(x){ return x.wd===q; });
+    nom=nom||(pb&&(pb.curt||pb.name))||'';
+    const et=(avisTxt(CACA,'trobat')||'').replace('{nom}',nom), dm=avisTxt(CACA,'desc')||{}, ds=dm[q]||(pb&&pb.desc)||'';
+    m.innerHTML='<span class="cme" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</span><div>'+(et?'<div class="cmt">'+escA(et)+'</div>':'')
+      +'<div class="cmn">'+escA(nom)+'</div>'+(ds?'<div class="cmd">'+escA(ds)+'</div>':'')+'</div>';
+    const bar=document.getElementById('cacabar'), amaga=function(){ m.classList.remove('on'); setTimeout(function(){ if(!m.classList.contains('on')) bar.classList.remove('amunt'); },350); };
+    m.onclick=function(){ clearTimeout(cacaMsgT); amaga(); };
+    bar.classList.add('amunt'); requestAnimationFrame(function(){ m.classList.add('on'); });
+    clearTimeout(cacaMsgT); cacaMsgT=setTimeout(amaga,4800);
   }
   // La celebració espera que no hi hagi cap altre popup (el resultat d'un joc, un avís…).
   function cacaCelebra(){
