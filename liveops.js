@@ -92,4 +92,9 @@ const LIVEOPS={
 // q (QIDs que compten: s'amaguen fixant-los als jocs com qualsevol gent fixada), trobat (missatge, {nom} = qui),
 // tit / txt / btn (popup de celebració en arribar a n). Textos amb germans _es i _en.
 LIVEOPS.caca=[
+  // Nadal 2026: gent que es diu «Nadal» en diferents idiomes, 7 amagats per a 5 caselles. On és cadascú (gent fixada del 25):
+  // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 11)
+  // · Bingo: Rafael Nadal, Noel-Baker.
+  {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',n:5,
+   q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856']},
 ];
