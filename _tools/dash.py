@@ -1226,6 +1226,7 @@ def parse_con_pinned(joc="con"):
     for b in _lo_bodies(joc):
         out.append({"joc": joc, "approx_on": _con_field(b, "approx_on"), "tags": _con_tags(b),
             "eix": bool(re.search(r"\beix\s*:\s*(1|true)\b", b)),
+            "pos": int((re.search(r"\bpos\s*:\s*(\d+)", b) or [0, 0])[1]),
             "date": _con_field(b, "dia"), "regio": _con_field(b, "regio"),
             "qid": _con_field(b, "qid"), "name": _con_field(b, "name"),
             "by": _con_num(b, "by"), "dy": _con_num(b, "dy"),
@@ -1249,6 +1250,8 @@ def _lo_con_line(e):
     reg = (",regio:'%s'" % e["regio"]) if e.get("regio") else ""
     dy = "null" if e.get("dy") is None else str(int(e["dy"]))
     extra = ",eix:1" if e.get("eix") else ""   # Contemporanis: totes les parelles del dia contra aquesta persona
+    if e.get("pos"):
+        extra += ",pos:%d" % int(e["pos"])   # Abans o després: la carta N (23/12/2026); sense, de les primeres
     if e.get("approx"):
         extra += ",approx:'%s'" % _js_str(e["approx"])
         if e.get("approx_on") in ("naix", "mort"):
@@ -1440,6 +1443,7 @@ def con_pinned_set(d):
     if len(dia) >= FIX_MAX[joc]:
         return False, "El %s%s ja en té %d, el màxim per a «%s»" % (ds, _lo_nom_regio(reg), FIX_MAX[joc], FIX_NOM[joc])
     entries.append({"date": ds, "regio": reg, "qid": qid, "name": r.get("name") or qid,
+                    "pos": int(d.get("pos") or 0) if joc == "ad" else 0,
                     "by": r["birth"], "dy": r.get("death"),
                     "approx": r.get("approx") or "", "approx_on": r.get("approx_on") or "",
                     "tags": r.get("tags") or [], "desc": r.get("desc") or "",

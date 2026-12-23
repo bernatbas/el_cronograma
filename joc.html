@@ -2959,6 +2959,19 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const tria=triaCartesFixats(fx,pref,AD_FIX_MAX);
       const fora={}; fx.forEach(function(q){ cartesDeFixat(q).forEach(function(c){ fora[personaDeCarta(c)]=1; }); });
       const deck=buildPath(pool.filter(function(x){ return !fora[personaDeCarta(x)]; }), rng, seededShuffle(tria.posats,rng));
+      // `pos` (23/12/2026): un fixat pot anar a la carta N en comptes de les primeres («a veure si hi arribes»). Es
+      // mou després de fer el camí (el de la resta de dies no canvia), al lloc més proper a N on cap veí no sigui
+      // del mateix any ni massa a prop d'una data dubtosa.
+      fx.forEach(function(q){
+        const n=parseInt(q.pos,10); if(!(n>1)) return;
+        const keys={}; cartesDeFixat(q).forEach(function(c){ keys[personaDeCarta(c)]=1; });
+        const i=deck.findIndex(function(c){ return keys[personaDeCarta(c)]; }); if(i<0) return;
+        const c=deck.splice(i,1)[0];
+        const bo=function(j){ return [deck[j-1],deck[j]].every(function(v){ return !v||(v.year!==c.year&&!incertMassaAprop(v,c)); }); };
+        let j=Math.min(n-1,deck.length);
+        for(let d=0;d<deck.length;d++){ if(bo(j+d)&&j+d<=deck.length){ j=j+d; break; } if(j-d>0&&bo(j-d)){ j=j-d; break; } }
+        deck.splice(j,0,c);
+      });
       deck.tema=temaDiag(fx, tria.posats.map(function(c){ return c.name; }), tria.fora);
       return deck;
     }
