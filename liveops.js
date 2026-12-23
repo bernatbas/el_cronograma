@@ -70,5 +70,6 @@ const LIVEOPS={
   ],
   avisos:[
     {id:'bingo',des:'2026-12-04',fins:'2026-12-05',desti:'bingo',tit:'Oju! Ara també pots jugar al Bingo!',txt:'La història avança ràpid i nosaltres intentem estar al dia. Seguim treballant per millorar, perquè aprenguis i demostris el que saps.',btn:'Prova’l',tit_es:'¡Ojo! ¡Ahora también puedes jugar al Bingo!',txt_es:'La historia avanza rápido y nosotros intentamos estar al día. Seguimos trabajando para mejorar, para que aprendas y demuestres lo que sabes.',btn_es:'Pruébalo',tit_en:'Heads up! You can now play Bingo too!',txt_en:'History moves fast and we try to keep up. We keep working to improve, so you can learn and show what you know.',btn_en:'Try it'},
+    {id:'prenadal-2026',des:'2026-12-24',fins:'2026-12-24',emoji:'🎄',tit:'Ojo, s’acosta el Nadal!',txt:'Escalfem motors: posa a prova els teus coneixements nadalencs.',tit_es:'¡Ojo, se acerca la Navidad!',txt_es:'Calentamos motores: pon a prueba tus conocimientos navideños.',tit_en:'Heads up, Christmas is coming!',txt_en:'Warming up: put your Christmas knowledge to the test.'},
   ]
 };
