@@ -54,6 +54,7 @@ const LIVEOPS={
     {dia:'2026-12-24',qid:'Q1048',name:'Juli Cèsar',name_es:'Julio César',by:-100,dy:-44,tags:['mort_assassinat'],desc:'Dictador romà de 49 a 44 aC',desc_es:'Político y militar romano del siglo I a. C.',name_en:'Julius Caesar',desc_en:'Roman general and dictator'},
     {dia:'2026-12-24',qid:'Q635',name:'Cleòpatra',name_es:'Cleopatra',by:-69,dy:-30,tags:['monarca','mort_suicidi','naix_africa'],desc:'Reina del Regne Ptolemaic d’Egipte del 51 al 30 aEC',desc_es:'Faraona del Antiguo Egipto',name_en:'Cleopatra',desc_en:'Queen of Ptolemaic Kingdom of Egypt from 51 to 30 BCE'},
     {dia:'2026-12-24',qid:'Q1413',name:'Neró',name_es:'Nerón',by:37,dy:68,tags:['monarca','naix_europa'],desc:'Emperador romà del 54 al 68',desc_es:'Emperador romano',name_en:'Nero',desc_en:'Fifth and last Roman Emperor of Julio-Claudian dynasty'},
+    {dia:'2026-12-25',qid:'Q3056247',name:'Eric Christmas',name_es:'Eric Christmas',by:1916,dy:2000,tags:['naix_europa'],desc:'Actor britànic',desc_es:'Actor británico',name_en:'Eric Christmas',desc_en:'British actor'},
   ],
   ord:[
     {dia:'2026-12-25',qid:'Q28558',name:'Patricia Navidad',name_es:'Patricia Navidad',by:1973,dy:null,tags:['naix_america'],desc:'Actriu i cantant mexicana',desc_es:'Actriz y cantante mexicana',name_en:'Patricia Navidad',desc_en:'Mexican actress and singer'},
