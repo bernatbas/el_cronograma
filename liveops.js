@@ -105,6 +105,13 @@ LIVEOPS.caca=[
    compartir_es:'¡He completado la Navidad en Babilinia!',premi_es:'Has completado la Navidad',
    tit_en:'You completed Christmas!',txt_en:'You found 5 Christmases hidden in the games. The tree will stay with you all through the holidays. Merry Christmas!',btn_en:'Thanks!',
    compartir_en:'I completed Christmas on Babilinia!',premi_en:'You completed Christmas',
+   // Si els troba TOTS (els 7): la mateixa celebració amb l'arbre daurat
+   tit_tots:'Has trobat tots els Nadals!',txt_tots:'N’hi havia 7 d’amagats i els has trobat tots. El teu arbre ara és daurat. Bon Nadal!',
+   compartir_tots:'He trobat tots els Nadals a Babilinia!',
+   tit_tots_es:'¡Has encontrado todos los Nadal!',txt_tots_es:'Había 7 escondidos y los has encontrado todos. Tu árbol ahora es dorado. ¡Feliz Navidad!',
+   compartir_tots_es:'¡He encontrado todos los Nadal en Babilinia!',
+   tit_tots_en:'You found every Christmas!',txt_tots_en:'There were 7 hidden and you found them all. Your tree is now golden. Merry Christmas!',
+   compartir_tots_en:'I found every Christmas on Babilinia!',
    q:['Q28558','Q3056247','Q167281','Q16222582','Q311200','Q10132','Q211856'],
    // Frases de la targeta (validades per en Bernat el 23/12/2026)
    desc:{Q28558:'Actriu i cantant mexicana, estrella de les telenovel·les.',

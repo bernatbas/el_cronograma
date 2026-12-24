@@ -1424,7 +1424,9 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 - **En completar-la** (24/12/2026): popup de celebració (`tit/txt/btn`) amb **confeti** i botó **Comparteix**
   (`compartir` + una fila d'emojis + `babilinia.com/joc.html`). Espera que no hi hagi cap popup, i si el resultat
   d'un joc se li posa a sobre (`obrePopup` el trepitja), torna a sortir quan el tanques, sense confeti.
-- **Tots trobats** (els de `q`, no només `n`): l'arbre de la barra es torna **daurat**. Secret: no ho diu enlloc.
+- **Tots trobats** (els de `q`, no només `n`): l'arbre de la barra es torna **daurat** i surt una segona celebració
+  amb l'arbre daurat (`tit_tots`, `txt_tots`, `compartir_tots`; `cacaEst.tots`). Si coincideix amb la de `n`, només
+  surt aquesta. El premi de la portada també és daurat fins a `premi_fins`.
 - **Premi**: qui l'ha completada porta l'emoji al costat del títol de la portada fins a `premi_fins` (Nadal 2026:
   Reis), daurat si els va trobar tots, amb el globus `premi`. Lloc provisional: en Bernat decidirà on va.
 - **GA4** (decisió d'en Bernat, 24/12/2026): un sol event, en arribar a `n`: el **`joc_completat`** dels jocs, amb

@@ -383,6 +383,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   @keyframes cacaconf{to{transform:translate(var(--dx),108vh) rotate(var(--rt));}}
   /* El premi: l'emoji de la caça al costat del títol de la portada, mentre duren les festes */
   .cacapremi{display:inline-block;margin-left:8px;font-size:.8em;vertical-align:.06em;cursor:default;}
+  .pinvemoji.cacaor{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px rgba(224,176,96,.9));}
   .cacapremi.or{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 4px rgba(224,176,96,.8));}   /* mentre surt la targeta, la barra va per sobre del vel dels popups (el resultat de l'Ordena s'obre alhora) */
   .cacafly{position:fixed;z-index:1002;font-size:30px;line-height:1;pointer-events:none;transition:transform .85s cubic-bezier(.5,-.3,.3,1),opacity .85s;}
   .jcaca .pinvemoji{font-size:44px;}
@@ -2632,7 +2633,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Les persones s'amaguen fixant-les als jocs (gent fixada de liveops.js): la caça només diu QUINS QIDs compten.
   // Cada joc marca les seves persones amb data-q="<QID>"; aquí es mira què hi ha visible (MutationObserver sobre #app).
   // Es desa a hb_caca_<id> ({t:[QIDs trobats], fi:celebrat}). En mode prova (?dia) va a memòria, com tot.
-  let CACA=null, cacaEst=null, cacaRaf=0, cacaMsgT=0;
+  let CACA=null, cacaEst=null, cacaRaf=0, cacaMsgT=0, cacaCelT=0;
   function cacaActiva(){
     if(navigator.webdriver) return null;   // els tests no han de topar amb la barra ni amb els popups
     const L=(typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.caca)||[], avui=todayStr();
@@ -2713,10 +2714,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       setTimeout(function(){ f.remove(); omple(); },880);
     } else omple();
     const nom=cacaNom(e); setTimeout(function(){ cacaTargeta(q,nom); },700);   // surt quan l'emoji arriba a la casella
-    if(k>=n&&!cacaEst.fi){
-      cacaEst.fi=true; writeLS('hb_caca_'+CACA.id,cacaEst); setTimeout(cacaCelebra,2600);
-      track('joc_completat',{joc:'metajoc'});   // GA: un sol event, el dels jocs; totes les caces juntes (no cal donar d'alta res)
-    }
+    // Celebració: en arribar a n (`fi`) i, si els troba TOTS els de q, la de l'arbre daurat (`tots`, textos *_tots).
+    // Si coincideixen o la primera encara no ha sortit, només surt la dels tots.
+    const fiNou=k>=n&&!cacaEst.fi, totsNou=k>=CACA.q.length&&!cacaEst.tots;
+    if(fiNou){ cacaEst.fi=true; track('joc_completat',{joc:'metajoc'}); }   // GA: un sol event, el dels jocs; totes les caces juntes
+    if(totsNou) cacaEst.tots=true;
+    if(fiNou||totsNou){ writeLS('hb_caca_'+CACA.id,cacaEst); clearTimeout(cacaCelT); cacaCelT=setTimeout(function(){ cacaCelebra(false); },2600); }
   }
   // La targeta (sota la barra): qui és, amb una frase. `trobat` = l'etiqueta de dalt (opcional); `desc` = {QID: frase}
   // per idioma (desc_es, desc_en). Sense frase pròpia, la de la BD. També surt en clicar una casella plena.
@@ -2735,9 +2738,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   // La celebració espera que no hi hagi cap altre popup (el resultat d'un joc, un avís…).
   function cacaCelebra(repetida){
-    if(document.querySelector('.jpop')) return setTimeout(function(){ cacaCelebra(repetida); },600);
-    const tit=avisTxt(CACA,'tit'), txt=avisTxt(CACA,'txt'), btn=avisTxt(CACA,'btn'), cmp=avisTxt(CACA,'compartir'); if(!tit&&!txt) return;
-    const ov=obrePopup('jcaca','<div class="pinvemoji" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</div>'
+    if(document.querySelector('.jpop')){ clearTimeout(cacaCelT); cacaCelT=setTimeout(function(){ cacaCelebra(repetida); },600); return; }
+    const tots=!!(cacaEst.tots&&avisTxt(CACA,'tit_tots')), sx=tots?'_tots':'';
+    const tit=avisTxt(CACA,'tit'+sx), txt=avisTxt(CACA,'txt'+sx), btn=avisTxt(CACA,'btn'), cmp=avisTxt(CACA,'compartir'+sx)||avisTxt(CACA,'compartir'); if(!tit&&!txt) return;
+    const ov=obrePopup('jcaca','<div class="pinvemoji'+(tots?' cacaor':'')+'" aria-hidden="true">'+escA(CACA.emoji||'⭐')+'</div>'
       +(tit?'<div class="pinvtitle">'+escA(tit)+'</div>':'')
       +(txt?'<p class="pinvtext">'+escA(txt).replace(/\n/g,'<br>')+'</p>':'')
       +((btn||cmp)?'<div class="endbtns">'+(cmp?'<button class="endbtn" type="button" data-x="comp">'+ICO_COMP+'<span class="lbl">'+t('share_lbl')+'</span></button>':'')
