@@ -1824,8 +1824,8 @@ function renderGA(d){
       return '<div class="card pad gjoc"><h3>'+esc(JOC_NOM[j.id])+'<span class="hint">totes les caces del període</span></h3>'+
         '<div class="gmini"><div><b>'+num(j.vist)+'</b><span>l’han vist</span></div>'+
         '<div><b>'+num(j.iniciat)+'</b><span>n’han trobat algun</span></div>'+
-        '<div><b>'+num(j.completat)+'</b><span>l’acaben</span></div>'+
-        '<div><b>'+Math.min(100,pct(j.completat,j.iniciat))+'%</b><span>dels que hi juguen</span></div></div>'+
+        '<div title="'+Math.min(100,pct(j.completat,j.iniciat))+'% dels que hi juguen"><b>'+num(j.completat)+'</b><span>l’acaben (5)</span></div>'+
+        '<div><b>'+num((j.extra&&j.extra.tots)||0)+'</b><span>els troben tots</span></div></div>'+
         '<div class="gsub">Persones que hi han trobat algú<span class="hint">per dia</span></div>'+
         gaLinia(D, [{v:j.jugadors_dia}], function(i){ return "<b>"+dmy(D[i])+"</b><br>"+j.jugadors_dia[i]+(j.jugadors_dia[i]===1?" persona":" persones"); }, null, {h:96})+'</div>';
     }

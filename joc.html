@@ -2720,7 +2720,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const fiNou=k>=n&&!cacaEst.fi, totsNou=k>=CACA.q.length&&!cacaEst.tots;
     if(k===1) track('joc_iniciat',{joc:'metajoc'});
     if(fiNou){ cacaEst.fi=true; track('joc_completat',{joc:'metajoc'}); }   // GA: un sol event, el dels jocs; totes les caces juntes
-    if(totsNou) cacaEst.tots=true;
+    if(totsNou){ cacaEst.tots=true; track('joc_completat',{joc:'metajoc',mode:'tots'}); }   // GA: els ha trobat tots (la mateixa persona ja compta com a completat)
     if(fiNou||totsNou){ writeLS('hb_caca_'+CACA.id,cacaEst); clearTimeout(cacaCelT); cacaCelT=setTimeout(function(){ cacaCelebra(false); },2600); }
   }
   // La targeta (sota la barra): qui és, amb una frase. `trobat` = l'etiqueta de dalt (opcional); `desc` = {QID: frase}

@@ -290,6 +290,10 @@ def overview(n=30):
             extra["wiki"] = extres.get("memory_wiki", {}).get("eventCount", 0)
         if j == "bingo":   # partides de prova (mode «prova»): es compten a part
             extra["prova"] = proves
+        if j == "metajoc":   # qui els troba TOTS (joc_completat amb mode «tots»; també compta a «completat»)
+            extra["tots"] = sum(r["totalUsers"] for r in report(["customEvent:joc"], ["totalUsers"], S, E,
+                                filtre=i_(igual("eventName", "joc_completat"), igual("customEvent:joc", "metajoc"),
+                                          igual("customEvent:mode", "tots"))))
         jocs.append({"id": j, "vist": f.get("joc_vist", 0), "iniciat": f.get("joc_iniciat", 0),
                      "completat": f.get("joc_completat", 0),
                      "encerts": round(nt.get("averageCustomEvent:encerts", 0), 1) if nt else None,

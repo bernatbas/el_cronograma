@@ -1432,7 +1432,8 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 - **GA4** (decisió d'en Bernat, 24/12/2026): un sol event, en arribar a `n`: el **`joc_completat`** dels jocs, amb
   `joc:'metajoc'`, igual per a totes les caces (no són diàries ni cal distingir-les). No cal donar d'alta res.
   Ampliat el 24/12/2026 perquè el dashboard en faci una targeta com la dels jocs («Metajoc (caces)», a Analytics):
-  `joc_vist` (en arrencar un dia de caça), `joc_iniciat` (la primera troballa) i `joc_completat` (en arribar a `n`).
+  `joc_vist` (en arrencar un dia de caça), `joc_iniciat` (la primera troballa), `joc_completat` (en arribar a `n`) i
+  `joc_completat` amb `mode:'tots'` (els ha trobat tots: la targeta ho ensenya a part).
   Res més per troballa. La targeta només surt si hi ha dades.
 - Amb `navigator.webdriver` (tests) no hi ha caça: la barra canviaria el layout dels tests.
 - Els dies de caça la barra suma ~44px d'alçada: decidit que aquells dies l'scroll no importa.
