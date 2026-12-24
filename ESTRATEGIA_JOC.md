@@ -1430,7 +1430,9 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 - **Premi**: qui l'ha completada porta l'emoji al costat del títol de la portada fins a `premi_fins` (Nadal 2026:
   Reis), daurat si els va trobar tots, amb el globus `premi`. Lloc provisional: en Bernat decidirà on va.
 - **GA4** (decisió d'en Bernat, 24/12/2026): un sol event, en arribar a `n`: el **`joc_completat`** dels jocs, amb
-  `joc:'metajoc'`, igual per a totes les caces (no són diàries ni cal distingir-les). No cal donar d'alta res, i
-  no surt al dashboard (que només llista els jocs diaris). Res per troballa.
+  `joc:'metajoc'`, igual per a totes les caces (no són diàries ni cal distingir-les). No cal donar d'alta res.
+  Ampliat el 24/12/2026 perquè el dashboard en faci una targeta com la dels jocs («Metajoc (caces)», a Analytics):
+  `joc_vist` (en arrencar un dia de caça), `joc_iniciat` (la primera troballa) i `joc_completat` (en arribar a `n`).
+  Res més per troballa. La targeta només surt si hi ha dades.
 - Amb `navigator.webdriver` (tests) no hi ha caça: la barra canviaria el layout dels tests.
 - Els dies de caça la barra suma ~44px d'alçada: decidit que aquells dies l'scroll no importa.

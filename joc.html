@@ -2645,6 +2645,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     if(!CACA||!bar){ if(bar) bar.hidden=true; return; }
     const s=readLS('hb_caca_'+CACA.id); cacaEst=(s&&Array.isArray(s.t))?s:{t:[],fi:false};
     cacaPinta(-1); bar.hidden=false;
+    track('joc_vist',{joc:'metajoc'});   // GA, com els jocs: vist (dia de caça) · iniciat (primera troballa) · completat (n)
     new MutationObserver(cacaProgrMira).observe(document.getElementById('app'),{subtree:true,childList:true,attributes:true,attributeFilter:['class']});
     window.addEventListener('resize',cacaProgrMira);
     cacaProgrMira();
@@ -2717,6 +2718,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // Celebració: en arribar a n (`fi`) i, si els troba TOTS els de q, la de l'arbre daurat (`tots`, textos *_tots).
     // Si coincideixen o la primera encara no ha sortit, només surt la dels tots.
     const fiNou=k>=n&&!cacaEst.fi, totsNou=k>=CACA.q.length&&!cacaEst.tots;
+    if(k===1) track('joc_iniciat',{joc:'metajoc'});
     if(fiNou){ cacaEst.fi=true; track('joc_completat',{joc:'metajoc'}); }   // GA: un sol event, el dels jocs; totes les caces juntes
     if(totsNou) cacaEst.tots=true;
     if(fiNou||totsNou){ writeLS('hb_caca_'+CACA.id,cacaEst); clearTimeout(cacaCelT); cacaCelT=setTimeout(function(){ cacaCelebra(false); },2600); }

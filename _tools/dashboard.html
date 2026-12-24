@@ -1644,7 +1644,7 @@ async function dbCommit(){
 /* ---------- analytics ----------
    Tot ve d'un sol /api/ga (el servidor fa les consultes a Google i les desa 5 min).
    Es carrega a part del boot: Google tarda uns segons i no ha de frenar la resta. */
-const JOC_NOM = {abansdespres:"Abans o després?", ordena:"Ordena la línia", memory:"Memory", contemporanis:"Contemporanis?", bingo:"Bingo"};
+const JOC_NOM = {abansdespres:"Abans o després?", ordena:"Ordena la línia", memory:"Memory", contemporanis:"Contemporanis?", bingo:"Bingo", metajoc:"Metajoc (caces)"};
 const EV_NOM = {cerca_wikidata:"Cerques a Wikidata", personatge_afegit:"Personatges afegits", fitxa_oberta:"Fitxes obertes",
   mostra_context:"Mostra context", colleccio_activada:"Col·leccions activades", vista_global:"Vista global", undo:"Desfés",
   reset:"Reset", colleccio_compartida:"Col·leccions compartides", colleccio_enllac:"Obertes des d’un enllaç"};
@@ -1818,6 +1818,17 @@ function renderGA(d){
   el("gasalts").innerHTML = "Salts al joc següent: <b>"+(nb+nf+nx)+"</b>"+((nb||nf)?" · "+nb+" des de la barra, "+nf+" des del final":"")+
     (nx?' <span style="opacity:.7">('+nx+" d’abans del 29/11, sense origen)</span>":"");
   el("gajocs").innerHTML = d.jocs.map(function(j){
+    // El metajoc (les caces, com la de Nadal) no és diari: comptes totals, sense ratxa ni mitjana per dia.
+    if(j.id==="metajoc"){
+      if(!j.vist&&!j.iniciat&&!j.completat) return "";
+      return '<div class="card pad gjoc"><h3>'+esc(JOC_NOM[j.id])+'<span class="hint">totes les caces del període</span></h3>'+
+        '<div class="gmini"><div><b>'+num(j.vist)+'</b><span>l’han vist</span></div>'+
+        '<div><b>'+num(j.iniciat)+'</b><span>n’han trobat algun</span></div>'+
+        '<div><b>'+num(j.completat)+'</b><span>l’acaben</span></div>'+
+        '<div><b>'+Math.min(100,pct(j.completat,j.iniciat))+'%</b><span>dels que hi juguen</span></div></div>'+
+        '<div class="gsub">Persones que hi han trobat algú<span class="hint">per dia</span></div>'+
+        gaLinia(D, [{v:j.jugadors_dia}], function(i){ return "<b>"+dmy(D[i])+"</b><br>"+j.jugadors_dia[i]+(j.jugadors_dia[i]===1?" persona":" persones"); }, null, {h:96})+'</div>';
+    }
     const m=JOC_METRICA[j.id]||{k:"errors_dia", nom:"Errors de mitjana", unit:"errors"};
     const v=j[m.k];
     // Jugadors PER DIA (29/11/2026): el total del període són persones DIFERENTS (GA no les compta dos cops),

@@ -140,7 +140,7 @@ def i_(*filtres):
 # pestanya Analytics
 # --------------------------------------------------------------------------
 
-JOCS = ["abansdespres", "ordena", "memory", "contemporanis", "bingo"]
+JOCS = ["abansdespres", "ordena", "memory", "contemporanis", "bingo", "metajoc"]   # metajoc = les caces (totes juntes)
 EV_CRONO = ["cerca_wikidata", "personatge_afegit", "fitxa_oberta", "mostra_context",
             "colleccio_activada", "vista_global", "undo", "reset",
             "colleccio_compartida", "colleccio_enllac"]
