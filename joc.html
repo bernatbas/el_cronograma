@@ -1332,6 +1332,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     setTimeout(function(){ try{ caches.open('hb-estat').then(function(c){ return c.put('/hb-estat',new Response(JSON.stringify({lang:LANG}))); }).catch(function(){}); }catch(_){} },0);   // LANG es declara més avall (TDZ)
     window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); pwaPrompt=e; });
     window.addEventListener('appinstalled',function(){ pwaPrompt=null; track('pwa_installada',{}); });
+    // En instal·lar-la, Chrome d'escriptori MOU la pestanya a la finestra de l'app sense recarregar-la (i amb la mateixa
+    // sessió): sense això, el popup d'avisos no sortia fins a tornar-la a obrir (provat per en Bernat el 25/12/2026).
+    matchMedia('(display-mode: standalone)').addEventListener('change',function(e){
+      if(!e.matches) return; try{ sessionStorage.removeItem('hb_pwa_ses'); }catch(_){}
+      tancaPopup(); setTimeout(pwaPortada,1500);
+    });
     if(/[?&]source=(pwa|push)\b/.test(location.search)) track('pwa_obertura',{accio:/source=push/.test(location.search)?'push':'icona'});
   }
   // A la PORTADA dels jocs (25/12/2026, decisió d'en Bernat), als 2 s d'obrir-la: un popup que convida a instal·lar l'app
@@ -1339,7 +1345,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // un sol cop per sessió, i mai si hi ha un altre popup o l'avís del dia (aquell mana). En local, ?pwa=inst|avis el força.
   const PWA_FORCA=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&(location.search.match(/[?&]pwa=(inst|avis)\b/)||[])[1]||'';
   function pwaQueToca(){
-    if(PWA_FORCA) return PWA_FORCA;
+    if(PWA_FORCA&&!(PWA_FORCA==='inst'&&pwaInstallada())) return PWA_FORCA;   // ?pwa=inst ja instal·lada: toca la d'avisos
     if(!pwaOk) return '';
     const st=pwaEst(), avui=pwaDiaReal(), espaiat=function(d){ return !d||(new Date(avui)-new Date(d))>=2*864e5; };
     if(!pwaInstallada()) return (pwaPrompt&&(st.inv||0)<3&&espaiat(st.invDia))?'inst':'';
