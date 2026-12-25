@@ -1392,7 +1392,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pwaB64(PWA_VAPID)});
       const r=await fetch(PWA_API+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:LANG,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})});
       if(!r.ok) throw new Error('sub '+r.status);
-      pwaDesa({sub:sub.endpoint}); track('pwa_avisos',{accio:'activat'}); pwaJugat();
+      pwaDesa({sub:sub.endpoint}); track('pwa_avisos',{accio:'activat'});
+      if(GAMES.some(function(g){ return doneToday(g.id); })) pwaJugat();   // només si avui ja ha jugat a algun joc
       const m=ov&&ov.querySelector('.pinvmodal');
       if(m){ m.querySelector('.pinvtext').textContent=t('pwa_avis_ok'); const e=m.querySelector('.endbtns'); if(e) e.remove(); }
     }catch(e){ console.warn('[pwa]',e); if(ov) tancaPopup(); }
