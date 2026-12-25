@@ -2751,7 +2751,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const b=ov.querySelector('[data-x="ves"]'); if(b) b.addEventListener('click',tancaPopup);
     // Compartir: el text de la caça, una fila d'emojis (els de la barra) i l'enllaç als jocs
     const bc=ov.querySelector('[data-x="comp"]');
-    if(bc) bc.addEventListener('click',function(){ comparteix(cmp+'\n'+Array(cacaN()+1).join(CACA.emoji||'⭐')+'\nbabilinia.com/joc.html',bc); });
+    if(bc) bc.addEventListener('click',function(){ const fila=Array(cacaN()+1).join(CACA.emoji||'⭐'); comparteix(cmp+'\n'+(tots?'🌟'+fila+'🌟':fila)+'\nbabilinia.com/joc.html',bc); });   // tots: una estrella a cada punta (no hi ha emojis daurats)
     if(!repetida) cacaConfeti();
   }
   function cacaConfeti(){
