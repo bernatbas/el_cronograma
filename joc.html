@@ -1310,6 +1310,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
   // ---- Analitica: helper unic per a GA4 (unifica els events + guard contra gtag absent) ----
   function track(event, params){ try{ if(typeof gtag!=='undefined') gtag('event', event, params||{}); }catch(_){} }
+  // Identificador ANÒNIM del navegador per a la lliga (25/12/2026): un codi a l'atzar, sense res personal, que viatja amb
+  // joc_completat (paràmetre `jugador`, dimensió de GA) perquè el CI pugui sumar els dies d'un mateix jugador. GA no dona el seu.
+  function jugadorId(){
+    try{
+      let id=localStorage.getItem('hb_jugador');
+      if(!id||!/^[0-9a-f]{12}$/.test(id)){ const b=new Uint8Array(6); crypto.getRandomValues(b); id=Array.from(b,function(x){ return x.toString(16).padStart(2,'0'); }).join(''); localStorage.setItem('hb_jugador',id); }
+      return id;
+    }catch(_){ return ''; }
+  }
 
   // ===== i18n · internacionalitzacio (ca i es actius des del 22/11/2026) =====
   // Contracte compartit amb index.html (veure i18n_requirements.md):
@@ -3448,7 +3457,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function finish(perfect){
       const today=todayStr();
       const days=tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'abansdespres',mode:'default',encerts:score,errors:failPairs.length,ratxa:days,nota:String(score)}); desaHist('abansdespres',score);
+      track('joc_completat',{jugador:jugadorId(),joc:'abansdespres',mode:'default',encerts:score,errors:failPairs.length,ratxa:days,nota:String(score)}); desaHist('abansdespres',score);
       // Les cartes que has fallat (la nova de cada parella fallada) i la del comodí: surten al
       // resultat, clicables cap al cronograma.
       failItems=failPairs.map(function(pr){ return pr[1]; }).filter(Boolean);
@@ -3987,7 +3996,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(locked) return; locked=true;
       const res=applyReveal(true);   // syncOrder() a dins: 'order' ja reflecteix el DOM
       const days=bumpStreak(res.allCorrect);
-      track('joc_completat',{joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days,nota:String(5-res.wrong)}); desaHist('ordena',5-res.wrong);
+      track('joc_completat',{jugador:jugadorId(),joc:'ordena',mode:'default',encerts:5-res.wrong,errors:res.wrong,ratxa:days,nota:String(5-res.wrong)}); desaHist('ordena',5-res.wrong);
       writeLS(DAILY_KEY,{date:todayStr(),correct:res.allCorrect,order:order.map(x=>x.key)});
       esborraProg(PROG_KEY);
       // .resolved ja NO canvia la mida de les files (01/12/2026): només amaga la nansa.
@@ -4317,7 +4326,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       ms.done=true;
       const today=todayStr();
       const days=tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'memory',mode:mode,encerts:5,errors:ms.errors,ratxa:days,nota:String(ms.errors)}); desaHist('memory:'+mode,ms.errors);
+      track('joc_completat',{jugador:jugadorId(),joc:'memory',mode:mode,encerts:5,errors:ms.errors,ratxa:days,nota:String(ms.errors)}); desaHist('memory:'+mode,ms.errors);
       saveState();
       render(true);
     }
@@ -4873,7 +4882,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     function bumpStreak(){ return tocaRatxa(STREAK_KEY); }
     function finish(){
       const days=bumpStreak();
-      track('joc_completat',{joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days,nota:String(score)}); desaHist('contemporanis',score);
+      track('joc_completat',{jugador:jugadorId(),joc:'contemporanis',mode:'default',encerts:score,errors:5-score,ratxa:days,nota:String(score)}); desaHist('contemporanis',score);
       writeLS(DAILY_KEY,{date:todayStr(), score:score, marks:marks.slice(), v:DAILY_V});
       esborraProg(PROG_KEY);
       showResult(true);
@@ -5460,7 +5469,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 
     function finish(){
       const days=prova?0:tocaRatxa(STREAK_KEY);
-      track('joc_completat',{joc:'bingo',mode:prova?'prova':'default',caselles:plens(),encerts:plens(),usades:pos,ratxa:days,nota:String(plens())}); if(!prova) desaHist('bingo',plens());
+      track('joc_completat',{jugador:jugadorId(),joc:'bingo',mode:prova?'prova':'default',caselles:plens(),encerts:plens(),usades:pos,ratxa:days,nota:String(plens())}); if(!prova) desaHist('bingo',plens());
       if(!prova){ writeLS(DAILY_KEY,{date:dia, v:DAILY_V, placed:placed.slice(), pos:pos, wild:wild, wk:wk}); esborraProg(PROG_KEY); }
       showResult(true);
     }
