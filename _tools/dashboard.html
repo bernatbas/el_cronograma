@@ -763,7 +763,9 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       <div class="card pad"><div class="gsub">D’on venen<span class="hint">sessions</span></div><div id="gafonts"></div>
         <div class="gnote">WhatsApp i els enllaços desats surten com a «directe»: no passen cap origen.</div></div>
       <div class="card pad"><div class="gsub">Dispositiu<span class="hint">usuaris</span></div><div id="gadisp"></div>
-        <div class="gsub" style="margin-top:18px">Idioma<span class="hint">usuaris</span></div><div id="gaidioma"></div></div>
+        <div class="gsub" style="margin-top:18px">Idioma<span class="hint">usuaris</span></div><div id="gaidioma"></div>
+        <div class="gsub" style="margin-top:18px">Web o app<span class="hint">usuaris</span></div><div id="gaapp"></div>
+        <div class="gnote">App: han fet servir l’app instal·lada (qui fa servir totes dues, compta com a app).</div></div>
     </div>
   </section>
 
@@ -1776,6 +1778,8 @@ function renderGA(d){
   });
   el("gafonts").innerHTML = gaLlista(g.fonts.map(function(f){ return {l:esc(fontNom(f)), n:f.n}; }));
   el("gadisp").innerHTML = gaLlista(g.dispositius.map(function(x){ return {l:esc(DISP_NOM[x.d]||x.d)+'<small>'+pct(x.n,dtot)+'%</small>', n:x.n}; }));
+  const napp=Math.min(g.app||0,g.usuaris), nweb=g.usuaris-napp;   // App (PWA): qui l'ha oberta des de la icona o d'un avís
+  el("gaapp").innerHTML = gaLlista([{l:'Web<small>'+pct(nweb,g.usuaris)+'%</small>', n:nweb},{l:'App<small>'+pct(napp,g.usuaris)+'%</small>', n:napp}]);
 
   el("gapagstats").innerHTML =
     stat("Obren el cronograma", P.crono, pct(P.crono,g.usuaris)+"% dels usuaris") +

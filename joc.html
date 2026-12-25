@@ -1344,9 +1344,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // sessió): sense això, el popup d'avisos no sortia fins a tornar-la a obrir (provat per en Bernat el 25/12/2026).
     matchMedia('(display-mode: standalone)').addEventListener('change',function(e){
       if(!e.matches) return; try{ sessionStorage.removeItem('hb_pwa_ses'); }catch(_){}
+      track('pwa_obertura',{accio:'icona'});
       tancaPopup(); setTimeout(pwaPortada,1500);
     });
-    if(/[?&]source=(pwa|push)\b/.test(location.search)) track('pwa_obertura',{accio:/source=push/.test(location.search)?'push':'icona'});
+    // Cada càrrega de pàgina DINS de l'app (no només en obrir-la des de la icona): així el dashboard pot dir quantes
+    // visites són d'app i quantes de web.
+    if(pwaInstallada()) track('pwa_obertura',{accio:/[?&]source=push\b/.test(location.search)?'push':'icona'});
   }
   // A la PORTADA dels jocs (25/12/2026, decisió d'en Bernat), als 2 s d'obrir-la: un popup que convida a instal·lar l'app
   // (si el navegador ho permet) o, ja instal·lada, a activar els avisos. Com a molt 3 cops cadascun, mai dos dies seguits,

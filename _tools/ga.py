@@ -200,6 +200,8 @@ def overview(n=30):
     fonts = report(["sessionSource", "sessionMedium"], ["sessions"], S, E,
                    order=[{"metric": {"metricName": "sessions"}, "desc": True}], limit=8)
     disp = report(["deviceCategory"], ["activeUsers"], S, E)
+    # App (PWA, 25/12/2026): qui l'ha oberta des de la icona o d'un avís (pwa_obertura). La resta, web.
+    app = report([], ["totalUsers"], S, E, filtre=igual("eventName", "pwa_obertura"))
 
     pag_dia = report(["date", "pagePath"], ["activeUsers"], S, E)
     pag_tot = report(["pagePath"], ["activeUsers"], S, E)
@@ -313,6 +315,7 @@ def overview(n=30):
             "recurrents_dia": _per_dia(nvr, dies, "activeUsers", "newVsReturning", "returning"),
             "fonts": [{"font": r["sessionSource"], "mitja": r["sessionMedium"], "n": r["sessions"]} for r in fonts],
             "idiomes": sorted([{"l": r["customUser:idioma"], "n": r["activeUsers"]} for r in idiomes], key=lambda x: -x["n"]),
+            "app": app[0]["totalUsers"] if app else 0,
             "dispositius": sorted([{"d": r["deviceCategory"], "n": r["activeUsers"]} for r in disp], key=lambda x: -x["n"]),
         },
         "pagines": {
