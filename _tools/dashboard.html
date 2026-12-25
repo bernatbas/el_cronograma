@@ -332,6 +332,11 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
 /* ===== analytics ===== */
 .ga2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 @media(max-width:760px){.ga2{grid-template-columns:1fr}}
+/* Quatre targetes petites (25/12/2026): abans n'hi havia dues i una era el triple d'alta que l'altra. En 2×2 van
+   aparellades per llargada (les de 4 files juntes, les de 2 juntes) i cada fila fa l'alçada de la més alta. */
+.ga4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:1100px){.ga4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ga4{grid-template-columns:1fr}}
 .gsub{font-size:12px;font-weight:600;margin:0 0 10px;display:flex;align-items:center;gap:8px}
 .gsub .hint{font-weight:400;font-size:11.5px;color:var(--text3);margin-left:auto}
 .gleg{display:flex;gap:12px;font-size:11.5px;color:var(--text2);font-weight:400}
@@ -759,13 +764,13 @@ input[type=text]:focus,select:focus,textarea:focus{outline:none;border-color:var
       <div class="gsub">Usuaris per dia<span class="gleg"><span><i style="background:var(--terracota)"></i>Tots</span><span><i style="background:var(--terracota-dark)"></i>Recurrents</span></span></div>
       <div id="gausers"></div>
     </div>
-    <div class="ga2" style="margin-top:12px">
+    <div class="ga4" style="margin-top:12px">
       <div class="card pad"><div class="gsub">D’on venen<span class="hint">sessions</span></div><div id="gafonts"></div>
-        <div class="gnote">WhatsApp i els enllaços desats surten com a «directe»: no passen cap origen.</div></div>
-      <div class="card pad"><div class="gsub">Dispositiu<span class="hint">usuaris</span></div><div id="gadisp"></div>
-        <div class="gsub" style="margin-top:18px">Idioma<span class="hint">usuaris</span></div><div id="gaidioma"></div>
-        <div class="gsub" style="margin-top:18px">Web o app<span class="hint">usuaris</span></div><div id="gaapp"></div>
-        <div class="gnote">App: han fet servir l’app instal·lada (qui fa servir totes dues, compta com a app).</div></div>
+        <div class="gnote">WhatsApp i els enllaços desats surten com a «directe».</div></div>
+      <div class="card pad"><div class="gsub">Idioma<span class="hint">usuaris</span></div><div id="gaidioma"></div></div>
+      <div class="card pad"><div class="gsub">Dispositiu<span class="hint">usuaris</span></div><div id="gadisp"></div></div>
+      <div class="card pad"><div class="gsub">Web o app<span class="hint">usuaris</span></div><div id="gaapp"></div>
+        <div class="gnote">App: l’han fet servir instal·lada (si fan servir totes dues, compta com a app).</div></div>
     </div>
   </section>
 
