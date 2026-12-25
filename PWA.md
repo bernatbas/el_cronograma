@@ -110,6 +110,22 @@ cal desinstal·lar-la després. `?pwa=inst` / `?pwa=avis` forcen el popup (nomé
     les esborraria en fallar). Si passa, es pot posar un límit per IP.
 24. ✅ No es guarda res personal: l'adreça de push, l'idioma, la zona horària i dues dates.
 
+## 3d. Com es canvia (sense mi)
+
+| Què | On | Com es publica |
+|---|---|---|
+| Text de la notificació (i el de «sense connexió») | `sw.js`, a dalt: `TXT` (ca, es, en) | Push a `main` normal. Cada mòbil agafa el `sw.js` nou la propera vegada que obre la web |
+| Textos dels popups (instal·lar, avisos, confirmació) | `joc.html`, diccionari: claus `pwa_inst_*` i `pwa_avis_*` (als tres idiomes) | Push a `main` normal |
+| Quan surt el popup (2 s, 3 cops, cada 2 dies) | `joc.html`: `pwaPortada` i `pwaQueToca` | Push a `main` normal |
+| **Hora de l'avís** (20 h) | `worker/src/index.js`: `const HORA = 20;` | ⚠️ **El push NO el publica.** Cal republicar el Worker (a sota) |
+
+Republicar el Worker (des del Mac, un cop fet `npx wrangler login`):
+
+```bash
+cd ~/Documents/cronograma-historia/worker
+npx -y wrangler@4.177.0 deploy
+```
+
 ## 4. Què ha de fer en Bernat a Cloudflare
 
 Veure la resposta del 25/12/2026 al xat (resum): compte amb el domini, activar Workers (pla gratuït), instal·lar Node al Mac i
