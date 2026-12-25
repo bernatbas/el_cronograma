@@ -2808,6 +2808,25 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     }
     return '';
   }
+  // NOMS QUE NO CABEN (25/12/2026): el navegador només salta de línia entre paraules, i una paraula sola més ampla
+  // que la carta («Desembarcament» al mòbil en vertical) en sortia. Es mesura la paraula més llarga de cada nom de
+  // carta (Abans o després, Contemporanis) i, si no hi cap, s'abaixa la lletra només d'aquella carta. Els noms
+  // normals no es toquen. Cada cop es parteix de la mida del CSS (que canvia amb la pantalla).
+  let encaixaCtx=null, encaixaRaf=0;
+  function encaixaNoms(){
+    encaixaRaf=0;
+    document.querySelectorAll('#app .itemcard .nm').forEach(function(nm){
+      nm.style.fontSize='';
+      const card=nm.closest('.itemcard'), cs=getComputedStyle(card);
+      const ample=card.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); if(ample<=0) return;
+      const ns=getComputedStyle(nm), fs=parseFloat(ns.fontSize);
+      encaixaCtx=encaixaCtx||document.createElement('canvas').getContext('2d');
+      encaixaCtx.font=ns.fontWeight+' '+fs+'px '+ns.fontFamily;
+      let max=0; (nm.textContent||'').split(/\s+/).forEach(function(w){ max=Math.max(max,encaixaCtx.measureText(w).width); });
+      if(max>ample) nm.style.fontSize=Math.max(11,Math.floor(fs*ample/max*0.97))+'px';
+    });
+  }
+  function encaixaProgr(){ if(!encaixaRaf) encaixaRaf=requestAnimationFrame(encaixaNoms); }
   function avisos(){ return (typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.avisos)||[]; }
   let AVIS_PROVA=null;  // l'avís forçat amb ?avis=
   // El text ve de liveops.js (l'escriu el dashboard): s'escapa sencer, no porta HTML.
@@ -5606,6 +5625,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
 
   cacaInicia();   // caça (metajoc): la barra, si avui n'hi ha (abans del router: el primer joc ja es mira)
+  new MutationObserver(encaixaProgr).observe(document.getElementById('app'),{subtree:true,childList:true});   // noms de carta que no hi caben
+  window.addEventListener('resize',encaixaProgr);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(encaixaProgr);
   window.addEventListener('hashchange',router);
   applyI18nStatic();
   router();
