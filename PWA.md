@@ -61,6 +61,17 @@ Així, quan un navegador nou ho permeti, funcionarà sol. Tots instal·len **la 
 rebre avisos des de `127.0.0.1`, i el Worker publicat accepta aquest origen. És una app a part de la de babilinia.com:
 cal desinstal·lar-la després. `?pwa=inst` / `?pwa=avis` forcen el popup (només en local).
 
+## 3c. Casos estranys trobats a la prova (25/12/2026) — pendent: revisar TOTA la casuística a fons
+
+1. **Chrome d'escriptori, en instal·lar, mou la pestanya a l'app sense recarregar** (mateixa sessió): el popup d'avisos no
+   sortia fins a tornar a obrir l'app. Arreglat: escoltem el canvi a `display-mode: standalone`.
+2. **Chrome amb les notificacions blocades de sèrie**: no surt la finestra de permís sinó una bombolla de Chrome; la nostra
+   petició torna «no» abans que l'usuari accepti. Arreglat: si el permís hi és i no hi ha subscripció, en obrir l'app ens
+   hi subscrivim sols.
+3. **En activar els avisos es marcava «avui ja ha jugat»** encara que no hagués jugat. Arreglat: només si avui ha jugat.
+4. **Notificacions de macOS**: l'avís pot arribar a Google (201) i no veure's si macOS té blocades les notificacions de
+   Chrome o de l'app. Pendent de veure com ho expliquem.
+
 ## 4. Què ha de fer en Bernat a Cloudflare
 
 Veure la resposta del 25/12/2026 al xat (resum): compte amb el domini, activar Workers (pla gratuït), instal·lar Node al Mac i
