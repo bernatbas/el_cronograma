@@ -4,6 +4,7 @@ name = "babilinia-push"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
+preview_urls = false
 
 [vars]
 VAPID_PUBLIC = "BN-r6bWLT2_5bHDQV4dTai8bcFJARvIZcJzWAQZDcvD-2TK4sbX57a7WVadMWu6MSB1dF2vH2HthCItg1DsBEBk"
