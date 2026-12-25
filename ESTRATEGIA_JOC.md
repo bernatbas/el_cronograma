@@ -103,6 +103,15 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
     rècord, «a només 1 encert del teu rècord» en comptes de «el teu rècord és X». «Costa a tothom» porta la
     unitat («no arriba a 4 encerts»). **Frases curtes**: una línia al peu, res de frases llargues (en Bernat) i a l'Ordena no surt quan seria «4 posats bé», que no es pot fer (amb 4 de bé, el 5è també).
   - Descartat (en Bernat): «aquest és el joc que més costa de tots».
+  - **Revisió del 25/12/2026** (en Bernat: «la idea és generar hype»). `stTipus` (pura, es prova amb `window.__ST`) +
+    `stTria`. **Nivells**: 1 contra la resta i positiva · 2 contra la resta (consol) · 3 fites teves (rècord nou,
+    «és la 3a vegada que ho fas perfecte», 10/25/50/100… dies jugats, no seguits) · 4 la resta de contra tu mateix. Només
+    surt el millor nivell. **Mai números absoluts de jugadors**, sempre percentatges (es veuria pobre). Fora: les dues de
+    **ratxa** (les de la resta són curtes i delatarien que som pocs) i «el teu rècord és X». Amb un **perfecte**, res de
+    «ningú ho ha fet millor», mitjanes ni companyia (és obvi). «A prop del rècord» només a l'Abans o després i el Bingo
+    (notes altes). La teva mitjana porta número i només si la superes per un sencer. Noves: «Només el 12% dels jugadors
+    arriben a 9 encerts o més» (si sou ≤30%) i, a l'Ordena amb 3 de 5, «com el 47% dels jugadors: només una parella fora
+    de lloc» (amb 3 de bé, les altres dues sempre estan intercanviades). Simulat amb 15.000 partides a l'atzar: cap incoherència.
   - **Revisió de casos** (4/12/2026, banc de proves amb totes les notes × historials × ratxes): cap «millor que el
     100%» (tope 99) ni «millor que el 50%» (mínim 60); rècords només amb nota digna (cap «iguales el teu rècord» amb
     1/5); «nou rècord» a partir de la 3a partida; singulars i apostrofació («d’1 encert», «l’11%»); percentatges «dels
