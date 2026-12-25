@@ -1414,7 +1414,7 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 - **Quan compta** (decisió d'en Bernat, 23/12/2026): en veure'l, al girar la carta, EXCEPTE al **Memory** (només en
   encertar la parella: `.mem-card.matched`) i a l'**Ordena** (només un cop enviat, encertat o no: l'any ja no és «?»).
 - **L'animació**: el nom de qui t'ha sumat s'encén (`.cacanom`); a les cartes de l'Abans o després i del Contemporanis,
-  tota la carta, amb un anell daurat fill (`.cacaring`, que no trepitja les animacions de la carta); l'emoji surt volant del nom fins a la casella (`.cacafly`)
+  tota la carta (`.cacaout`, outline de la carta: un element fill dins el subgrid del Contemporanis desquadrava el nom a l'iPhone); l'emoji surt volant del nom fins a la casella (`.cacafly`)
   i la casella s'omple en arribar-hi (al Memory, que és una foto, la carta fa un contorn daurat). Llavors, sota la barra,
   una **targeta que no bloqueja** (es tanca sola als ~5 s o tocant-la): l'emoji, el nom i **una frase de qui és**
   (`desc:{QID:'…'}`, amb `desc_es`/`desc_en`; sense frase pròpia, la de la BD). `trobat` = etiqueta opcional a dalt.

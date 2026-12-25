@@ -366,9 +366,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   /* El nom de qui t'ha sumat s'encén un moment (cacanom): «és aquest». Qui és, ho diu la targeta (.cacamsg). */
   .cacanom{animation:cacanom 2.2s ease-out;border-radius:6px;}
   @keyframes cacanom{0%{transform:scale(1);background:rgba(224,176,96,0);}15%{transform:scale(1.14);background:rgba(224,176,96,.7);}35%{transform:scale(1);}75%{background:rgba(224,176,96,.45);}100%{background:rgba(224,176,96,0);}}
-  /* Cartes de l'Abans o després i del Contemporanis: s'encén TOTA la carta, amb un anell fill (no toca les animacions de la carta). */
-  .cacaring{position:absolute;inset:-8px;border:4px solid #E0B060;box-shadow:0 0 16px rgba(224,176,96,.75),inset 0 0 10px rgba(224,176,96,.35);border-radius:calc(var(--r-card) + 7px);pointer-events:none;animation:cacaring 2.4s ease-out forwards;}
-  @keyframes cacaring{0%{opacity:0;transform:scale(1.06);}15%{opacity:1;transform:scale(1);}70%{opacity:1;}100%{opacity:0;}}
+  /* Cartes de l'Abans o després i del Contemporanis: s'encén TOTA la carta. Amb outline de la mateixa carta, no amb un
+     element fill: un fill dins la graella (subgrid) del Contemporanis desquadrava el nom a l'iPhone (25/12/2026). */
+  .itemcard.cacaout{outline:4px solid #E0B060;outline-offset:4px;}
   .mem-card.cacanom{animation:cacanommem 2.2s ease-out;border-radius:var(--r-card);}   /* al Memory (foto, sense nom): contorn per fora */
   @keyframes cacanommem{0%{outline:3px solid rgba(224,176,96,0);outline-offset:8px;}15%{outline:3px solid rgba(224,176,96,1);outline-offset:3px;}75%{outline:3px solid rgba(224,176,96,.9);outline-offset:3px;}100%{outline:3px solid rgba(224,176,96,0);outline-offset:3px;}}
   #cacabar.amunt{z-index:1001;}
@@ -394,7 +394,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .jcaca .pinvemoji{font-size:44px;}
   @media (max-height:560px){ .cacabar{padding-top:4px;} .cacain{padding:3px 10px;} .cslot{font-size:18px;width:24px;} }
   @media (prefers-color-scheme:dark){ .cslot{filter:grayscale(1) brightness(0) invert(1);} .cslot.ple{filter:none;} }
-  @media (prefers-reduced-motion:reduce){ .cslot.nou,.cacaflash,.cacanom,#cacabar.or.ara .cslot.ple{animation:none;} .cacaconf{display:none;} .cacafly{display:none;} .cacaring{animation:none;opacity:0;} }
+  @media (prefers-reduced-motion:reduce){ .cslot.nou,.cacaflash,.cacanom,#cacabar.or.ara .cslot.ple{animation:none;} .cacaconf{display:none;} .cacafly{display:none;}  }
   .gamenav{flex:0 0 auto;width:100%;max-width:720px;margin:0 auto;padding:14px 18px 0;box-sizing:border-box;}
   .gamenav[hidden]{display:none;}
   body.enjoc main{padding-top:12px;}   /* la barra ja fa d'aire a dalt */
@@ -2698,7 +2698,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const k=cacaEst.t.length, n=cacaN();
     clearTimeout(cacaMsgT);
     const nm=cacaNomEl(e);
-    if(e.classList.contains('itemcard')){ const rg=document.createElement('span'); rg.className='cacaring'; rg.setAttribute('aria-hidden','true'); e.appendChild(rg); setTimeout(function(){ rg.remove(); },2500); }
+    if(e.classList.contains('itemcard')){ e.classList.add('cacaout'); setTimeout(function(){ e.classList.remove('cacaout'); },2400); }
+    else if(e.classList.contains('mem-card')){   // Memory: s'encenen les DUES cartes de la parella
+      document.querySelectorAll('#app .mem-card[data-q="'+q+'"]').forEach(function(c){ c.classList.add('cacanom'); setTimeout(function(){ c.classList.remove('cacanom'); },2300); });
+    }
     else {
       nm.classList.add('cacanom'); setTimeout(function(){ nm.classList.remove('cacanom'); },2300);
       e.classList.add('cacaflash'); setTimeout(function(){ e.classList.remove('cacaflash'); },1500);
