@@ -1353,6 +1353,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     return ((st.av||0)<3&&espaiat(st.avDia))?'avis':'';
   }
   function pwaPortada(){
+    // Permís ja donat però sense subscripció (p. ex. Chrome amb les notificacions blocades de sèrie: el permís es dona des
+    // d'una bombolla seva i la nostra petició ja havia tornat «no», 25/12/2026): ens hi subscrivim sense preguntar res més.
+    if(pwaOk&&pwaInstallada()&&('PushManager' in window)&&Notification.permission==='granted'&&!pwaEst().sub){ pwaActiva(null); return; }
     try{ if(!PWA_FORCA&&sessionStorage.getItem('hb_pwa_ses')) return; }catch(_){}
     let intents=0;
     (function mira(){
@@ -1384,7 +1387,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   async function pwaActiva(ov){
     try{
       const perm=await Notification.requestPermission();   // dins del clic, sempre
-      if(perm!=='granted'){ track('pwa_avisos',{accio:'denegat'}); tancaPopup(); return; }
+      if(perm!=='granted'){ track('pwa_avisos',{accio:'denegat'}); if(ov) tancaPopup(); return; }
       const reg=await navigator.serviceWorker.ready;
       const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pwaB64(PWA_VAPID)});
       const r=await fetch(PWA_API+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:LANG,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})});
@@ -1392,7 +1395,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       pwaDesa({sub:sub.endpoint}); track('pwa_avisos',{accio:'activat'}); pwaJugat();
       const m=ov&&ov.querySelector('.pinvmodal');
       if(m){ m.querySelector('.pinvtext').textContent=t('pwa_avis_ok'); const e=m.querySelector('.endbtns'); if(e) e.remove(); }
-    }catch(e){ console.warn('[pwa]',e); tancaPopup(); }
+    }catch(e){ console.warn('[pwa]',e); if(ov) tancaPopup(); }
   }
   function pwaJugat(){
     try{ const e=pwaEst().sub; if(!e||!pwaOk) return;
