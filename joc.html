@@ -513,6 +513,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .conchoices .choice.sel-no .big{color:#C43A2C;}
   .confailwrap{margin:2px 0 14px;display:flex;flex-direction:column;gap:6px;}
   .confailt{font-size:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.04em;font-weight:600;text-align:center;}
+    .concrono .conic{display:inline-block;margin-right:.45em;}   /* espai entre ✅/❌ i el nom, a totes les mides (25/12/2026) */
   .concrono{display:block;width:100%;text-align:left;background:rgba(184,80,60,.05);border:1px solid var(--border);border-radius:var(--r-card);padding:8px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--topbar-bg);cursor:pointer;}
   .concrono:hover{background:rgba(184,80,60,.1);}
   .concrono.dis{color:var(--text2);cursor:default;background:transparent;}
@@ -740,7 +741,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     /* Contemporanis acabat (4/12/2026, en Bernat: apretades, lletra gran i files d'alçades diferents): totes les files
        fan el mateix (cap hi dues línies, centrades), lletra més petita i més aire entre files. */
     main#app .gameover.con .confailwrap{gap:clamp(4px,1.4svh,10px);}
-    main#app .gameover.con .concrono{display:flex;align-items:center;gap:.5em;box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);font-size:clamp(12px,2.1svh,15px);line-height:1.25;}
+    main#app .gameover.con .concrono{display:flex;align-items:center;gap:0;box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);font-size:clamp(12px,2.1svh,15px);line-height:1.25;}
     main#app .gameover.con .concrono .conic{flex:0 0 auto;}
     /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
     main#app > .mem-grid{margin-top:auto;margin-bottom:auto;width:100%;box-sizing:border-box;}   /* width: amb marges automàtics, en columna flex s'encongia a res */
