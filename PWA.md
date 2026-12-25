@@ -50,6 +50,9 @@ joc: iOS 5 · Android 3. A Android l'MVP serveix per provar que funciona, no per
 | Firefox (ordinador i Android) | No es pot | — | Res |
 | Dins de WhatsApp, Instagram… | No es pot | — | Res (caldria obrir-ho al navegador) |
 
+**Fase 1 (decidit el 25/12/2026)**: només on s'instal·la amb un botó (Android i Chrome/Edge d'ordinador). Els que demanen
+guia (iPhone, iPad, Safari del Mac) queden per a la **fase 2**.
+
 **Al codi no hi ha cap llista de dispositius**: la invitació surt quan el navegador diu que es pot instal·lar
 (`beforeinstallprompt`, només Chrome/Edge/Samsung), i el popup d'avisos, a qualsevol app instal·lada que suporti push.
 Així, quan un navegador nou ho permeti, funcionarà sol. Tots instal·len **la mateixa app** (el manifest és un de sol).
