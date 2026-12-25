@@ -382,7 +382,12 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .cacaconf{position:fixed;top:-12px;z-index:1003;width:8px;height:13px;border-radius:2px;pointer-events:none;animation:cacaconf linear forwards;}
   @keyframes cacaconf{to{transform:translate(var(--dx),108vh) rotate(var(--rt));}}
   /* El premi: l'emoji de la caça al costat del títol de la portada, mentre duren les festes */
-  .cacapremi{display:inline-block;margin-left:8px;font-size:.8em;vertical-align:.06em;cursor:default;}
+  .cacapremi{display:inline-block;margin-left:8px;font-size:.8em;vertical-align:.06em;cursor:pointer;background:none;border:0;padding:0 2px;font-family:inherit;line-height:1;border-radius:6px;transition:transform .15s;}
+  .cacapremi:hover{transform:scale(1.15);}
+  /* El record de la caça (clicar el premi): dia, qui vas trobar i Comparteix */
+  .jcacarec .crdia{font-size:13px;color:var(--text2);margin:-4px 0 12px;}
+  .jcacarec .crllista{list-style:none;margin:0 auto 18px;padding:0;max-width:300px;text-align:left;border-top:1px solid var(--border);}
+  .jcacarec .crllista li{padding:7px 4px;border-bottom:1px solid var(--border);font-size:14.5px;font-weight:600;color:var(--text);}
   .pinvemoji.cacaor{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 6px rgba(224,176,96,.9));}
   .cacapremi.or{filter:sepia(1) saturate(3.2) hue-rotate(-12deg) brightness(1.15) drop-shadow(0 0 4px rgba(224,176,96,.8));}   /* mentre surt la targeta, la barra va per sobre del vel dels popups (el resultat de l'Ordena s'obre alhora) */
   .cacafly{position:fixed;z-index:1002;font-size:30px;line-height:1;pointer-events:none;transition:transform .85s cubic-bezier(.5,-.3,.3,1),opacity .85s;}
@@ -2719,7 +2724,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // Si coincideixen o la primera encara no ha sortit, només surt la dels tots.
     const fiNou=k>=n&&!cacaEst.fi, totsNou=k>=CACA.q.length&&!cacaEst.tots;
     if(k===1) track('joc_iniciat',{joc:'metajoc'});
-    if(fiNou){ cacaEst.fi=true; track('joc_completat',{joc:'metajoc'}); }   // GA: un sol event, el dels jocs; totes les caces juntes
+    if(fiNou){ cacaEst.fi=true; cacaEst.dia=todayStr(); track('joc_completat',{joc:'metajoc'}); }   // GA: un sol event, el dels jocs; totes les caces juntes
     if(totsNou){ cacaEst.tots=true; track('joc_completat',{joc:'metajoc',mode:'tots'}); }   // GA: els ha trobat tots (la mateixa persona ja compta com a completat)
     if(fiNou||totsNou){ writeLS('hb_caca_'+CACA.id,cacaEst); clearTimeout(cacaCelT); cacaCelT=setTimeout(function(){ cacaCelebra(false); },2600); }
   }
@@ -2751,9 +2756,32 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const b=ov.querySelector('[data-x="ves"]'); if(b) b.addEventListener('click',tancaPopup);
     // Compartir: el text de la caça, una fila d'emojis (els de la barra) i l'enllaç als jocs
     const bc=ov.querySelector('[data-x="comp"]');
-    if(bc) bc.addEventListener('click',function(){ const fila=Array(cacaN()+1).join(CACA.emoji||'⭐'); comparteix(cmp+'\n'+(tots?'🌟'+fila+'🌟':fila)+'\nbabilinia.com/joc.html',bc); });   // tots: una estrella a cada punta (no hi ha emojis daurats)
+    if(bc) bc.addEventListener('click',function(){ comparteix(cacaTextComp(CACA,tots),bc); });
     if(!repetida) cacaConfeti();
   }
+  // El text de Comparteix: la frase, una fila d'emojis (els de la barra; si els va trobar tots, una 🌟 a cada punta,
+  // que no hi ha emojis daurats) i l'enllaç als jocs.
+  function cacaTextComp(c,tots){
+    const sx=tots?'_tots':'', fila=Array((c.n||5)+1).join(c.emoji||'⭐');
+    return (avisTxt(c,'compartir'+sx)||avisTxt(c,'compartir'))+'\n'+(tots?'🌟'+fila+'🌟':fila)+'\nbabilinia.com/joc.html';
+  }
+  // El record (clicar el premi de la portada): el títol de la celebració que vas aconseguir, el dia, qui vas trobar
+  // (per ordre, només els trobats: el total segueix sent secret) i Comparteix.
+  function cacaRecord(id){
+    const c=((typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.caca)||[]).find(function(x){ return x&&x.id===id; }); if(!c) return;
+    const st=readLS('hb_caca_'+c.id); if(!st||!st.fi) return;
+    const tots=!!(Array.isArray(st.t)&&c.q&&st.t.length>=c.q.length&&avisTxt(c,'tit_tots')), sx=tots?'_tots':'';
+    const P=HB_DATA.PEOPLE||[], nm=st.nm||{};
+    const noms=(st.t||[]).map(function(q){ const pb=P.find(function(x){ return x.wd===q; }); return nm[q]||(pb&&(pb.curt||pb.name))||''; }).filter(Boolean);
+    const d=new Date((st.dia||c.des)+'T12:00:00');
+    let dia; try{ dia=d.toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'}); }catch(e){ dia=st.dia||c.des; }
+    const ov=obrePopup('jcacarec','<div class="pinvemoji'+(tots?' cacaor':'')+'" aria-hidden="true">'+escA(c.emoji||'⭐')+'</div>'
+      +'<div class="pinvtitle">'+escA(avisTxt(c,'tit'+sx)||'')+'</div><div class="crdia">'+escA(dia)+'</div>'
+      +'<ul class="crllista">'+noms.map(function(n){ return '<li>'+escA(n)+'</li>'; }).join('')+'</ul>'
+      +'<div class="endbtns"><button class="endbtn" type="button" data-x="comp">'+ICO_COMP+'<span class="lbl">'+t('share_lbl')+'</span></button></div>');
+    const bc=ov.querySelector('[data-x="comp"]'); bc.addEventListener('click',function(){ comparteix(cacaTextComp(c,tots),bc); });
+  }
+  document.addEventListener('click',function(e){ const b=e.target.closest&&e.target.closest('.cacapremi'); if(b) cacaRecord(b.getAttribute('data-caca')); });
   function cacaConfeti(){
     if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cols=['#C0392B','#2E8B57','#E0B060','#F4D58D','#B8503C','#3E7CB1'];
@@ -2773,7 +2801,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(!c||!c.id||!c.des||avui<c.des||avui>(c.premi_fins||c.fins)) continue;
       const s=readLS('hb_caca_'+c.id); if(!s||!s.fi) continue;
       const tots=Array.isArray(s.t)&&c.q&&s.t.length>=c.q.length, tt=avisTxt(c,'premi')||'';
-      return '<span class="cacapremi'+(tots?' or':'')+'" role="img"'+(tt?' aria-label="'+escA(tt)+'" title="'+escA(tt)+'"':' aria-hidden="true"')+'>'+escA(c.emoji||'⭐')+'</span>';
+      return '<button type="button" class="cacapremi'+(tots?' or':'')+'" data-caca="'+escA(c.id)+'"'+(tt?' aria-label="'+escA(tt)+'" title="'+escA(tt)+'"':'')+'>'+escA(c.emoji||'⭐')+'</button>';
     }
     return '';
   }

@@ -1429,6 +1429,8 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
   surt aquesta. El premi de la portada també és daurat fins a `premi_fins`.
 - **Premi**: qui l'ha completada porta l'emoji al costat del títol de la portada fins a `premi_fins` (Nadal 2026:
   Reis), daurat si els va trobar tots, amb el globus `premi`. Lloc provisional: en Bernat decidirà on va.
+  **Clicar-lo obre el record** (`cacaRecord`): el títol de la celebració que va aconseguir, el dia (`dia`, desat en
+  completar-la), els noms que va trobar per ordre (només els trobats: el total segueix secret) i Comparteix.
 - **GA4** (decisió d'en Bernat, 24/12/2026): un sol event, en arribar a `n`: el **`joc_completat`** dels jocs, amb
   `joc:'metajoc'`, igual per a totes les caces (no són diàries ni cal distingir-les). No cal donar d'alta res.
   Ampliat el 24/12/2026 perquè el dashboard en faci una targeta com la dels jocs («Metajoc (caces)», a Analytics):
