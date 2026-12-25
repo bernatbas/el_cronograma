@@ -2,7 +2,25 @@
 
 <!-- ## Títol = obert · ## [TANCAT] Títol = tancat (no apareix al dashboard) -->
 
-## Contacte: que la gent pugui escriure
+## Dashboard al núvol: liveops des de qualsevol ordinador o el mòbil
+Idea (25/12/2026), per quan calgui gestionar les liveops des d'ordinadors diferents. Ara el dashboard és un servidor
+de Python **al Mac** (`_tools/dash.py`): llegeix i escriu els fitxers del repo, fa els commits amb el git del Mac i
+consulta GA amb les claus del Mac. No funciona des del mòbil, i en un altre ordinador cal muntar-ho tot.
+Proposta (la «1 + 3» que vam parlar):
+1. **`control.babilinia.com`** (subdomini; la web principal es queda a GitHub Pages sense tocar res), amb només la
+   part de liveops: Contingut (gent fixada), Avisos i els dies especials.
+2. Un **Worker de Cloudflare** fa el que ara fa `dash.py`: desa els canvis i fa el **commit a GitHub** (amb un accés
+   guardat com a secret). El CI publica com ara (els 5 minuts de sempre). Tot queda a git.
+3. **Cloudflare Access** davant: entrar amb el compte de Google d'en Bernat, i només la seva adreça. Sense indexar.
+4. **Mètriques de només lectura** a partir del `stats.json` que el CI ja genera cada dia (sense claus de GA).
+5. Omplir la BD (`db.js` amb Wikidata) **es queda al Mac**.
+- Es podria instal·lar com a app (és una web), i funcionaria al mòbil.
+- **Cost**: gratuït (Workers, Pages i Access, fins a 50 usuaris). El pla gratuït no cobra mai sol: si un límit se
+  supera, aquell servei falla fins a l'endemà. El límit que ens toca primer és el de **KV** dels avisos (1.000
+  escriptures/dia ≈ uns 400 subscriptors actius, `PWA.md` §3c punt 21); la sortida gratuïta és passar-los a **D1**.
+- Alternativa descartada per ara: que el joc llegeixi les liveops del Worker a l'instant (sense CI). Afegeix una
+  dependència als jocs i perd l'historial de git.
+
 Ara el web no té cap manera de contactar, queixar-se, comentar o demanar ajuda (el «Reporta un error» és
 anònim i no es pot respondre). Idea acordada el 29/11/2026, a pams:
 1. **`hola@babilinia.com`** amb Cloudflare Email Routing (gratis): reenvia al correu d'en Bernat. Ho fa ell
