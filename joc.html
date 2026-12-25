@@ -1316,7 +1316,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // ===== PWA (branca `pwa`, 25/12/2026, veure PWA.md) =====
   // Manifest + sw.js (sense caché) + Worker de Cloudflare per als recordatoris. MVP: Android i Chrome d'escriptori
   // (beforeinstallprompt). L'iPhone queda per més endavant (cal el tutorial de Safari). Res d'això surt als tests.
-  const PWA_API=/(^|\.)babilinia\.com$/.test(location.hostname)?'https://babilinia-push.bernatbaspujols.workers.dev':'http://127.0.0.1:8787';
+  // En local també va al Worker publicat (accepta 127.0.0.1 i localhost), per poder provar-ho de debò sense publicar; ?pwaapi=local, al de `wrangler dev`.
+  const PWA_API=/[?&]pwaapi=local\b/.test(location.search)?'http://127.0.0.1:8787':'https://babilinia-push.bernatbaspujols.workers.dev';
   const PWA_VAPID='BN-r6bWLT2_5bHDQV4dTai8bcFJARvIZcJzWAQZDcvD-2TK4sbX57a7WVadMWu6MSB1dF2vH2HthCItg1DsBEBk';
   const PWA_LS='hb_pwa';   // {inv: vegades que s'ha ensenyat la invitació, invDia, av: vegades l'oferta d'avisos, avDia, sub: endpoint}
   let pwaPrompt=null;
@@ -1590,7 +1591,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_partides_1:v=>'Ja portes '+v.n+' partides.',
       // PWA (ESBORRANY, pendent d'en Bernat)
       pwa_inst_tit:'Oju! Ara també tenim app', pwa_inst_txt:'Tot Babilinia al teu abast. No te la perdis!', pwa_inst_btn:'Instal·la l’app',
-      pwa_avis_tit:'Vols que t’avisem?', pwa_avis_txt:'No et perdis cap repte ni cap dia especial.', pwa_avis_btn:'Avisa’m', pwa_avis_ok:'Fet! Rebràs els avisos per no perdre’t cap repte.',
+      pwa_avis_tit:'Benvingut a la nostra app', pwa_avis_txt:'No et perdis cap repte ni cap dia especial.', pwa_avis_btn:'Avisa’m', pwa_avis_ok:'Fet! Rebràs els avisos per no perdre’t cap repte.',
       st_llindar_1:v=>'Només '+v.el+'% dels jugadors arriben a '+v.n+' o més.',
       st_llindar_menys_1:v=>'Només '+v.el+'% dels jugadors acaben amb '+v.n+' o menys.',
       st_ordena_casi_1:v=>'Com '+v.el+'% dels jugadors: només una parella fora de lloc.',
@@ -1824,7 +1825,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Mejor que tu media: '+v.m+'.',
       st_partides_1:v=>'Ya llevas '+v.n+' partidas.',
       pwa_inst_tit:'¡Ojo! Ahora también tenemos app', pwa_inst_txt:'Todo Babilinia a tu alcance. ¡No te la pierdas!', pwa_inst_btn:'Instalar la app',
-      pwa_avis_tit:'¿Quieres que te avisemos?', pwa_avis_txt:'No te pierdas ningún reto ni ningún día especial.', pwa_avis_btn:'Avísame', pwa_avis_ok:'¡Hecho! Recibirás los avisos para no perderte ningún reto.',
+      pwa_avis_tit:'Bienvenido a nuestra app', pwa_avis_txt:'No te pierdas ningún reto ni ningún día especial.', pwa_avis_btn:'Avísame', pwa_avis_ok:'¡Hecho! Recibirás los avisos para no perderte ningún reto.',
       st_llindar_1:v=>'Solo '+v.el+'% de los jugadores llegan a '+v.n+' o más.',
       st_llindar_menys_1:v=>'Solo '+v.el+'% de los jugadores acaban con '+v.n+' o menos.',
       st_ordena_casi_1:v=>'Como '+v.el+'% de los jugadores: solo una pareja fuera de sitio.',
@@ -2056,7 +2057,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Better than your average: '+v.m+'.',
       st_partides_1:v=>'That’s '+v.n+' games so far.',
       pwa_inst_tit:'Heads up! We have an app now', pwa_inst_txt:'All of Babilinia at your fingertips. Don’t miss out!', pwa_inst_btn:'Install the app',
-      pwa_avis_tit:'Want us to remind you?', pwa_avis_txt:'Never miss a challenge or a special day.', pwa_avis_btn:'Remind me', pwa_avis_ok:'Done! You’ll get reminders so you never miss a challenge.',
+      pwa_avis_tit:'Welcome to our app', pwa_avis_txt:'Never miss a challenge or a special day.', pwa_avis_btn:'Remind me', pwa_avis_ok:'Done! You’ll get reminders so you never miss a challenge.',
       st_llindar_1:v=>'Only '+v.el+'% of players reach '+v.n+' or more.',
       st_llindar_menys_1:v=>'Only '+v.el+'% of players finish with '+v.n+' or fewer.',
       st_ordena_casi_1:v=>'Like '+v.el+'% of players: just one pair out of place.',

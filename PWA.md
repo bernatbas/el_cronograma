@@ -39,6 +39,25 @@ joc: iOS 5 · Android 3. A Android l'MVP serveix per provar que funciona, no per
 6. **GA**: invitació vista / acceptada / instal·lada, recordatoris activats, obertures des de la notificació
    (`?source=push`).
 
+## 3b. Dispositius i navegadors (25/12/2026)
+
+| On | Instal·lar | Avisos | Què fem |
+|---|---|---|---|
+| Android: Chrome, Edge, Samsung Internet | Botó (finestra del navegador) | Sí, un cop instal·lada | Popup «Oju! Ara també tenim app» a la portada dels jocs |
+| Ordinador: Chrome o Edge (Mac, Windows, Linux) | Botó (finestra del navegador) | Sí, un cop instal·lada | El mateix popup |
+| Mac: Safari (macOS 14+) | A mà: Arxiu → Afegeix al Dock | Sí, un cop instal·lada | Cap invitació (no hi ha botó); si la instal·la, li surt el popup d'avisos |
+| iPhone i iPad: Safari, Chrome o qualsevol (iOS 16.4+) | A mà: Compartir → Afegeix a la pantalla d'inici | Sí, un cop instal·lada | Cap invitació de moment (caldrà una guia); si la instal·la, popup d'avisos |
+| Firefox (ordinador i Android) | No es pot | — | Res |
+| Dins de WhatsApp, Instagram… | No es pot | — | Res (caldria obrir-ho al navegador) |
+
+**Al codi no hi ha cap llista de dispositius**: la invitació surt quan el navegador diu que es pot instal·lar
+(`beforeinstallprompt`, només Chrome/Edge/Samsung), i el popup d'avisos, a qualsevol app instal·lada que suporti push.
+Així, quan un navegador nou ho permeti, funcionarà sol. Tots instal·len **la mateixa app** (el manifest és un de sol).
+
+**Provar sense publicar**: la branca `pwa` servida en local (`127.0.0.1`) al Chrome de veritat. Chrome deixa instal·lar i
+rebre avisos des de `127.0.0.1`, i el Worker publicat accepta aquest origen. És una app a part de la de babilinia.com:
+cal desinstal·lar-la després. `?pwa=inst` / `?pwa=avis` forcen el popup (només en local).
+
 ## 4. Què ha de fer en Bernat a Cloudflare
 
 Veure la resposta del 25/12/2026 al xat (resum): compte amb el domini, activar Workers (pla gratuït), instal·lar Node al Mac i
