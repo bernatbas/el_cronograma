@@ -741,6 +741,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     /* Contemporanis acabat (4/12/2026, en Bernat: apretades, lletra gran i files d'alçades diferents): totes les files
        fan el mateix (cap hi dues línies, centrades), lletra més petita i més aire entre files. */
     main#app .gameover.con .confailwrap{gap:clamp(4px,1.4svh,10px);}
+    /* Abans o després acabat, en vertical (25/12/2026, en Bernat: «tot apretat, amb tot l'espai que hi ha»): les mateixes files
+       que el Contemporanis, i aire entre el títol i la llista. Són 1–3 files: no fa scroll enlloc. */
+    main#app .gameover.ad .adrows{gap:clamp(4px,1.4svh,10px);margin-top:clamp(6px,2svh,18px);}
+    main#app .gameover.ad .adrow{box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);}
     main#app .gameover.con .concrono{display:flex;align-items:center;gap:0;box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);font-size:clamp(12px,2.1svh,15px);line-height:1.25;}
     main#app .gameover.con .concrono .conic{flex:0 0 auto;}
     /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
