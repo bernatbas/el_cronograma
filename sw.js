@@ -1,22 +1,38 @@
-// Service worker de Babilinia (PWA, branca `pwa`, 25/12/2026).
-// A posta NO té `fetch`: no guarda res a la memòria cau. Pugem canvis sovint i els dies especials depenen de liveops.js:
-// una versió vella faria perdre un dia especial. Només fa dues coses: mostrar els recordatoris i obrir el joc en tocar-los.
-// El push arriba SENSE contingut (així el Worker no ha de xifrar res): el text surt d'aquí, en l'idioma que la pàgina ha
-// deixat a la caché 'hb-estat' (veure pwaDesaEstat a joc.html).
+// Service worker de Babilinia (PWA, branca `pwa`, 25/12/2026). Veure PWA.md.
+// NO guarda res a la memòria cau: pugem canvis sovint i els dies especials depenen de liveops.js, i una versió vella faria
+// perdre un dia especial. Fa tres coses:
+//  1. Navegacions: les passa a la xarxa tal qual i, només si no hi ha connexió, ensenya una pàgina «sense connexió».
+//     (Chrome encara demana un `fetch` de debò, no buit, per oferir la instal·lació amb beforeinstallprompt.)
+//  2. Mostrar el recordatori. El push arriba SENSE contingut (el Worker no ha de xifrar res): el text surt d'aquí, en
+//     l'idioma que la pàgina ha deixat a la caché 'hb-estat' (joc.html, bloc PWA).
+//  3. En tocar-lo, obrir els jocs.
 const TXT = {
-  ca: { t: 'Babilinia', b: 'Els reptes d’avui t’esperen.' },
-  es: { t: 'Babilinia', b: 'Los retos de hoy te esperan.' },
-  en: { t: 'Babilinia', b: 'Today’s challenges are waiting for you.' }
+  ca: { t: 'Babilinia', b: 'Els reptes d’avui t’esperen.', off: 'Sense connexió. Torna-ho a provar quan tinguis internet.' },
+  es: { t: 'Babilinia', b: 'Los retos de hoy te esperan.', off: 'Sin conexión. Vuelve a intentarlo cuando tengas internet.' },
+  en: { t: 'Babilinia', b: 'Today’s challenges are waiting for you.', off: 'You’re offline. Try again when you’re connected.' }
 };
+async function idioma() {
+  try { const r = await caches.match('/hb-estat'); if (r) { const j = await r.json(); if (TXT[j.lang]) return j.lang; } } catch (_) {}
+  const n = (self.navigator && self.navigator.language || '').slice(0, 2);
+  return TXT[n] ? n : 'ca';
+}
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', (e) => {
+  if (e.request.mode !== 'navigate') return;   // la resta (scripts, imatges, Wikidata, GA…) va a la xarxa com sempre
+  e.respondWith(fetch(e.request).catch(async () => {
+    const x = TXT[await idioma()];
+    return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+      + '<title>Babilinia</title><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;'
+      + 'font:16px system-ui,sans-serif;background:#F9F8F7;color:#2C2C2B;text-align:center;padding:24px;box-sizing:border-box">'
+      + '<p>' + x.off + '</p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }));
+});
 self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
-    let lang = 'ca';
-    try { const r = await caches.match('/hb-estat'); if (r) { const j = await r.json(); if (TXT[j.lang]) lang = j.lang; } } catch (_) {}
-    const x = TXT[lang];
+    const x = TXT[await idioma()];
     await self.registration.showNotification(x.t, {
-      body: x.b, icon: '/img/icon-192.png', badge: '/img/icon-192.png', tag: 'repte-diari',
+      body: x.b, icon: '/img/icon-192.png', badge: '/img/badge-96.png', tag: 'repte-diari',
       data: { url: '/joc.html?source=push' }
     });
   })());

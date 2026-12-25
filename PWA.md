@@ -61,16 +61,54 @@ Així, quan un navegador nou ho permeti, funcionarà sol. Tots instal·len **la 
 rebre avisos des de `127.0.0.1`, i el Worker publicat accepta aquest origen. És una app a part de la de babilinia.com:
 cal desinstal·lar-la després. `?pwa=inst` / `?pwa=avis` forcen el popup (només en local).
 
-## 3c. Casos estranys trobats a la prova (25/12/2026) — pendent: revisar TOTA la casuística a fons
+## 3c. Casuística (revisió del 25/12/2026)
 
-1. **Chrome d'escriptori, en instal·lar, mou la pestanya a l'app sense recarregar** (mateixa sessió): el popup d'avisos no
-   sortia fins a tornar a obrir l'app. Arreglat: escoltem el canvi a `display-mode: standalone`.
-2. **Chrome amb les notificacions blocades de sèrie**: no surt la finestra de permís sinó una bombolla de Chrome; la nostra
-   petició torna «no» abans que l'usuari accepti. Arreglat: si el permís hi és i no hi ha subscripció, en obrir l'app ens
-   hi subscrivim sols.
-3. **En activar els avisos es marcava «avui ja ha jugat»** encara que no hagués jugat. Arreglat: només si avui ha jugat.
-4. **Notificacions de macOS**: l'avís pot arribar a Google (201) i no veure's si macOS té blocades les notificacions de
-   Chrome o de l'app. Pendent de veure com ho expliquem.
+✅ cobert · ⚠️ acceptat (i per què) · ❓ s'ha de veure al mòbil de debò
+
+**Instal·lar**
+1. ✅ **Chrome no ofereix instal·lar sense un `fetch` de debò al service worker** (un de buit no compta). `sw.js` passa les
+   navegacions a la xarxa i, sense connexió, ensenya «Sense connexió». No guarda res a la caché.
+2. ✅ **Chrome només ho ofereix després d'un toc i 30 s a la web**, també a la primera visita. Si l'esdeveniment arriba amb
+   la portada oberta, el popup surt llavors; si no, en tornar a la portada (per exemple, després d'un joc).
+3. ✅ El popup no surt si ja està instal·lada, si hi ha l'avís del dia o un altre popup, ni més de 3 cops ni dos dies seguits,
+   ni dos cops a la mateixa sessió.
+4. ✅ **Chrome d'escriptori mou la pestanya a l'app sense recarregar**: escoltem el canvi a `display-mode: standalone`.
+5. ⚠️ Si rebutja la finestra d'instal·lar, aquell dia ja no hi tornem (Chrome la pot tornar a oferir, nosaltres no insistim).
+6. ⚠️ En navegadors dins d'apps (WhatsApp, Instagram), en privat i a Firefox: res (no es pot instal·lar).
+7. ⚠️ Fase 1 només Chromium (`BeforeInstallPromptEvent`): si algú instal·la a mà a l'iPhone o al Safari del Mac, no li
+   oferim avisos (fase 2, sense provar).
+
+**Permís i subscripció**
+8. ✅ **Chrome amb notificacions blocades de sèrie** respon «default» i ensenya una bombolla seva: si l'accepta, ens hi
+   subscrivim en aquell moment; i si no, a la propera obertura de l'app.
+9. ✅ Si diu que no (denied), no tornem a preguntar mai (el navegador tampoc ho deixaria).
+10. ✅ **Cada cop que s'obre l'app amb permís**: si el navegador ha perdut o canviat la subscripció, o fa 7 dies que no la
+    recordem al Worker, s'hi torna a enviar (idioma i zona horària al dia, i si el Worker la perdés, torna a ser-hi).
+11. ✅ En activar-los, només es marca «avui ja ha jugat» si de debò ha jugat.
+12. ❓ **Desinstal·lar l'app a Android**: la documentació no diu si el permís i la subscripció es queden a Chrome (els
+    permisos de les WebAPK es gestionen des de Chrome). Si es queden, li seguirien arribant avisos. Cal provar-ho; si passa,
+    un botó «No m'avisis més» a la mateixa notificació (Android ho permet) ho resoldria.
+13. ⚠️ **macOS amb les notificacions de Chrome desactivades**: l'avís arriba però no es veu. Ordinador = fase secundària.
+
+**L'avís**
+14. ✅ A les 20 h de cadascú (zona horària del navegador; canvi d'hora inclòs, el Worker mira cada hora). Zones de mitja hora
+    (Índia): a les 20.30.
+15. ✅ Un sol cop al dia, i només si aquell dia no ha jugat **en aquest dispositiu** (a la web o a l'app, és el mateix).
+    ⚠️ Si juga en un altre dispositiu, se l'avisa igualment.
+16. ✅ Prioritat alta a Google (`Urgency: high`), perquè Android no el retardi en mode estalvi. Caduca a les 4 h.
+17. ✅ Icona petita (badge) blanca a la barra d'estat d'Android (`img/badge-96.png`); sense, hi sortiria la de Chrome.
+18. ✅ En tocar-lo s'obren els jocs (si l'app ja és oberta, hi va).
+19. ✅ Si la subscripció ja no existeix (Google diu 404/410), el Worker l'esborra.
+20. ✅ Idioma del text: el de l'última vegada que va obrir la web (si no, el del mòbil; si no, català).
+
+**Servidor (Cloudflare, pla gratuït)**
+21. ⚠️ **Límit de 1.000 escriptures al dia al magatzem (KV)**: cada subscriptor en fa com a molt ~2 al dia («ha jugat» i
+    «avisat») i una per setmana: n'hi ha prou fins a uns 400 subscriptors actius. Si hi arribem, caldrà el pla de pagament
+    (5 $/mes) o canviar de magatzem (D1).
+22. ✅ `/prova` (enviar un avís a mà) demana una clau secreta; abans estava obert.
+23. ⚠️ `/sub` no té límit de peticions: algú podria omplir-lo de subscripcions falses (consumirien escriptures; el Worker
+    les esborraria en fallar). Si passa, es pot posar un límit per IP.
+24. ✅ No es guarda res personal: l'adreça de push, l'idioma, la zona horària i dues dates.
 
 ## 4. Què ha de fer en Bernat a Cloudflare
 

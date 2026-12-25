@@ -2,7 +2,7 @@
 //   POST   /sub    {sub, lang, tz}   desa la subscripció (KV, tot a les METADADES: el cron només fa `list`, cap `get`)
 //   DELETE /sub    {endpoint}        la treu
 //   POST   /jugat  {endpoint, dia}   «avui ja he jugat» (dia local del jugador): aquell dia no se l'avisa
-//   POST   /prova  {endpoint}        envia un avís ara mateix (per provar-ho)
+//   POST   /prova  {endpoint}        envia un avís ara mateix (per provar-ho; capçalera X-Prova = secret PROVA_KEY)
 //   cron cada hora: a qui són les HORA locals, no ha jugat avui i encara no s'ha avisat avui, li envia l'avís.
 // Els avisos van SENSE contingut: així no cal xifrar res. El text el posa el service worker (sw.js) en l'idioma del jugador.
 const HORA = 20;
@@ -18,7 +18,7 @@ function cors(req) {
   return ORIGENS.some((r) => r.test(o)) ? { 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Methods': 'POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Vary': 'Origin' } : {};
 }
 const resp = (req, status, body) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...cors(req) } });
-function endpointValid(e) { try { const u = new URL(e); return u.protocol === 'https:' && PUSH_HOSTS.some((r) => r.test(u.hostname)); } catch (_) { return false; } }
+function endpointValid(e) { try { if (typeof e !== 'string' || e.length > 1024) return false; const u = new URL(e); return u.protocol === 'https:' && PUSH_HOSTS.some((r) => r.test(u.hostname)); } catch (_) { return false; } }
 
 let clauPriv = null;
 async function vapidHeader(endpoint, env) {
@@ -29,7 +29,7 @@ async function vapidHeader(endpoint, env) {
   return 'vapid t=' + cap + '.' + cos + '.' + b64u(sig) + ', k=' + env.VAPID_PUBLIC;
 }
 async function envia(endpoint, env) {
-  const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: await vapidHeader(endpoint, env), TTL: '14400', Urgency: 'normal', 'Content-Length': '0' } });
+  const r = await fetch(endpoint, { method: 'POST', headers: { Authorization: await vapidHeader(endpoint, env), TTL: '14400', Urgency: 'high', 'Content-Length': '0' } });
   return r.status;
 }
 
@@ -68,7 +68,8 @@ export default {
       if (ant.metadata.jugat !== j.dia) await env.SUBS.put(k, '', { metadata: Object.assign({}, ant.metadata, { jugat: j.dia }) });
       return resp(req, 200, { ok: true });
     }
-    if (url.pathname === '/prova' && req.method === 'POST') {
+    if (url.pathname === '/prova' && req.method === 'POST') {   // només per a nosaltres: demana la clau (secret PROVA_KEY)
+      if (!env.PROVA_KEY || req.headers.get('X-Prova') !== env.PROVA_KEY) return resp(req, 403, { error: 'no' });
       if (!j || !endpointValid(j.endpoint)) return resp(req, 400, { error: 'endpoint' });
       return resp(req, 200, { status: await envia(j.endpoint, env) });
     }

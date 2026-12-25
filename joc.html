@@ -1330,7 +1330,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     navigator.serviceWorker.register('/sw.js').catch(function(){});
     // L'idioma, per al text del recordatori (el push arriba buit i el service worker el llegeix d'aquí).
     setTimeout(function(){ try{ caches.open('hb-estat').then(function(c){ return c.put('/hb-estat',new Response(JSON.stringify({lang:LANG}))); }).catch(function(){}); }catch(_){} },0);   // LANG es declara més avall (TDZ)
-    window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); pwaPrompt=e; });
+    // Chrome només el dispara quan es pot instal·lar i l'usuari ja ha tocat la web i hi ha passat 30 s (també la primera
+    // visita): sovint arriba tard. Si en aquell moment ets a la portada, el popup surt llavors; si no, en tornar-hi.
+    window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); pwaPrompt=e;
+      if(!location.hash.replace(/^#\/?/,'')&&!document.querySelector('.jpop')) setTimeout(pwaPortada,800); });
     window.addEventListener('appinstalled',function(){ pwaPrompt=null; track('pwa_installada',{}); });
     // En instal·lar-la, Chrome d'escriptori MOU la pestanya a la finestra de l'app sense recarregar-la (i amb la mateixa
     // sessió): sense això, el popup d'avisos no sortia fins a tornar-la a obrir (provat per en Bernat el 25/12/2026).
@@ -1346,7 +1349,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   const PWA_FORCA=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&(location.search.match(/[?&]pwa=(inst|avis)\b/)||[])[1]||'';
   function pwaQueToca(){
     if(PWA_FORCA&&!(PWA_FORCA==='inst'&&pwaInstallada())) return PWA_FORCA;   // ?pwa=inst ja instal·lada: toca la d'avisos
-    if(!pwaOk) return '';
+    if(!pwaOk||!('BeforeInstallPromptEvent' in window)) return '';   // fase 1: Chrome/Edge/Samsung (iPhone i Safari, fase 2)
     const st=pwaEst(), avui=pwaDiaReal(), espaiat=function(d){ return !d||(new Date(avui)-new Date(d))>=2*864e5; };
     if(!pwaInstallada()) return (pwaPrompt&&(st.inv||0)<3&&espaiat(st.invDia))?'inst':'';
     if(!('PushManager' in window)||st.sub||Notification.permission==='denied') return '';
@@ -1355,7 +1358,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   function pwaPortada(){
     // Permís ja donat però sense subscripció (p. ex. Chrome amb les notificacions blocades de sèrie: el permís es dona des
     // d'una bombolla seva i la nostra petició ja havia tornat «no», 25/12/2026): ens hi subscrivim sense preguntar res més.
-    if(pwaOk&&pwaInstallada()&&('PushManager' in window)&&Notification.permission==='granted'&&!pwaEst().sub){ pwaActiva(null); return; }
+    if(pwaOk&&pwaInstallada()&&('PushManager' in window)&&Notification.permission==='granted'){ pwaSubscriu(false).catch(function(e){ console.warn('[pwa]',e); }); return; }
     try{ if(!PWA_FORCA&&sessionStorage.getItem('hb_pwa_ses')) return; }catch(_){}
     let intents=0;
     (function mira(){
@@ -1384,15 +1387,31 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     })();
   }
   function pwaB64(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,function(c){ return c.charCodeAt(0); }); }
+  // Assegura que hi ha subscripció i que el Worker la té: si el navegador l'ha perduda o canviada, o fa 7 dies que no
+  // l'hi recordem (idioma i zona horària al dia; i si el Worker l'hagués perdut, torna a ser-hi), l'hi tornem a enviar.
+  async function pwaSubscriu(forca){
+    const reg=await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pwaB64(PWA_VAPID)});
+    const st=pwaEst(), avui=pwaDiaReal();
+    if(!forca&&st.sub===sub.endpoint&&st.subDia&&(new Date(avui)-new Date(st.subDia))<7*864e5) return;
+    const r=await fetch(PWA_API+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:LANG,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})});
+    if(!r.ok) throw new Error('sub '+r.status);
+    pwaDesa({sub:sub.endpoint,subDia:avui});
+  }
   async function pwaActiva(ov){
     try{
       const perm=await Notification.requestPermission();   // dins del clic, sempre
-      if(perm!=='granted'){ track('pwa_avisos',{accio:'denegat'}); if(ov) tancaPopup(); return; }
-      const reg=await navigator.serviceWorker.ready;
-      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pwaB64(PWA_VAPID)});
-      const r=await fetch(PWA_API+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:LANG,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})});
-      if(!r.ok) throw new Error('sub '+r.status);
-      pwaDesa({sub:sub.endpoint}); track('pwa_avisos',{accio:'activat'});
+      if(perm!=='granted'){
+        track('pwa_avisos',{accio:perm==='denied'?'denegat':'sense_resposta'}); if(ov) tancaPopup();
+        // Chrome amb les notificacions blocades de sèrie respon «default» i ofereix una bombolla seva: si l'accepta després,
+        // ens hi subscrivim en aquell moment (i si no, en la propera obertura de l'app, a pwaPortada).
+        if(perm==='default'&&navigator.permissions) navigator.permissions.query({name:'notifications'}).then(function(ps){
+          ps.onchange=function(){ if(ps.state==='granted'){ ps.onchange=null; pwaSubscriu(true).then(function(){ track('pwa_avisos',{accio:'activat'}); }).catch(function(e){ console.warn('[pwa]',e); }); } };
+        }).catch(function(){});
+        return;
+      }
+      await pwaSubscriu(true); track('pwa_avisos',{accio:'activat'});
       if(GAMES.some(function(g){ return doneToday(g.id); })) pwaJugat();   // només si avui ja ha jugat a algun joc
       const m=ov&&ov.querySelector('.pinvmodal');
       if(m){ m.querySelector('.pinvtext').textContent=t('pwa_avis_ok'); const e=m.querySelector('.endbtns'); if(e) e.remove(); }

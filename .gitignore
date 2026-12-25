@@ -34,3 +34,4 @@ noscroll-warnings.txt
 worker/.dev.vars
 worker/.wrangler/
 worker/node_modules/
+.wrangler/
