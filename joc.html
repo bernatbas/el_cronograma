@@ -591,6 +591,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .choice .big{font-size:28px;}
     /* Footer al mòbil: visible però sense safe-area-inset-bottom (acceptable) */
     .footer{min-height:22px;font-size:10px;gap:10px;padding-top:0;padding-bottom:0;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+    /* Com a app instal·lada (25/12/2026) no hi ha la barra del navegador a sota: l'indicador d'inici de l'iPhone tapava el
+       peu i la barra dels jocs. Allà, i només allà, el peu reserva la zona segura. Al navegador no canvia res. */
+    @media (display-mode:standalone){ .footer{padding-bottom:env(safe-area-inset-bottom);} }
   }
   /* === Layout HORITZONTAL per a MOBIL tactil (repensat en columnes) ===
      Nomes s'activa en pantalles tactils, en horitzontal i amb alcada petita

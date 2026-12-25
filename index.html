@@ -742,6 +742,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .topbar{gap:10px;padding-top:3px;padding-bottom:3px;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));border-bottom-width:2px;}
     /* Footer al mòbil: visible però sense safe-area-inset-bottom (l'indicador d'inici el pot tapar lleugerament, acceptable) */
     .footer{min-height:22px;font-size:10px;gap:10px;padding-top:0;padding-bottom:0;padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));}
+    /* Com a app instal·lada (25/12/2026) no hi ha la barra del navegador a sota: l'indicador d'inici de l'iPhone tapava el
+       peu i la barra dels jocs. Allà, i només allà, el peu reserva la zona segura. Al navegador no canvia res. */
+    @media (display-mode:standalone){ .footer{padding-bottom:env(safe-area-inset-bottom);} }
     .brand{font-size:15px;letter-spacing:.04em;}
     .topbar-right{flex:1 1 auto;min-width:0;gap:8px;}
     .search{flex:1 1 auto;width:auto;min-width:0;}
