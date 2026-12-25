@@ -424,10 +424,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .jres .stats{margin:10px 0 14px;}
   .jressub{font-size:14px;color:var(--text2);margin:-2px 0 0;}
   .jres .cdn{margin:0 0 12px;}
-  /* PWA (branca pwa): invitació a instal·lar / activar avisos, al peu del resultat */
-  .pwabox{margin:14px auto 0;padding-top:12px;border-top:1px solid var(--border);max-width:26em;text-align:center;}
-  .pwabox p{margin:0 0 8px;font-size:13px;line-height:1.4;color:var(--text2);text-wrap:balance;}
-  .pwabox .endbtn{margin:0 auto;}
+  /* PWA (branca pwa): popup de la portada (instal·lar / avisos) */
+  .pwaicona{display:block;width:64px;height:64px;margin:0 auto 10px;border-radius:14px;}
   main#app.nou{container-type:size;}   /* marc nou: el joc es mesura amb l'alçada visible de main (100cqh) */
   /* Pantalles baixes (mòbil en horitzontal) i tàctils: la barra s'aprima, que l'alçada és la que és. */
   @media (max-height:560px),(pointer:coarse){
@@ -1335,41 +1333,58 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     window.addEventListener('appinstalled',function(){ pwaPrompt=null; track('pwa_installada',{}); });
     if(/[?&]source=(pwa|push)\b/.test(location.search)) track('pwa_obertura',{accio:/source=push/.test(location.search)?'push':'icona'});
   }
-  // Què toca oferir al peu del resultat: instal·lar (si el navegador ho permet), o activar els avisos (ja instal·lada).
-  // Com a molt 3 cops cadascuna, i mai dos dies seguits.
-  function pwaOferta(){
+  // A la PORTADA dels jocs (25/12/2026, decisió d'en Bernat), als 2 s d'obrir-la: un popup que convida a instal·lar l'app
+  // (si el navegador ho permet) o, ja instal·lada, a activar els avisos. Com a molt 3 cops cadascun, mai dos dies seguits,
+  // un sol cop per sessió, i mai si hi ha un altre popup o l'avís del dia (aquell mana). En local, ?pwa=inst|avis el força.
+  const PWA_FORCA=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&(location.search.match(/[?&]pwa=(inst|avis)\b/)||[])[1]||'';
+  function pwaQueToca(){
+    if(PWA_FORCA) return PWA_FORCA;
     if(!pwaOk) return '';
     const st=pwaEst(), avui=pwaDiaReal(), espaiat=function(d){ return !d||(new Date(avui)-new Date(d))>=2*864e5; };
-    if(!pwaInstallada()){
-      if(!pwaPrompt||(st.inv||0)>=3||(!espaiat(st.invDia)&&st.invDia!==avui)) return '';
-      if(st.invDia!==avui){ pwaDesa({inv:(st.inv||0)+1,invDia:avui}); track('pwa_invitacio',{accio:'vist'}); }
-      return '<div class="pwabox"><p>'+t('pwa_inst_txt')+'</p><button class="endbtn" type="button" data-x="pwainst"><span class="lbl">'+t('pwa_inst_btn')+'</span></button></div>';
-    }
-    if(!('PushManager' in window)||st.sub||Notification.permission==='denied'||(st.av||0)>=3||(!espaiat(st.avDia)&&st.avDia!==avui)) return '';
-    if(st.avDia!==avui) pwaDesa({av:(st.av||0)+1,avDia:avui});
-    return '<div class="pwabox"><p>'+t('pwa_avis_txt')+'</p><button class="endbtn" type="button" data-x="pwaavis"><span class="lbl">'+t('pwa_avis_btn')+'</span></button></div>';
+    if(!pwaInstallada()) return (pwaPrompt&&(st.inv||0)<3&&espaiat(st.invDia))?'inst':'';
+    if(!('PushManager' in window)||st.sub||Notification.permission==='denied') return '';
+    return ((st.av||0)<3&&espaiat(st.avDia))?'avis':'';
   }
-  function pwaWire(ov){
-    const bi=ov.querySelector('[data-x="pwainst"]');
-    if(bi) bi.addEventListener('click',function(){
-      if(!pwaPrompt) return; const pr=pwaPrompt; pwaPrompt=null; pr.prompt();
-      pr.userChoice.then(function(r){ track('pwa_invitacio',{accio:r.outcome==='accepted'?'acceptat':'rebutjat'}); const b=bi.closest('.pwabox'); if(b) b.remove(); });
-    });
-    const ba=ov.querySelector('[data-x="pwaavis"]');
-    if(ba) ba.addEventListener('click',function(){ pwaActiva(ba.closest('.pwabox')); });
+  function pwaPortada(){
+    try{ if(sessionStorage.getItem('hb_pwa_ses')) return; }catch(_){}
+    let intents=0;
+    (function mira(){
+      if(location.hash.replace(/^#\/?/,'')) return;                       // ja no ets a la portada
+      if(document.querySelector('.jpop')||avisToca()) return;              // un altre popup, o l'avís del dia, té prioritat
+      const que=pwaQueToca();
+      if(!que){ if(!pwaInstallada()&&!pwaPrompt&&++intents<5) setTimeout(mira,2000); return; }   // l'esdeveniment d'instal·lar pot arribar tard
+      try{ sessionStorage.setItem('hb_pwa_ses','1'); }catch(_){}
+      const avui=pwaDiaReal(), st=pwaEst();
+      if(!PWA_FORCA) pwaDesa(que==='inst'?{inv:(st.inv||0)+1,invDia:avui}:{av:(st.av||0)+1,avDia:avui});
+      const ov=obrePopup('jpwa','<img class="pwaicona" src="/img/icon-192.png" alt="" width="64" height="64">'
+        +'<div class="pinvtitle">'+t(que==='inst'?'pwa_inst_tit':'pwa_avis_tit')+'</div>'
+        +'<p class="pinvtext">'+t(que==='inst'?'pwa_inst_txt':'pwa_avis_txt')+'</p>'
+        +'<div class="endbtns"><button class="endbtn" type="button" data-x="pwa">'+t(que==='inst'?'pwa_inst_btn':'pwa_avis_btn')+'</button></div>');
+      const ev=que==='inst'?'pwa_invitacio':'pwa_avisos';
+      track(ev,{accio:'vist'});
+      ov.querySelector('.pinvx').addEventListener('click',function(){ track(ev,{accio:'tanca'}); });
+      const b=ov.querySelector('[data-x="pwa"]');
+      b.addEventListener('click',function(){
+        if(que==='avis'){ pwaActiva(ov); return; }
+        if(!pwaPrompt){ tancaPopup(); return; }
+        const pr=pwaPrompt; pwaPrompt=null; pr.prompt();
+        pr.userChoice.then(function(r){ track('pwa_invitacio',{accio:r.outcome==='accepted'?'acceptat':'rebutjat'}); tancaPopup(); });
+      });
+    })();
   }
   function pwaB64(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,function(c){ return c.charCodeAt(0); }); }
-  async function pwaActiva(box){
+  async function pwaActiva(ov){
     try{
       const perm=await Notification.requestPermission();   // dins del clic, sempre
-      if(perm!=='granted'){ track('pwa_avisos',{accio:'denegat'}); if(box) box.remove(); return; }
+      if(perm!=='granted'){ track('pwa_avisos',{accio:'denegat'}); tancaPopup(); return; }
       const reg=await navigator.serviceWorker.ready;
       const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pwaB64(PWA_VAPID)});
       const r=await fetch(PWA_API+'/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sub:sub.toJSON(),lang:LANG,tz:Intl.DateTimeFormat().resolvedOptions().timeZone})});
       if(!r.ok) throw new Error('sub '+r.status);
       pwaDesa({sub:sub.endpoint}); track('pwa_avisos',{accio:'activat'}); pwaJugat();
-      if(box) box.innerHTML='<p>'+t('pwa_avis_ok')+'</p>';
-    }catch(e){ console.warn('[pwa]',e); if(box) box.remove(); }
+      const m=ov&&ov.querySelector('.pinvmodal');
+      if(m){ m.querySelector('.pinvtext').textContent=t('pwa_avis_ok'); const e=m.querySelector('.endbtns'); if(e) e.remove(); }
+    }catch(e){ console.warn('[pwa]',e); tancaPopup(); }
   }
   function pwaJugat(){
     try{ const e=pwaEst().sub; if(!e||!pwaOk) return;
@@ -1574,8 +1589,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Millor que la teva mitjana: '+v.m+'.',
       st_partides_1:v=>'Ja portes '+v.n+' partides.',
       // PWA (ESBORRANY, pendent d'en Bernat)
-      pwa_inst_txt:'Instal·la Babilinia i no et perdis cap repte ni cap dia especial.', pwa_inst_btn:'Instal·la l’app',
-      pwa_avis_txt:'Vols que t’avisem si un dia encara no has jugat?', pwa_avis_btn:'Avisa’m', pwa_avis_ok:'Fet! T’avisarem a les 7 del vespre si encara no has jugat.',
+      pwa_inst_tit:'Oju! Ara també tenim app', pwa_inst_txt:'Instal·la-la i no te la perdis!', pwa_inst_btn:'Instal·la l’app',
+      pwa_avis_tit:'Vols que t’avisem?', pwa_avis_txt:'No et perdis cap repte ni cap dia especial.', pwa_avis_btn:'Avisa’m', pwa_avis_ok:'Fet! Rebràs els avisos per no perdre’t cap repte.',
       st_llindar_1:v=>'Només '+v.el+'% dels jugadors arriben a '+v.n+' o més.',
       st_llindar_menys_1:v=>'Només '+v.el+'% dels jugadors acaben amb '+v.n+' o menys.',
       st_ordena_casi_1:v=>'Com '+v.el+'% dels jugadors: només una parella fora de lloc.',
@@ -1808,8 +1823,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_record_igual_1:'Igualas tu récord.',
       st_mitjana_teva_1:v=>'Mejor que tu media: '+v.m+'.',
       st_partides_1:v=>'Ya llevas '+v.n+' partidas.',
-      pwa_inst_txt:'Instala Babilinia y no te pierdas ningún reto ni ningún día especial.', pwa_inst_btn:'Instalar la app',
-      pwa_avis_txt:'¿Quieres que te avisemos si un día aún no has jugado?', pwa_avis_btn:'Avísame', pwa_avis_ok:'¡Hecho! Te avisaremos a las 7 de la tarde si aún no has jugado.',
+      pwa_inst_tit:'¡Ojo! Ahora también tenemos app', pwa_inst_txt:'¡Instálala y no te la pierdas!', pwa_inst_btn:'Instalar la app',
+      pwa_avis_tit:'¿Quieres que te avisemos?', pwa_avis_txt:'No te pierdas ningún reto ni ningún día especial.', pwa_avis_btn:'Avísame', pwa_avis_ok:'¡Hecho! Recibirás los avisos para no perderte ningún reto.',
       st_llindar_1:v=>'Solo '+v.el+'% de los jugadores llegan a '+v.n+' o más.',
       st_llindar_menys_1:v=>'Solo '+v.el+'% de los jugadores acaban con '+v.n+' o menos.',
       st_ordena_casi_1:v=>'Como '+v.el+'% de los jugadores: solo una pareja fuera de sitio.',
@@ -2040,8 +2055,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_record_igual_1:'You matched your best.',
       st_mitjana_teva_1:v=>'Better than your average: '+v.m+'.',
       st_partides_1:v=>'That’s '+v.n+' games so far.',
-      pwa_inst_txt:'Install Babilinia and never miss a challenge or a special day.', pwa_inst_btn:'Install the app',
-      pwa_avis_txt:'Want a reminder on days you haven’t played yet?', pwa_avis_btn:'Remind me', pwa_avis_ok:'Done! We’ll remind you at 7 pm if you haven’t played yet.',
+      pwa_inst_tit:'Heads up! We have an app now', pwa_inst_txt:'Install it and don’t miss out!', pwa_inst_btn:'Install the app',
+      pwa_avis_tit:'Want us to remind you?', pwa_avis_txt:'Never miss a challenge or a special day.', pwa_avis_btn:'Remind me', pwa_avis_ok:'Done! You’ll get reminders so you never miss a challenge.',
       st_llindar_1:v=>'Only '+v.el+'% of players reach '+v.n+' or more.',
       st_llindar_menys_1:v=>'Only '+v.el+'% of players finish with '+v.n+' or fewer.',
       st_ordena_casi_1:v=>'Like '+v.el+'% of players: just one pair out of place.',
@@ -3106,8 +3121,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   try{ window.__ST={tipus:stTipus, tria:stTria, frases:function(tp){ return tp.map(function(x){ const nv=ST_VARIANTS[x[0]]||1, o=[]; for(let i=1;i<=nv;i++) o.push(t('st_'+x[0]+'_'+i,x[1])); return [x[0],x[2],o]; }); }}; }catch(_){}
   function obreResultat(joc, cap, share){
-    const ov=obrePopup('jres','<div class="gameover">'+cap+'<div class="cdn">'+compteHTML('jrescd')+'</div>'+endBtnsHTML('data-x="jshare"')+pwaOferta()+'</div>');
-    pwaWire(ov);
+    const ov=obrePopup('jres','<div class="gameover">'+cap+'<div class="cdn">'+compteHTML('jrescd')+'</div>'+endBtnsHTML('data-x="jshare"')+'</div>');
     const sh=ov.querySelector('[data-x="jshare"]'); if(sh&&share) sh.addEventListener('click',function(){ share(sh); });
     wireEndBtns(ov); resCd=tictac('jrescd',resCd);
     return ov;
@@ -5690,6 +5704,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     app.innerHTML=`${header}<div class="menu">${cards}</div>`;
     startHubCd();
     setTimeout(function(){ if(!location.hash.replace(/^#\/?/,'')&&!document.querySelector('.jpop')) avisNou(); },400);
+    setTimeout(pwaPortada,2000);
     app.querySelectorAll('.gamecard').forEach(btn=>{
       btn.addEventListener('click',()=>{
         const id=btn.getAttribute('data-id');

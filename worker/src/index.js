@@ -5,7 +5,7 @@
 //   POST   /prova  {endpoint}        envia un avís ara mateix (per provar-ho)
 //   cron cada hora: a qui són les HORA locals, no ha jugat avui i encara no s'ha avisat avui, li envia l'avís.
 // Els avisos van SENSE contingut: així no cal xifrar res. El text el posa el service worker (sw.js) en l'idioma del jugador.
-const HORA = 19;
+const HORA = 20;
 const ORIGENS = [/^https:\/\/(www\.)?babilinia\.com$/, /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/];
 const PUSH_HOSTS = [/(^|\.)fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/];
 
