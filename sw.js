@@ -6,10 +6,11 @@
 //  2. Mostrar el recordatori. El push arriba SENSE contingut (el Worker no ha de xifrar res): el text surt d'aquí, en
 //     l'idioma que la pàgina ha deixat a la caché 'hb-estat' (joc.html, bloc PWA).
 //  3. En tocar-lo, obrir els jocs.
+// El títol NO pot ser «Babilinia»: l'iPhone ja hi posa «from Babilinia» a sota i sortia repetit (26/12/2026).
 const TXT = {
-  ca: { t: 'Babilinia', b: 'Els reptes d’avui t’esperen.', off: 'Sense connexió. Torna-ho a provar quan tinguis internet.' },
-  es: { t: 'Babilinia', b: 'Los retos de hoy te esperan.', off: 'Sin conexión. Vuelve a intentarlo cuando tengas internet.' },
-  en: { t: 'Babilinia', b: 'Today’s challenges are waiting for you.', off: 'You’re offline. Try again when you’re connected.' }
+  ca: { t: 'Repte del dia', b: 'Els reptes d’avui t’esperen.', off: 'Sense connexió. Torna-ho a provar quan tinguis internet.' },
+  es: { t: 'Reto del día', b: 'Los retos de hoy te esperan.', off: 'Sin conexión. Vuelve a intentarlo cuando tengas internet.' },
+  en: { t: 'Daily challenge', b: 'Today’s challenges are waiting for you.', off: 'You’re offline. Try again when you’re connected.' }
 };
 async function idioma() {
   try { const r = await caches.match('/hb-estat'); if (r) { const j = await r.json(); if (TXT[j.lang]) return j.lang; } } catch (_) {}
