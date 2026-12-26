@@ -61,6 +61,12 @@ Així, quan un navegador nou ho permeti, funcionarà sol. Tots instal·len **la 
 rebre avisos des de `127.0.0.1`, i el Worker publicat accepta aquest origen. És una app a part de la de babilinia.com:
 cal desinstal·lar-la després. `?pwa=inst` / `?pwa=avis` forcen el popup (només en local).
 
+### Avisos a l'iPhone sense guia (26/12/2026)
+El popup d'avisos surt a **qualsevol app instal·lada** que sàpiga rebre'n, també l'iPhone (iOS 16.4+) instal·lat a mà
+(«Comparteix → Afegeix a la pantalla d'inici», des de Safari o Chrome). La **invitació a instal·lar** segueix sent
+només on hi ha botó. La guia per a l'iPhone continua sent la fase 2. El Worker ja acceptava els avisos d'Apple
+(`web.push.apple.com`) i el `sub` del JWT és una URL https, com demana Apple.
+
 ## 3c. Casuística (revisió del 25/12/2026)
 
 ✅ cobert · ⚠️ acceptat (i per què) · ❓ s'ha de veure al mòbil de debò

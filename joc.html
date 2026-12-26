@@ -1360,9 +1360,11 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   const PWA_FORCA=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&(location.search.match(/[?&]pwa=(inst|avis)\b/)||[])[1]||'';
   function pwaQueToca(){
     if(PWA_FORCA&&!(PWA_FORCA==='inst'&&pwaInstallada())) return PWA_FORCA;   // ?pwa=inst ja instal·lada: toca la d'avisos
-    if(!pwaOk||!('BeforeInstallPromptEvent' in window)) return '';   // fase 1: Chrome/Edge/Samsung (iPhone i Safari, fase 2)
+    if(!pwaOk) return '';
     const st=pwaEst(), avui=pwaDiaReal(), espaiat=function(d){ return !d||(new Date(avui)-new Date(d))>=2*864e5; };
-    if(!pwaInstallada()) return (pwaPrompt&&(st.inv||0)<3&&espaiat(st.invDia))?'inst':'';
+    // La invitació a instal·lar només on hi ha botó (Chrome/Edge/Samsung). La d'avisos, a QUALSEVOL app instal·lada que
+    // en sàpiga rebre: també l'iPhone (iOS 16.4+) instal·lat a mà, encara sense guia (26/12/2026).
+    if(!pwaInstallada()) return ('BeforeInstallPromptEvent' in window&&pwaPrompt&&(st.inv||0)<3&&espaiat(st.invDia))?'inst':'';
     if(!('PushManager' in window)||st.sub||Notification.permission==='denied') return '';
     return ((st.av||0)<3&&espaiat(st.avDia))?'avis':'';
   }
