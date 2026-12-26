@@ -443,9 +443,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gmenu .gmrow{width:auto;}
     .gmenu .endbtn{min-height:28px;padding-top:2px;padding-bottom:2px;}
     body.enjoc main{padding-top:4px;padding-bottom:4px;}   /* el menú ja fa d'aire a sota */
-    .gameover.con .concrono,.gameover.ad .adrow{padding-top:3px;padding-bottom:3px;line-height:1.2;}
+    .gameover.con .concrono,.gameover.ad .aodrow{padding-top:3px;padding-bottom:3px;line-height:1.2;}
     .gameover.con,.gameover.ad{padding-top:4px;padding-bottom:4px;}
-    .gameover.con .confailwrap,.gameover.ad .adrows{margin:2px 0 0;}
+    .gameover.con .confailwrap,.gameover.ad .aodrows{margin:2px 0 0;}
     .gamenav{padding-top:5px;}
     /* Ordena: 568×320 hi anava 27px llarg amb el menú (3/12/2026) */
     .ordwrap{row-gap:2px;}
@@ -739,15 +739,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     main#app .game.con .concards .itemcard.con{min-height:0;}
     main#app .game.con .concards .itemcard.con .nm{font-size:clamp(16px,3svh,24px);}
     /* Joc acabat (marc nou, 3/12/2026): les llistes per repassar, amb la lletra i l'alçada de les files de l'Ordena */
-    main#app .gameover.con .concrono,main#app .gameover.ad .adrow{font-size:clamp(13px,2.4svh,17px);line-height:1.25;padding-top:clamp(3px,calc(1.8svh - 4px),14px);padding-bottom:clamp(3px,calc(1.8svh - 4px),14px);}
-    main#app .gameover.con .confailwrap,main#app .gameover.ad .adrows{gap:clamp(4px,1svh,8px);}
+    main#app .gameover.con .concrono,main#app .gameover.ad .aodrow{font-size:clamp(13px,2.4svh,17px);line-height:1.25;padding-top:clamp(3px,calc(1.8svh - 4px),14px);padding-bottom:clamp(3px,calc(1.8svh - 4px),14px);}
+    main#app .gameover.con .confailwrap,main#app .gameover.ad .aodrows{gap:clamp(4px,1svh,8px);}
     /* Contemporanis acabat (4/12/2026, en Bernat: apretades, lletra gran i files d'alçades diferents): totes les files
        fan el mateix (cap hi dues línies, centrades), lletra més petita i més aire entre files. */
     main#app .gameover.con .confailwrap{gap:clamp(4px,1.4svh,10px);}
     /* Abans o després acabat, en vertical (25/12/2026, en Bernat: «tot apretat, amb tot l'espai que hi ha»): les mateixes files
        que el Contemporanis, i aire entre el títol i la llista. Són 1–3 files: no fa scroll enlloc. */
-    main#app .gameover.ad .adrows{gap:clamp(4px,1.4svh,10px);margin-top:clamp(6px,2svh,18px);}
-    main#app .gameover.ad .adrow{box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);}
+    main#app .gameover.ad .aodrows{gap:clamp(4px,1.4svh,10px);margin-top:clamp(6px,2svh,18px);}
+    main#app .gameover.ad .aodrow{box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);}
     main#app .gameover.con .concrono{display:flex;align-items:center;gap:0;box-sizing:border-box;min-height:clamp(30px,8.5svh,64px);font-size:clamp(12px,2.1svh,15px);line-height:1.25;}
     main#app .gameover.con .concrono .conic{flex:0 0 auto;}
     /* Memory: el tauler depèn de l'amplada; queda centrat i el resultat (o la còpia) enganxat a baix */
@@ -819,8 +819,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gameover.ad .rtitle{font-size:21px;margin:2px 0 0;}
     .gameover.ad .stats{gap:28px;margin:8px 0 8px;}
     .gameover.ad .stat .v{font-size:34px;}
-    .gameover.ad .adrows{gap:4px;margin:2px 0 8px;}
-    .gameover.ad .adrow{padding:5px 12px;font-size:12.5px;}
+    .gameover.ad .aodrows{gap:4px;margin:2px 0 8px;}
+    .gameover.ad .aodrow{padding:5px 12px;font-size:12.5px;}
     .gameover.ad .stat .v{font-size:30px;}
   }
   /* Contemporanis en vertical molt baix (320x460): ja feia 15px de scroll, i la barra de progres en
@@ -848,8 +848,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gameover.ad .stats{margin:6px 0 4px;}
     .gameover.ad .stat .v{font-size:30px;}
     .gameover.ad .stat .k{margin-top:3px;}
-    .gameover.ad .adrows{gap:3px;margin:0 0 6px;}
-    .gameover.ad .adrow{padding:3px 10px;font-size:11.5px;}
+    .gameover.ad .aodrows{gap:3px;margin:0 0 6px;}
+    .gameover.ad .aodrow{padding:3px 10px;font-size:11.5px;}
     .gameover.ad .stats{margin:2px 0 4px;}
     .gameover.ad .stat .v{font-size:24px;}
     .gameover.ad .rtitle{font-size:17px;}
@@ -892,15 +892,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .gameover.con .stats,.gameover.ad .stats{margin:4px 0 6px;}
     .gameover.con .stat .v,.gameover.ad .stat .v{font-size:26px;}
     .gameover.ad .rtitle{font-size:18px;margin:2px 0 0;}
-    .gameover.ad .adrows{gap:5px;}
-    .gameover.ad .adrow{padding:5px 10px;font-size:12px;}
+    .gameover.ad .aodrows{gap:5px;}
+    .gameover.ad .aodrow{padding:5px 10px;font-size:12px;}
     .gameover.ad .stat .v{font-size:24px;}
   }
   /* Mòbil petit en horitzontal (568x320): l'Abans o després amb llista hi anava 10px just. */
   @media (orientation:landscape) and (pointer:coarse) and (max-height:600px) and (max-width:620px){
     .gameover.ad,.gameover.con{padding:4px 12px;}
     .gameover.ad .rtitle,.gameover.con .rtitle{font-size:15px;}
-    .gameover.ad .adrow{padding:4px 8px;}
+    .gameover.ad .aodrow{padding:4px 8px;}
     .gameover.ad .stats,.gameover.con .stats{margin:2px 0 4px;}
     .gameover.con .concrono{padding:3px 8px;font-size:11px;line-height:1.15;}   /* 01/12/2026: 5→3px i la columna de la llista més ampla: feia 56px de scroll */
     .gameover.con{grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);}
@@ -909,7 +909,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   /* ...i al portatil, amb la lletra i els aires de sempre: n'hi ha prou amb les dues columnes. */
   @media (min-width:861px) and (max-height:820px){
-    .gameover.con,.gameover.ad:has(> .adrows){max-width:860px;column-gap:44px;padding:30px 36px;}
+    .gameover.con,.gameover.ad:has(> .aodrows){max-width:860px;column-gap:44px;padding:30px 36px;}
     .gameover.con .confailwrap{gap:8px;}
     .gameover.con .confailt{margin-bottom:2px;}
     .gameover.con .concrono{padding:10px 16px;font-size:14px;}
@@ -1024,14 +1024,16 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   }
   .mem-grid,.mem-grid-done{padding-bottom:4px;}   /* el mateix marge jugant i acabat (01/12/2026): abans 20px jugant i 4 acabat, i el tauler canviava de mida */
   /* Abans o després: cartes per repassar (comodí en groc, fallades en vermell), cap al cronograma. */
-  .adrows{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px;}
-  .adrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border-radius:var(--r-card);padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid;}
-  .adrow .adyr{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;white-space:nowrap;}
-  .adrow.fail{background:rgba(196,58,44,.06);border-color:#E7C3B8;color:#B4321F;}
-  .adrow.fail:hover{background:rgba(196,58,44,.12);}
-  .adrow.joker{background:#FFF7E0;border-color:#E6D3A0;color:#8A6A1E;}
-  .adrow.joker:hover{background:#FBEFCF;}
-  .adrow.dis{cursor:default;}
+  /* «aod», no «ad» (26/12/2026): els bloquejadors d'anuncis amaguen les classes .adrow/.adrows (les llistes de filtres
+     les prenen per anuncis) i al Chrome d'en Bernat les cartes fallades no sortien. No posar classes que comencin per «ad». */
+  .aodrows{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px;}
+  .aodrow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border-radius:var(--r-card);padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;border:1px solid;}
+  .aodrow .aodyr{font-family:'Oswald','Roboto Condensed',Arial,sans-serif;font-weight:600;white-space:nowrap;}
+  .aodrow.fail{background:rgba(196,58,44,.06);border-color:#E7C3B8;color:#B4321F;}
+  .aodrow.fail:hover{background:rgba(196,58,44,.12);}
+  .aodrow.joker{background:#FFF7E0;border-color:#E6D3A0;color:#8A6A1E;}
+  .aodrow.joker:hover{background:#FBEFCF;}
+  .aodrow.dis{cursor:default;}
   @media(max-width:560px){.mem-grid{gap:6px;padding:0 6px 12px;} .mem-name{font-size:11px;padding:4px;}}
   .mem-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;}
   .mem-panel{background:var(--canvas);border-radius:var(--r-card);padding:24px 20px 20px;max-width:300px;width:100%;text-align:center;box-shadow:0 8px 40px rgba(0,0,0,.28);position:relative;max-height:100%;overflow-y:auto;overscroll-behavior:contain;}
@@ -1249,10 +1251,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     .orditem.ok{background:rgba(46,155,91,.18);}
     .orditem.no{background:rgba(196,58,44,.2);}
     .orditem.ok .oyr{color:#7FD8A4;}
-    .adrow.fail{background:rgba(196,58,44,.14);border-color:rgba(196,58,44,.4);color:#F08A7E;}
-    .adrow.fail:hover{background:rgba(196,58,44,.24);}
-    .adrow.joker{background:rgba(199,154,58,.16);border-color:rgba(199,154,58,.45);color:#E8C373;}
-    .adrow.joker:hover{background:rgba(199,154,58,.26);}
+    .aodrow.fail{background:rgba(196,58,44,.14);border-color:rgba(196,58,44,.4);color:#F08A7E;}
+    .aodrow.fail:hover{background:rgba(196,58,44,.24);}
+    .aodrow.joker{background:rgba(199,154,58,.16);border-color:rgba(199,154,58,.45);color:#E8C373;}
+    .aodrow.joker:hover{background:rgba(199,154,58,.26);}
     .mfi .rtitle.perfect{color:#7FD8A4;}
     .orditem.no .oyr{color:#F08A7E;}
     .mem-back{background:#4A2E27;}
@@ -3617,17 +3619,17 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       const filaHtml=function(f,i){
         const it=f.it, crono=personFromItem(it)||eventFromItem(it);
         const ic=it.kind==='person'?(it.anchor==='naix'?'🎂 ':'🕯️ '):'';
-        const txt='<span class="adnm"></span><span class="adyr">'+ic+fmtYear(it.year)+'</span>';
-        return crono ? '<button class="adrow '+f.cls+'" data-fi="'+i+'">'+txt+'</button>' : '<div class="adrow '+f.cls+' dis">'+txt+'</div>';
+        const txt='<span class="aodnm"></span><span class="aodyr">'+ic+fmtYear(it.year)+'</span>';
+        return crono ? '<button class="aodrow '+f.cls+'" data-fi="'+i+'">'+txt+'</button>' : '<div class="aodrow '+f.cls+' dis">'+txt+'</div>';
       };
       root.innerHTML = `
         <div class="gameover ad">
           ${resTitol(adNivell(sc),'h2')}
-          ${files.length?'<div class="adrows">'+files.map(filaHtml).join('')+'</div>':''}
+          ${files.length?'<div class="aodrows">'+files.map(filaHtml).join('')+'</div>':''}
         </div>`;
-      root.querySelectorAll('.adrow').forEach(function(el){
-        const f=files[[...root.querySelectorAll('.adrow')].indexOf(el)];
-        el.querySelector('.adnm').textContent=f.it.name;
+      root.querySelectorAll('.aodrow').forEach(function(el){
+        const f=files[[...root.querySelectorAll('.aodrow')].indexOf(el)];
+        el.querySelector('.aodnm').textContent=f.it.name;
         if(el.tagName==='BUTTON') el.addEventListener('click',function(){ goToCronograma('abansdespres',[personFromItem(f.it)||eventFromItem(f.it)]); });
       });
       const obreRes=function(){ obreResultat('abansdespres', resTitol(adNivell(sc),'h2')+resMarcador(sc, t('hits_in_row'), days)+resStats('abansdespres',sc,days), function(btn){ doShare(sc,days,btn); }); };

@@ -231,7 +231,7 @@ El registre de sota és **cronològic** i hi ha decisions que en substitueixen d
     **fallades en vermell**), amb l'any, clicables cap al cronograma. Substitueixen el botó «A veure,
     ensenyam-ho», que només es queda a l'Ordena. Es desa `comodiKey` al `hb_ad_daily`.
   - Sense scroll: en horitzontal i al portàtil baix, l'Abans o després amb llista també va en dues
-    columnes, com el Contemporanis (`:has(> .adrows)`).
+    columnes, com el Contemporanis (`:has(> .aodrows)`).
 - **Text de compartir, igual als 4 jocs** (17/11/2026): targeta sense frase, estil Wordle, **sense el
   títol del nivell** (decisió d'en Bernat). Quatre línies: icona i nom del joc · data (dd/mm) → `🎯
   resultat · 🔥 n dies seguits` (les paraules del marcador) → quadrets (Contemporanis i Ordena com
