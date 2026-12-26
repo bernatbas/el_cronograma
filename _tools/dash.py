@@ -1511,6 +1511,11 @@ def avis_set(d):
             return False, "Data invalida a «%s» (cal AAAA-MM-DD)" % ("Des de" if k == "des" else "Fins a")
     if a["fins"] < a["des"]:
         return False, "«Fins a» no pot ser abans de «Des de»"
+    for mid, mdes, mfins in _metes_de_lavis(a["id"]):
+        if (d.get("joc") or "").strip():
+            return False, "Aquest avis presenta el metajoc «%s»: ha de sortir a la portada dels jocs" % mid
+        if a["des"] > mdes or a["fins"] < mfins:
+            return False, "Aquest avis presenta el metajoc «%s» (%s a %s): ha de cobrir tots aquests dies" % (mid, mdes, mfins)
     reg = _lo_regio(d.get("regio"))
     if reg is None:
         return False, "Regio invalida"
@@ -1551,8 +1556,28 @@ def avis_set(d):
         "nou" if nou else "canvia", a["id"], a["des"], a["fins"], _lo_nom_regio(reg)))
 
 
+def _metes_de_lavis(aid):
+    """Metajocs (LIVEOPS.meta, escrits a ma) que es presenten amb l'avis `aid`: [(id, des, fins)]."""
+    try:
+        src = read(LIVEOPS_FILE)
+    except OSError:
+        return []
+    i = src.find("LIVEOPS.meta=[")
+    if i < 0:
+        return []
+    blk = src[i:src.find("\n];", i)]
+    out = []
+    for m in re.finditer(r"\{id:'([^']+)',des:'([^']+)',fins:'([^']+)'(.*?)\bavis:'([^']+)'", blk, re.S):
+        if m.group(5) == aid:
+            out.append((m.group(1), m.group(2), m.group(3)))
+    return out
+
+
 def avis_del(d):
     aid = (d.get("id") or "").strip()
+    metes = _metes_de_lavis(aid)
+    if metes:
+        return False, "Aquest avis presenta el metajoc «%s»: sense ell, ningu sabria que hi ha metajoc. Canvia-li l'avis a LIVEOPS.meta primer." % metes[0][0]
     tots = parse_avisos()
     keep = [x for x in tots if x["id"] != aid]
     if len(keep) == len(tots):

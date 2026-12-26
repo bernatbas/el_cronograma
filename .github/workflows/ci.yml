@@ -340,6 +340,31 @@ jobs:
           print("OK: tot el contingut amb castella · " + " · ".join("%s %d" % kv for kv in compte.items()))
           EOF
 
+      - name: Metajoc — avís d'intro obligatori
+        run: |
+          node - <<'EOF'
+          // Cada metajoc (LIVEOPS.meta, liveops.js) s'ha de presentar amb un avís de portada que n'expliqui el context
+          // (decisió d'en Bernat, 26/12/2026): sense, ningú sabria que hi ha res a buscar.
+          const fs = require('fs'), vm = require('vm');
+          const ctx = {}; vm.createContext(ctx);
+          vm.runInContext(fs.readFileSync('liveops.js', 'utf8') + '\n;this.LIVEOPS = LIVEOPS;', ctx);
+          const L = ctx.LIVEOPS;
+          if (!L || !Array.isArray(L.avisos)) { console.error("ERROR: no trobo LIVEOPS.avisos a liveops.js"); process.exit(1); }
+          const metes = L.meta || [], fail = [];
+          for (const m of metes) {
+            const qui = 'metajoc «' + (m && m.id) + '»';
+            if (!m || !m.avis) { fail.push(qui + ": falta `avis:'<id>'`, l'avís de portada que l'explica"); continue; }
+            const a = L.avisos.find(x => x && x.id === m.avis);
+            if (!a) { fail.push(qui + ": l'avís «" + m.avis + "» no existeix a LIVEOPS.avisos"); continue; }
+            if (a.joc) fail.push(qui + ": l'avís «" + a.id + "» ha de ser de la portada, no de dins d'un joc");
+            if (a.des > m.des || a.fins < m.fins) fail.push(qui + ": l'avís «" + a.id + "» (" + a.des + " a " + a.fins + ") no cobreix tots els dies del metajoc (" + m.des + " a " + m.fins + ")");
+            if (a.regio) fail.push(qui + ": l'avís «" + a.id + "» és només per a una regió; el metajoc és per a tothom");
+            for (const lg of ['', '_es', '_en']) if (!a['txt' + lg]) fail.push(qui + ": l'avís «" + a.id + "» no té text" + (lg ? ' en ' + (lg === '_es' ? 'castellà' : 'anglès') : ' en català') + " (sense, en aquell idioma no surt)");
+          }
+          if (fail.length) { console.error("ERROR:\n- " + fail.join('\n- ')); process.exit(1); }
+          console.log('OK: ' + metes.length + ' metajoc(s), tots amb el seu avís d\'intro');
+          EOF
+
       - name: Sintaxi JS — claus equilibrades
         run: |
           python3 - <<'EOF'

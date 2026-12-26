@@ -98,6 +98,7 @@ LIVEOPS.meta=[
   // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 15)
   // · Bingo: Rafael Nadal (carta 9), Noel-Baker (carta 16).
   {id:'nadal-2026',des:'2026-12-25',fins:'2026-12-25',emoji:'🎄',n:5,
+   avis:'nadal-2026',   // OBLIGATORI: l'avís de portada que explica el metajoc (el CI peta si falta o no el cobreix)
    premi_fins:'2027-01-06',   // el 🎄 de premi a la portada, fins a Reis
    tit:'Has completat el Nadal!',txt:'Has trobat 5 Nadals amagats pels jocs. L’arbre t’acompanyarà totes les festes. Bon Nadal!',btn:'Gràcies!',
    compartir:'He completat el Nadal a Babilinia!',premi:'Has completat el Nadal',

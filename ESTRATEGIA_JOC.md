@@ -1389,7 +1389,7 @@ unes quantes persones amagades pels jocs; cada cop que en **veus** una, s'omple 
 celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha (pot haver-n'hi més que caselles: per Nadal
 2026, 7 amagades per a 5 caselles). Primera: **25/12/2026, «els Nadal»** (gent que es diu Nadal en diferents idiomes).
 
-### Com es munta una metajoc (la recepta)
+### Com es munta un metajoc (la recepta)
 
 1. **Tria les persones** (QIDs de Wikidata, amb dates fiables si han d'anar a jocs cronològics).
 2. **Amaga-les** fixant-les als jocs del dia com qualsevol gent fixada (dashboard, pestanya «Contingut»). La metajoc NO
@@ -1409,7 +1409,9 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
    `desc` = la frase de cada persona a la targeta, `trobat` = etiqueta opcional de la targeta (`{nom}` = qui),
    `tit/txt/btn` = la celebració. Sense text en un idioma, en
    aquell idioma no surt (com els avisos). Els textos són d'en Bernat.
-4. **Explica-ho** amb un avís a la portada dels jocs (dashboard, Avisos), aquell dia.
+4. **Explica-ho (obligatori)** amb un avís a la portada dels jocs (dashboard, Avisos) que cobreixi tots els dies del
+   metajoc, en els tres idiomes, i posa'n l'id a l'entrada: `avis:'<id>'`. Si falta, no el cobreix, és de dins d'un joc o
+   li falta un idioma, el **CI peta** (no es publica res). El dashboard tampoc deixa esborrar-lo ni treure'l de la portada.
 5. **Prova-ho** en local amb `?dia=AAAA-MM-DD` (mode prova: res es desa al navegador).
 
 ### Com funciona (joc.html, bloc «METAJOC»)
