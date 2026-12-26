@@ -1382,25 +1382,25 @@ Fora del pool: qui no té Q-id. El Bingo és de personatges: no hi ha esdevenime
    generador no les posa juntes al mateix cartró (`overlap`, `maxFam`).
 3. **Edat**: les persones amb data dubtosa queden fora de les caselles d'edat. Hi ha prou gent igualment.
 
-## Caça: metajoc d'amagar persones pels jocs (23/12/2026)
+## Metajoc: amagar persones pels jocs (23/12/2026)
 
-Un dia (o uns dies) de caça, sota la topbar dels jocs surt una barra amb `n` siluetes d'un emoji (🎄 per Nadal). Hi ha
+Un dia (o uns dies) de metajoc, sota la topbar dels jocs surt una barra amb `n` siluetes d'un emoji (🎄 per Nadal). Hi ha
 unes quantes persones amagades pels jocs; cada cop que en **veus** una, s'omple una silueta. En arribar a `n`, popup de
 celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha (pot haver-n'hi més que caselles: per Nadal
 2026, 7 amagades per a 5 caselles). Primera: **25/12/2026, «els Nadal»** (gent que es diu Nadal en diferents idiomes).
 
-### Com es munta una caça (la recepta)
+### Com es munta una metajoc (la recepta)
 
 1. **Tria les persones** (QIDs de Wikidata, amb dates fiables si han d'anar a jocs cronològics).
-2. **Amaga-les** fixant-les als jocs del dia com qualsevol gent fixada (dashboard, pestanya «Contingut»). La caça NO
+2. **Amaga-les** fixant-les als jocs del dia com qualsevol gent fixada (dashboard, pestanya «Contingut»). La metajoc NO
    amaga res: només diu quins QIDs compten. Per fer-ho difícil: `pos:N` (la carta N) a l'Abans o després i al Bingo
    (sense `pos`, el Bingo els canta PRIMERS i l'Abans o després els posa a les primeres cartes), o al Memory (s'ha de
    girar la carta). `pos` s'escriu a mà a `liveops.js` (el dashboard el conserva, però no el deixa editar).
    Fàcils: Personatge del dia i Ordena (es veuen d'entrada). Comptar quants en dona jugar «normal»: que no arribin a `n`.
-3. **Configura-la** a `liveops.js`, a `LIVEOPS.caca` (a baix de tot, FORA del bloc `const LIVEOPS={…}`: el dashboard
+3. **Configura-la** a `liveops.js`, a `LIVEOPS.meta` (a baix de tot, FORA del bloc `const LIVEOPS={…}`: el dashboard
    reescriu aquell bloc sencer i se la menjaria). S'edita a mà:
    ```js
-   LIVEOPS.caca=[
+   LIVEOPS.meta=[
      {id:'nadal-2026', des:'2026-12-25', fins:'2026-12-25', emoji:'🎄', n:5, q:['Q10132', …],
       trobat:'🎄 Has trobat {nom}!', trobat_es:'…', trobat_en:'…',
       tit:'…', txt:'…', btn:'…', tit_es:'…', …},
@@ -1412,18 +1412,18 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
 4. **Explica-ho** amb un avís a la portada dels jocs (dashboard, Avisos), aquell dia.
 5. **Prova-ho** en local amb `?dia=AAAA-MM-DD` (mode prova: res es desa al navegador).
 
-### Com funciona (joc.html, bloc «CAÇA»)
+### Com funciona (joc.html, bloc «METAJOC»)
 
-- `cacaInicia()` (abans del router): si avui hi ha caça, pinta la barra (`#cacabar`) i engega un `MutationObserver`
-  sobre `#app`. A cada canvi, `cacaMira()` busca els elements `[data-q]` **visibles**: ni dins d'una carta del revés
+- `metaInicia()` (abans del router): si avui hi ha metajoc, pinta la barra (`#metabar`) i engega un `MutationObserver`
+  sobre `#app`. A cada canvi, `metaMira()` busca els elements `[data-q]` **visibles**: ni dins d'una carta del revés
   (`.dors`), ni una carta del Memory sense girar, ni a mida zero, i dins la pantalla.
 - **Cada joc marca les persones amb `data-q="<QID>"`**: les cartes de l'Abans o després (`it.wd`), les files de l'Ordena,
   les cartes del Contemporanis (`crono.qid`), les cartes del Memory (`p.qid`), la persona del Bingo (`.binwho`) i la fitxa
   del Personatge del dia. **Un joc nou ha de posar `data-q` a les persones que pinta**, i ja entra a les caces.
 - **Quan compta** (decisió d'en Bernat, 23/12/2026): en veure'l, al girar la carta, EXCEPTE al **Memory** (només en
   encertar la parella: `.mem-card.matched`) i a l'**Ordena** (només un cop enviat, encertat o no: l'any ja no és «?»).
-- **L'animació**: el nom de qui t'ha sumat s'encén (`.cacanom`); a les cartes de l'Abans o després i del Contemporanis,
-  tota la carta (`.cacaout`, outline de la carta: un element fill dins el subgrid del Contemporanis desquadrava el nom a l'iPhone); l'emoji surt volant del nom fins a la casella (`.cacafly`)
+- **L'animació**: el nom de qui t'ha sumat s'encén (`.metanom`); a les cartes de l'Abans o després i del Contemporanis,
+  tota la carta (`.metaout`, outline de la carta: un element fill dins el subgrid del Contemporanis desquadrava el nom a l'iPhone); l'emoji surt volant del nom fins a la casella (`.metafly`)
   i la casella s'omple en arribar-hi (al Memory, que és una foto, la carta fa un contorn daurat). Llavors, sota la barra,
   una **targeta que no bloqueja** (es tanca sola als ~5 s o tocant-la): l'emoji, el nom i **una frase de qui és**
   (`desc:{QID:'…'}`, amb `desc_es`/`desc_en`; sense frase pròpia, la de la BD). `trobat` = etiqueta opcional a dalt.
@@ -1434,17 +1434,17 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
   (`compartir` + una fila d'emojis + `babilinia.com/joc.html`). Espera que no hi hagi cap popup, i si el resultat
   d'un joc se li posa a sobre (`obrePopup` el trepitja), torna a sortir quan el tanques, sense confeti.
 - **Tots trobats** (els de `q`, no només `n`): l'arbre de la barra es torna **daurat** i surt una segona celebració
-  amb l'arbre daurat (`tit_tots`, `txt_tots`, `compartir_tots`; `cacaEst.tots`). Si coincideix amb la de `n`, només
+  amb l'arbre daurat (`tit_tots`, `txt_tots`, `compartir_tots`; `metaEst.tots`). Si coincideix amb la de `n`, només
   surt aquesta. El premi de la portada també és daurat fins a `premi_fins`.
 - **Premi**: qui l'ha completada porta l'emoji al costat del títol de la portada fins a `premi_fins` (Nadal 2026:
   Reis), daurat si els va trobar tots, amb el globus `premi`. Lloc provisional: en Bernat decidirà on va.
-  **Clicar-lo obre el record** (`cacaRecord`): el títol de la celebració que va aconseguir, el dia (`dia`, desat en
+  **Clicar-lo obre el record** (`metaRecord`): el títol de la celebració que va aconseguir, el dia (`dia`, desat en
   completar-la), els noms que va trobar per ordre (només els trobats: el total segueix secret) i Comparteix.
 - **GA4** (decisió d'en Bernat, 24/12/2026): un sol event, en arribar a `n`: el **`joc_completat`** dels jocs, amb
   `joc:'metajoc'`, igual per a totes les caces (no són diàries ni cal distingir-les). No cal donar d'alta res.
   Ampliat el 24/12/2026 perquè el dashboard en faci una targeta com la dels jocs («Metajoc (caces)», a Analytics):
-  `joc_vist` (en arrencar un dia de caça), `joc_iniciat` (la primera troballa), `joc_completat` (en arribar a `n`) i
+  `joc_vist` (en arrencar un dia de metajoc), `joc_iniciat` (la primera troballa), `joc_completat` (en arribar a `n`) i
   `joc_completat` amb `mode:'tots'` (els ha trobat tots: la targeta ho ensenya a part).
   Res més per troballa. La targeta només surt si hi ha dades.
-- Amb `navigator.webdriver` (tests) no hi ha caça: la barra canviaria el layout dels tests.
-- Els dies de caça la barra suma ~44px d'alçada: decidit que aquells dies l'scroll no importa.
+- Amb `navigator.webdriver` (tests) no hi ha metajoc: la barra canviaria el layout dels tests.
+- Els dies de metajoc la barra suma ~44px d'alçada: decidit que aquells dies l'scroll no importa.

@@ -87,13 +87,13 @@ const LIVEOPS={
   ]
 };
 
-// ===== CAÇA (metajoc, 23/12/2026) =====
+// ===== METAJOC (metajoc, 23/12/2026) =====
 // Fora del bloc de dalt A POSTA: el dashboard reescriu `const LIVEOPS={…}` sencer i se la menjaria. S'edita a mà.
-// Com muntar-ne una: ESTRATEGIA_JOC.md, «Caça». Camps: id, des, fins (AAAA-MM-DD), emoji, n (caselles de la barra),
+// Com muntar-ne una: ESTRATEGIA_JOC.md, «Metajoc». Camps: id, des, fins (AAAA-MM-DD), emoji, n (caselles de la barra),
 // q (QIDs que compten: s'amaguen fixant-los als jocs com qualsevol gent fixada), trobat (missatge, {nom} = qui),
 // tit / txt / btn (popup de celebració en arribar a n), compartir (text del botó Comparteix), premi_fins + premi (l’emoji
 // al costat del títol de la portada fins aquell dia, i el seu globus), desc ({QID: frase} de la targeta). Textos amb germans _es i _en.
-LIVEOPS.caca=[
+LIVEOPS.meta=[
   // Nadal 2026: gent que es diu «Nadal» en diferents idiomes, 7 amagats per a 5 caselles. On és cadascú (gent fixada del 25):
   // Ordena: Navidad · Contemporanis: Christmas · Memory: Di Natale · Abans o després: S. Noël (carta 5), M. À. Nadal (carta 15)
   // · Bingo: Rafael Nadal (carta 9), Noel-Baker (carta 16).
