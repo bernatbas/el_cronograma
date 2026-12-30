@@ -4737,6 +4737,9 @@ let rotateDismissed=false;try{rotateDismissed=!!localStorage.getItem(ROTATE_LS);
 function checkPortrait(){
   const isTouch=window.matchMedia('(pointer:coarse)').matches;
   const isPortrait=window.innerWidth<window.innerHeight;
+  // Girar el mòbil amb l'avís a la vista també el dona per vist (30/12/2026): abans només el tancar-lo, i
+  // qui girava el mòbil el tornava a trobar a cada visita en vertical.
+  if(!isPortrait&&portraitWall.classList.contains('on')&&!rotateDismissed){ rotateDismissed=true; try{localStorage.setItem(ROTATE_LS,'1');}catch(_){} }
   portraitWall.classList.toggle('on',isTouch&&isPortrait&&!rotateDismissed);
 }
 $('#rotateDismiss').addEventListener('click',()=>{rotateDismissed=true;try{localStorage.setItem(ROTATE_LS,'1');}catch(_){}portraitWall.classList.remove('on');});
