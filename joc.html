@@ -1348,7 +1348,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     // En instal·lar-la, Chrome d'escriptori MOU la pestanya a la finestra de l'app sense recarregar-la (i amb la mateixa
     // sessió): sense això, el popup d'avisos no sortia fins a tornar-la a obrir (provat per en Bernat el 25/12/2026).
     matchMedia('(display-mode: standalone)').addEventListener('change',function(e){
-      if(!e.matches) return; try{ sessionStorage.removeItem('hb_pwa_ses'); }catch(_){}
+      if(!e.matches) return; try{ sessionStorage.removeItem('hb_pwa_ses'); }catch(_){} iniciAvis=false;
       track('pwa_obertura',{accio:'icona'});
       tancaPopup(); setTimeout(pwaPortada,1500);
     });
@@ -1379,7 +1379,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     (function mira(){
       if(location.hash.replace(/^#\/?/,'')) return;                       // ja no ets a la portada
       if(PWA_FORCA&&document.querySelector('.jpop')) return setTimeout(mira,1000);   // forçat (proves): espera que tanquis el que hi hagi
-      if(!PWA_FORCA&&(document.querySelector('.jpop')||avisToca())) return;   // un altre popup, o l'avís del dia, té prioritat
+      if(!PWA_FORCA&&(document.querySelector('.jpop')||iniciAvis)) return;   // un altre popup, o l'avís del dia ja ha sortit en aquesta visita
       const que=pwaQueToca();
       if(!que){ if(!pwaInstallada()&&!pwaPrompt&&++intents<5) setTimeout(mira,2000); return; }   // l'esdeveniment d'instal·lar pot arribar tard
       try{ sessionStorage.setItem('hb_pwa_ses','1'); }catch(_){}
@@ -1397,8 +1397,15 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(que==='avis'){ pwaActiva(ov); return; }
         if(!pwaPrompt){ tancaPopup(); return; }
         const pr=pwaPrompt; pwaPrompt=null; pr.prompt();
-        pr.userChoice.then(function(r){ track('pwa_invitacio',{accio:r.outcome==='accepted'?'acceptat':'rebutjat'}); tancaPopup(); });
+        pr.userChoice.then(function(r){ if(r.outcome==='accepted') instal=true; track('pwa_invitacio',{accio:r.outcome==='accepted'?'acceptat':'rebutjat'}); tancaPopup(); });
       });
+      // En tancar-la (de qualsevol manera), l'avís del dia, si n'hi ha. Si l'acaba d'instal·lar, no: el veurà a l'app.
+      let instal=false;
+      (function espera(){
+        if(document.querySelector('.jpop.jpwa')) return setTimeout(espera,200);
+        if(instal||location.hash.replace(/^#\/?/,'')||document.querySelector('.jpop')) return;
+        setTimeout(function(){ if(!location.hash.replace(/^#\/?/,'')&&!document.querySelector('.jpop')) avisNou(); },400);
+      })();
     })();
   }
   function pwaB64(s){ const p='='.repeat((4-s.length%4)%4), b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/')); return Uint8Array.from(b,function(c){ return c.charCodeAt(0); }); }
@@ -2774,6 +2781,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // es menjaria els clics.
   const AVIS_FORCA=(location.search.match(/[?&]avis=([a-z0-9-]+)/)||[])[1]||null;
   let avisObert=null;   // l'avís que hi ha a la pantalla ara mateix
+  // Popups d'inici a la portada (30/12/2026, decisió d'en Bernat: «de més macro a més micro»): primer l'app (si toca),
+  // i en tancar-la, l'avís del dia. Com a molt aquests dos i en aquest ordre: si l'avís ja ha sortit en aquesta visita,
+  // la invitació a l'app espera a la següent (iniciAvis). Veure PWA.md, «Popups d'inici».
+  var iniciAvis=false;
   // ===== METAJOC (metajoc, 23/12/2026) — veure ESTRATEGIA_JOC.md, «Metajoc» =====
   // LIVEOPS.meta = [{id, des, fins, emoji, n, q:[QIDs], trobat/_es/_en, tit/txt/btn(+_es/_en)}]. Un dia de metajoc, sota la
   // topbar hi ha `n` siluetes de l'emoji. Cada persona de `q` que SURT A LA VISTA en qualsevol joc (carta girada, parella,
@@ -3013,7 +3024,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       +'<div class="pinvtitle">'+escA(avisTxt(a,'tit'))+'</div>'
       +'<p class="pinvtext">'+escA(avisTxt(a,'txt')).replace(/\n/g,'<br>')+'</p>'
       +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
-    avisObert=a;
+    avisObert=a; if(!a.joc) iniciAvis=true;
     const b=ov.querySelector('[data-x="ves"]');
     if(b) b.addEventListener('click',function(){
       avisVist('boto'); tancaPopup();
@@ -3032,7 +3043,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       +'<div class="pinvtitle">'+escA(avisTxt(a,'tit'))+'</div>'
       +'<p class="pinvtext">'+escA(avisTxt(a,'txt')).replace(/\n/g,'<br>')+'</p>'
       +(btn?'<div class="endbtns"><button class="endbtn" type="button" data-x="ves">'+escA(btn)+'</button></div>':''));
-    avisObert=a;
+    avisObert=a; if(!a.joc) iniciAvis=true;
     const b=ov.querySelector('[data-x="ves"]');
     if(b) b.addEventListener('click',function(){ avisVist('boto'); tancaPopup(); });
     track('avis',{avis:a.id,accio:'vist'});
@@ -5750,8 +5761,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const header=`<div class="hubhead"><h1 class="hubh1">${t('hub_title')}${metaPremiHTML()}</h1><div class="hubmeta">${compteHTML('hubcd')}</div></div>`;
     app.innerHTML=`${header}<div class="menu">${cards}</div>`;
     startHubCd();
-    setTimeout(function(){ if(!location.hash.replace(/^#\/?/,'')&&!document.querySelector('.jpop')) avisNou(); },400);
-    setTimeout(pwaPortada,2000);
+    // Primer l'app, si toca ara (i l'avís quan la tanquis); si no, l'avís directament. Si la instal·lació arriba més tard
+    // (Chrome la deixa oferir als 30 s), només surt si en aquesta visita no ha sortit l'avís.
+    setTimeout(function(){
+      if(location.hash.replace(/^#\/?/,'')||document.querySelector('.jpop')) return;
+      pwaPortada();
+      if(!document.querySelector('.jpop')) avisNou();
+    },400);
     app.querySelectorAll('.gamecard').forEach(btn=>{
       btn.addEventListener('click',()=>{
         const id=btn.getAttribute('data-id');

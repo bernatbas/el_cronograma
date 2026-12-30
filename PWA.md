@@ -67,6 +67,17 @@ El popup d'avisos surt a **qualsevol app instal·lada** que sàpiga rebre'n, tam
 només on hi ha botó. La guia per a l'iPhone continua sent la fase 2. El Worker ja acceptava els avisos d'Apple
 (`web.push.apple.com`) i el `sub` del JWT és una URL https, com demana Apple.
 
+### Popups d'inici a la portada dels jocs (30/12/2026)
+**De més macro a més micro**: primer l'app («Instal·la l'app» o, dins de l'app, «Avisa'm»), i en tancar-la, l'avís del
+dia (el del metajoc, si n'hi ha). Com a molt **aquests dos seguits i en aquest ordre**; cap altre popup d'inici.
+- Si en instal·la l'app, l'avís no surt al navegador: el veurà en obrir l'app (encara no l'havia vist).
+- Si l'avís ja ha sortit en aquesta visita (p. ex. la instal·lació no estava disponible en obrir, i Chrome la deixa oferir
+  als 30 s), la invitació espera a la visita següent (`iniciAvis` a `joc.html`).
+- Per què l'app primer: a l'iPhone (fase 2) l'app comença de zero, i val més instal·lar-la **abans** de jugar.
+- Fora d'aquest torn, a posta: el resultat, la celebració i la targeta del metajoc, «Com s'hi juga» i l'avís de dins d'un
+  joc (responen a una cosa que fas tu). La guia és només al cronograma.
+- Si mai s'hi afegeix un altre popup d'inici (la lliga del dilluns…), ha d'entrar en aquest torn, no anar pel seu compte.
+
 ## 3c. Casuística (revisió del 25/12/2026)
 
 ✅ cobert · ⚠️ acceptat (i per què) · ❓ s'ha de veure al mòbil de debò
