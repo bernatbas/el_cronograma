@@ -1737,6 +1737,8 @@ const LANG_PAGINES=['es','en'];
     if(u.href!==location.href) history.replaceState(history.state,'',u.href);
   }catch(_){}
 })();
+// El manifest de l'idioma actiu (30/12/2026): l'app instal·lada arrenca en aquest idioma (start_url amb ?idioma=).
+try{ const ml=document.querySelector('link[rel="manifest"]'); if(ml) ml.setAttribute('href',LANG==='es'?'/manifest-es.json':(LANG==='en'?'/manifest-en.json':'/manifest.json')); }catch(_){}
 try{ document.documentElement.lang=LANG; }catch(_){}
 if(typeof resumPreconnecta==='function')resumPreconnecta(I18N[LANG]?LANG:'ca');   // resum de la Viquipèdia a la fitxa (resum.js)
 // t(clau[,vars]): valor de l'idioma actiu amb fallback a I18N_DEFAULT. Accepta funcions i {var}.
@@ -1778,8 +1780,23 @@ function applyI18nStatic(scope){
   s.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent=t(el.getAttribute('data-i18n')); });
   s.querySelectorAll('[data-i18n-title]').forEach(function(el){ el.title=t(el.getAttribute('data-i18n-title')); });
   s.querySelectorAll('[data-i18n-aria]').forEach(function(el){ el.setAttribute('aria-label',t(el.getAttribute('data-i18n-aria'))); });
+  rotateIdioma();
   try{ document.title=t('doc_title'); }catch(_){}
   metaIdioma();
+}
+// L'avís de girar el mòbil (30/12/2026) surt abans que es pugui triar l'idioma: si l'usuari encara no n'ha triat
+// cap (ni ?lang, ni a la sessió, ni hb_lang), va en l'idioma principal del navegador, també en anglès (que no
+// s'agafa sol per a la resta de la web). Només aquest avís: la resta segueix en LANG.
+function rotateIdioma(){
+  try{
+    if(I18N_PSEUDO||/[?&]lang=/.test(location.search)||sessionStorage.getItem('hb_lang_sessio')||localStorage.getItem(LANG_KEY)) return;
+    const nav=String((navigator.languages&&navigator.languages[0])||navigator.language||'').slice(0,2).toLowerCase();
+    const d=I18N_SUPPORTED.indexOf(nav)>=0&&nav!==LANG?I18N[nav]:null; if(!d) return;
+    const w=document.getElementById('portraitWall'); if(!w) return;
+    const tx=w.querySelector('[data-i18n="cro_rotate"]'), x=w.querySelector('[data-i18n-aria="cro_rotate_close"]');
+    if(tx&&d.cro_rotate) tx.textContent=d.cro_rotate;
+    if(x&&d.cro_rotate_close) x.setAttribute('aria-label',d.cro_rotate_close);
+  }catch(_){}
 }
 // Etiquetes de previsualitzacio en l'idioma actiu (22/11/2026). El boto de compartir del mobil NO torna
 // a demanar la pagina: fa la previsualitzacio amb les etiquetes del document CARREGAT, i a l'HTML son en

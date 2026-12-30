@@ -430,8 +430,8 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .iosguia{list-style:none;margin:0 0 16px;padding:0;text-align:left;counter-reset:pas;}
   .iosguia li{position:relative;padding:8px 0 8px 36px;font-size:14px;line-height:1.5;color:var(--text);counter-increment:pas;}
   .iosguia li::before{content:counter(pas);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;background:var(--topbar-bg);color:#fff;font:600 13px/24px 'Oswald','Roboto Condensed',sans-serif;text-align:center;}
-  .iosbt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
-  .iosbt svg{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:-.2em;}
+  .iosbt{white-space:nowrap;}   /* inline, no inline-flex: el flex desquadrava la icona i la puntuació de la línia de text */
+  .iosbt svg{display:inline-block;width:1.15em;height:1.15em;margin-right:4px;vertical-align:-.22em;}
   .iosbt b{font-weight:600;}
   main#app.nou{container-type:size;}   /* marc nou: el joc es mesura amb l'alçada visible de main (100cqh) */
   /* Pantalles baixes (mòbil en horitzontal) i tàctils: la barra s'aprima, que l'alçada és la que és. */
@@ -1440,6 +1440,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
         if(que==='avis'){ pwaActiva(ov); return; }
         if(que==='ios'){   // l'iPhone no té botó d'instal·lar: el mateix popup passa a ser la guia
           track('pwa_invitacio',{accio:'guia'});
+          try{ const u=new URL(location.href); u.searchParams.set('idioma',LANG); history.replaceState(history.state,'',u.href); }catch(_){}
           const m=ov.querySelector('.pinvmodal'), x=m.querySelector('.pinvx');
           m.innerHTML=''; m.appendChild(x); m.insertAdjacentHTML('beforeend',iosGuiaHTML());
           return;
@@ -1692,7 +1693,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_partides_1:v=>'Ja portes '+v.n+' partides.',
       // PWA (ESBORRANY, pendent d'en Bernat)
       pwa_inst_tit:'Oju! Ara també tenim app', pwa_inst_txt:'Tot Babilinia al teu abast. No te la perdis!', pwa_inst_btn:'Instal·la l’app',
-      pwa_ios_tit:'Com s’instal·la', pwa_ios_p1s:'Toca {menu} al costat de l’adreça i després {share}.', pwa_ios_p1c:'Toca {share}, a dalt a la dreta.', pwa_ios_p2:'Toca {mes} i baixa fins a {afegeix}.', pwa_ios_p3:'Comprova que {app} estigui activat i toca {add}.',
+      pwa_ios_tit:'Com s’instal·la', pwa_ios_p1s:'Toca {menu} al costat de l’adreça i després {share}.', pwa_ios_p1c:'Toca {share}, al costat de l’adreça.', pwa_ios_p2:'Toca {mes} i baixa fins a {afegeix}.', pwa_ios_p3:'Comprova que {app} estigui activat i toca {add}.',
       pwa_avis_tit:'Et donem la benvinguda a la nostra app', pwa_avis_tit2:'Vols que t’avisem?', pwa_avis_txt:'No et perdis cap repte ni cap dia especial.', pwa_avis_btn:'Avisa’m', pwa_avis_ok:'Fet! Rebràs els avisos per no perdre’t cap repte.',
       st_llindar_1:v=>'Només '+v.el+'% dels jugadors arriben a '+v.n+' o més.',
       st_llindar_menys_1:v=>'Només '+v.el+'% dels jugadors acaben amb '+v.n+' o menys.',
@@ -1927,7 +1928,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Mejor que tu media: '+v.m+'.',
       st_partides_1:v=>'Ya llevas '+v.n+' partidas.',
       pwa_inst_tit:'¡Ojo! Ahora también tenemos app', pwa_inst_txt:'Todo Babilinia a tu alcance. ¡No te la pierdas!', pwa_inst_btn:'Instalar la app',
-      pwa_ios_tit:'Cómo se instala', pwa_ios_p1s:'Toca {menu} junto a la dirección y luego {share}.', pwa_ios_p1c:'Toca {share}, arriba a la derecha.', pwa_ios_p2:'Toca {mes} y baja hasta {afegeix}.', pwa_ios_p3:'Comprueba que {app} esté activado y toca {add}.',
+      pwa_ios_tit:'Cómo se instala', pwa_ios_p1s:'Toca {menu} junto a la dirección y luego {share}.', pwa_ios_p1c:'Toca {share}, junto a la dirección.', pwa_ios_p2:'Toca {mes} y baja hasta {afegeix}.', pwa_ios_p3:'Comprueba que {app} esté activado y toca {add}.',
       pwa_avis_tit:'Te damos la bienvenida a nuestra app', pwa_avis_tit2:'¿Quieres que te avisemos?', pwa_avis_txt:'No te pierdas ningún reto ni ningún día especial.', pwa_avis_btn:'Avísame', pwa_avis_ok:'¡Hecho! Recibirás los avisos para no perderte ningún reto.',
       st_llindar_1:v=>'Solo '+v.el+'% de los jugadores llegan a '+v.n+' o más.',
       st_llindar_menys_1:v=>'Solo '+v.el+'% de los jugadores acaban con '+v.n+' o menos.',
@@ -2160,7 +2161,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Better than your average: '+v.m+'.',
       st_partides_1:v=>'That’s '+v.n+' games so far.',
       pwa_inst_tit:'Heads up! We have an app now', pwa_inst_txt:'All of Babilinia at your fingertips. Don’t miss out!', pwa_inst_btn:'Install the app',
-      pwa_ios_tit:'How to install', pwa_ios_p1s:'Tap {menu} next to the address, then {share}.', pwa_ios_p1c:'Tap {share} at the top right.', pwa_ios_p2:'Tap {mes} and scroll down to {afegeix}.', pwa_ios_p3:'Make sure {app} is on, then tap {add}.',
+      pwa_ios_tit:'How to install', pwa_ios_p1s:'Tap {menu} next to the address, then {share}.', pwa_ios_p1c:'Tap {share} next to the address.', pwa_ios_p2:'Tap {mes} and scroll down to {afegeix}.', pwa_ios_p3:'Make sure {app} is on, then tap {add}.',
       pwa_avis_tit:'Welcome to our app', pwa_avis_tit2:'Want us to remind you?', pwa_avis_txt:'Never miss a challenge or a special day.', pwa_avis_btn:'Remind me', pwa_avis_ok:'Done! You’ll get reminders so you never miss a challenge.',
       st_llindar_1:v=>'Only '+v.el+'% of players reach '+v.n+' or more.',
       st_llindar_menys_1:v=>'Only '+v.el+'% of players finish with '+v.n+' or fewer.',
@@ -2233,6 +2234,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(ses && I18N[ses]) return ses;
       const saved=localStorage.getItem(LANG_KEY);
       if(saved && I18N_SUPPORTED.indexOf(saved)>=0) return saved;
+      // App acabada d'instal·lar (30/12/2026): a l'iPhone no comparteix dades amb el navegador i perdia l'idioma.
+      // El manifest de cada idioma porta ?idioma=xx a l'start_url: si encara no hi ha preferència, es desa.
+      const qi=/[?&]idioma=([a-z]{2})(&|$)/.exec(location.search);
+      if(qi && I18N_SUPPORTED.indexOf(qi[1])>=0){ try{ localStorage.setItem(LANG_KEY,qi[1]); }catch(_){} return qi[1]; }
       // NOMES l'idioma PRINCIPAL del navegador (decisio d'en Bernat, 22/11/2026): amb «en-US, es-ES»
       // toca catala, no castella. Si el principal no el tenim, el default i prou.
       const nav=String((navigator.languages&&navigator.languages[0])||navigator.language||'').slice(0,2).toLowerCase();
@@ -2257,10 +2262,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       // Nomes un idioma de veritat (amb diccionari): el ?lang=xx de la pseudotraduccio s'ha de quedar a
       // la barra, que I18N_PSEUDO el llegeix mes avall (sense aixo, el CI va petar el 22/11/2026).
       const lp=u.searchParams.get('lang'); if(lp&&I18N[lp]) u.searchParams.delete('lang');
+      u.searchParams.delete('idioma');
       u.pathname=u.pathname.replace(/^\/[a-z]{2}\//,'/');
       if(u.href!==location.href) history.replaceState(history.state,'',u.href);
     }catch(_){}
   })();
+  // El manifest de l'idioma actiu (30/12/2026): així l'app instal·lada arrenca en aquest idioma (start_url amb ?idioma=).
+  try{ const ml=document.querySelector('link[rel="manifest"]'); if(ml) ml.setAttribute('href',LANG==='es'?'/manifest-es.json':(LANG==='en'?'/manifest-en.json':'/manifest.json')); }catch(_){}
   try{ document.documentElement.lang=LANG; }catch(_){}
   if(typeof resumPreconnecta==='function') resumPreconnecta(I18N[LANG]?LANG:'ca');   // pistes i Personatge del dia (resum.js)
   // t(clau[,vars]): valor de l'idioma actiu amb fallback a I18N_DEFAULT. Accepta funcions i {var}.

@@ -80,6 +80,9 @@ d'interès de Safari, sense avisos) → Add. Firefox/Edge de l'iPhone i les apps
 - No s'avisa que l'app comença de zero (a l'iPhone no comparteix dades amb Safari): decisió d'en Bernat, ara que hi ha
   poca gent. Per això la invitació va abans que l'avís del dia.
 - GA: `pwa_invitacio` amb `accio:'guia'` quan s'obre la guia. Prova local: `?pwa=ios`.
+- **L'idioma passa a l'app**: hi ha un manifest per idioma (`manifest.json`, `manifest-es.json`, `manifest-en.json`, mateix
+  `id`) i cada pàgina enllaça el de l'idioma actiu. L'`start_url` porta `?idioma=xx`, que l'app desa a `hb_lang` el primer cop
+  (si encara no n'hi ha cap). En obrir la guia, la barra també el porta, per si l'iPhone agafés l'adreça de la pàgina.
 
 ### Popups d'inici a la portada dels jocs (30/12/2026)
 **De més macro a més micro**: primer l'app («Instal·la l'app» o, dins de l'app, «Avisa'm»), i en tancar-la, l'avís del
