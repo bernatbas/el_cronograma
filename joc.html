@@ -24,7 +24,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 <link rel="canonical" href="https://www.babilinia.com/joc.html">
 <meta name="theme-color" content="#B8503C">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.json">
+<!-- El manifest de l'idioma, ja a la capçalera (30/12/2026): Safari el llegeix en carregar la pàgina i no torna a mirar-lo
+     si després es canvia, i l'app de l'iPhone d'una web en castellà s'obria en català. Mateix ordre que detectLang(). -->
+<script>(function(){var l='ca';try{var q=/[?&]lang=(ca|es|en)(&|$)/.exec(location.search),s=sessionStorage.getItem('hb_lang_sessio'),h=localStorage.getItem('hb_lang'),n=String((navigator.languages&&navigator.languages[0])||navigator.language||'').slice(0,2).toLowerCase(),i=/[?&]idioma=(ca|es|en)(&|$)/.exec(location.search);l=q?q[1]:(/^(ca|es|en)$/.test(s)?s:(/^(ca|es|en)$/.test(h)?h:(i?i[1]:(/^(ca|es)$/.test(n)?n:'ca'))));}catch(e){}document.write('<link rel="manifest" href="/manifest'+(l==='ca'?'':'-'+l)+'.json">');})();</script>
+<noscript><link rel="manifest" href="/manifest.json"></noscript>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Babilinia">
 <meta property="og:locale" content="ca_ES">
@@ -1347,6 +1350,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // un de segur (null), només la icona. Apps amb navegador propi (Instagram, Facebook…) no poden instal·lar: res.
   const PWA_UA=navigator.userAgent||'';
   const PWA_IOS=(/iPad|iPhone|iPod/.test(PWA_UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!/FBAN|FBAV|Instagram|Line\/|GSA\//.test(PWA_UA);
+  const PWA_IPAD=/iPad/.test(PWA_UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);   // el Safari de l'iPad té Compartir a la vista
   const PWA_IOS_NAV=/CriOS/.test(PWA_UA)?'chrome':(/FxiOS|EdgiOS|OPiOS/.test(PWA_UA)?'':'safari');
   const PWA_IOS_OK=(function(){ const m=PWA_UA.match(/OS (\d+)_(\d+)/); if(!m) return true; const a=+m[1], b=+m[2]; return a>16||(a===16&&b>=4); })();   // avisos des d'iOS 16.4
   const IOS_NOMS={
@@ -1369,7 +1373,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const btAdd=noms.add?'<span class="iosbt"><b>'+escA(noms.add)+'</b></span>':'<span class="iosbt"><b>+</b></span>';
     const v={menu:bt('menu'),share:bt('share'),mes:bt('mes'),afegeix:bt('afegeix'),app:bt('app'),add:btAdd};
     return '<div class="pinvtitle">'+t('pwa_ios_tit')+'</div><ol class="iosguia">'
-      +'<li>'+t(PWA_IOS_NAV==='chrome'?'pwa_ios_p1c':'pwa_ios_p1s',v)+'</li>'
+      +'<li>'+t(PWA_IOS_NAV==='chrome'?'pwa_ios_p1c':(PWA_IPAD?'pwa_ios_p1i':'pwa_ios_p1s'),v)+'</li>'
       +'<li>'+t('pwa_ios_p2',v)+'</li><li>'+t('pwa_ios_p3',v)+'</li></ol>';
   }
   function pwaInstallada(){ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }
@@ -1693,7 +1697,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_partides_1:v=>'Ja portes '+v.n+' partides.',
       // PWA (ESBORRANY, pendent d'en Bernat)
       pwa_inst_tit:'Oju! Ara també tenim app', pwa_inst_txt:'Tot Babilinia al teu abast. No te la perdis!', pwa_inst_btn:'Instal·la l’app',
-      pwa_ios_tit:'Com s’instal·la', pwa_ios_p1s:'Toca {menu} al costat de l’adreça i després {share}.', pwa_ios_p1c:'Toca {share}, al costat de l’adreça.', pwa_ios_p2:'Toca {mes} i baixa fins a {afegeix}.', pwa_ios_p3:'Comprova que {app} estigui activat i toca {add}.',
+      pwa_ios_tit:'Com s’instal·la', pwa_ios_p1s:'Toca {menu} al costat de l’adreça i després {share}.', pwa_ios_p1c:'Toca {share}, al costat de l’adreça.', pwa_ios_p1i:'Toca {share}, a la barra de dalt.', pwa_ios_p2:'Toca {mes} i baixa fins a {afegeix}.', pwa_ios_p3:'Comprova que {app} estigui activat i toca {add}.',
       pwa_avis_tit:'Et donem la benvinguda a la nostra app', pwa_avis_tit2:'Vols que t’avisem?', pwa_avis_txt:'No et perdis cap repte ni cap dia especial.', pwa_avis_btn:'Avisa’m', pwa_avis_ok:'Fet! Rebràs els avisos per no perdre’t cap repte.',
       st_llindar_1:v=>'Només '+v.el+'% dels jugadors arriben a '+v.n+' o més.',
       st_llindar_menys_1:v=>'Només '+v.el+'% dels jugadors acaben amb '+v.n+' o menys.',
@@ -1928,7 +1932,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Mejor que tu media: '+v.m+'.',
       st_partides_1:v=>'Ya llevas '+v.n+' partidas.',
       pwa_inst_tit:'¡Ojo! Ahora también tenemos app', pwa_inst_txt:'Todo Babilinia a tu alcance. ¡No te la pierdas!', pwa_inst_btn:'Instalar la app',
-      pwa_ios_tit:'Cómo se instala', pwa_ios_p1s:'Toca {menu} junto a la dirección y luego {share}.', pwa_ios_p1c:'Toca {share}, junto a la dirección.', pwa_ios_p2:'Toca {mes} y baja hasta {afegeix}.', pwa_ios_p3:'Comprueba que {app} esté activado y toca {add}.',
+      pwa_ios_tit:'Cómo se instala', pwa_ios_p1s:'Toca {menu} junto a la dirección y luego {share}.', pwa_ios_p1c:'Toca {share}, junto a la dirección.', pwa_ios_p1i:'Toca {share}, en la barra de arriba.', pwa_ios_p2:'Toca {mes} y baja hasta {afegeix}.', pwa_ios_p3:'Comprueba que {app} esté activado y toca {add}.',
       pwa_avis_tit:'Te damos la bienvenida a nuestra app', pwa_avis_tit2:'¿Quieres que te avisemos?', pwa_avis_txt:'No te pierdas ningún reto ni ningún día especial.', pwa_avis_btn:'Avísame', pwa_avis_ok:'¡Hecho! Recibirás los avisos para no perderte ningún reto.',
       st_llindar_1:v=>'Solo '+v.el+'% de los jugadores llegan a '+v.n+' o más.',
       st_llindar_menys_1:v=>'Solo '+v.el+'% de los jugadores acaban con '+v.n+' o menos.',
@@ -2161,7 +2165,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Better than your average: '+v.m+'.',
       st_partides_1:v=>'That’s '+v.n+' games so far.',
       pwa_inst_tit:'Heads up! We have an app now', pwa_inst_txt:'All of Babilinia at your fingertips. Don’t miss out!', pwa_inst_btn:'Install the app',
-      pwa_ios_tit:'How to install', pwa_ios_p1s:'Tap {menu} next to the address, then {share}.', pwa_ios_p1c:'Tap {share} next to the address.', pwa_ios_p2:'Tap {mes} and scroll down to {afegeix}.', pwa_ios_p3:'Make sure {app} is on, then tap {add}.',
+      pwa_ios_tit:'How to install', pwa_ios_p1s:'Tap {menu} next to the address, then {share}.', pwa_ios_p1c:'Tap {share} next to the address.', pwa_ios_p1i:'Tap {share} in the top bar.', pwa_ios_p2:'Tap {mes} and scroll down to {afegeix}.', pwa_ios_p3:'Make sure {app} is on, then tap {add}.',
       pwa_avis_tit:'Welcome to our app', pwa_avis_tit2:'Want us to remind you?', pwa_avis_txt:'Never miss a challenge or a special day.', pwa_avis_btn:'Remind me', pwa_avis_ok:'Done! You’ll get reminders so you never miss a challenge.',
       st_llindar_1:v=>'Only '+v.el+'% of players reach '+v.n+' or more.',
       st_llindar_menys_1:v=>'Only '+v.el+'% of players finish with '+v.n+' or fewer.',

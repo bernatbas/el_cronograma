@@ -28,7 +28,10 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
 <link rel="canonical" href="https://www.babilinia.com/">
 <meta name="theme-color" content="#B8503C">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.json">
+<!-- El manifest de l'idioma, ja a la capçalera (30/12/2026): Safari el llegeix en carregar la pàgina i no torna a mirar-lo
+     si després es canvia, i l'app de l'iPhone d'una web en castellà s'obria en català. Mateix ordre que detectLang(). -->
+<script>(function(){var l='ca';try{var q=/[?&]lang=(ca|es|en)(&|$)/.exec(location.search),s=sessionStorage.getItem('hb_lang_sessio'),h=localStorage.getItem('hb_lang'),n=String((navigator.languages&&navigator.languages[0])||navigator.language||'').slice(0,2).toLowerCase(),i=/[?&]idioma=(ca|es|en)(&|$)/.exec(location.search);l=q?q[1]:(/^(ca|es|en)$/.test(s)?s:(/^(ca|es|en)$/.test(h)?h:(i?i[1]:(/^(ca|es)$/.test(n)?n:'ca'))));}catch(e){}document.write('<link rel="manifest" href="/manifest'+(l==='ca'?'':'-'+l)+'.json">');})();</script>
+<noscript><link rel="manifest" href="/manifest.json"></noscript>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Babilinia">
 <meta property="og:locale" content="ca_ES">
