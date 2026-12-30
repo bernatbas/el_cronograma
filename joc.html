@@ -426,6 +426,13 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   .jres .cdn{margin:0 0 12px;}
   /* PWA (branca pwa): popup de la portada (instal·lar / avisos) */
   .pwaicona{display:block;width:64px;height:64px;margin:0 auto 10px;border-radius:14px;}
+  /* Guia d'instal·lació a l'iPhone (30/12/2026): passos numerats, amb les icones i els noms de l'iPhone de cadascú */
+  .iosguia{list-style:none;margin:0 0 16px;padding:0;text-align:left;counter-reset:pas;}
+  .iosguia li{position:relative;padding:8px 0 8px 36px;font-size:14px;line-height:1.5;color:var(--text);counter-increment:pas;}
+  .iosguia li::before{content:counter(pas);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;background:var(--topbar-bg);color:#fff;font:600 13px/24px 'Oswald','Roboto Condensed',sans-serif;text-align:center;}
+  .iosbt{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+  .iosbt svg{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:-.2em;}
+  .iosbt b{font-weight:600;}
   main#app.nou{container-type:size;}   /* marc nou: el joc es mesura amb l'alçada visible de main (100cqh) */
   /* Pantalles baixes (mòbil en horitzontal) i tàctils: la barra s'aprima, que l'alçada és la que és. */
   @media (max-height:560px),(pointer:coarse){
@@ -1334,6 +1341,37 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   const pwaOk=('serviceWorker' in navigator)&&/^https?:$/.test(location.protocol)&&!navigator.webdriver&&!/^\/web\//.test(location.pathname);
   function pwaEst(){ try{ return JSON.parse(localStorage.getItem(PWA_LS)||'{}'); }catch(_){ return {}; } }
   function pwaDesa(o){ try{ localStorage.setItem(PWA_LS,JSON.stringify(Object.assign(pwaEst(),o))); }catch(_){} }
+  // iPhone/iPad (30/12/2026): no hi ha botó d'instal·lar; la invitació porta a una guia de 3 passos. Els noms dels botons
+  // surten en l'idioma DE L'IPHONE (navigator.language), no en el de Babilinia: és el que veurà a la pantalla. Noms de la
+  // guia d'Apple («Convertir un lloc web en una app», iOS 26/27) i, en anglès, del de l'iPhone d'en Bernat. On no en tenim
+  // un de segur (null), només la icona. Apps amb navegador propi (Instagram, Facebook…) no poden instal·lar: res.
+  const PWA_UA=navigator.userAgent||'';
+  const PWA_IOS=(/iPad|iPhone|iPod/.test(PWA_UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!/FBAN|FBAV|Instagram|Line\/|GSA\//.test(PWA_UA);
+  const PWA_IOS_NAV=/CriOS/.test(PWA_UA)?'chrome':(/FxiOS|EdgiOS|OPiOS/.test(PWA_UA)?'':'safari');
+  const PWA_IOS_OK=(function(){ const m=PWA_UA.match(/OS (\d+)_(\d+)/); if(!m) return true; const a=+m[1], b=+m[2]; return a>16||(a===16&&b>=4); })();   // avisos des d'iOS 16.4
+  const IOS_NOMS={
+    en:{share:'Share',mes:'View More',afegeix:'Add to Home Screen',app:'Open as Web App',add:'Add'},
+    ca:{share:'Comparteix',mes:'Mostra’n més',afegeix:'Afegeix a la pantalla d’inici',app:'Obre com a app web',add:'Afegeix'},
+    es:{share:'Compartir',mes:null,afegeix:'Añadir a pantalla de inicio',app:'Abrir como app web',add:'Añadir'},
+    fr:{share:'Partager',mes:null,afegeix:'Sur l’écran d’accueil',app:'Ouvrir comme app web',add:'Ajouter'}
+  };
+  const IOS_ICO={
+    menu:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9H6.5A1.5 1.5 0 0 0 5 10.5v9A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-9A1.5 1.5 0 0 0 17.5 9H16"/><path d="M12 3v12M8.5 6.5 12 3l3.5 3.5"/></svg>',
+    mes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+    afegeix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg>',
+    app:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16.5" cy="12" r="3" fill="currentColor"/></svg>',
+    add:''
+  };
+  function iosGuiaHTML(){
+    const noms=IOS_NOMS[String(navigator.language||'').slice(0,2).toLowerCase()]||{};
+    const bt=function(k){ const n=noms[k]; return '<span class="iosbt">'+IOS_ICO[k]+(n?'<b>'+escA(n)+'</b>':'')+'</span>'; };
+    const btAdd=noms.add?'<span class="iosbt"><b>'+escA(noms.add)+'</b></span>':'<span class="iosbt"><b>+</b></span>';
+    const v={menu:bt('menu'),share:bt('share'),mes:bt('mes'),afegeix:bt('afegeix'),app:bt('app'),add:btAdd};
+    return '<div class="pinvtitle">'+t('pwa_ios_tit')+'</div><ol class="iosguia">'
+      +'<li>'+t(PWA_IOS_NAV==='chrome'?'pwa_ios_p1c':'pwa_ios_p1s',v)+'</li>'
+      +'<li>'+t('pwa_ios_p2',v)+'</li><li>'+t('pwa_ios_p3',v)+'</li></ol>';
+  }
   function pwaInstallada(){ return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }
   function pwaDiaReal(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
   if(pwaOk){
@@ -1359,14 +1397,18 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // A la PORTADA dels jocs (25/12/2026, decisió d'en Bernat), als 2 s d'obrir-la: un popup que convida a instal·lar l'app
   // (si el navegador ho permet) o, ja instal·lada, a activar els avisos. Com a molt 3 cops cadascun, mai dos dies seguits,
   // un sol cop per sessió, i mai si hi ha un altre popup o l'avís del dia (aquell mana). En local, ?pwa=inst|avis el força.
-  const PWA_FORCA=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&(location.search.match(/[?&]pwa=(inst|avis)\b/)||[])[1]||'';
+  const PWA_FORCA=/^(127\.0\.0\.1|localhost)$/.test(location.hostname)&&(location.search.match(/[?&]pwa=(inst|avis|ios)\b/)||[])[1]||'';
   function pwaQueToca(){
     if(PWA_FORCA&&!(PWA_FORCA==='inst'&&pwaInstallada())) return PWA_FORCA;   // ?pwa=inst ja instal·lada: toca la d'avisos
     if(!pwaOk) return '';
     const st=pwaEst(), avui=pwaDiaReal(), espaiat=function(d){ return !d||(new Date(avui)-new Date(d))>=2*864e5; };
     // La invitació a instal·lar només on hi ha botó (Chrome/Edge/Samsung). La d'avisos, a QUALSEVOL app instal·lada que
     // en sàpiga rebre: també l'iPhone (iOS 16.4+) instal·lat a mà, encara sense guia (26/12/2026).
-    if(!pwaInstallada()) return ('BeforeInstallPromptEvent' in window&&pwaPrompt&&(st.inv||0)<3&&espaiat(st.invDia))?'inst':'';
+    if(!pwaInstallada()){
+      if((st.inv||0)>=3||!espaiat(st.invDia)) return '';
+      if('BeforeInstallPromptEvent' in window&&pwaPrompt) return 'inst';
+      return (PWA_IOS&&PWA_IOS_OK&&PWA_IOS_NAV)?'ios':'';
+    }
     if(!('PushManager' in window)||st.sub||Notification.permission==='denied') return '';
     return ((st.av||0)<3&&espaiat(st.avDia))?'avis':'';
   }
@@ -1384,17 +1426,24 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       if(!que){ if(!pwaInstallada()&&!pwaPrompt&&++intents<5) setTimeout(mira,2000); return; }   // l'esdeveniment d'instal·lar pot arribar tard
       try{ sessionStorage.setItem('hb_pwa_ses','1'); }catch(_){}
       const avui=pwaDiaReal(), st=pwaEst(), primer=!(st.av||0);   // la benvinguda, només el primer cop
-      if(!PWA_FORCA) pwaDesa(que==='inst'?{inv:(st.inv||0)+1,invDia:avui}:{av:(st.av||0)+1,avDia:avui});
+      const inv=que!=='avis';   // 'inst' (Android/Chrome) i 'ios' (guia) són la mateixa invitació
+      if(!PWA_FORCA) pwaDesa(inv?{inv:(st.inv||0)+1,invDia:avui}:{av:(st.av||0)+1,avDia:avui});
       const ov=obrePopup('jpwa','<img class="pwaicona" src="/img/icon-192.png" alt="" width="64" height="64">'
-        +'<div class="pinvtitle">'+t(que==='inst'?'pwa_inst_tit':(primer?'pwa_avis_tit':'pwa_avis_tit2'))+'</div>'
-        +'<p class="pinvtext">'+t(que==='inst'?'pwa_inst_txt':'pwa_avis_txt')+'</p>'
-        +'<div class="endbtns"><button class="endbtn" type="button" data-x="pwa">'+t(que==='inst'?'pwa_inst_btn':'pwa_avis_btn')+'</button></div>');
-      const ev=que==='inst'?'pwa_invitacio':'pwa_avisos';
+        +'<div class="pinvtitle">'+t(inv?'pwa_inst_tit':(primer?'pwa_avis_tit':'pwa_avis_tit2'))+'</div>'
+        +'<p class="pinvtext">'+t(inv?'pwa_inst_txt':'pwa_avis_txt')+'</p>'
+        +'<div class="endbtns"><button class="endbtn" type="button" data-x="pwa">'+t(inv?'pwa_inst_btn':'pwa_avis_btn')+'</button></div>');
+      const ev=inv?'pwa_invitacio':'pwa_avisos';
       track(ev,{accio:'vist'});
       ov.querySelector('.pinvx').addEventListener('click',function(){ track(ev,{accio:'tanca'}); });
       const b=ov.querySelector('[data-x="pwa"]');
       b.addEventListener('click',function(){
         if(que==='avis'){ pwaActiva(ov); return; }
+        if(que==='ios'){   // l'iPhone no té botó d'instal·lar: el mateix popup passa a ser la guia
+          track('pwa_invitacio',{accio:'guia'});
+          const m=ov.querySelector('.pinvmodal'), x=m.querySelector('.pinvx');
+          m.innerHTML=''; m.appendChild(x); m.insertAdjacentHTML('beforeend',iosGuiaHTML());
+          return;
+        }
         if(!pwaPrompt){ tancaPopup(); return; }
         const pr=pwaPrompt; pwaPrompt=null; pr.prompt();
         pr.userChoice.then(function(r){ if(r.outcome==='accepted') instal=true; track('pwa_invitacio',{accio:r.outcome==='accepted'?'acceptat':'rebutjat'}); tancaPopup(); });
@@ -1643,6 +1692,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_partides_1:v=>'Ja portes '+v.n+' partides.',
       // PWA (ESBORRANY, pendent d'en Bernat)
       pwa_inst_tit:'Oju! Ara també tenim app', pwa_inst_txt:'Tot Babilinia al teu abast. No te la perdis!', pwa_inst_btn:'Instal·la l’app',
+      pwa_ios_tit:'Com s’instal·la', pwa_ios_p1s:'Toca {menu} al costat de l’adreça i després {share}.', pwa_ios_p1c:'Toca {share}, a dalt a la dreta.', pwa_ios_p2:'Toca {mes} i baixa fins a {afegeix}.', pwa_ios_p3:'Comprova que {app} estigui activat i toca {add}.',
       pwa_avis_tit:'Et donem la benvinguda a la nostra app', pwa_avis_tit2:'Vols que t’avisem?', pwa_avis_txt:'No et perdis cap repte ni cap dia especial.', pwa_avis_btn:'Avisa’m', pwa_avis_ok:'Fet! Rebràs els avisos per no perdre’t cap repte.',
       st_llindar_1:v=>'Només '+v.el+'% dels jugadors arriben a '+v.n+' o més.',
       st_llindar_menys_1:v=>'Només '+v.el+'% dels jugadors acaben amb '+v.n+' o menys.',
@@ -1877,6 +1927,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Mejor que tu media: '+v.m+'.',
       st_partides_1:v=>'Ya llevas '+v.n+' partidas.',
       pwa_inst_tit:'¡Ojo! Ahora también tenemos app', pwa_inst_txt:'Todo Babilinia a tu alcance. ¡No te la pierdas!', pwa_inst_btn:'Instalar la app',
+      pwa_ios_tit:'Cómo se instala', pwa_ios_p1s:'Toca {menu} junto a la dirección y luego {share}.', pwa_ios_p1c:'Toca {share}, arriba a la derecha.', pwa_ios_p2:'Toca {mes} y baja hasta {afegeix}.', pwa_ios_p3:'Comprueba que {app} esté activado y toca {add}.',
       pwa_avis_tit:'Te damos la bienvenida a nuestra app', pwa_avis_tit2:'¿Quieres que te avisemos?', pwa_avis_txt:'No te pierdas ningún reto ni ningún día especial.', pwa_avis_btn:'Avísame', pwa_avis_ok:'¡Hecho! Recibirás los avisos para no perderte ningún reto.',
       st_llindar_1:v=>'Solo '+v.el+'% de los jugadores llegan a '+v.n+' o más.',
       st_llindar_menys_1:v=>'Solo '+v.el+'% de los jugadores acaban con '+v.n+' o menos.',
@@ -2109,6 +2160,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
       st_mitjana_teva_1:v=>'Better than your average: '+v.m+'.',
       st_partides_1:v=>'That’s '+v.n+' games so far.',
       pwa_inst_tit:'Heads up! We have an app now', pwa_inst_txt:'All of Babilinia at your fingertips. Don’t miss out!', pwa_inst_btn:'Install the app',
+      pwa_ios_tit:'How to install', pwa_ios_p1s:'Tap {menu} next to the address, then {share}.', pwa_ios_p1c:'Tap {share} at the top right.', pwa_ios_p2:'Tap {mes} and scroll down to {afegeix}.', pwa_ios_p3:'Make sure {app} is on, then tap {add}.',
       pwa_avis_tit:'Welcome to our app', pwa_avis_tit2:'Want us to remind you?', pwa_avis_txt:'Never miss a challenge or a special day.', pwa_avis_btn:'Remind me', pwa_avis_ok:'Done! You’ll get reminders so you never miss a challenge.',
       st_llindar_1:v=>'Only '+v.el+'% of players reach '+v.n+' or more.',
       st_llindar_menys_1:v=>'Only '+v.el+'% of players finish with '+v.n+' or fewer.',

@@ -67,6 +67,20 @@ El popup d'avisos surt a **qualsevol app instal·lada** que sàpiga rebre'n, tam
 només on hi ha botó. La guia per a l'iPhone continua sent la fase 2. El Worker ja acceptava els avisos d'Apple
 (`web.push.apple.com`) i el `sub` del JWT és una URL https, com demana Apple.
 
+### Guia de l'iPhone (30/12/2026)
+A l'iPhone/iPad (Safari o Chrome, iOS 16.4+) no hi ha botó d'instal·lar: la mateixa invitació («Oju! Ara també tenim
+app», mateixos límits: 3 cops, 2 dies d'espai) porta, en tocar el botó, a una **guia de 3 passos** dins del mateix popup
+(`iosGuiaHTML` a `joc.html`). El pas 1 canvia segons el navegador: Safari, «≡» al costat de l'adreça → Share; Chrome,
+Share a dalt a la dreta. Després View More → Add to Home Screen, i **Open as Web App activat** (si no, és una adreça
+d'interès de Safari, sense avisos) → Add. Firefox/Edge de l'iPhone i les apps amb navegador propi (Instagram…) no la veuen.
+- Les **instruccions** van en l'idioma de Babilinia; els **noms dels botons**, en l'idioma DE L'IPHONE
+  (`navigator.language`), amb la seva icona. Noms a `IOS_NOMS` (en, ca, es, fr), de la guia d'Apple «Convertir un lloc web
+  en una app» (iOS 26/27) i, en anglès, de l'iPhone d'en Bernat (iOS 27.3). On no n'hi ha un de segur (`null`, «View
+  More» en castellà i francès) o en un altre idioma, **només la icona**.
+- No s'avisa que l'app comença de zero (a l'iPhone no comparteix dades amb Safari): decisió d'en Bernat, ara que hi ha
+  poca gent. Per això la invitació va abans que l'avís del dia.
+- GA: `pwa_invitacio` amb `accio:'guia'` quan s'obre la guia. Prova local: `?pwa=ios`.
+
 ### Popups d'inici a la portada dels jocs (30/12/2026)
 **De més macro a més micro**: primer l'app («Instal·la l'app» o, dins de l'app, «Avisa'm»), i en tancar-la, l'avís del
 dia (el del metajoc, si n'hi ha). Com a molt **aquests dos seguits i en aquest ordre**; cap altre popup d'inici.
