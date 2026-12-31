@@ -102,21 +102,21 @@ const LIVEOPS={
 // tit / txt / btn (popup de celebració en arribar a n), compartir (text del botó Comparteix), premi_fins + premi (l’emoji
 // al costat del títol de la portada fins aquell dia, i el seu globus), desc ({QID: frase} de la targeta). Textos amb germans _es i _en.
 LIVEOPS.meta=[
-  // Cap d'Any 2027 (31/12/2026): gent i fets de l'1 de gener, 7 amagats per a 5 caselles. Textos: ESBORRANY, pendents d'en Bernat.
+  // Cap d'Any 2027 (31/12/2026): gent i fets de l'1 de gener, 7 amagats per a 5 caselles. Textos d'en Bernat (31/12/2026).
   // Ordena: Revolució Cubana · Contemporanis: Coubertin · Memory: Bose · Abans o després: l'euro (carta 4), Salinger (carta 12)
   // · Bingo: Cugat (carta 5), Betsy Ross (carta 14). Els dos esdeveniments es troben a EVENTS pel seu `wd`.
-  {id:'capdany-2027',des:'2027-01-01',fins:'2027-01-01',emoji:'🎆',n:5,
+  {id:'capdany-2027',des:'2027-01-01',fins:'2027-01-01',emoji:'🗓️',n:5,
    avis:'capdany-2027',
    premi_fins:'2027-01-06',
-   tit:'Has començat bé l’any!',txt:'Has trobat 5 dels protagonistes de l’1 de gener amagats pels jocs. Bon any!',btn:'Gràcies!',
+   tit:'Has començat bé l’any!',txt:'Has trobat els protagonistes de l’1 de gener amagats pels jocs. Bon any nou!',btn:'Gràcies!',
    compartir:'He començat bé l’any a Babilinia!',premi:'Has començat bé l’any',
-   tit_es:'¡Has empezado bien el año!',txt_es:'Has encontrado 5 de los protagonistas del 1 de enero escondidos por los juegos. ¡Feliz año!',btn_es:'¡Gracias!',
+   tit_es:'¡Has empezado bien el año!',txt_es:'Has encontrado a los protagonistas del 1 de enero escondidos por los juegos. ¡Feliz año nuevo!',btn_es:'¡Gracias!',
    compartir_es:'¡He empezado bien el año en Babilinia!',premi_es:'Has empezado bien el año',
-   tit_en:'You started the year right!',txt_en:'You found 5 of the January 1st stars hidden in the games. Happy New Year!',btn_en:'Thanks!',
+   tit_en:'You started the year right!',txt_en:'You found the January 1st stars hidden in the games. Happy New Year!',btn_en:'Thanks!',
    compartir_en:'I started the year right on Babilinia!',premi_en:'You started the year right',
-   tit_tots:'Has començat l’any d’or!',txt_tots:'Has trobat tots els protagonistes de l’1 de gener amagats pels jocs. Bon any!',
+   tit_tots:'Has començat l’any d’or!',txt_tots:'Has trobat tots els protagonistes de l’1 de gener amagats pels jocs. Bon any nou!',
    compartir_tots:'He començat l’any d’or a Babilinia!',
-   tit_tots_es:'¡Has empezado el año de oro!',txt_tots_es:'Has encontrado a todos los protagonistas del 1 de enero escondidos por los juegos. ¡Feliz año!',
+   tit_tots_es:'¡Has empezado el año de oro!',txt_tots_es:'Has encontrado a todos los protagonistas del 1 de enero escondidos por los juegos. ¡Feliz año nuevo!',
    compartir_tots_es:'¡He empezado el año de oro en Babilinia!',
    tit_tots_en:'You started a golden year!',txt_tots_en:'You found every January 1st star hidden in the games. Happy New Year!',
    compartir_tots_en:'I started a golden year on Babilinia!',
