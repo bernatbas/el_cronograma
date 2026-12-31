@@ -72,6 +72,7 @@ const LIVEOPS={
     {dia:'2026-12-24',qid:'Q7243',name:'Lev Tolstoi',name_es:'León Tolstói',by:1828,dy:1910,tags:['mort_natural','naix_europa'],desc:'Escriptor rus',desc_es:'Escritor ruso',name_en:'Leo Tolstoy',desc_en:'Russian author'},
     {dia:'2026-12-24',qid:'Q9061',name:'Karl Marx',name_es:'Karl Marx',by:1818,dy:1883,tags:['mort_natural','naix_europa'],desc:'Filòsof i socialista alemany',desc_es:'Filósofo, economista, sociólogo, historiador, periodista, intelectual y revolucionario comunista alemán',name_en:'Karl Marx',desc_en:'German-born philosopher'},
     {dia:'2026-12-25',qid:'Q167281',name:'Antonio Di Natale',name_es:'Antonio Di Natale',by:1977,dy:null,tags:['naix_europa'],desc:'Futbolista italià',desc_es:'Futbolista italiano',name_en:'Antonio Di Natale',desc_en:'Italian association football player'},
+    {dia:'2027-01-01',qid:'Q45789',name:'Satyendra Nath Bose',name_es:'Satyendra Nath Bose',by:1894,dy:1974,tags:['naix_asia'],desc:'Físic teòric indi',desc_es:'Físico y matemático indio',name_en:'Satyendra Nath Bose',desc_en:'Indian Bengali physicist and polymath'},
   ],
   bin:[
     {dia:'2026-12-25',qid:'Q10132',name:'Rafael Nadal i Parera',name_es:'Rafael Nadal',by:1986,dy:null,tags:['naix_europa'],desc:'Tennista mallorquí',desc_es:'Tenista español',name_en:'Rafael Nadal',desc_en:'Spanish tennis player',pos:9},
