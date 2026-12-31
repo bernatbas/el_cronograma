@@ -60,6 +60,7 @@ const LIVEOPS={
   ord:[
     {dia:'2026-12-25',qid:'Q28558',name:'Patricia Navidad',name_es:'Patricia Navidad',by:1973,dy:null,tags:['naix_america'],desc:'Actriu i cantant mexicana',desc_es:'Actriz y cantante mexicana',name_en:'Patricia Navidad',desc_en:'Mexican actress and singer'},
     {dia:'2027-01-01',qid:'Q11264',name:'Triomf de la Revolució Cubana',name_es:'Triunfo de la Revolución cubana',by:1959,dy:1959,desc_es:'',name_en:'Triumph of the Cuban Revolution',desc_en:''},
+    {dia:'2027-01-06',qid:'Q8027',name:'Martin Luther King',name_es:'Martin Luther King',by:1929,dy:1968,tags:['mort_assassinat','naix_america','nobel'],desc:'Activista pels drets civils estatunidenc',desc_es:'Clérigo y activista estadounidense',name_en:'Martin Luther King Jr.',desc_en:'American Baptist minister and civil rights leader'},
   ],
   ad:[
     {dia:'2026-12-24',qid:'Q214957',name:'Thomas Nast',name_es:'Thomas Nast',by:1840,dy:1902,pos:14,tags:['mort_natural','naix_europa'],desc_es:'Caricaturista estadounidense',name_en:'Thomas Nast',desc_en:'American cartoonist'},
