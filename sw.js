@@ -17,6 +17,20 @@ async function idioma() {
   const n = (self.navigator && self.navigator.language || '').slice(0, 2);
   return TXT[n] ? n : 'ca';
 }
+// Dies de metajoc (1/1/2027): el text de l'avís surt de liveops.js (camps `push`, `push_es`, `push_en` del metajoc; el títol
+// es queda «Repte del dia», que l'iPhone ja hi afegeix «from Babilinia»). Si no arriba en 4 s o no n'hi ha, el text de sempre.
+async function pushDelDia(lang) {
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
+    const r = await fetch('/liveops.js', { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm);
+    if (!r.ok) return '';
+    const L = new Function(await r.text() + '\n;return LIVEOPS;')();
+    const d = new Date(), p = (n) => String(n).padStart(2, '0'), avui = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+    const m = ((L && L.meta) || []).find((c) => c && c.des && c.fins && avui >= c.des && avui <= c.fins && c.push);
+    if (!m) return '';
+    return (lang !== 'ca' && m['push_' + lang]) || m.push;
+  } catch (_) { return ''; }
+}
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {
@@ -31,9 +45,9 @@ self.addEventListener('fetch', (e) => {
 });
 self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
-    const x = TXT[await idioma()];
+    const lang = await idioma(), x = TXT[lang], b = (await pushDelDia(lang)) || x.b;
     await self.registration.showNotification(x.t, {
-      body: x.b, icon: '/img/icon-192.png', badge: '/img/badge-96.png', tag: 'repte-diari',
+      body: b, icon: '/img/icon-192.png', badge: '/img/badge-96.png', tag: 'repte-diari',
       data: { url: '/joc.html?source=push' }
     });
   })());

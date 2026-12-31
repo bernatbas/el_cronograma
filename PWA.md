@@ -163,6 +163,10 @@ cd ~/Documents/cronograma-historia/worker
 npx -y wrangler@4.177.0 deploy
 ```
 
+**Avís dels dies de metajoc (1/1/2027)**: si el metajoc del dia porta `push` (`push_es`, `push_en`) a `liveops.js`, el `sw.js` el
+posa com a text de l'avís de les 20 h (el títol es queda «Repte del dia»). Es baixa `liveops.js` en arribar l'avís; si no hi és en
+4 s, el text de sempre. Només el rep qui encara no ha jugat aquell dia.
+
 ## 4. Què ha de fer en Bernat a Cloudflare
 
 Veure la resposta del 25/12/2026 al xat (resum): compte amb el domini, activar Workers (pla gratuït), instal·lar Node al Mac i
