@@ -70,6 +70,7 @@ const LIVEOPS={
     {dia:'2027-01-01',qid:'Q79904',name:'Jerome David Salinger',name_es:'J. D. Salinger',by:1919,dy:2010,pos:12,tags:['naix_america'],desc:'Escriptor estatunidenc',desc_es:'Escritor estadounidense',name_en:'J. D. Salinger',desc_en:'American author'},
     {dia:'2027-01-01',qid:'Q4916',name:'Arribada de l’euro',name_es:'Llegada del euro',by:2002,dy:2002,pos:4,desc_es:'',name_en:'Arrival of the euro',desc_en:''},
     {dia:'2027-01-06',qid:'Q282498',name:'Gaspar Melchor de Jovellanos',name_es:'Gaspar Melchor de Jovellanos',by:1744,dy:1811,pos:4,tags:['naix_europa'],desc:'(1744-1811) polític i escriptor il·lustrat',desc_es:'Escritor, jurista, político e intelectual ilustrado español',name_en:'Gaspar Melchor de Jovellanos',desc_en:'Spanish neoclassical statesman, author, philosopher'},
+    {dia:'2027-01-06',qid:'Q64773',name:'Johann Samuel König',name_es:'Johann Samuel König',by:1712,dy:1757,pos:12,tags:['naix_europa'],desc:'Matemàtic alemany',desc_es:'Matemático alemán',name_en:'Johann Samuel König',desc_en:'German mathematician'},
   ],
   mem:[
     {dia:'2026-12-24',qid:'Q44269',name:'Nicolau de Mira',name_es:'Nicolás de Bari',by:250,dy:350,approx:'aprox_disputada',desc:'Bisbe paleocristià de Pàtara a Anatòlia',desc_es:'Santo católico',name_en:'Saint Nicholas',desc_en:'4th-century Christian bishop and saint'},
