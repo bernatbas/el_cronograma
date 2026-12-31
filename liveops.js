@@ -56,6 +56,7 @@ const LIVEOPS={
     {dia:'2026-12-24',qid:'Q1413',name:'Neró',name_es:'Nerón',by:37,dy:68,tags:['monarca','naix_europa'],desc:'Emperador romà del 54 al 68',desc_es:'Emperador romano',name_en:'Nero',desc_en:'Fifth and last Roman Emperor of Julio-Claudian dynasty'},
     {dia:'2026-12-25',qid:'Q3056247',name:'Eric Christmas',name_es:'Eric Christmas',by:1916,dy:2000,tags:['naix_europa'],desc:'Actor britànic',desc_es:'Actor británico',name_en:'Eric Christmas',desc_en:'British actor'},
     {dia:'2027-01-01',qid:'Q82984',name:'Pierre de Coubertin',name_es:'Pierre de Coubertin',by:1863,dy:1937,tags:['naix_europa'],desc:'Pedagog i historiador francès, fundador dels Jocs Olímpics Moderns',desc_es:'Pedagogo e historiador francés, fundador de los Juegos Olímpicos modernos y del pentatlón moderno',name_en:'Pierre de Coubertin',desc_en:'Founder of modern Olympic Games, pedagogue and historian'},
+    {dia:'2027-01-06',qid:'Q2929242',name:'Bárbara Rey',name_es:'Bárbara Rey',by:1950,dy:null,tags:['naix_europa'],desc:'Actriu i presentadora espanyola',desc_es:'Vedette y personaje mediático española',name_en:'Bárbara Rey',desc_en:'Spanish vedette'},
   ],
   ord:[
     {dia:'2026-12-25',qid:'Q28558',name:'Patricia Navidad',name_es:'Patricia Navidad',by:1973,dy:null,tags:['naix_america'],desc:'Actriu i cantant mexicana',desc_es:'Actriz y cantante mexicana',name_en:'Patricia Navidad',desc_en:'Mexican actress and singer'},
