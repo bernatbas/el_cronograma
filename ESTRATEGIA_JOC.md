@@ -1450,3 +1450,7 @@ celebració. La idea és que es juguin tots els jocs. Ningú sap quantes n'hi ha
   Res més per troballa. La targeta només surt si hi ha dades.
 - Amb `navigator.webdriver` (tests) no hi ha metajoc: la barra canviaria el layout dels tests.
 - Els dies de metajoc la barra suma ~44px d'alçada: decidit que aquells dies l'scroll no importa.
+- **Esdeveniments al metajoc (31/12/2026)**: un esdeveniment de la BD amb `wd:'Q…'` a `EVENTS` es pot fixar a l'**Abans o després** i a
+  l'**Ordena** (entrada de gent fixada amb aquest QID, `by`/`dy` = l'any) i posar-lo a `q` del metajoc: el joc el troba pel `wd` (`cartesDeFixat`).
+  Els altres jocs són de persones. El dashboard encara no sap fixar esdeveniments: l'entrada s'escriu a mà a `liveops.js`.
+

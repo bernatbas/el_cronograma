@@ -2599,7 +2599,7 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
     const pool=[];
     (HB_DATA.EVENTS||[]).forEach(e=>{
       if(!esDeRegio(e,reg)) return;
-      if(typeof e.year==='number') pool.push({key:'ev:'+e.id,kind:'event',name:e.name,year:e.year,desc:e.desc});
+      if(typeof e.year==='number') pool.push({key:'ev:'+e.id,kind:'event',name:e.name,year:e.year,desc:e.desc,wd:e.wd||''});
     });
     (HB_DATA.PEOPLE||[]).forEach(p=>{
       if(!esDeRegio(p,reg)) return;
@@ -2629,6 +2629,9 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // Les cartes d'un fixat, amb la forma de buildPool(): les de la BD si hi és (porten curt, wiki…), si no, de l'entrada.
   // Les que no són a la BD porten `crono` perquè «Veure al cronograma» també les trobi.
   function cartesDeFixat(q){
+    // Esdeveniment fixat (31/12/2026, metajoc de l'1 de gener): un de la BD amb `wd` (només a l'Abans o després i l'Ordena).
+    const ev=(HB_DATA.EVENTS||[]).find(function(e){ return e.wd&&e.wd===q.qid; });
+    if(ev) return typeof ev.year==='number'?[{key:'ev:'+ev.id,kind:'event',name:ev.name,year:ev.year,desc:ev.desc,wd:ev.wd}]:[];
     const p=personaDeFixat(q); if(p) return cartesPersona(p);
     const cr={qid:q.qid,name:q.name,birth:q.by,death:q.dy==null?null:q.dy,img:null,desc:q.desc||''};
     return cartesPersona({id:'pin_'+q.qid, wd:q.qid, name:q.name, curt:q.curt||'', birth:q.by, death:q.dy, approx:q.approx, desc:q.desc})
@@ -3018,14 +3021,14 @@ if(/(^|\.)babilinia\.com$/.test(location.hostname)){
   // El premi: qui ha completat una metajoc porta l'emoji al costat del títol de la portada fins a `premi_fins`
   // (les festes). Daurat si els va trobar tots. On posar-lo, provisional (decisió pendent d'en Bernat).
   function metaPremiHTML(){
-    const L=(typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.meta)||[], avui=todayStr();
+    const L=(typeof LIVEOPS!=='undefined'&&LIVEOPS&&LIVEOPS.meta)||[], avui=todayStr(); let h='';
     for(const c of L){
       if(!c||!c.id||!c.des||avui<c.des||avui>(c.premi_fins||c.fins)) continue;
       const s=readLS('hb_caca_'+c.id); if(!s||!s.fi) continue;
       const tots=Array.isArray(s.t)&&c.q&&s.t.length>=c.q.length, tt=avisTxt(c,'premi')||'';
-      return '<button type="button" class="metapremi'+(tots?' or':'')+'" data-meta="'+escA(c.id)+'"'+(tt?' aria-label="'+escA(tt)+'" title="'+escA(tt)+'"':'')+'>'+escA(c.emoji||'⭐')+'</button>';
+      h+='<button type="button" class="metapremi'+(tots?' or':'')+'" data-meta="'+escA(c.id)+'"'+(tt?' aria-label="'+escA(tt)+'" title="'+escA(tt)+'"':'')+'>'+escA(c.emoji||'⭐')+'</button>';
     }
-    return '';
+    return h;   // tots els premis vigents (31/12/2026: el 🎄 de Nadal i el de Cap d'Any alhora)
   }
   // NOMS QUE NO CABEN (25/12/2026): el navegador només salta de línia entre paraules, i una paraula sola més ampla
   // que la carta («Desembarcament» al mòbil en vertical) en sortia. Es mesura la paraula més llarga de cada nom de
