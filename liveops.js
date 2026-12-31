@@ -110,6 +110,47 @@ const LIVEOPS={
 // tit / txt / btn (popup de celebració en arribar a n), compartir (text del botó Comparteix), premi_fins + premi (l’emoji
 // al costat del títol de la portada fins aquell dia, i el seu globus), desc ({QID: frase} de la targeta). Textos amb germans _es i _en.
 LIVEOPS.meta=[
+  // Reis 2027 (1/1/2027): gent que es diu «Rei» en algun idioma (King, Rey, Reyes, König) i Gaspar Melchor de Jovellanos,
+  // 7 amagats per a 5 caselles. Textos: ESBORRANY, pendents d'en Bernat. On és cadascú (gent fixada del 6):
+  // Ordena: Martin Luther King · Contemporanis: Bárbara Rey · Memory: King África · Abans o després: Jovellanos (carta 4),
+  // J. S. König (carta 12) · Bingo: Stephen King (carta 5), José Antonio Reyes (carta 14).
+  {id:'reis-2027',des:'2027-01-06',fins:'2027-01-06',emoji:'👑',n:5,
+   avis:'reis-2027',
+   premi_fins:'2027-01-10',   // la corona, fins al diumenge
+   tit:'Has trobat els Reis!',txt:'Has trobat els Reis amagats pels jocs. Aquest any t’has portat bé!',btn:'Gràcies!',
+   compartir:'He trobat els Reis a Babilinia!',premi:'Has trobat els Reis',
+   tit_es:'¡Has encontrado a los Reyes!',txt_es:'Has encontrado a los Reyes escondidos por los juegos. ¡Este año te has portado bien!',btn_es:'¡Gracias!',
+   compartir_es:'¡He encontrado a los Reyes en Babilinia!',premi_es:'Has encontrado a los Reyes',
+   tit_en:'You found the Kings!',txt_en:'You found the Kings hidden in the games. You’ve been good this year!',btn_en:'Thanks!',
+   compartir_en:'I found the Kings on Babilinia!',premi_en:'You found the Kings',
+   tit_tots:'Has trobat la corona d’or!',txt_tots:'Has trobat tots els Reis amagats pels jocs. La corona d’or és teva fins diumenge!',
+   compartir_tots:'He trobat la corona d’or a Babilinia!',
+   tit_tots_es:'¡Has encontrado la corona de oro!',txt_tots_es:'Has encontrado a todos los Reyes escondidos por los juegos. ¡La corona de oro es tuya hasta el domingo!',
+   compartir_tots_es:'¡He encontrado la corona de oro en Babilinia!',
+   tit_tots_en:'You found the golden crown!',txt_tots_en:'You found every King hidden in the games. The golden crown is yours until Sunday!',
+   compartir_tots_en:'I found the golden crown on Babilinia!',
+   q:['Q8027','Q39829','Q276399','Q282498','Q2929242','Q1389229','Q64773'],
+   desc:{Q8027:'Líder del moviment pels drets civils als EUA, premi Nobel de la Pau el 1964.',
+     Q39829:'El rei del terror: autor de Carrie, El resplendor i It.',
+     Q276399:'Futbolista d’Utrera, campió de lliga amb l’Arsenal i el Madrid.',
+     Q282498:'Il·lustrat asturià que porta dos Reis al nom: Gaspar i Melchor.',
+     Q2929242:'Actriu i vedet de la televisió espanyola dels anys setanta.',
+     Q1389229:'Cantant argentí, el de «La bomba».',
+     Q64773:'Matemàtic alemany: König vol dir «rei».'},
+   desc_es:{Q8027:'Líder del movimiento por los derechos civiles en EE. UU., premio Nobel de la Paz en 1964.',
+     Q39829:'El rey del terror: autor de Carrie, El resplandor e It.',
+     Q276399:'Futbolista de Utrera, campeón de liga con el Arsenal y el Madrid.',
+     Q282498:'Ilustrado asturiano que lleva dos Reyes en el nombre: Gaspar y Melchor.',
+     Q2929242:'Actriz y vedette de la televisión española de los años setenta.',
+     Q1389229:'Cantante argentino, el de «La bomba».',
+     Q64773:'Matemático alemán: König significa «rey».'},
+   desc_en:{Q8027:'Leader of the US civil rights movement, Nobel Peace Prize winner in 1964.',
+     Q39829:'The king of horror: author of Carrie, The Shining and It.',
+     Q276399:'Spanish footballer from Utrera, league champion with Arsenal and Real Madrid.',
+     Q282498:'Spanish Enlightenment thinker with two of the Three Kings in his name: Gaspar and Melchor.',
+     Q2929242:'Spanish actress and showgirl, a TV star of the seventies.',
+     Q1389229:'Argentine singer, the voice of «La bomba».',
+     Q64773:'German mathematician: König means «king».'}},
   // Cap d'Any 2027 (31/12/2026): gent i fets de l'1 de gener, 7 amagats per a 5 caselles. Textos d'en Bernat (31/12/2026).
   // Ordena: Revolució Cubana · Contemporanis: Coubertin · Memory: Bose · Abans o després: l'euro (carta 4), Salinger (carta 12)
   // · Bingo: Cugat (carta 5), Betsy Ross (carta 14). Els dos esdeveniments es troben a EVENTS pel seu `wd`.
