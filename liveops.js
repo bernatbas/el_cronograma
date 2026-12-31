@@ -66,6 +66,7 @@ const LIVEOPS={
     {dia:'2026-12-25',qid:'Q16222582',name:'Suzanne Noël',name_es:'Suzanne Noël',by:1878,dy:1954,pos:5,tags:['naix_europa'],desc_es:'Cirujana plástica francesa',name_en:'Suzanne Noël',desc_en:'French plastic surgeon'},
     {dia:'2026-12-25',qid:'Q311200',name:'Miquel Àngel Nadal Homar',name_es:'Miguel Ángel Nadal',by:1966,dy:null,pos:15,tags:['naix_europa'],desc:'Futbolista mallorquí',desc_es:'Futbolista español',name_en:'Miguel Ángel Nadal',desc_en:'Spanish footballer'},
     {dia:'2027-01-01',qid:'Q79904',name:'Jerome David Salinger',name_es:'J. D. Salinger',by:1919,dy:2010,pos:12,tags:['naix_america'],desc:'Escriptor estatunidenc',desc_es:'Escritor estadounidense',name_en:'J. D. Salinger',desc_en:'American author'},
+    {dia:'2027-01-01',qid:'Q4916',name:'Arribada de l’euro',name_es:'Llegada del euro',by:2002,dy:2002,pos:4,desc_es:'',name_en:'Arrival of the euro',desc_en:''},
   ],
   mem:[
     {dia:'2026-12-24',qid:'Q44269',name:'Nicolau de Mira',name_es:'Nicolás de Bari',by:250,dy:350,approx:'aprox_disputada',desc:'Bisbe paleocristià de Pàtara a Anatòlia',desc_es:'Santo católico',name_en:'Saint Nicholas',desc_en:'4th-century Christian bishop and saint'},
