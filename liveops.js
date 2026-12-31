@@ -111,7 +111,7 @@ const LIVEOPS={
 // al costat del títol de la portada fins aquell dia, i el seu globus), desc ({QID: frase} de la targeta). Textos amb germans _es i _en.
 LIVEOPS.meta=[
   // Reis 2027 (1/1/2027): gent que es diu «Rei» en algun idioma (King, Rey, Reyes, König) i Gaspar Melchor de Jovellanos,
-  // 7 amagats per a 5 caselles. Textos: ESBORRANY, pendents d'en Bernat. On és cadascú (gent fixada del 6):
+  // 7 amagats per a 5 caselles. Textos validats per en Bernat (1/1/2027). On és cadascú (gent fixada del 6):
   // Ordena: Martin Luther King · Contemporanis: Bárbara Rey · Memory: King África · Abans o després: Jovellanos (carta 4),
   // J. S. König (carta 12) · Bingo: Stephen King (carta 5), José Antonio Reyes (carta 14).
   {id:'reis-2027',des:'2027-01-06',fins:'2027-01-06',emoji:'👑',n:5,
