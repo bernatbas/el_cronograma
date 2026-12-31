@@ -116,7 +116,7 @@ LIVEOPS.meta=[
   // J. S. König (carta 12) · Bingo: Stephen King (carta 5), José Antonio Reyes (carta 14).
   {id:'reis-2027',des:'2027-01-06',fins:'2027-01-06',emoji:'👑',n:5,
    avis:'reis-2027',
-   push:'Els Reis s’han deixat alguna cosa pels jocs. Encara hi ets a temps!',push_es:'Los Reyes se han dejado algo por los juegos. ¡Aún estás a tiempo!',push_en:'The Three Kings left something in the games. There’s still time!',   // text de l’avís de les 20 h (esborrany)
+   push:'Els Reis s’han deixat alguna cosa pels jocs. Encara ets a temps!',push_es:'Los Reyes se han dejado algo por los juegos. ¡Aún estás a tiempo!',push_en:'The Three Kings left something in the games. There’s still time!',   // text de l’avís de les 20 h (esborrany)
    premi_fins:'2027-01-10',   // la corona, fins al diumenge
    tit:'Has trobat els Reis!',txt:'Has trobat els Reis amagats pels jocs. Aquest any t’has portat bé!',btn:'Gràcies!',
    compartir:'He trobat els Reis a Babilinia!',premi:'Has trobat els Reis',
@@ -157,7 +157,7 @@ LIVEOPS.meta=[
   // · Bingo: Cugat (carta 5), Betsy Ross (carta 14). Els dos esdeveniments es troben a EVENTS pel seu `wd`.
   {id:'capdany-2027',des:'2027-01-01',fins:'2027-01-01',emoji:'🗓️',n:5,
    avis:'capdany-2027',
-   push:'L’1 de gener s’amaga pels jocs. Encara hi ets a temps de trobar-lo! 🎄',push_es:'El 1 de enero se esconde por los juegos. ¡Aún estás a tiempo de encontrarlo! 🎄',push_en:'January 1st is hiding in the games. There’s still time to find it! 🎄',   // text de l’avís de les 20 h (esborrany)
+   push:'L’1 de gener s’amaga pels jocs. Encara ets a temps de trobar-lo! 🎄',push_es:'El 1 de enero se esconde por los juegos. ¡Aún estás a tiempo de encontrarlo! 🎄',push_en:'January 1st is hiding in the games. There’s still time to find it! 🎄',   // text de l’avís de les 20 h (esborrany)
    premi_fins:'2027-01-06',
    tit:'Has començat bé l’any!',txt:'Has trobat els protagonistes de l’1 de gener amagats pels jocs. Bon any nou!',btn:'Gràcies!',
    compartir:'He començat bé l’any a Babilinia!',premi:'Has començat bé l’any',
