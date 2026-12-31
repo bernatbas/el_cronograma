@@ -157,7 +157,7 @@ LIVEOPS.meta=[
   // · Bingo: Cugat (carta 5), Betsy Ross (carta 14). Els dos esdeveniments es troben a EVENTS pel seu `wd`.
   {id:'capdany-2027',des:'2027-01-01',fins:'2027-01-01',emoji:'🗓️',n:5,
    avis:'capdany-2027',
-   push:'L’1 de gener s’amaga pels jocs. Encara hi ets a temps de trobar-lo!',push_es:'El 1 de enero se esconde por los juegos. ¡Aún estás a tiempo de encontrarlo!',push_en:'January 1st is hiding in the games. There’s still time to find it!',   // text de l’avís de les 20 h (esborrany)
+   push:'L’1 de gener s’amaga pels jocs. Encara hi ets a temps de trobar-lo! 🎄',push_es:'El 1 de enero se esconde por los juegos. ¡Aún estás a tiempo de encontrarlo! 🎄',push_en:'January 1st is hiding in the games. There’s still time to find it! 🎄',   // text de l’avís de les 20 h (esborrany)
    premi_fins:'2027-01-06',
    tit:'Has començat bé l’any!',txt:'Has trobat els protagonistes de l’1 de gener amagats pels jocs. Bon any nou!',btn:'Gràcies!',
    compartir:'He començat bé l’any a Babilinia!',premi:'Has començat bé l’any',
