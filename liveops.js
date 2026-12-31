@@ -116,7 +116,7 @@ LIVEOPS.meta=[
   // J. S. König (carta 12) · Bingo: Stephen King (carta 5), José Antonio Reyes (carta 14).
   {id:'reis-2027',des:'2027-01-06',fins:'2027-01-06',emoji:'👑',n:5,
    avis:'reis-2027',
-   push:'Els Reis s’han deixat alguna cosa pels jocs. Encara ets a temps!',push_es:'Los Reyes se han dejado algo por los juegos. ¡Aún estás a tiempo!',push_en:'The Three Kings left something in the games. There’s still time!',   // text de l’avís de les 20 h (esborrany)
+   push:'Els Reis s’han deixat alguna cosa pels jocs. Encara hi ets a temps!',push_es:'Los Reyes se han dejado algo por los juegos. ¡Aún estás a tiempo!',push_en:'The Three Kings left something in the games. There’s still time!',   // text de l’avís de les 20 h (esborrany)
    premi_fins:'2027-01-10',   // la corona, fins al diumenge
    tit:'Has trobat els Reis!',txt:'Has trobat els Reis amagats pels jocs. Aquest any t’has portat bé!',btn:'Gràcies!',
    compartir:'He trobat els Reis a Babilinia!',premi:'Has trobat els Reis',
